@@ -183,8 +183,8 @@ const SITUACOES: Record<string, string> = {
           <table class="tabela">
             <thead>
               <tr>
-                <th class="whitespace-nowrap">Vencimento</th>
-                <th class="whitespace-nowrap">Valor</th>
+                <th class="whitespace-nowrap!">Vencimento</th>
+                <th class="whitespace-nowrap!">Valor</th>
                 <th class="[overflow-wrap:break-word]!">Situação</th>
                 <th><span class="sr-only">Link</span></th>
               </tr>
