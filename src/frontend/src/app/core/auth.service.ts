@@ -29,6 +29,8 @@ export interface Permissoes {
   somenteDela: boolean;
   /** Id do usuário logado; serve para saber o que a assistente criou (SPEC-032 §18, passo 1). */
   usuarioId?: string;
+  /** Id de membro da assistente logada (`null` para a dona); é o que "Eu" grava como responsável da tarefa. */
+  membroId?: string | null;
   /** Permissões do grupo do Membro ("Modulo:Acao"). O Dono não tem lista: pode tudo (SPEC-062 §9). */
   permissoes?: string[];
 }
@@ -51,12 +53,14 @@ export function permissoesDaArea(area: {
   podeVerFinanceiro?: boolean;
   somenteDela?: boolean;
   usuarioId?: string;
+  membroId?: string | null;
   permissoes?: string[];
 }): Permissoes {
   return {
     podeVerFinanceiro: !!area.podeVerFinanceiro,
     somenteDela: !!area.somenteDela,
     usuarioId: area.usuarioId,
+    membroId: area.membroId ?? null,
     permissoes: area.permissoes ?? [],
   };
 }
