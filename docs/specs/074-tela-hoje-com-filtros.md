@@ -1,6 +1,14 @@
 # 074. Tela Hoje: cada cartão abre a lista já filtrada pelo que ele conta
 
-**Status: rascunho (28/11/2026).** Fonte: card #84 do Trello. Revisa a [SPEC-007](007-dashboards.md) §6.3 (destino dos cartões) e a [SPEC-003](003-tarefas-do-evento.md) §6.7 (lista de todos os eventos). Não muda a lista do Resumo do evento ([SPEC-051](051-resumo-do-evento-com-tarefas.md)).
+**Status: aprovada para implementação (29/11/2026).** Fonte: card #84 do Trello. Revisa a [SPEC-007](007-dashboards.md) §6.3 (destino dos cartões) e a [SPEC-003](003-tarefas-do-evento.md) §6.7 (lista de todos os eventos). Não muda a lista do Resumo do evento ([SPEC-051](051-resumo-do-evento-com-tarefas.md)).
+
+> **Contrato fechado pelo staff em 29/11/2026**, depois da seção Design. Vale o contrato desta spec com os ajustes abaixo. Propostas da seção Design marcadas "precisa de ok do humano" não entram.
+>
+> - A1: a lista de pagamentos a fornecedores dos próximos 7 dias vem dentro de `GET /api/v1/hoje`, da mesma consulta que conta o cartão. A rota nova `GET /api/v1/pagamentos-fornecedores` sai do contrato.
+> - A2: sai o `filtro=pagar-fornecedores` da Gestão Financeira. O bloco "Pagar a fornecedores" fica na própria tela Hoje.
+> - Período: de hoje até hoje + 7, os dois dias incluídos, sem as atrasadas (decisão do dono). Parcela de fornecedor vencida continua fora do cartão até o dono decidir.
+> - Merge depois do #90 (SPEC-075): a branch é atualizada com a staging antes do código.
+
 
 ## 1. Identificador e nome
 
