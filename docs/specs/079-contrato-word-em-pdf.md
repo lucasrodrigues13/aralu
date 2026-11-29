@@ -6,6 +6,7 @@
 >
 > - Sem mudança de API. Botão "Salvar em PDF" (ícone `picture_as_pdf`), "Baixar Word" secundário.
 > - Entra também, por segurança, a troca do `<script>` dentro da janela de impressão do contrato do editor por chamada feita pelo código do app (CSP `script-src 'self'`). O rótulo "Imprimir" do editor não muda sem ok do humano.
+> - Aprovado pelo dono (29/11/2026): o contrato escrito no editor também passa de "Imprimir" para "Salvar em PDF", com a mesma janela sem `<script>`.
 
 
 ## 1. Identificador e nome
