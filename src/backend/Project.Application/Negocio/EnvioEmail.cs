@@ -12,6 +12,7 @@ namespace Project.Application.Negocio;
 /// <param name="Nota">Texto pequeno depois do botão: validade do link, "se não foi você, ignore".</param>
 /// <param name="Motivo">Rodapé: por que a pessoa recebeu este e-mail.</param>
 /// <param name="DaAralu">E-mail da própria Aralu para quem usa o sistema (conta, assinatura): leva no rodapé a linha de suporte e `Reply-To` do suporte. Os enviados em nome da assessoria (aviso de mudança, código de acesso) ficam sem (SPEC-078 §5.3).</param>
+/// <param name="Modelo">Nome fixo do modelo ("confirmacao-email", "aviso-mudanca-evento"). É a única identificação do e-mail que vai para o log: nunca o assunto, o destinatário ou o corpo, que trazem dado pessoal.</param>
 public sealed record EmailConteudo(
     string Assunto,
     string Previa,
@@ -20,7 +21,8 @@ public sealed record EmailConteudo(
     EmailBotao? Botao = null,
     string? Nota = null,
     string? Motivo = null,
-    bool DaAralu = false);
+    bool DaAralu = false,
+    string? Modelo = null);
 
 /// <summary>Único endereço de suporte da Aralu (SPEC-078): rodapé dos e-mails da Aralu, `Reply-To` e mensagens do app.</summary>
 public static class SuporteAralu

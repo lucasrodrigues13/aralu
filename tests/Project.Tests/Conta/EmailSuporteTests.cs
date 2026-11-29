@@ -63,6 +63,20 @@ public class EmailSuporteTests
     }
 
     [Fact]
+    public void Todo_email_da_aralu_preenche_os_dois_campos_DaAralu_e_Modelo_e_o_da_assessoria_so_o_Modelo()
+    {
+        foreach (var conteudo in DaAralu())
+        {
+            Assert.True(conteudo.DaAralu, conteudo.Assunto);
+            Assert.False(string.IsNullOrWhiteSpace(conteudo.Modelo), conteudo.Assunto);
+        }
+
+        var assessoria = DaAssessoria();
+        Assert.False(assessoria.DaAralu);
+        Assert.False(string.IsNullOrWhiteSpace(assessoria.Modelo));
+    }
+
+    [Fact]
     public void Email_em_nome_da_assessoria_nao_leva_o_suporte_da_aralu()
     {
         var conteudo = DaAssessoria();
