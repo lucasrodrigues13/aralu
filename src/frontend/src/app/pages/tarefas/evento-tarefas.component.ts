@@ -7,6 +7,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
 import { AssistentesClient } from '../../core/assistentes.client';
 import { AuthService } from '../../core/auth.service';
@@ -30,7 +31,7 @@ import { Estado } from '../../shared/estado';
 /** Tarefas do evento dentro do Resumo (SPEC-051): lista agrupada pela distância até o evento, com todas as ações (SPEC-003 v4). */
 @Component({
   selector: 'app-evento-tarefas',
-  imports: [ExpandirTodosComponent, MatCardModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatCheckboxModule, GdDataPipe, ChecklistTarefaComponent, MatTooltipModule, Estado],
+  imports: [ExpandirTodosComponent, MatMenuModule, MatCardModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatCheckboxModule, GdDataPipe, ChecklistTarefaComponent, MatTooltipModule, Estado],
   template: `
     <mat-card class="cardWithShadow" id="tarefas-do-evento">
     <div class="p-6 flex flex-wrap items-center justify-between gap-4">
@@ -38,24 +39,37 @@ import { Estado } from '../../shared/estado';
         <mat-card-title class="mb-0">Tarefas do evento</mat-card-title>
         <mat-card-subtitle>Tudo o que falta fazer, por prazo.</mat-card-subtitle>
       </div>
-      @if (podeEditar()) {
-        <div class="flex flex-wrap gap-2">
-          <button mat-stroked-button type="button" (click)="aplicarModelo()">
-            <mat-icon>playlist_add</mat-icon>
-            Aplicar modelo
-          </button>
-          <button mat-stroked-button type="button" (click)="emMassa()">
-            <mat-icon>library_add</mat-icon>
-            Adicionar em massa
-          </button>
+    </div>
+    <mat-card-content class="border-t border-border">
+    @if (podeEditar()) {
+      <div class="barra-lista" role="toolbar" aria-label="Ações das tarefas">
+        <div class="barra-lista-acoes">
+          <div class="hidden sm:flex gap-2">
+            <button mat-stroked-button type="button" (click)="aplicarModelo()">
+              <mat-icon>playlist_add</mat-icon>
+              Aplicar modelo
+            </button>
+            <button mat-stroked-button type="button" (click)="emMassa()">
+              <mat-icon>library_add</mat-icon>
+              Adicionar em massa
+            </button>
+          </div>
+          <div class="sm:hidden">
+            <button mat-icon-button type="button" aria-label="Mais ações" matTooltip="Mais ações" [matMenuTriggerFor]="maisAcoes">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #maisAcoes="matMenu" xPosition="before">
+              <button mat-menu-item type="button" (click)="aplicarModelo()"><mat-icon>playlist_add</mat-icon> Aplicar modelo</button>
+              <button mat-menu-item type="button" (click)="emMassa()"><mat-icon>library_add</mat-icon> Adicionar em massa</button>
+            </mat-menu>
+          </div>
           <button mat-flat-button type="button" (click)="nova()">
             <mat-icon>add</mat-icon>
             Nova tarefa
           </button>
         </div>
-      }
-    </div>
-    <mat-card-content class="border-t border-border">
+      </div>
+    }
     @if (somenteAtrasadas()) {
       <div class="flex items-center gap-3 rounded p-4 mb-6 bg-light-warning text-warning">
         <mat-icon>warning</mat-icon>
