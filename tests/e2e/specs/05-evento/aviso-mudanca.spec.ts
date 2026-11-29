@@ -70,6 +70,22 @@ test.describe('evento: aviso de mudança de data, horário ou local', () => {
     await erros.conferir();
   });
 
+  test('renomear o evento não é mudança avisada: salva sem abrir o aviso e sem e-mail (card #86)', async ({ page }) => {
+    const erros = vigiarErros(page);
+    await entrarPelaTela(page, donoEmail, SENHA_PADRAO);
+    const modal = await abrirEdicao(page);
+    const nome = modal.getByLabel('Nome do evento', { exact: true });
+    await expect(nome).not.toHaveValue('');
+    await nome.fill('Casamento Ana e Bruno');
+    await modal.getByRole('button', { name: 'Salvar evento' }).click();
+
+    await expect(page.locator('.aralu-toast')).toContainText('Evento atualizado.');
+    await expect(aviso(page)).toHaveCount(0);
+    expect((await dono.ok('GET', `/api/v1/eventos/${eventoId}`)).nome).toBe('Casamento Ana e Bruno');
+    expect(await mailpit.contar(clienteEmail, assunto)).toBe(0);
+    await erros.conferir();
+  });
+
   test('"Voltar" não salva; "Salvar sem avisar" salva sem e-mail', async ({ page }) => {
     const erros = vigiarErros(page);
     await entrarPelaTela(page, donoEmail, SENHA_PADRAO);
