@@ -1,5 +1,5 @@
 module.exports = async (p, H) => {
-  const link = require('fs').readFileSync('link-proposta.txt', 'utf8').replace('http://localhost:8080', '');
+  const link = require('fs').readFileSync('link-proposta.txt', 'utf8').replace(/^https?:\/\/[^/]+/, '');
   const ctx = await p.browser().createBrowserContext();
   const a = await ctx.newPage();
   await a.setViewport({ width: 1366, height: 850 });
@@ -8,7 +8,7 @@ module.exports = async (p, H) => {
   await H.click(a, 'Aceitar');
   await H.wait(a, 800);
   const f = (l, v) => H.fill(a, l, v);
-  await f('CPF/CNPJ', '52998224725');
+  await f('CPF/CNPJ', '12345678909');
   await f('Nascimento', '22/08/1994');
   await H.select(a, 'Estado civil', 'Solteir');
   await f('Nacionalidade', 'Brasileira');

@@ -4,7 +4,7 @@ module.exports = async (p, H) => {
   await H.go(p, EV);
   await H.click(p, 'edit Editar', 'main');
   await H.wd(p);
-  await H.fill(p, 'Nome do noivo', 'Gustavo Ramos', D);
+  await H.fill(p, 'Nome 2', 'Gustavo Ramos', D);
   await H.fill(p, 'Orçamento', '15000000', D);
   await H.fill(p, 'URL do site', 'https://beatrizegustavo.casar.test', D);
   await H.fill(p, 'Tags', 'jardim', D); await p.keyboard.press('Tab');

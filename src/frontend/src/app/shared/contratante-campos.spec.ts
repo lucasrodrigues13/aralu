@@ -5,7 +5,7 @@ import { contratantePedido, grupoContratante, preencherContratante } from './con
 describe('dados do contratante', () => {
   const completo = {
     nome: 'Maria da Silva',
-    documento: '52998224725',
+    documento: '12345678909',
     estadoCivil: 'Solteiro(a)',
     nacionalidade: 'Brasileira',
     email: 'maria@exemplo.com',
@@ -32,7 +32,7 @@ describe('dados do contratante', () => {
     const grupo = grupoContratante(new FormBuilder());
     preencherContratante(grupo, { ...completo, nascimento: '1990-05-01' });
 
-    expect(grupo.controls.documento.value).toBe('529.982.247-25');
+    expect(grupo.controls.documento.value).toBe('123.456.789-09');
     expect(grupo.controls.nascimento.value?.getFullYear()).toBe(1990);
 
     const pedido = contratantePedido(grupo);
