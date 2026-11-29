@@ -1,6 +1,13 @@
 # 081. Ajuda contextual: botão (?) em cada tela abrindo a seção do manual daquela tela
 
-**Status: rascunho (28/11/2026).** Fonte: card #95 do Trello. Depende da [SPEC-080](080-manual-por-secoes.md) (card #80): os ids de seção vêm de lá e são os mesmos. Decisão do dono (28/11/2026): assim que o manual por seções existir, adicionar o botão que leva ao trecho do manual nas telas pertinentes. Usa o iframe do manual liberado no commit `efce5a05` (`X-Frame-Options SAMEORIGIN` só em `/manual/*`, em `src/frontend/Caddyfile`).
+**Status: aprovada para implementação (29/11/2026).** Fonte: card #95 do Trello. Depende da [SPEC-080](080-manual-por-secoes.md) (card #80): os ids de seção vêm de lá e são os mesmos. Decisão do dono (28/11/2026): assim que o manual por seções existir, adicionar o botão que leva ao trecho do manual nas telas pertinentes. Usa o iframe do manual liberado no commit `efce5a05` (`X-Frame-Options SAMEORIGIN` só em `/manual/*`, em `src/frontend/Caddyfile`).
+
+> **Contrato fechado pelo staff em 29/11/2026**, depois da seção Design. Vale o contrato desta spec com os ajustes abaixo. Propostas da seção Design marcadas "precisa de ok do humano" não entram.
+>
+> - Sem mudança de API. A1: `tela-tarefa-cadastro` entra no mapa e o `TarefaFormDialog` no mapa de modais. A2: texto "Ajuda desta tela" na barra e "Ajuda" no modal.
+> - A3 (painel lateral de 480px) é padrão novo e espera ok do humano. Até lá, a ajuda abre no modal de prévia que já existe, na seção certa. Trocar depois é só o componente que abre.
+> - Depende do #80 (ids de seção). A branch é atualizada com a staging depois do merge do #80.
+
 
 ## 1. Identificador e nome
 
