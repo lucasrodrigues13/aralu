@@ -47,7 +47,7 @@ import { Paginacao } from '../../shared/paginacao';
     <div class="barra-lista" role="toolbar" aria-label="Ações das tarefas">
       <div class="barra-lista-filtros">
         <!-- Atalhos de período (SPEC-074): a lista vem do servidor já filtrada; a tela não recalcula o período. -->
-        <mat-button-toggle-group [value]="periodo()" (change)="mudarPeriodo($event.value)" aria-label="Período">
+        <mat-button-toggle-group class="periodo-atalhos" [value]="periodo()" (change)="mudarPeriodo($event.value)" aria-label="Período">
           <mat-button-toggle value="todas">Todas</mat-button-toggle>
           <mat-button-toggle value="atrasadas">Atrasadas</mat-button-toggle>
           <mat-button-toggle value="hoje">Hoje</mat-button-toggle>
@@ -271,6 +271,10 @@ import { Paginacao } from '../../shared/paginacao';
     </mat-card>
   `,
   styles: `
+    /* Abaixo de 600px os 4 atalhos de período estouravam ~11px a 360px: recuo menor no texto de cada atalho. */
+    @media (max-width: 599px) {
+      .periodo-atalhos ::ng-deep .mat-button-toggle-label-content { padding: 0 8px; }
+    }
     .quadro { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 16px; }
     .cartao { display: block; width: 100%; text-align: left; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--mat-sys-outline-variant); border-radius: var(--mat-sys-corner-small); background: transparent; color: inherit; font: inherit; cursor: pointer; }
     .cartao:hover { border-color: var(--mat-sys-primary); color: var(--mat-sys-primary); }
