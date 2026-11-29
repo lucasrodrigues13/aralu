@@ -883,6 +883,10 @@ body:has(app-pagina-publica) app-tema.tema-fixo {
   color: var(--mat-sys-error);
 }
 
+.toast-aviso .toast-icone {
+  color: var(--warning-color);
+}
+
 // Dentro da casca o botão de tema mora na topbar.
 body:has(.mainWrapper) app-tema.tema-fixo {
   display: none;
