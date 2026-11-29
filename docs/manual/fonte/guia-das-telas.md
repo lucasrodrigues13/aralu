@@ -97,6 +97,20 @@ Os nomes de tela e de botão são os da staging de 28/11/2026, já com a "Padron
 - **Exemplo prático:** numa segunda-feira, a Helena abre Tarefas no 'Quadro por dia' e vê o que vence na semana em todos os casamentos. "Escolher vestido da noiva", do casamento da Beatriz, aparece entre as atrasadas.
 - **Passo a passo completo:** [16.3, Tarefas de todos os eventos e a agenda](#cap-16-3).
 
+### `tela-tarefa-cadastro` · Função: nova e editar tarefa
+
+(Seção pedida pela SPEC-081, card #95, Design D3 e ajuste A1. Entra na tabela 5.4 da SPEC-080 logo depois de `tela-tarefas`, se o staff aprovar.)
+
+- **Para que serve:** registrar o que precisa ser feito, até quando e por quem, com uma checklist quando a tarefa tem várias partes.
+- **O que dá para fazer:**
+  - 'Título', 'Descrição' e 'Serviço': a tarefa ligada a um serviço é concluída sozinha quando o fornecedor do serviço é contratado.
+  - 'Prazo': sem prazo, data exata ou 'Relativo ao evento' (quantidade, unidade e antes ou depois). O prazo relativo acompanha a data do evento.
+  - 'Responsáveis', 'Prioridade', 'Situação' (na edição) e 'Visibilidade'.
+  - 'Checklist': 'Adicionar item', cada um com data e responsável próprios.
+  - O mesmo formulário serve para as tarefas do modelo de evento, só com prazo relativo.
+- **Exemplo prático:** a Beatriz ainda não escolheu o vestido. A Helena cria "Escolher vestido da noiva", com prioridade Alta e a checklist dos ateliês Maria Bonita, Seda Pura e Véu de Noiva.
+- **Passo a passo completo:** [16.1, Nova tarefa com checklist](#cap-16-1).
+
 ### `tela-clientes` · Clientes
 
 - **Onde:** Gestão de Eventos › Clientes. **Quem vê:** o Dono e os grupos com o módulo Clientes.
@@ -574,7 +588,7 @@ Registro para o dev-frontend e para o `pendencias.md` (campo "Seção do Guia").
 | #85 Tipo Outro | `tela-evento-cadastro`, `tela-oportunidade-cadastro`, `tela-publica-lead`, `tela-modelos-evento` | Tipo "Outro" com "Qual tipo de evento?" |
 | #86 Nome do evento | `tela-evento-cadastro` | "Nome do evento" no topo e "Nomes do casal" (Nome 1 e Nome 2); o exemplo passa a dizer "registra o Gustavo em Nomes do casal" |
 | #87 Nova cobrança | `tela-gestao-financeira`, `tela-evento-financeiro` | Botão "Nova cobrança"; na barra do celular, "Honorários" (também em `tela-minha-conta`) |
-| #90 Tarefas | `tela-tarefas`, `tela-evento-resumo` | "Nova tarefa" no topo de Tarefas; atalhos de prazo e de responsável |
+| #90 Tarefas | `tela-tarefas`, `tela-tarefa-cadastro`, `tela-evento-resumo` | "Nova tarefa" no topo de Tarefas; atalhos de prazo e de responsável |
 | #91 Menu recolhível | `tela-minha-conta` | "Recolher menu" / "Expandir menu" |
 | #92 Força da senha | `tela-acesso`, `tela-minha-conta` | Indicador e legenda da senha |
 | #93 Contrato em PDF | `tela-contratos-funil` | "Salvar em PDF" no contrato de modelo Word |
