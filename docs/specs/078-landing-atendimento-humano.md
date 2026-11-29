@@ -1,6 +1,13 @@
 # 078. Landing: atendimento humano como diferencial
 
-**Status: rascunho (28/11/2026).** Fonte: card #98 do Trello. Decisão do dono (28/11/2026): por enquanto o suporte é só por e-mail, em `suporte@aralu.com.br`. Não há WhatsApp nem horário definido. Complementa a [SPEC-068](068-landing-page.md). A revisão jurídica dos termos é o card #100.
+**Status: aprovada para implementação (29/11/2026).** Fonte: card #98 do Trello. Decisão do dono (28/11/2026): por enquanto o suporte é só por e-mail, em `suporte@aralu.com.br`. Não há WhatsApp nem horário definido. Complementa a [SPEC-068](068-landing-page.md). A revisão jurídica dos termos é o card #100.
+
+> **Contrato fechado pelo staff em 29/11/2026**, depois da seção Design. Vale o contrato desta spec com os ajustes abaixo. Propostas da seção Design marcadas "precisa de ok do humano" não entram.
+>
+> - Sem mudança de API. Suporte só por e-mail, `suporte@aralu.com.br`, sem horário e sem prazo de resposta (decisão do dono).
+> - Textos finais da seção Design para `TrocaDePlano` e para o rodapé dos e-mails da Aralu ("Dúvidas? Responda a este e-mail ou escreva para suporte@aralu.com.br.").
+> - `contato@aralu.com.br` fica nos termos (§14) e na política até o dono responder se a caixa existe.
+
 
 ## 1. Identificador e nome
 
