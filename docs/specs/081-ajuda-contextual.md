@@ -194,7 +194,117 @@ Sem mudança de API. O contrato do componente (`secao`, `origem`) e o desenho do
 
 ## Design (ui-ux-design)
 
-_A preencher pelo ui-ux-design._
+28/11/2026. Fontes: `docs/design-system.md` (v5, §4 casca, §5.10 modal, §7 acessibilidade), `docs/marca/regras-de-design.md` e o código de `casca.component.ts`, `fechar-modal.ts`, `manual.page.ts` e `shared/dialog.ts`. Os ids são os da SPEC-080, e o conteúdo das seções está em `docs/manual/fonte/guia-das-telas.md` (branch `feat/80-manual-secoes`).
+
+### D1. Painel lateral, não ida para `/ajuda` (pergunta 1)
+
+- **Painel lateral à direita.** Ir para `/ajuda` tira a pessoa da tela e, num modal, perde o que foi digitado. Quem tem dúvida no meio de um cadastro quer ler e voltar para o mesmo campo.
+- **Largura 480px** (`min(480px, 100vw)`), não 560px. A 1024px, ficam cerca de 540px da tela à vista à esquerda, e o manual já se lê bem nessa largura com o CSS de tela estreita da SPEC-080 (D4 de lá).
+- **Fundo por trás sem escurecer:** `backdropClass: 'cdk-overlay-transparent-backdrop'` (classe que já vem no CDK). A tela e o modal continuam legíveis ao lado, que é o motivo do painel. Clicar fora fecha, como Esc.
+- O painel é um padrão novo de tela no design system (não há gaveta lateral hoje): ver a **Proposta 1, que precisa de ok do humano**. Se o ok não vier, a saída sem padrão novo é abrir o mesmo conteúdo no modal de prévia de documento que já existe (`DIALOG_PREVIA`, centralizado), com o fundo escuro de sempre.
+
+### D2. Posição do (?) (pergunta 2)
+
+**Nas telas: no topo da casca**, como a §5.2 propõe, à esquerda do botão de tema: `[☰ só no celular] ……… [?] [tema] [perfil]`. Um lugar só, igual em toda tela, no computador e no celular. Ao lado do título de cada página ele ficaria em lugares diferentes (cada página monta o próprio cabeçalho) e sumiria ao rolar.
+
+| Peça | Valor |
+|---|---|
+| Componente | `mat-icon-button`, como os outros botões da topbar (37px) |
+| Ícone | `help` (Material Symbols Outlined: círculo com "?") |
+| `aria-label` e `matTooltip` | **"Ajuda desta tela"**, o mesmo texto nos dois (design-system §7). Não "Ajuda: Eventos": o design system pede o mesmo texto no rótulo e no tooltip, e a tela atual já é sabida. |
+
+**Nos modais: na linha do título, logo antes do X.** O `h2[mat-dialog-title]` já é `flex` com `justify-content: space-between`; o (?) e o `app-fechar-modal` ficam juntos à direita, dentro de um `span.flex.items-center.gap-1`. `aria-label` e `matTooltip`: **"Ajuda"**.
+
+```
+┌ Novo evento ───────────────────────────── [?] [X] ┐
+```
+
+### D3. Quais modais entram (pergunta 4)
+
+Os 6 da tabela 5.5, **mais o formulário da tarefa**:
+
+| Modal | Seção | Decisão |
+|---|---|---|
+| `NovoEventoDialog`, `EventoFormPage` | `tela-evento-cadastro` | Entra (5.5) |
+| `AplicarModeloDialog` | `tela-evento-aplicar-modelo` | Entra (5.5) |
+| `LinkClienteDialog` | `tela-evento-link-cliente` | Entra (5.5) |
+| `EquipeEventoDialog` | `tela-evento-equipe-apoio` | Entra (5.5) |
+| `OportunidadeDialog` | `tela-oportunidade-cadastro` | Entra (5.5) |
+| **`TarefaFormDialog`** (Nova tarefa e Editar tarefa, no evento e no modelo) | **`tela-tarefa-cadastro`** (nova) | **Entra.** É o cadastro mais usado do app e o #90 muda o formulário inteiro (atalhos de prazo, botões de responsável, troca de visibilidade). Pede a seção "Função" nova no Guia (Ajuste A1). |
+| Novo convite (`convite-form.dialog.ts`) | — | Fica fora: o formulário é curto e a seção `tela-evento-convidados` já explica o convite. |
+| Contratar fornecedor (`ContratarDialog`) | — | Fica fora: dois campos (valor e contrato). |
+| Gerenciar estágios (`EstagiosFunilDialog`) | — | Fica fora: usado uma vez, na preparação; a seção `tela-oportunidades` cobre. |
+
+### D4. Desenho do painel
+
+```
+┌ Eventos ──────────────────────────────── [X] ┐  h2: título da seção
+│ Manual de uso · Guia das telas               │  descrição (text-muted text-sm)
+├──────────────────────────────────────────────┤
+│                                              │
+│   iframe /manual/index.html                  │
+│   (rolado até #tela-eventos, destacada)      │
+│                                              │
+├──────────────────────────────────────────────┤
+│ [↗ Abrir em nova aba]  [Ver no Manual de uso] [Fechar] │
+└──────────────────────────────────────────────┘
+```
+
+- **Título** (`h2[mat-dialog-title]`): o título da seção, de `SECOES_MANUAL` ("Eventos", "Cadastrar e editar evento"). Com `app-fechar-modal`.
+- **Descrição** (`p.text-muted.text-sm.px-6.-mt-2.mb-4`, design-system 5.10): "Manual de uso · Guia das telas".
+- **Corpo** (`mat-dialog-content`, sem padding e sem rolagem própria): o iframe ocupa toda a altura que sobra, `width: 100%`, sem borda (o painel já tem a linha de cima e de baixo do `aralu-dialog`). Fundo branco: o manual é sempre claro, como as telas públicas, também com a Aralu no modo escuro.
+- **Rodapé**, na ordem do design-system 5.10:
+  - **"Abrir em nova aba"**: `a[mat-button]` com ícone `open_in_new`, à esquerda (`me-auto`), `target="_blank"`, `rel="noopener noreferrer"`. Some abaixo de 600px (no celular, aba nova é pior que o painel em tela cheia).
+  - **"Ver no Manual de uso"** (`mat-stroked-button`): só com `origem="tela"` (§5.3 item 5).
+  - **"Fechar"** (`mat-flat-button`): o único principal; o painel é de leitura (5.10: modal de leitura tem "Fechar").
+- **Movimento:** o painel entra da direita em 300ms com a curva de entrada da marca `cubic-bezier(0.2, 0, 0, 1)` e sai em 200ms com `cubic-bezier(0.3, 0, 1, 1)`; com "reduzir movimento", sem animação (regras-de-design §6).
+
+### D5. Estados
+
+| Momento | O que aparece |
+|---|---|
+| Carregando o manual | `app-estado titulo="Carregando…"` por cima da área do iframe, até o evento `load` (o iframe já existe, escondido, para carregar). |
+| Carregou | O manual rola até a seção, com o destaque do `:target` da SPEC-080. |
+| Não carregou em 10s (bloqueio do navegador, rede) | `app-estado` com ícone `menu_book`, título "Não foi possível abrir o manual aqui" e texto "Abra em uma nova aba para ler." com o botão "Abrir em nova aba" (o mesmo link do rodapé, que nesse caso aparece também no celular). |
+| (?) de novo com o painel aberto | O painel continua aberto e vai para a seção nova; o título do painel muda junto (§5.3 item 7). |
+| Navegou para outra rota | O painel fecha (§5.3 item 8). |
+| `/ajuda?secao=` inválido | Manual do início, sem mensagem (§5.7). |
+
+### D6. Tela `/ajuda`
+
+Sem mudança visual. Com `?secao=` válido, o iframe abre na seção, com o mesmo destaque, e o "Abrir em nova aba" do topo leva o mesmo hash.
+
+### D7. Celular (< 960px)
+
+- O (?) fica na topbar, entre o ☰ e o botão de tema. A topbar tem 4 ícones e cabe a 360px.
+- O painel ocupa a tela inteira (`width: 100vw`, `height: 100dvh`, sem canto arredondado). O título e o X ficam no topo, e o rodapé fica preso embaixo com "Ver no Manual de uso" e "Fechar".
+- O manual usa o CSS de tela estreita da SPEC-080 (texto de 16px, Sumário em uma coluna, tabelas com rolagem própria).
+- O (?) do modal fica ao lado do X também no modal que encosta embaixo.
+
+### D8. Acessibilidade
+
+- O botão tem `aria-label` e `matTooltip` iguais (D2).
+- O painel é um `MatDialog`: `role="dialog"`, `aria-labelledby` no título da seção e foco preso dentro dele. O foco inicial vai para o X (`first-tabbable`); Tab chega ao iframe e ao rodapé.
+- O iframe tem `title="Manual de uso da Aralu"` (§5.3).
+- Esc e clique fora fecham; o foco volta ao (?) que abriu (`restoreFocus`).
+- Painel sobre modal: ao fechar o painel, o foco volta ao (?) do modal, e o modal continua com o que foi digitado (critério 4).
+- O manual dentro do painel segue o D5 da SPEC-080 (títulos em ordem, links que dizem o destino).
+
+### D9. O que a tela precisa da API
+
+Nada. Sem mudança de API.
+
+### D10. Ajustes pedidos ao contrato (do componente e das tabelas)
+
+- **A1. Seção nova `tela-tarefa-cadastro` ("Função: nova e editar tarefa") na tabela 5.4 da SPEC-080**, no grupo `guia-gestao-eventos`, logo depois de `tela-tarefas`, com passo a passo em 16.1. O texto da seção já está em `docs/manual/fonte/guia-das-telas.md` (branch `feat/80-manual-secoes`). E `TarefaFormDialog` → `tela-tarefa-cadastro` em `AJUDA_POR_MODAL`.
+- **A2. Rótulo do botão.** O critério 1 diz `aria-label` "Ajuda: <título da seção>". Passa a ser "Ajuda desta tela" (topbar) e "Ajuda" (modal), iguais ao `matTooltip` (D2).
+- **A3. Largura do painel:** `min(480px, 100vw)` e `backdropClass: 'cdk-overlay-transparent-backdrop'` (D1), no lugar de `min(560px, 100vw)`.
+- Sem mudança de API.
+
+### D11. Propostas (precisam de ok do humano; não entram neste card sem aprovação)
+
+1. **Painel lateral como padrão do design system.** Problema: o design system não tem gaveta lateral, e o (?) precisa de uma para não tirar a pessoa da tela. Proposta: registrar o "painel lateral" em `docs/design-system.md` §5.10 (`MatDialog` preso à direita, 480px, fundo transparente, tela cheia abaixo de 960px, rodapé no padrão do modal) e a constante `DIALOG_PAINEL` em `shared/dialog.ts`, ao lado de `DIALOG_PREVIA`. Depois eu atualizo o documento. Impacto: médio (abre caminho para outros painéis de consulta). Esforço: P. **É padrão novo: precisa de ok do humano.** Sem o ok, usar o `DIALOG_PREVIA` (D1).
+2. **Leveza do manual no painel.** Problema: cada abertura carrega o manual inteiro, com cerca de 47 prints (Riscos). Proposta: depois de medir no celular, usar `loading="lazy"` nos prints do manual, conferindo antes que o `pdf.js` ainda imprime todos (SPEC-080 §5.7 item 3). Impacto: médio no celular. Esforço: P. **Precisa de ok do humano** (mexe na geração do PDF).
 
 ## 9. Critérios de aceite
 
