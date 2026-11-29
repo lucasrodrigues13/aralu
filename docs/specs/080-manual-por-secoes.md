@@ -7,6 +7,7 @@
 > - Sem mudança de API. Conteúdo: `docs/manual/fonte/guia-das-telas.md` (ui-ux-design). Tabela 5.4: "Passo a passo" de `tela-eventos`, `tela-clientes` e `tela-minha-conta` conforme a seção Design; entra `tela-tarefa-cadastro`.
 > - Prints com o CPF antigo (`27a-ver-contrato.png`, `30a-virar-cliente.png`) são refeitos se mostrarem o número.
 > - Merge antes do #95 (SPEC-081).
+> - Aprovado pelo dono (29/11/2026): aplicar já nos capítulos da história os nomes novos dos botões; marcar como fictício o CNPJ do capítulo 2; o rótulo "Parte · Capítulo" passa do dourado para o petróleo.
 
 
 ## 1. Identificador e nome
