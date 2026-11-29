@@ -209,6 +209,16 @@ public sealed class TarefaServico(IDados dados, Arquivos.IArmazenamentoArquivo a
             return Resultado<TarefaLeitura>.Erro(checklist.Codigo, checklist.Mensagem);
         }
 
+        // Cliente responsável da tarefa ou de um item exige visibilidade Cliente ou Compartilhada (SPEC-075 §5.1).
+        if (VisibilidadeDaCliente.Erro(
+                pedido.Visibilidade ?? VisibilidadeTarefa.SoEu,
+                VisibilidadeDaCliente.ClienteResponsavel(
+                    (pedido.Responsaveis ?? []).Select(responsavel => responsavel.Papel),
+                    (pedido.Checklist ?? []).Select(item => item.Responsavel?.Papel))) is { } erroVisibilidade)
+        {
+            return Resultado<TarefaLeitura>.Erro(Codigos.Validacao, erroVisibilidade);
+        }
+
         if (pedido.AtualizarServico && pedido.ServicoEventoId is Guid servicoId
             && await dados.ObterServicoEventoAsync(contaId, eventoId, servicoId, ct) is null)
         {
@@ -288,6 +298,21 @@ public sealed class TarefaServico(IDados dados, Arquivos.IArmazenamentoArquivo a
             && ValidarChecklist(pedido.Checklist, await ReferenciasDosItensPermitidasAsync(contaId, tarefa, ct)) is Falha checklist)
         {
             return Resultado<TarefaLeitura>.Erro(checklist.Codigo, checklist.Mensagem);
+        }
+
+        // Estado final: o que o pedido traz ou, se vier nulo, o que a tarefa já tem. Tirar a cliente não volta a visibilidade para Só eu.
+        var visibilidadeFinal = pedido.Visibilidade ?? tarefa.Visibilidade;
+        if (visibilidadeFinal == VisibilidadeTarefa.SoEu)
+        {
+            var atuais = pedido.Responsaveis is null || pedido.Checklist is null
+                ? await dados.PapeisDaTarefaAsync(tarefa.Id, ct)
+                : (Responsaveis: [], Itens: []);
+            var responsaveisFinais = pedido.Responsaveis?.Select(responsavel => responsavel.Papel) ?? atuais.Responsaveis;
+            var itensFinais = pedido.Checklist?.Select(item => item.Responsavel?.Papel) ?? atuais.Itens.Select(papel => (PapelResponsavel?)papel);
+            if (VisibilidadeDaCliente.Erro(visibilidadeFinal, VisibilidadeDaCliente.ClienteResponsavel(responsaveisFinais, itensFinais)) is { } erroVisibilidade)
+            {
+                return Resultado<TarefaLeitura>.Erro(Codigos.Validacao, erroVisibilidade);
+            }
         }
 
         if (pedido.AtualizarServico && pedido.ServicoEventoId is Guid servicoId

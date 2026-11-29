@@ -435,6 +435,16 @@ public sealed class ModeloServico(IDados dados)
                     return "Escolha o responsável do item.";
                 }
             }
+
+            // Cliente responsável da tarefa ou de um item exige visibilidade Cliente ou Compartilhada (SPEC-075 §5.1).
+            if (VisibilidadeDaCliente.Erro(
+                    tarefa.Visibilidade ?? VisibilidadeTarefa.SoEu,
+                    VisibilidadeDaCliente.ClienteResponsavel(
+                        PapeisOuOrganizador(tarefa.Responsaveis),
+                        (tarefa.Checklist ?? []).Select(item => item.ResponsavelPapel))) is { } erroVisibilidade)
+            {
+                return erroVisibilidade;
+            }
         }
 
         foreach (var vinculo in pedido.Vinculos ?? [])
