@@ -1,6 +1,12 @@
 # 076. Força da senha: regras à vista enquanto a pessoa digita
 
-**Status: rascunho (28/11/2026).** Fonte: card #92 do Trello. Decisão do dono (28/11/2026): indicador de senha fraca, média ou forte, conforme a regra que já existe, e uma legenda com a regra. A regra não pode ficar mais fraca.
+**Status: aprovada para implementação (29/11/2026).** Fonte: card #92 do Trello. Decisão do dono (28/11/2026): indicador de senha fraca, média ou forte, conforme a regra que já existe, e uma legenda com a regra. A regra não pode ficar mais fraca.
+
+> **Contrato fechado pelo staff em 29/11/2026**, depois da seção Design. Vale o contrato desta spec com os ajustes abaixo. Propostas da seção Design marcadas "precisa de ok do humano" não entram.
+>
+> - Textos do servidor: R3d "Palavras comuns ou de casamento com números em volta são fáceis de adivinhar. Junte outras palavras." e R3a "Essa senha está entre as mais usadas. Junte três ou mais palavras."
+> - Legenda com 5 itens (seção Design); a regra do servidor não muda.
+
 
 ## 1. Identificador e nome
 
