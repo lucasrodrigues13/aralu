@@ -6,6 +6,11 @@
 >
 > - Textos do servidor: R3d "Palavras comuns ou de casamento com números em volta são fáceis de adivinhar. Junte outras palavras." e R3a "Essa senha está entre as mais usadas. Junte três ou mais palavras."
 > - Legenda com 5 itens (seção Design); a regra do servidor não muda.
+> - Decisão do dono (30/11/2026): **sem dica e sem exemplo de senha** (sai o "ceu-de-junho-42" e qualquer frase de sugestão). A tela mostra só:
+>   - um medidor visual com 3 níveis: Fraca, Média e Forte;
+>   - a lista "Regras da senha" com cada regra que o servidor aplica e um ✓ quando cumprida (ou marca de pendente quando não), por exemplo "Mínimo de 10 caracteres ✓", "Uma letra minúscula ✓".
+> - A lista mostra só as regras reais (R1, R2 e R3 desta spec). Não inventar regra que o servidor não exige, como caractere especial obrigatório. A regra do servidor não muda.
+> - Quando falha "não ser fácil de adivinhar", o item aparece sem ✓, com o nome curto da regra, sem frase de dica. A mensagem do servidor, quando ele recusa, continua igual (R3a, R3d).
 
 
 ## 1. Identificador e nome
