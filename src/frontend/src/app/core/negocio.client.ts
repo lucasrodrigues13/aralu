@@ -1,5 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import { map } from 'rxjs';
 import { API_BASE_URL } from './api-base-url';
 import { contaDoVisitante } from './auth.service';
 import { FormaPagamento, ParcelaContrato, ParcelaOrcamento } from './dinheiro.client';
@@ -577,6 +578,24 @@ export const TIPOS = [
 /** Períodos de tarefa da API: de hoje até hoje + 7, os dois dias incluídos; atrasadas à parte (SPEC-074 §5.1). */
 export type PeriodoTarefa = 'hoje' | '7-dias' | 'atrasadas';
 
+/** Parcela de fornecedor vencida e não paga (SPEC-074 D11); mesmos campos de "Pagar a fornecedores" da Hoje. */
+export interface PagamentoFornecedorAtrasado {
+  eventoId: string;
+  evento: string;
+  servico: string;
+  fornecedor: string;
+  parcela: string;
+  vencimento: string;
+  valor: number;
+}
+
+export interface PagamentosFornecedoresAtrasados {
+  quantidade: number;
+  total: number;
+  /** Da mais antiga para a mais nova, como vem da API. */
+  parcelas: PagamentoFornecedorAtrasado[];
+}
+
 export const SITUACOES_TAREFA = [
   { valor: 'Pendente', rotulo: 'Pendente' },
   { valor: 'EmAndamento', rotulo: 'Em andamento' },
@@ -1089,6 +1108,16 @@ export class NegocioClient {
   tarefas(periodo?: PeriodoTarefa) {
     const params = periodo ? new HttpParams().set('periodo', periodo) : undefined;
     return this.http.get<Tarefa[]>(`${this.base}/api/v1/tarefas`, { params });
+  }
+
+  /**
+   * Parcelas de fornecedor vencidas e não pagas (SPEC-074 D11), lidas de `GET /api/v1/hoje` (sem rota nova). `null` para quem
+   * não vê o financeiro. Só a tela de Tarefas em Atrasadas pede.
+   */
+  pagamentosFornecedoresAtrasados() {
+    return this.http
+      .get<{ pagamentosFornecedoresAtrasados?: PagamentosFornecedoresAtrasados | null }>(`${this.base}/api/v1/hoje`)
+      .pipe(map((hoje) => hoje.pagamentosFornecedoresAtrasados ?? null));
   }
 
   tarefasDoEvento(id: string) {

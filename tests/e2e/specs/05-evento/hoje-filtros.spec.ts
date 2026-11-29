@@ -218,6 +218,81 @@ test.describe('Hoje: cartões que abrem a lista filtrada', () => {
     await erros.conferir();
   });
 
+  test('pagamentos atrasados: o bloco aparece só em Tarefas › Atrasadas, acima da lista, e a Hoje não os conta (decisão do dono)', async ({ page }) => {
+    const erros = vigiarErros(page);
+    const servicoConta = await dono.ok<{ id: string }>('POST', '/api/v1/servicos-conta', { nome: unico('Serviço Doces') });
+    const fornecedor = await dono.ok<{ id: string }>('POST', '/api/v1/fornecedores', {
+      nome: 'Casa Doce Teste', servicoContaIds: [servicoConta.id], emails: [{ endereco: 'doce@exemplo.com' }], telefones: [{ numero: '11999991111', movel: true }],
+    });
+    const comServico = await dono.ok<any>('POST', `/api/v1/eventos/${eventoId}/servicos`, { nome: 'Doces' });
+    const servicoId = comServico.servicos.find((s: any) => s.nome === 'Doces').id;
+    const comFornecedor = await dono.ok<any>('POST', `/api/v1/eventos/${eventoId}/servicos/${servicoId}/fornecedores`, { fornecedorId: fornecedor.id, etapa: 'Orcamento' });
+    const vinculoId = comFornecedor.servicos.find((s: any) => s.id === servicoId).fornecedores[0].id;
+    await dono.ok('POST', `/api/v1/eventos/${eventoId}/servicos/${servicoId}/fornecedores/${vinculoId}/contratar`, { valor: 3000 });
+    // 2 parcelas de R$ 1.500,00: a 1ª venceu há 3 dias (atrasada), a 2ª vence daqui a ~4 semanas (fora de tudo).
+    await dono.ok('PUT', `/api/v1/eventos/${eventoId}/dinheiro/pagamentos/${vinculoId}/parcelamento`, { quantidadeParcelas: 2, primeiraParcela: brasilia(-3), comEntrada: false });
+
+    // API: a vencida vai só para o campo novo; o cartão e o bloco de 7 dias não mudam.
+    const painel = await hoje();
+    expect(painel.pagamentosFornecedoresAtrasados.quantidade).toBe(1);
+    expect(painel.pagamentosFornecedoresAtrasados.total).toBe(1500);
+    expect(painel.pagamentosFornecedoresAtrasados.parcelas[0]).toMatchObject({ fornecedor: 'Casa Doce Teste', servico: 'Doces', vencimento: brasilia(-3), valor: 1500 });
+    expect(painel.pagamentosSemana).toBe(1);
+    expect(painel.pagamentosFornecedores.parcelas.map((p: any) => p.fornecedor)).not.toContain('Casa Doce Teste');
+
+    await entrarPelaTela(page, donoEmail, SENHA_PADRAO);
+    // A Hoje não mostra o bloco de atrasados nem muda o de 7 dias.
+    await page.goto('/hoje');
+    await expect(page.locator('#pagar-fornecedores tbody tr')).toHaveCount(2);
+    await expect(page.getByText('Pagamentos a fornecedores atrasados')).toHaveCount(0);
+
+    // Em Atrasadas: o bloco aparece acima da lista, com as colunas, o link para o Financeiro e o total.
+    await page.goto('/tarefas?periodo=atrasadas');
+    const bloco = page.locator('#pagamentos-atrasados');
+    await expect(bloco.getByRole('heading', { level: 2, name: 'Pagamentos a fornecedores atrasados' })).toBeVisible();
+    await expect(bloco).toContainText('Parcelas vencidas e não pagas. Marque como pago no Financeiro do evento.');
+    const linhas = bloco.locator('tbody tr');
+    await expect(linhas).toHaveCount(2);
+    await expect(linhas.nth(0)).toContainText(nomeEvento);
+    await expect(linhas.nth(0)).toContainText('Casa Doce Teste · Doces');
+    await expect(linhas.nth(0)).toContainText('1.500,00');
+    await expect(linhas.nth(1)).toContainText('Total · 1 parcela');
+    await expect(linhas.nth(1)).toContainText('1.500,00');
+    // Acima da lista de tarefas.
+    const topoBloco = (await bloco.boundingBox())!.y;
+    const topoLista = (await linhasDaLista(page).first().boundingBox())!.y;
+    expect(topoBloco).toBeLessThan(topoLista);
+    await bloco.getByRole('link', { name: nomeEvento }).click();
+    await expect(page).toHaveURL(new RegExp(`/eventos/${eventoId}/dinheiro`));
+
+    // Nos outros períodos o bloco não aparece, e trocar o atalho o tira e o traz de volta.
+    for (const periodo of ['hoje', '7-dias']) {
+      await page.goto(`/tarefas?periodo=${periodo}`);
+      await expect(page.getByText('Tarefas', { exact: true }).first()).toBeVisible();
+      await expect(page.locator('#pagamentos-atrasados')).toHaveCount(0);
+    }
+    await page.goto('/tarefas');
+    await expect(page.locator('#pagamentos-atrasados')).toHaveCount(0);
+    await page.getByRole('radiogroup', { name: 'Período' }).getByText('Atrasadas').click();
+    await expect(page.locator('#pagamentos-atrasados')).toBeVisible();
+    await page.getByRole('radiogroup', { name: 'Período' }).getByText('Hoje', { exact: true }).click();
+    await expect(page.locator('#pagamentos-atrasados')).toHaveCount(0);
+    await erros.conferir();
+  });
+
+  test('assistente sem o financeiro: pagamentosFornecedoresAtrasados é null e o bloco não aparece em Atrasadas', async ({ page }) => {
+    const grupo = await criarGrupo(dono, 'Sem financeiro atrasados', { Eventos: 'Editar', Tarefas: 'Editar' });
+    const assistente = await convidarAssistente(dono, grupo.id, 'sem-financeiro-atrasados');
+    const painel = await assistente.api.ok<any>('GET', '/api/v1/hoje');
+    expect(painel.pagamentosFornecedoresAtrasados).toBeNull();
+
+    await entrarPelaTela(page, assistente.email, SENHA_PADRAO);
+    await page.goto('/tarefas?periodo=atrasadas');
+    await expect(page.getByRole('radiogroup', { name: 'Período' })).toBeVisible();
+    await expect(page.locator('#pagamentos-atrasados')).toHaveCount(0);
+    await expect(page.getByText('Pagamentos a fornecedores')).toHaveCount(0);
+  });
+
   test('assistente sem o financeiro: a API manda null e a Hoje não mostra o cartão nem o bloco (critério 12, lado da tela)', async ({ page }) => {
     const grupo = await criarGrupo(dono, 'Sem financeiro hoje', { Eventos: 'Editar', Tarefas: 'Editar', Convidados: 'Editar' });
     const assistente = await convidarAssistente(dono, grupo.id, 'sem-financeiro-hoje');

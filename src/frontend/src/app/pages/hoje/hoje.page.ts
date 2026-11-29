@@ -9,7 +9,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { Observable, switchMap, throwError } from 'rxjs';
 import { AssistentesClient } from '../../core/assistentes.client';
-import { NegocioClient } from '../../core/negocio.client';
+import { NegocioClient, PagamentosFornecedoresAtrasados } from '../../core/negocio.client';
 import { trocarResponsavelRemovido } from '../../shared/responsaveis';
 import { API_BASE_URL } from '../../core/api-base-url';
 import { AuthService } from '../../core/auth.service';
@@ -63,6 +63,8 @@ export interface Hoje {
   ateSeteDias: string;
   /** Parcelas a pagar a fornecedores de hoje até hoje + 7; `null` para quem não vê o financeiro (some o bloco). */
   pagamentosFornecedores: PagamentosFornecedoresHoje | null;
+  /** Parcelas vencidas e não pagas: só aparecem em Tarefas › Atrasadas, nunca na Hoje (decisão do dono). */
+  pagamentosFornecedoresAtrasados?: PagamentosFornecedoresAtrasados | null;
   proximoEvento: { id: string; nome: string; data: string; dias: number } | null;
   carteira: {
     id: string; nome: string; data: string | null; percentualTarefas: number; responderam: number;

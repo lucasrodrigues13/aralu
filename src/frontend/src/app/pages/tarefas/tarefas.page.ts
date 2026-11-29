@@ -14,7 +14,7 @@ import { MatTableModule } from '@angular/material/table';
 import { mensagemDeErro } from '../../core/mensagem-erro';
 import { AssistentesClient } from '../../core/assistentes.client';
 import { AuthService } from '../../core/auth.service';
-import { NegocioClient, PeriodoTarefa, SITUACOES_TAREFA, Tarefa } from '../../core/negocio.client';
+import { NegocioClient, PagamentosFornecedoresAtrasados, PeriodoTarefa, SITUACOES_TAREFA, Tarefa } from '../../core/negocio.client';
 import { opcoesResponsavel, OpcaoResponsavel, rotuloResponsavel } from '../../shared/responsaveis';
 import { ToastService } from '../../core/toast.service';
 import { DIALOG, DIALOG_PEQUENO } from '../../shared/dialog';
@@ -22,6 +22,7 @@ import { ConfirmaDialog } from '../../shared/confirma-dialog';
 import { CampoDataComponent } from '../../shared/campo-data';
 import { deDataParaIso, formatarDiaCurto, hojeEmBrasilia, somarDiasIso } from '../../shared/data';
 import { GdDataPipe } from '../../shared/gd-data.pipe';
+import { GdDinheiroPipe } from '../../shared/gd-dinheiro.pipe';
 import { colunasPorDia, filtrarTarefas, FiltroTarefasLista } from './grupo-tarefa';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { TarefaFormDialog } from './tarefa-form.dialog';
@@ -33,7 +34,7 @@ import { Paginacao } from '../../shared/paginacao';
 
 @Component({
   selector: 'app-tarefas',
-  imports: [RouterLink, ReactiveFormsModule, MatCardModule, MatButtonModule, MatButtonToggleModule, MatIconModule, MatTableModule, MatPaginatorModule, MatFormFieldModule, MatInputModule, MatSelectModule, GdDataPipe, CampoDataComponent, ChecklistTarefaComponent, MatCheckboxModule, MatTooltipModule, Estado],
+  imports: [RouterLink, ReactiveFormsModule, MatCardModule, MatButtonModule, MatButtonToggleModule, MatIconModule, MatTableModule, MatPaginatorModule, MatFormFieldModule, MatInputModule, MatSelectModule, GdDataPipe, GdDinheiroPipe, CampoDataComponent, ChecklistTarefaComponent, MatCheckboxModule, MatTooltipModule, Estado],
   template: `
     <mat-card class="cardWithShadow">
     <div class="p-6 flex flex-wrap items-center justify-between gap-4">
@@ -63,6 +64,38 @@ import { Paginacao } from '../../shared/paginacao';
         <p class="text-sm text-muted m-0 w-full">Só tarefas não concluídas de eventos em andamento.</p>
       }
     </div>
+    <!-- SPEC-074 D11: parcelas de fornecedor vencidas e não pagas, só em Atrasadas. Os filtros e a visão não se aplicam. -->
+    @if (periodo() === 'atrasadas' && pagamentosAtrasados(); as pagamentos) {
+      <mat-card class="border! border-border! shadow-none! mb-6" id="pagamentos-atrasados">
+        <div class="p-4 max-sm:p-3">
+          <h2 class="text-base font-semibold m-0">Pagamentos a fornecedores atrasados</h2>
+          <p class="text-sm text-muted m-0 mt-1">Parcelas vencidas e não pagas. Marque como pago no Financeiro do evento.</p>
+          <div class="relative overflow-auto mt-4">
+            <table class="tabela">
+              <thead>
+                <tr><th class="max-sm:px-1! [overflow-wrap:break-word]!">Evento</th><th class="max-sm:px-1! [overflow-wrap:break-word]!">Vencimento</th><th class="max-sm:px-1! text-end! [overflow-wrap:break-word]!">Valor</th></tr>
+              </thead>
+              <tbody>
+                @for (item of pagamentos.parcelas; track $index) {
+                  <tr>
+                    <td class="max-sm:px-1! [overflow-wrap:break-word]!">
+                      <a [routerLink]="['/eventos', item.eventoId, 'dinheiro']">{{ item.evento }}</a>
+                      <span class="block text-xs text-muted">{{ item.fornecedor }} · {{ item.servico }}</span>
+                    </td>
+                    <td class="max-sm:px-1! whitespace-nowrap">{{ diaCurto(item.vencimento) }}<span class="block text-xs text-muted">{{ item.parcela }}</span></td>
+                    <td class="max-sm:px-1! text-end!"><span class="valor">{{ item.valor | gdDinheiro }}</span></td>
+                  </tr>
+                }
+                <tr class="font-semibold">
+                  <td colspan="2" class="max-sm:px-1!">Total · {{ pagamentos.quantidade }} {{ pagamentos.quantidade === 1 ? 'parcela' : 'parcelas' }}</td>
+                  <td class="max-sm:px-1! text-end!"><span class="valor">{{ pagamentos.total | gdDinheiro }}</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </mat-card>
+    }
     <form class="flex flex-wrap items-end gap-4 mb-6" [formGroup]="filtro" (ngSubmit)="aplicarFiltro()">
       <div class="campo w-full sm:w-48">
         <mat-label class="font-semibold mb-2 block">Situação</mat-label>
@@ -281,6 +314,9 @@ export class TarefasPage implements OnInit {
   protected readonly papeis = signal<OpcaoResponsavel[]>(opcoesResponsavel([], this.auth.ehAssistente() ? 'Dona da conta' : 'Eu'));
   protected readonly tarefas = signal<Tarefa[]>([]);
   protected readonly carregado = signal(false);
+  /** Parcelas de fornecedor vencidas e não pagas (SPEC-074 D11); só são lidas em Atrasadas e só aparecem com pelo menos 1. */
+  protected readonly pagamentosAtrasados = signal<PagamentosFornecedoresAtrasados | null>(null);
+  protected readonly diaCurto = formatarDiaCurto;
   protected readonly visao = signal('lista');
   /** Atalho de período escolhido; vem do `?periodo=` (ou do antigo `?filtro=atrasadas`) e fica na URL (SPEC-074 §5.4). */
   protected readonly periodo = signal<PeriodoSelecionado>(periodoDaUrl(this.rota.snapshot.queryParamMap.get('periodo'), this.rota.snapshot.queryParamMap.get('filtro')));
@@ -439,6 +475,23 @@ export class TarefasPage implements OnInit {
     this.negocio.tarefas(periodo === 'todas' ? undefined : periodo).subscribe({
       next: (tarefas) => { this.tarefas.set(tarefas); this.carregado.set(true); },
       error: (erro: unknown) => { this.carregado.set(true); this.toast.erro(mensagemDeErro(erro)); },
+    });
+    this.carregarPagamentosAtrasados(periodo);
+  }
+
+  /**
+   * Bloco "Pagamentos a fornecedores atrasados" (SPEC-074 D11): só em Atrasadas. Lista vazia ou `null` (quem não vê o
+   * financeiro) não mostra nada; erro na leitura também não (sem toast: a tela não é sobre pagamentos).
+   */
+  private carregarPagamentosAtrasados(periodo: PeriodoSelecionado): void {
+    this.pagamentosAtrasados.set(null);
+    if (periodo !== 'atrasadas') return;
+    this.negocio.pagamentosFornecedoresAtrasados().subscribe({
+      next: (pagamentos) => {
+        // O usuário pode ter trocado de atalho enquanto a resposta vinha.
+        if (this.periodo() === 'atrasadas') this.pagamentosAtrasados.set(pagamentos && pagamentos.parcelas.length > 0 ? pagamentos : null);
+      },
+      error: () => this.pagamentosAtrasados.set(null),
     });
   }
 }

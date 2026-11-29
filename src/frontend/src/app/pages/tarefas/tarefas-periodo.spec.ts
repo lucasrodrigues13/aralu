@@ -6,7 +6,9 @@ import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { AssistentesClient } from '../../core/assistentes.client';
 import { AuthService } from '../../core/auth.service';
-import { NegocioClient, Tarefa } from '../../core/negocio.client';
+import { HttpErrorResponse } from '@angular/common/http';
+import { throwError } from 'rxjs';
+import { NegocioClient, PagamentosFornecedoresAtrasados, Tarefa } from '../../core/negocio.client';
 import { ToastService } from '../../core/toast.service';
 import { formatarDiaCurto } from '../../shared/data';
 import { periodoDaUrl, textoVazio, TarefasPage } from './tarefas.page';
@@ -70,11 +72,16 @@ describe('TarefasPage: atalhos de período e quadro por dia (SPEC-074)', () => {
     }) as unknown as Tarefa;
 
   const tarefasDaApi = vi.fn();
+  const pagamentosDaApi = vi.fn();
+  const erroDoToast = vi.fn();
   const navegar = vi.fn();
 
-  function montar(consulta: Record<string, string>, lista: Tarefa[]) {
+  function montar(consulta: Record<string, string>, lista: Tarefa[], pagamentos: unknown = of(null)) {
     tarefasDaApi.mockReset();
     tarefasDaApi.mockReturnValue(of(lista));
+    pagamentosDaApi.mockReset();
+    pagamentosDaApi.mockReturnValue(pagamentos);
+    erroDoToast.mockReset();
     navegar.mockReset();
     navegar.mockResolvedValue(true);
     TestBed.configureTestingModule({
@@ -82,11 +89,11 @@ describe('TarefasPage: atalhos de período e quadro por dia (SPEC-074)', () => {
       providers: [
         provideNoopAnimations(),
         provideNativeDateAdapter(),
-        { provide: NegocioClient, useValue: { tarefas: tarefasDaApi } },
+        { provide: NegocioClient, useValue: { tarefas: tarefasDaApi, pagamentosFornecedoresAtrasados: pagamentosDaApi } },
         { provide: AssistentesClient, useValue: { nomes: () => of([]) } },
         { provide: AuthService, useValue: { ehAssistente: () => false } },
         { provide: MatDialog, useValue: { open: vi.fn() } },
-        { provide: ToastService, useValue: { erro: vi.fn(), sucesso: vi.fn() } },
+        { provide: ToastService, useValue: { erro: erroDoToast, sucesso: vi.fn() } },
         { provide: Router, useValue: { navigate: navegar } },
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(consulta) } } },
       ],
@@ -151,6 +158,117 @@ describe('TarefasPage: atalhos de período e quadro por dia (SPEC-074)', () => {
 
     expect(texto(raiz)).toContain('Nenhuma tarefa neste período');
     expect(texto(raiz)).toContain('Nenhuma tarefa atrasada nos eventos em andamento.');
+  });
+
+  describe('bloco "Pagamentos a fornecedores atrasados" (SPEC-074 D11)', () => {
+    const pagamentos: PagamentosFornecedoresAtrasados = {
+      quantidade: 2,
+      total: 7500,
+      parcelas: [
+        { eventoId: 'e1', evento: 'Casamento Beatriz e Gustavo', servico: 'Buffet', fornecedor: 'Buffet Sabor & Arte', parcela: 'Parcela 1 de 4', vencimento: '2026-11-20', valor: 5000 },
+        { eventoId: 'e2', evento: 'Aniversário de 15 anos', servico: 'Decoração', fornecedor: 'Jardim Secreto', parcela: 'Entrada', vencimento: '2026-11-25', valor: 2500 },
+      ],
+    };
+    const bloco = (raiz: HTMLElement) => raiz.querySelector('#pagamentos-atrasados');
+
+    it('em Atrasadas aparece acima dos filtros, com título, subtítulo, as colunas do bloco da Hoje e o total', () => {
+      const { raiz } = montar({ periodo: 'atrasadas' }, [], of(pagamentos));
+
+      const b = bloco(raiz) as HTMLElement;
+      expect(b).not.toBeNull();
+      expect(texto(b.querySelector('h2')!)).toBe('Pagamentos a fornecedores atrasados');
+      expect(texto(b)).toContain('Parcelas vencidas e não pagas. Marque como pago no Financeiro do evento.');
+      expect(Array.from(b.querySelectorAll('th')).map((th) => texto(th))).toEqual(['Evento', 'Vencimento', 'Valor']);
+      const linhas = Array.from(b.querySelectorAll('tbody tr')).map((tr) => texto(tr));
+      expect(linhas).toHaveLength(3);
+      expect(linhas[0]).toContain('Casamento Beatriz e Gustavo');
+      expect(linhas[0]).toContain('Buffet Sabor & Arte · Buffet');
+      expect(linhas[0]).toContain('sex., 20/11');
+      expect(linhas[0]).toContain('Parcela 1 de 4');
+      expect(linhas[0]).toMatch(/5[.,]000[.,]00/);
+      expect(linhas[1]).toContain('Aniversário de 15 anos');
+      expect(linhas[2]).toContain('Total · 2 parcelas');
+      expect(linhas[2]).toMatch(/7[.,]500[.,]00/);
+      // O bloco vem antes do formulário de filtros.
+      const form = raiz.querySelector('form') as HTMLElement;
+      expect(b.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it('o evento é um link (o destino é conferido no E2E), com o nome do evento como texto', () => {
+      const { raiz } = montar({ periodo: 'atrasadas' }, [], of(pagamentos));
+
+      const links = Array.from((bloco(raiz) as HTMLElement).querySelectorAll('a'));
+      expect(links.map((a) => texto(a))).toEqual(['Casamento Beatriz e Gustavo', 'Aniversário de 15 anos']);
+    });
+
+    it('uma parcela só diz "1 parcela" (singular)', () => {
+      const { raiz } = montar({ periodo: 'atrasadas' }, [], of({ quantidade: 1, total: 5000, parcelas: [pagamentos.parcelas[0]] }));
+
+      expect(texto(bloco(raiz) as HTMLElement)).toContain('Total · 1 parcela');
+      expect(texto(bloco(raiz) as HTMLElement)).not.toContain('Total · 1 parcelas');
+    });
+
+    it.each([['hoje'], ['7-dias'], [undefined]])('nos outros períodos (%s) o bloco não aparece e a API de pagamentos nem é chamada', (periodo) => {
+      const { raiz } = montar(periodo ? { periodo } : {}, [], of(pagamentos));
+
+      expect(bloco(raiz)).toBeNull();
+      expect(texto(raiz)).not.toContain('Pagamentos a fornecedores atrasados');
+      expect(pagamentosDaApi).not.toHaveBeenCalled();
+    });
+
+    it('o endereço antigo ?filtro=atrasadas também mostra o bloco', () => {
+      const { raiz } = montar({ filtro: 'atrasadas' }, [], of(pagamentos));
+
+      expect(bloco(raiz)).not.toBeNull();
+    });
+
+    it('null (quem não vê o financeiro) e lista vazia: nada aparece, nem estado vazio', () => {
+      const semFinanceiro = montar({ periodo: 'atrasadas' }, [], of(null));
+      expect(bloco(semFinanceiro.raiz)).toBeNull();
+      expect(texto(semFinanceiro.raiz)).not.toContain('Pagamentos a fornecedores');
+      TestBed.resetTestingModule();
+
+      const vazia = montar({ periodo: 'atrasadas' }, [], of({ quantidade: 0, total: 0, parcelas: [] }));
+      expect(bloco(vazia.raiz)).toBeNull();
+      expect(texto(vazia.raiz)).not.toContain('Nenhum pagamento');
+    });
+
+    it('erro ao ler: o bloco não aparece, a lista de tarefas segue normal e não há toast', () => {
+      const { raiz } = montar(
+        { periodo: 'atrasadas' },
+        [tarefa({ id: 't1', titulo: 'Confirmar buffet', atrasada: true })],
+        throwError(() => new HttpErrorResponse({ status: 500 })),
+      );
+
+      expect(bloco(raiz)).toBeNull();
+      expect(texto(raiz)).toContain('Confirmar buffet');
+      expect(erroDoToast).not.toHaveBeenCalled();
+    });
+
+    it('aparece mesmo sem tarefa atrasada (a lista mostra o estado vazio) e nas outras visões', () => {
+      const { fixture, raiz, c } = montar({ periodo: 'atrasadas' }, [], of(pagamentos));
+
+      expect(texto(raiz)).toContain('Nenhuma tarefa neste período');
+      expect(bloco(raiz)).not.toBeNull();
+      c.visao.set('dia');
+      fixture.detectChanges();
+      expect(bloco(raiz)).not.toBeNull();
+    });
+
+    it('trocar o atalho: sai ao ir para Hoje e volta (com nova leitura) ao voltar para Atrasadas', () => {
+      const { fixture, raiz, c } = montar({ periodo: 'atrasadas' }, [], of(pagamentos));
+      expect(bloco(raiz)).not.toBeNull();
+
+      c.mudarPeriodo('hoje');
+      fixture.detectChanges();
+      expect(bloco(raiz)).toBeNull();
+
+      pagamentosDaApi.mockClear();
+      c.mudarPeriodo('atrasadas');
+      fixture.detectChanges();
+      expect(pagamentosDaApi).toHaveBeenCalledTimes(1);
+      expect(bloco(raiz)).not.toBeNull();
+    });
   });
 
   it('o quadro por dia mostra o nome do evento e a etiqueta Atrasada só na atrasada (critério 7)', () => {
