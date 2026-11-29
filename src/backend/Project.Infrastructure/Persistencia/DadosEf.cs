@@ -1341,6 +1341,38 @@ public sealed class DadosEf(AppDbContext banco) : IDados
         return grupos.Select(g => new ContagemOportunidadeEstagio(g.Estagio, g.Quantidade, g.Valor)).ToArray();
     }
 
+    public async Task<IReadOnlyDictionary<Guid, Guid>> EventosDasOportunidadesAsync(Guid contaId, IEnumerable<Guid> ids, CancellationToken ct)
+    {
+        var lista = ids.Distinct().ToArray();
+        if (lista.Length == 0)
+        {
+            return new Dictionary<Guid, Guid>();
+        }
+
+        return await banco.Oportunidades.AsNoTracking()
+            .Where(item => item.ContaId == contaId && item.EventoId != null && lista.Contains(item.Id))
+            .ToDictionaryAsync(item => item.Id, item => item.EventoId!.Value, ct);
+    }
+
+    public Task<Oportunidade?> OportunidadeDoEventoAsync(Guid contaId, Guid eventoId, CancellationToken ct) =>
+        OportunidadesCompletas().FirstOrDefaultAsync(item => item.ContaId == contaId && item.EventoId == eventoId, ct);
+
+    public async Task InserirCobrancaAsync(Cliente? clienteNovo, Oportunidade? oportunidadeNova, ContratoFunil contrato, CancellationToken ct)
+    {
+        if (clienteNovo is not null)
+        {
+            banco.Clientes.Add(clienteNovo);
+        }
+
+        if (oportunidadeNova is not null)
+        {
+            banco.Oportunidades.Add(oportunidadeNova);
+        }
+
+        banco.ContratosFunil.Add(contrato);
+        await banco.SaveChangesAsync(ct);
+    }
+
     public async Task<IReadOnlyDictionary<Guid, string>> NomesOportunidadesAsync(
         Guid contaId,
         IEnumerable<Guid> ids,

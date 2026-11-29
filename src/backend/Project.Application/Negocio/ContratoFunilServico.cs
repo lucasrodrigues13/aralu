@@ -1,5 +1,6 @@
 using Project.Application.Arquivos;
 using Project.Application.Comum;
+using Project.Domain.Clientes;
 using Project.Domain.Contratos;
 using Project.Domain.Dinheiro;
 using Project.Domain.Funil;
@@ -25,7 +26,15 @@ public sealed record ContratoFunilLeitura(
     string? ChavePix = null,
     Guid? LogoArquivoId = null,
     Guid? FundoArquivoId = null,
-    Guid? DocumentoArquivoId = null);
+    Guid? DocumentoArquivoId = null,
+    bool Lancado = false,
+    Guid? EventoId = null);
+
+/// <summary>
+/// Nova cobrança da Gestão Financeira (SPEC-071): o cliente (existente ou novo), o evento opcional, o valor total e o parcelamento.
+/// <c>Parcelamento.SubstituirPagamentos</c> é ignorado.
+/// </summary>
+public sealed record PedidoCobranca(Guid? ClienteId, ClienteRapido? ClienteNovo, Guid? EventoId, decimal? ValorTotal, PedidoParcelas? Parcelamento);
 
 public sealed record SalvarContratoFunil(Guid? OportunidadeId, string? Conteudo, Guid? ModeloId);
 
@@ -60,7 +69,8 @@ public sealed class ContratoFunilServico(IDados dados, IDadosContrato modelos, I
 
         var itens = await dados.ListarContratosFunilAsync(contaId, filtro, busca, criadoDe, criadoAte, ct);
         var nomes = await dados.NomesOportunidadesAsync(contaId, itens.Select(i => i.OportunidadeId), ct);
-        return itens.Select(item => Ler(item, nomes.GetValueOrDefault(item.OportunidadeId, ""))).ToArray();
+        var eventos = await dados.EventosDasOportunidadesAsync(contaId, itens.Select(i => i.OportunidadeId), ct);
+        return itens.Select(item => Ler(item, nomes.GetValueOrDefault(item.OportunidadeId, ""), eventos.TryGetValue(item.OportunidadeId, out var evento) ? evento : null)).ToArray();
     }
 
     public async Task<Resultado<ContratoFunilLeitura>> ObterAsync(Guid contaId, Guid id, CancellationToken ct)
@@ -73,6 +83,161 @@ public sealed class ContratoFunilServico(IDados dados, IDadosContrato modelos, I
 
         var nomes = await dados.NomesOportunidadesAsync(contaId, [item.OportunidadeId], ct);
         return Resultado<ContratoFunilLeitura>.Sucesso(await LerComDetalheAsync(contaId, item, nomes.GetValueOrDefault(item.OportunidadeId, ""), ct));
+    }
+
+    /// <summary>Maior valor que cabe em numeric(12,2).</summary>
+    private const decimal ValorMaximoLancado = 9_999_999_999.99m;
+
+    private const string IndisponivelNaCobranca = "Este cliente ou evento não está mais disponível. Escolha outro.";
+
+    /// <summary>
+    /// Lança os honorários de um cliente direto na Gestão Financeira, sem orçamento aprovado nem texto de contrato (SPEC-071).
+    /// Cria por trás, numa gravação só, o que o modelo exige: cliente novo (se pedido), oportunidade em Contratado (ou a que o
+    /// evento já tem), o contrato com o valor lançado e as parcelas do gerador de sempre. Não chama o Asaas: é só registro.
+    /// </summary>
+    /// <param name="liberados">Eventos da assistente restrita; nulo quando vê todos. O id do evento vem no corpo, não na rota.</param>
+    public async Task<Resultado<ContratoFunilLeitura>> LancarAsync(
+        Guid contaId,
+        PedidoCobranca pedido,
+        string? criadoPor,
+        IReadOnlySet<Guid>? liberados,
+        CancellationToken ct)
+    {
+        if ((pedido.ClienteId is null) == (pedido.ClienteNovo is null))
+        {
+            return Resultado<ContratoFunilLeitura>.Erro(Codigos.Validacao, "Escolha um cliente da conta ou cadastre um novo, não os dois.");
+        }
+
+        if (pedido.ValorTotal is not decimal bruto || bruto <= 0)
+        {
+            return Resultado<ContratoFunilLeitura>.Erro(Codigos.Validacao, "Informe o valor total da cobrança, maior que zero.");
+        }
+
+        var valor = Math.Round(bruto, 2, MidpointRounding.AwayFromZero);
+        if (valor <= 0 || valor > ValorMaximoLancado)
+        {
+            return Resultado<ContratoFunilLeitura>.Erro(Codigos.Validacao, "O valor total passa do limite permitido.");
+        }
+
+        var parcelas = ParcelasDosDocumentos.Gerar(valor, pedido.Parcelamento ?? new PedidoParcelas(null, null, false, null, null, null));
+        if (!parcelas.Ok)
+        {
+            return Resultado<ContratoFunilLeitura>.Erro(parcelas.Falha!.Codigo, parcelas.Falha.Mensagem);
+        }
+
+        Cliente? clienteNovo = null;
+        Cliente cliente;
+        if (pedido.ClienteNovo is not null)
+        {
+            var montado = EventoServico.MontarClienteRapido(contaId, pedido.ClienteNovo);
+            if (!montado.Ok)
+            {
+                return Resultado<ContratoFunilLeitura>.Erro(montado.Falha!.Codigo, montado.Falha.Mensagem);
+            }
+
+            clienteNovo = montado.Valor!;
+            cliente = clienteNovo;
+        }
+        else
+        {
+            var existente = await dados.ObterClienteAsync(contaId, pedido.ClienteId!.Value, ct);
+            if (existente is null)
+            {
+                return Resultado<ContratoFunilLeitura>.Erro(Codigos.Indisponivel, IndisponivelNaCobranca);
+            }
+
+            cliente = existente;
+        }
+
+        Domain.Eventos.Evento? evento = null;
+        if (pedido.EventoId is Guid eventoId)
+        {
+            evento = await dados.ObterEventoAsync(contaId, eventoId, ct);
+            if (evento is null || (liberados is not null && !liberados.Contains(eventoId)))
+            {
+                return Resultado<ContratoFunilLeitura>.Erro(Codigos.Indisponivel, IndisponivelNaCobranca);
+            }
+
+            if (evento.Situacao != Domain.Eventos.SituacaoEvento.EmAndamento)
+            {
+                return Resultado<ContratoFunilLeitura>.Erro(Codigos.Validacao, "Este evento já foi concluído ou cancelado. Escolha outro ou lance sem evento.");
+            }
+        }
+
+        var agora = Relogio.Agora;
+        var oportunidade = evento is null ? null : await dados.OportunidadeDoEventoAsync(contaId, evento.Id, ct);
+        Oportunidade? oportunidadeNova = null;
+        if (oportunidade is null)
+        {
+            var estagios = await dados.ListarEstagiosFunilAsync(contaId, ct);
+            var contratado = estagios.FirstOrDefault(item => item.Tipo == TipoEstagioFunil.Contratado);
+            if (contratado is null)
+            {
+                return Resultado<ContratoFunilLeitura>.Erro(Codigos.Indisponivel, "Indisponível.");
+            }
+
+            oportunidadeNova = new Oportunidade
+            {
+                Id = Guid.NewGuid(),
+                ContaId = contaId,
+                Nome = evento?.Nome ?? cliente.Nome,
+                EstagioFunilId = contratado.Id,
+                ValorProposta = valor,
+                Responsavel = contaId.ToString(),
+                TipoEvento = evento?.Tipo,
+                DataPrevista = evento?.Data,
+                ClienteId = cliente.Id,
+                EventoId = evento?.Id,
+                CriadoEm = agora,
+                CriadoPor = criadoPor,
+                EntradaNoEstagioEm = agora,
+            };
+            // O contato com o celular é o que o "Cobrar" lê para abrir o WhatsApp.
+            oportunidadeNova.Contatos.Add(new ContatoOportunidade
+            {
+                Id = Guid.NewGuid(),
+                ContaId = contaId,
+                OportunidadeId = oportunidadeNova.Id,
+                Nome = cliente.Nome,
+                Telefone = Domain.Comum.Texto.Limpo(cliente.Celular),
+                Email = Domain.Comum.Texto.Limpo(cliente.Email),
+            });
+            oportunidade = oportunidadeNova;
+        }
+        else if (oportunidade.ClienteId is null)
+        {
+            oportunidade.ClienteId = cliente.Id;
+        }
+
+        var contrato = new ContratoFunil
+        {
+            Id = Guid.NewGuid(),
+            ContaId = contaId,
+            OportunidadeId = oportunidade.Id,
+            Conteudo = "",
+            Situacao = SituacaoContratoFunil.EmAndamento,
+            CriadoEm = agora,
+            CriadoPor = criadoPor,
+            ValorLancado = valor,
+            Parcelas = parcelas.Valor!
+                .Select(parcela => new ParcelaContrato
+                {
+                    Id = Guid.NewGuid(),
+                    ContaId = contaId,
+                    Numero = parcela.Numero,
+                    Vencimento = parcela.Vencimento,
+                    Valor = parcela.Valor,
+                    Entrada = parcela.Entrada,
+                })
+                .ToList(),
+        };
+        foreach (var parcela in contrato.Parcelas)
+        {
+            parcela.ContratoFunilId = contrato.Id;
+        }
+
+        await dados.InserirCobrancaAsync(clienteNovo, oportunidadeNova, contrato, ct);
+        return Resultado<ContratoFunilLeitura>.Sucesso(Ler(contrato, oportunidade.Nome, oportunidade.EventoId));
     }
 
     public async Task<Resultado<ContratoFunilLeitura>> CriarAsync(Guid contaId, SalvarContratoFunil pedido, CancellationToken ct, string? criadoPor = null)
@@ -177,7 +342,7 @@ public sealed class ContratoFunilServico(IDados dados, IDadosContrato modelos, I
                 .ToList(),
         };
         await dados.InserirContratoFunilAsync(item, ct);
-        return Resultado<ContratoFunilLeitura>.Sucesso(Ler(item, oportunidade.Nome));
+        return Resultado<ContratoFunilLeitura>.Sucesso(Ler(item, oportunidade.Nome, oportunidade.EventoId));
     }
 
     public async Task<Resultado<ContratoFunilLeitura>> AtualizarAsync(
@@ -211,7 +376,8 @@ public sealed class ContratoFunilServico(IDados dados, IDadosContrato modelos, I
         item.Conteudo = conteudo;
         await dados.SalvarNegocioAsync(ct);
         var nomes = await dados.NomesOportunidadesAsync(contaId, [item.OportunidadeId], ct);
-        return Resultado<ContratoFunilLeitura>.Sucesso(Ler(item, nomes.GetValueOrDefault(item.OportunidadeId, "")));
+        var eventos = await dados.EventosDasOportunidadesAsync(contaId, [item.OportunidadeId], ct);
+        return Resultado<ContratoFunilLeitura>.Sucesso(Ler(item, nomes.GetValueOrDefault(item.OportunidadeId, ""), eventos.TryGetValue(item.OportunidadeId, out var evento) ? evento : null));
     }
 
     public Task<Resultado<ContratoFunilLeitura>> EnviarAsync(Guid contaId, Guid id, CancellationToken ct) =>
@@ -294,7 +460,8 @@ public sealed class ContratoFunilServico(IDados dados, IDadosContrato modelos, I
 
         await dados.SalvarNegocioAsync(ct);
         var nomes = await dados.NomesOportunidadesAsync(contaId, [item.OportunidadeId], ct);
-        return Resultado<ContratoFunilLeitura>.Sucesso(Ler(item, nomes.GetValueOrDefault(item.OportunidadeId, "")));
+        var eventos = await dados.EventosDasOportunidadesAsync(contaId, [item.OportunidadeId], ct);
+        return Resultado<ContratoFunilLeitura>.Sucesso(Ler(item, nomes.GetValueOrDefault(item.OportunidadeId, ""), eventos.TryGetValue(item.OportunidadeId, out var evento) ? evento : null));
     }
 
 
@@ -379,13 +546,20 @@ public sealed class ContratoFunilServico(IDados dados, IDadosContrato modelos, I
             return Resultado<ContratoFunilLeitura>.Erro(Codigos.Validacao, "Já há recebimento registrado: desfaça os recebimentos antes de refazer o parcelamento.");
         }
 
-        var aprovado = await dados.OrcamentoAprovadoDaOportunidadeAsync(contaId, item.OportunidadeId, ct);
-        if (aprovado?.Valor is not decimal total || total <= 0)
+        // Cobrança lançada na Gestão Financeira (SPEC-071) usa o valor lançado; o contrato do funil, o do orçamento aprovado.
+        var total = item.ValorLancado;
+        if (total is null)
+        {
+            var aprovado = await dados.OrcamentoAprovadoDaOportunidadeAsync(contaId, item.OportunidadeId, ct);
+            total = aprovado?.Valor;
+        }
+
+        if (total is not decimal valorTotal || valorTotal <= 0)
         {
             return Resultado<ContratoFunilLeitura>.Erro(Codigos.Validacao, "Este contrato não tem orçamento aprovado com valor para parcelar.");
         }
 
-        var calculadas = ParcelasDosDocumentos.Gerar(total, pedido);
+        var calculadas = ParcelasDosDocumentos.Gerar(valorTotal, pedido);
         if (!calculadas.Ok)
         {
             return Resultado<ContratoFunilLeitura>.Erro(calculadas.Falha!.Codigo, calculadas.Falha.Mensagem);
@@ -446,10 +620,10 @@ public sealed class ContratoFunilServico(IDados dados, IDadosContrato modelos, I
     {
         var oportunidade = await dados.ObterOportunidadeAsync(contaId, item.OportunidadeId, ct);
         var perfil = await dados.ObterPerfilAsync(contaId, ct);
-        return Ler(item, oportunidadeNome) with { OportunidadeTelefone = oportunidade?.Contatos.Select(contato => contato.Telefone).FirstOrDefault(telefone => !string.IsNullOrWhiteSpace(telefone)), ChavePix = perfil?.ChavePix };
+        return Ler(item, oportunidadeNome, oportunidade?.EventoId) with { OportunidadeTelefone = oportunidade?.Contatos.Select(contato => contato.Telefone).FirstOrDefault(telefone => !string.IsNullOrWhiteSpace(telefone)), ChavePix = perfil?.ChavePix };
     }
 
-    private static ContratoFunilLeitura Ler(ContratoFunil item, string oportunidadeNome)
+    private static ContratoFunilLeitura Ler(ContratoFunil item, string oportunidadeNome, Guid? eventoId = null)
     {
         var hoje = Relogio.Hoje;
         return new(
@@ -469,7 +643,9 @@ public sealed class ContratoFunilServico(IDados dados, IDadosContrato modelos, I
             item.Parcelas.Sum(parcela => parcela.Saldo),
             LogoArquivoId: item.LogoArquivoId,
             FundoArquivoId: item.FundoArquivoId,
-            DocumentoArquivoId: item.DocumentoArquivoId);
+            DocumentoArquivoId: item.DocumentoArquivoId,
+            Lancado: item.ValorLancado is not null,
+            EventoId: eventoId);
     }
 
     /// <summary>Preenche o .docx do modelo com os dados reais e guarda o resultado; devolve o arquivo e o texto simples.</summary>

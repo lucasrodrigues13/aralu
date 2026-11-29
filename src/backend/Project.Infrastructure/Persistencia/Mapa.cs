@@ -79,6 +79,7 @@ public static class Mapa
         // Proposta e contrato saem com a oportunidade (SPEC-032: a dona exclui tudo no funil). Bloquear ou arquivar
         // é decisão pendente do produto (plano, pendência 9).
         modelBuilder.Entity<ContratoFunil>().HasOne<Oportunidade>().WithMany().HasForeignKey(item => item.OportunidadeId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<ContratoFunil>().Property(item => item.ValorLancado).HasPrecision(12, 2);
         modelBuilder.Entity<OrcamentoFunil>().HasOne<Oportunidade>().WithMany().HasForeignKey(item => item.OportunidadeId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<TarefaFunil>().HasOne<Oportunidade>().WithMany().HasForeignKey(item => item.OportunidadeId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<LeadRsvp>().HasOne<Oportunidade>().WithMany().HasForeignKey(item => item.OportunidadeId).OnDelete(DeleteBehavior.SetNull);

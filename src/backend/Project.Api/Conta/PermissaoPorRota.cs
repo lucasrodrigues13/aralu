@@ -39,6 +39,7 @@ public static class PermissaoPorRota
         return raiz switch
         {
             "clientes" => Modulo.Clientes,
+            "gestao-financeira" => Modulo.Financeiro,
             "agenda" => Modulo.Agenda,
             "convites" or "convidados" or "envio-convites" or "prazo-rsvp" or "presencas" or "qr" => Modulo.Convidados,
             "tarefas" => Modulo.Tarefas,
