@@ -27,26 +27,32 @@ public sealed class CadastroDeConta(AppDbContext banco, UserManager<ApplicationU
     /// <summary>Versão dos termos de uso e da política de privacidade em vigor. Trocar ao publicar o texto final.</summary>
     public const string VersaoTermos = "2026-11-provisoria";
 
-    public async Task<ResultadoCadastro> CriarDonoAsync(ApplicationUser usuario, string senha, CancellationToken ct)
+    /// <summary>
+    /// Cria o Dono e a conta. Quando a senha é recusada, devolve também os erros do Identity, para a API dar a mensagem do
+    /// motivo (<see cref="MotivoSenha.Mensagem"/>), a mesma dos outros fluxos.
+    /// </summary>
+    public async Task<(ResultadoCadastro Resultado, IReadOnlyList<IdentityError> Erros)> CriarDonoAsync(ApplicationUser usuario, string senha, CancellationToken ct)
     {
         await using var transacao = await banco.Database.BeginTransactionAsync(ct);
         var criado = await usuarios.CreateAsync(usuario, senha);
         if (!criado.Succeeded)
         {
-            return criado.Errors.Any(erro => erro.Code is "DuplicateUserName" or "DuplicateEmail")
+            var erros = criado.Errors.ToList();
+            var resultado = erros.Any(erro => erro.Code is "DuplicateUserName" or "DuplicateEmail")
                 ? ResultadoCadastro.Duplicado
-                : MotivoSenha.De(criado.Errors) switch
+                : MotivoSenha.De(erros) switch
                 {
                     MotivoSenha.Curta => ResultadoCadastro.SenhaCurta,
                     MotivoSenha.Comum => ResultadoCadastro.SenhaComum,
                     _ => ResultadoCadastro.SenhaInvalida,
                 };
+            return (resultado, erros);
         }
 
         var papel = await usuarios.AddToRoleAsync(usuario, Papeis.Organizer);
         if (!papel.Succeeded)
         {
-            return ResultadoCadastro.Falhou;
+            return (ResultadoCadastro.Falhou, []);
         }
 
         var contaId = Guid.Parse(usuario.Id);
@@ -70,6 +76,6 @@ public sealed class CadastroDeConta(AppDbContext banco, UserManager<ApplicationU
         });
         await banco.SaveChangesAsync(ct);
         await transacao.CommitAsync(ct);
-        return ResultadoCadastro.Criado;
+        return (ResultadoCadastro.Criado, []);
     }
 }
