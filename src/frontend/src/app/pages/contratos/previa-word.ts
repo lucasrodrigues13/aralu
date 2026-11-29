@@ -1,10 +1,37 @@
-import { Component, ElementRef, effect, input, signal, viewChild } from '@angular/core';
-import { ajustarPaginasWord } from './paginacao-word';
+import { Component, ElementRef, effect, input, output, signal, viewChild } from '@angular/core';
+import { FolhasParaImpressao, limparHtml } from './folha-contrato';
+import { ajustarPaginasWord, emPx } from './paginacao-word';
 
 /** Mede só depois que as imagens carregarem, para a altura de cada bloco estar certa. */
 function esperarImagens(el: HTMLElement): Promise<unknown> {
   const pendentes = Array.from(el.querySelectorAll('img')).filter((img) => !img.complete);
   return Promise.all(pendentes.map((img) => new Promise((ok) => { img.onload = img.onerror = ok; })));
+}
+
+const PAGINA_A4 = '595.3pt 841.9pt';
+const MEDIDA_CSS = /^\d+(\.\d+)?(pt|px|cm|mm|in)$/;
+
+/**
+ * Folhas já desenhadas, prontas para a janela de impressão (SPEC-079 §5.2 e §5.5): copia os estilos do docx-preview e
+ * as folhas, limpa o HTML mantendo os estilos e devolve o tamanho da página (o da primeira folha do Word).
+ * Folha que cabe na página ganha altura fixa 1 px menor, para a quebra de página não gerar folha em branco.
+ * Devolve `null` se não houver folha desenhada.
+ */
+export function folhasWordParaImpressao(raiz: HTMLElement): FolhasParaImpressao | null {
+  const origem = Array.from(raiz.querySelectorAll<HTMLElement>('.docx-wrapper > section'));
+  if (!origem.length) return null;
+  const copia = raiz.cloneNode(true) as HTMLElement;
+  const folhas = Array.from(copia.querySelectorAll<HTMLElement>('.docx-wrapper > section'));
+  folhas.forEach((folha, i) => {
+    const minimo = emPx(origem[i].style.minHeight);
+    if (minimo && origem[i].getBoundingClientRect().height <= minimo + 1) {
+      folha.style.height = `${minimo - 1}px`;
+      folha.style.minHeight = '0';
+    }
+  });
+  const { width, minHeight } = origem[0].style;
+  const pagina = MEDIDA_CSS.test(width) && MEDIDA_CSS.test(minHeight) ? `${width} ${minHeight}` : PAGINA_A4;
+  return { html: limparHtml(copia.innerHTML, true), pagina };
 }
 
 /**
@@ -34,6 +61,10 @@ export class PreviaWordComponent {
   readonly documento = input<string | ArrayBuffer | null>(null);
   /** No modal grande a área ocupa toda a altura disponível. */
   readonly ampliada = input(false);
+  /** O documento terminou de ser desenhado. */
+  readonly pronto = output<void>();
+  /** O documento não pôde ser desenhado (a mensagem de erro já aparece na área). */
+  readonly falhou = output<void>();
   protected readonly erro = signal('');
   private readonly destino = viewChild.required<ElementRef<HTMLDivElement>>('destino');
 
@@ -64,8 +95,15 @@ export class PreviaWordComponent {
       });
       await esperarImagens(el);
       ajustarPaginasWord(el);
+      this.pronto.emit();
     } catch {
       this.erro.set('Não foi possível mostrar este documento. Confira se ele abre normalmente no Word.');
+      this.falhou.emit();
     }
+  }
+
+  /** As folhas desenhadas, para a impressão (SPEC-079). `null` se nada foi desenhado. */
+  folhasParaImpressao(): FolhasParaImpressao | null {
+    return folhasWordParaImpressao(this.destino().nativeElement);
   }
 }
