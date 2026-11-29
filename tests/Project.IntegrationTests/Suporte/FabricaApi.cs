@@ -113,6 +113,7 @@ public sealed class FabricaApi : WebApplicationFactory<Program>
             services.AddSingleton<IConsultaCep, CepDeTeste>();
             services.RemoveAll<Project.Infrastructure.Assinaturas.IAsaas>();
             services.AddSingleton<Project.Infrastructure.Assinaturas.IAsaas>(Asaas);
+            services.AddSingleton<Microsoft.AspNetCore.Hosting.IStartupFilter, FalhaNaoTratadaDeTeste>();
             if (_ipConexao is not null)
             {
                 services.AddSingleton<Microsoft.AspNetCore.Hosting.IStartupFilter>(new IpDaConexao(System.Net.IPAddress.Parse(_ipConexao)));
@@ -133,5 +134,34 @@ internal sealed class IpDaConexao(System.Net.IPAddress ip) : IStartupFilter
                 return seguinte();
             });
             proximo(app);
+        };
+}
+
+/// <summary>
+/// Rota só dos testes, depois de todo o pipeline do app: lança, sem tratar, a exceção que um SMTP real devolve quando
+/// recusa o destinatário (a mensagem do servidor repete o e-mail). Serve para ver o que o handler de exceção grava no log.
+/// </summary>
+internal sealed class FalhaNaoTratadaDeTeste : IStartupFilter
+{
+    public const string Rota = "/__teste/falha-nao-tratada";
+    public const string EmailDoCliente = "cliente.recusado@exemplo.com";
+
+    public Action<Microsoft.AspNetCore.Builder.IApplicationBuilder> Configure(Action<Microsoft.AspNetCore.Builder.IApplicationBuilder> proximo) =>
+        app =>
+        {
+            proximo(app);
+            app.Use((contexto, seguinte) =>
+            {
+                if (contexto.Request.Path != Rota)
+                {
+                    return seguinte();
+                }
+
+                throw new MailKit.Net.Smtp.SmtpCommandException(
+                    MailKit.Net.Smtp.SmtpErrorCode.RecipientNotAccepted,
+                    MailKit.Net.Smtp.SmtpStatusCode.MailboxUnavailable,
+                    new MimeKit.MailboxAddress("", EmailDoCliente),
+                    $"5.1.1 <{EmailDoCliente}>: Recipient address rejected: User unknown in virtual mailbox table");
+            });
         };
 }

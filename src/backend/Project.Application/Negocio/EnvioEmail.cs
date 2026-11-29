@@ -11,6 +11,7 @@ namespace Project.Application.Negocio;
 /// <param name="Botao">Ação principal (opcional). O link também vai em texto, abaixo do botão.</param>
 /// <param name="Nota">Texto pequeno depois do botão: validade do link, "se não foi você, ignore".</param>
 /// <param name="Motivo">Rodapé: por que a pessoa recebeu este e-mail.</param>
+/// <param name="Modelo">Nome fixo do modelo ("confirmacao-email", "aviso-mudanca-evento"). É a única identificação do e-mail que vai para o log: nunca o assunto, o destinatário ou o corpo, que trazem dado pessoal.</param>
 public sealed record EmailConteudo(
     string Assunto,
     string Previa,
@@ -18,7 +19,8 @@ public sealed record EmailConteudo(
     IReadOnlyList<string> Paragrafos,
     EmailBotao? Botao = null,
     string? Nota = null,
-    string? Motivo = null);
+    string? Motivo = null,
+    string? Modelo = null);
 
 /// <summary>Botão de ação do e-mail: o texto começa com verbo ("Confirmar e-mail").</summary>
 public sealed record EmailBotao(string Texto, string Url);

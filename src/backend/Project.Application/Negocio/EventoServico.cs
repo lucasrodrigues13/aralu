@@ -488,12 +488,26 @@ public sealed class EventoServico(IDados dados, IConsultaCep cep, IEnvioEmail em
 
         var perfil = await dados.ObterPerfilAsync(contaId, ct);
         var conteudo = AvisoMudancaEvento.Montar(evento, perfil?.NomeEmpresa, pedido.Mudancas!, pedido.Recado);
+        // Um destinatário recusado pelo SMTP não interrompe os outros. Nada é registrado aqui: a exceção pode trazer o
+        // e-mail do cliente na mensagem, e o envio já deixa no log o modelo e o tipo do erro.
+        var enviados = 0;
+        var falhas = 0;
         foreach (var destino in destinatarios)
         {
-            await email.EnviarAsync(destino.Email, conteudo, ct);
+            try
+            {
+                await email.EnviarAsync(destino.Email, conteudo, ct);
+                enviados++;
+            }
+            catch (Exception falhaDeEnvio) when (falhaDeEnvio is not OperationCanceledException)
+            {
+                falhas++;
+            }
         }
 
-        return Resultado<AvisoMudancaEnviado>.Sucesso(new AvisoMudancaEnviado(destinatarios.Count));
+        return enviados == 0
+            ? Resultado<AvisoMudancaEnviado>.Erro(Codigos.Validacao, "Não foi possível enviar o aviso.")
+            : Resultado<AvisoMudancaEnviado>.Sucesso(new AvisoMudancaEnviado(enviados, falhas));
     }
 
     public async Task<Resultado<EventoDetalhe>> EncerrarAsync(

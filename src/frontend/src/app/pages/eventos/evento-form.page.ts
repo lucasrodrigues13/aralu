@@ -21,6 +21,7 @@ import { DIALOG, DIALOG_PEQUENO } from '../../shared/dialog';
 import { grupoLocal, localPedido, LocalCamposComponent } from '../../shared/local-campos';
 import { aplicarMascara, horaParaApi } from '../../shared/mascaras';
 import { AvisoMudancaDados, AvisoMudancaDialog, AvisoMudancaEscolha } from './aviso-mudanca.dialog';
+import { DESFECHO_SALVO, DesfechoDoEvento, desfechoDoEnvio, desfechoDoErroDeEnvio } from './desfecho-aviso-mudanca';
 import { MoverPrazosDialog } from './mover-prazos.dialog';
 import { NOME_DO_CASAL_MAXIMO, NOME_DO_EVENTO_MAXIMO, nomeObrigatorio, nomesDoPedido } from './nome-do-evento';
 import { nomesDoCasal } from './noivos-do-evento';
@@ -297,9 +298,23 @@ export class EventoFormPage implements OnInit {
     const pedido = { ...pedidoBase, moverPrazos };
     this.negocio.atualizarEvento(this.id, pedido).subscribe({
       next: (evento) => {
-        let mensagem = 'Evento atualizado.';
+        // Um único aviso ao final: abrir outro snackbar derruba o anterior, e o erro sumia em ms (card #83).
+        let desfecho: DesfechoDoEvento = DESFECHO_SALVO;
+        const problema = (mensagem: string) => {
+          if (desfecho.tipo === 'erro') {
+            return;
+          }
+          // Se parte dos e-mails já tinha falhado, esse aviso continua na mensagem.
+          desfecho = { tipo: 'erro', mensagem: desfecho.tipo === 'aviso' ? `${mensagem} ${desfecho.mensagem}` : mensagem };
+        };
         const fechar = () => {
-          this.toast.sucesso(mensagem);
+          if (desfecho.tipo === 'erro') {
+            this.toast.erro(desfecho.mensagem);
+          } else if (desfecho.tipo === 'aviso') {
+            this.toast.aviso(desfecho.mensagem);
+          } else {
+            this.toast.sucesso(desfecho.mensagem);
+          }
           this.dialogRef.close(evento.id);
         };
         // SPEC-032 §6.4: só a dona escolhe as assistentes do evento.
@@ -312,7 +327,7 @@ export class EventoFormPage implements OnInit {
           this.assistentes.definirDoEvento(evento.id, escolhidas).subscribe({
             next: fechar,
             error: (erro: unknown) => {
-              this.toast.erro(mensagemDeErro(erro));
+              problema(mensagemDeErro(erro));
               fechar();
             },
           });
@@ -325,7 +340,7 @@ export class EventoFormPage implements OnInit {
           this.negocio.imagemEvento(evento.id, this.foto).subscribe({
             next: seguir,
             error: (erro: unknown) => {
-              this.toast.erro(mensagemDeErro(erro));
+              problema(mensagemDeErro(erro));
               seguir();
             },
           });
@@ -337,12 +352,11 @@ export class EventoFormPage implements OnInit {
         // O evento já está salvo: falha no envio só avisa, não desfaz a edição.
         this.negocio.enviarAvisoMudanca(evento.id, aviso.mudancas, aviso.recado).subscribe({
           next: (r) => {
-            mensagem = r.enviados === 1 ? 'Evento atualizado e aviso enviado.' : `Evento atualizado e aviso enviado para ${r.enviados} clientes.`;
+            desfecho = desfechoDoEnvio(r);
             foto();
           },
           error: (erro: unknown) => {
-            this.toast.erro(`Evento atualizado, mas o aviso não foi enviado. ${mensagemDeErro(erro)}`);
-            mensagem = 'Evento atualizado.';
+            problema(desfechoDoErroDeEnvio(erro).mensagem);
             foto();
           },
         });
