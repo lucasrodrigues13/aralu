@@ -209,7 +209,146 @@ Erros no padrão atual: `{ codigo, mensagem }`, com `Codigos.Validacao` → 400,
 
 ## 9. Design (ui-ux-design)
 
-_A preencher pelo ui-ux-design._
+28/11/2026. Fontes: `docs/design-system.md` (v5), `docs/marca/regras-de-design.md` e o código de `tarefa-form.dialog.ts`, `tarefas.page.ts`, `evento-tarefas.component.ts`, `shared/responsaveis.ts` e `novo-evento.dialog.ts`. Nenhum token, componente ou padrão novo. **O cabeçalho de `/tarefas` (D1) é um desenho só, igual na SPEC-074 (#84), §9 D1.**
+
+### D1. Cabeçalho de `/tarefas` (desenho único com a SPEC-074)
+
+Segue a página de lista (design-system 5.1): o cabeçalho do cartão (`div.p-6`) fica só com título e subtítulo; atalhos de período e "Nova tarefa" vão na `div.barra-lista`, que já é fixa no topo ao rolar (`position: sticky`). Os filtros detalhados e a escolha da visão ficam abaixo, como hoje.
+
+```
+┌ Tarefas ────────────────────────────────────────────────────────────┐
+│ Tarefas                                                             │
+│ Pendências dos eventos da assessoria.                               │
+├─────────────────────────────────────────────────────────────────────┤
+│ barra-lista (fixa ao rolar)                                         │
+│ [Todas|Atrasadas|Hoje|Próximos 7 dias]              [+ Nova tarefa] │
+│ Só tarefas não concluídas de eventos em andamento.  ← só com período│
+├─────────────────────────────────────────────────────────────────────┤
+│ Situação · Evento · Responsável · Serviço · Prazo de/até · Tag      │
+│ [Filtrar] [Limpar]                                                  │
+│ [Lista|Quadro por situação|Quadro por dia]                          │
+│ lista ou quadro                                                     │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+- **Atalhos de período** (SPEC-074): `mat-button-toggle-group` (design-system 5.4, filtro dentro da tela), `aria-label="Período"`, dentro de `div.barra-lista-filtros`. Ordem: **Todas · Atrasadas · Hoje · Próximos 7 dias**: o padrão primeiro, depois a ordem do tempo. O rótulo é "Próximos 7 dias", igual ao cartão da Hoje (regra do dono). Abaixo de 600px ele encurta para "7 dias", com `aria-label="Próximos 7 dias"` no botão (o texto visível está contido no nome).
+- **Nova tarefa** (esta spec): `mat-flat-button` com ícone `add`, em `div.barra-lista-acoes`. É o único botão principal da tela.
+- **Linha de explicação** (SPEC-074 §5.4 item 3): `p.text-sm.text-muted.m-0.w-full`, dentro da barra, só com um período escolhido: "Só tarefas não concluídas de eventos em andamento."
+- O alerta "Mostrando só as tarefas atrasadas" com "Ver todas" sai (SPEC-074 §5.4 item 5).
+- Os dois `mat-button-toggle-group` da tela (Período em cima, Visão embaixo) ficam em linhas diferentes e com `aria-label` próprios, para não se confundirem.
+- **Celular (< 600px):** a barra quebra em 2 linhas: os atalhos ocupam a 1ª; "Nova tarefa" fica na 2ª, à direita. Os 4 atalhos com "7 dias" cabem em 360px.
+
+### D2. Formulário da tarefa: ordem dos campos
+
+Os campos principais vêm primeiro, na ordem do caminho de 4 cliques. Nada fica escondido: com o foco no Título e o Enter salvando, o caminho curto não precisa de "Mais detalhes" (ver Proposta 1).
+
+| Ordem | Campo | Observação |
+|---|---|---|
+| 1 | Evento | Só quando o modal abre sem evento (`/tarefas`), D5 |
+| 2 | Título | `cdkFocusInitial` (ou o Evento, se ele aparece vazio) |
+| 3 | Prazo | Fileira de atalhos, D3 |
+| 4 | Responsável | Fileira de botões, D4 |
+| 5 | Visibilidade · Prioridade | Grade de 2 colunas; na edição, Situação vem antes, na mesma grade |
+| 6 | Serviço | Como hoje |
+| 7 | Descrição | Como hoje |
+| 8 | Checklist | Como hoje |
+
+Botão principal: **"Criar tarefa"** na tarefa nova e **"Salvar tarefa"** na edição (hoje é "Salvar"; o design system pede o verbo com o objeto). No modo modelo continua "Aplicar". "Cancelar" e o X ficam como estão.
+
+### D3. Prazo
+
+- Rótulo "Prazo" acima. Fileira de escolha única com o `mat-chip-listbox` / `mat-chip-option` do design-system 5.9 (o mesmo do Tipo do evento no Novo evento), `aria-label="Prazo"`. Os chips quebram de linha no celular; o `mat-button-toggle-group` não quebra e não caberia.
+- Opções: **Sem prazo · Hoje · Amanhã · Outra data · Relativo ao evento**. Sem reticências nos rótulos (regras-de-design §7.9); "Data…" virou "Outra data" e "Relativo ao evento…" ficou "Relativo ao evento", termo que a tela já usa.
+- **Hoje / Amanhã:** abaixo da fileira, `p.text-xs.text-muted` com a data por escrito: "Vence hoje, sáb., 28/11" / "Vence amanhã, dom., 29/11" (data de Brasília, `hojeEmBrasilia()`).
+- **Outra data:** aparece o `app-campo-data` de hoje (`ariaLabel="Data do prazo"`) e o calendário abre na hora. Dá para digitar a data também.
+- **Relativo ao evento:** aparecem os campos de hoje (quantidade, unidade, antes/depois) e a linha "= dd/mm/aaaa" (`textoDataCalculada`).
+- **Modo modelo:** só "Sem prazo" e "Relativo ao evento".
+- **Modal aberto sem evento** (D5): "Relativo ao evento" fica desabilitado até escolher o evento, com a linha `p.text-xs.text-muted` "Escolha o evento para usar o prazo relativo."
+
+### D4. Responsável
+
+- Rótulo "Responsável" acima. Mesmo `mat-chip-listbox` de escolha única, `aria-label="Responsável"`.
+
+| Quem está logado | Botões, nesta ordem |
+|---|---|
+| Dona | **Eu · Cliente · Eu e cliente · Assistentes · Escolher** |
+| Assistente | **Eu · Dona da conta · Cliente · Eu e cliente · Assistentes · Escolher** |
+| Modo modelo | **Organizador · Cliente · Organizador e cliente · Assistentes** |
+
+- "Dona da conta" é o rótulo que o formulário já usa hoje para a assistente (`opcoesResponsavel`). Ver a Proposta 2 sobre o gênero.
+- "Outra…" da spec virou **"Escolher"**, sem reticências: abre, logo abaixo da fileira, o `mat-select multiple` de hoje (rótulo "Pessoas", `aria-label="Pessoas"`), com cada assistente pelo nome.
+- "Assistentes" só aparece com assistente ativa na conta (no modelo, sempre).
+- Na edição, a combinação que não bate com um botão abre em "Escolher" com o seletor preenchido (§5.2).
+
+### D5. Visibilidade ajustada à vista
+
+- O campo continua `mat-select` (3 opções), com rótulo "Visibilidade".
+- Com Cliente entre os responsáveis (botões Cliente ou Eu e cliente, Cliente marcado em Escolher, ou Cliente como responsável de um item da checklist):
+  - **se estava "Só eu":** troca para "Cliente" e mostra no `mat-hint`: **"Trocamos para Cliente: com Cliente entre os responsáveis, não dá para usar Só eu."**
+  - **em qualquer caso:** a opção "Só eu" fica desabilitada. Sem troca, o `mat-hint` diz: **"Com Cliente entre os responsáveis, não dá para usar Só eu."**
+- O texto da dica fica num elemento com `aria-live="polite"`, para o leitor de tela anunciar a troca quando ela acontece.
+- Tirar Cliente dos responsáveis apaga a dica e libera "Só eu", mas a visibilidade continua a que estava (§5.1).
+- Os textos não dizem "a cliente": o produto usa "Cliente" como papel, e a marca pede para não presumir o gênero (regras-de-design §7). Também não prometem que a tarefa "aparece no link", porque o link ainda não mostra tarefas (§2).
+
+### D6. Modal aberto em `/tarefas` (campo Evento)
+
+- Campo **Evento**, obrigatório, no topo, com asterisco (`<span class="text-error" aria-hidden="true">*</span>`). É o campo com busca do design-system 5.3: `input[matInput]` com lupa (`matIconPrefix`) e `mat-autocomplete`, placeholder "Busque pelo nome do evento", sem resultado "Nenhum evento encontrado". Cada opção tem o nome e, em `span.block.text-xs.text-muted`, a data do evento. Só eventos em andamento (e liberados, para a assistente).
+- Com o filtro Evento da página preenchido, o campo já vem com ele e o foco vai para o Título.
+- Erro: `mat-error` "Escolha o evento."
+- **Nenhum evento em andamento:** o modal mostra só o `app-estado` com ícone `event`, título "Nenhum evento em andamento" e texto "Crie um evento antes de criar tarefas." O rodapé tem um botão só: "Fechar".
+- **Lista carregando:** opção desabilitada "Carregando…" no autocomplete.
+
+### D7. Resumo do evento: ações fixas ao rolar
+
+- Os botões saem do cabeçalho do cartão (`div.p-6`, que fica com título e subtítulo) e vão para uma `div.barra-lista > div.barra-lista-acoes` no topo do `mat-card-content`. É a barra fixa do design-system 5.1: o "Nova tarefa" fica visível enquanto a lista rola, sem estilo novo.
+- Computador: "Aplicar modelo" e "Adicionar em massa" (`mat-stroked-button`), depois "Nova tarefa" (`mat-flat-button`), como hoje.
+- **Celular (< 600px):** para a barra fixa ter uma linha só, fica "Nova tarefa" e o botão `more_vert` "Mais ações" (`aria-label` e `matTooltip` "Mais ações"), com "Aplicar modelo" e "Adicionar em massa" no menu, no padrão de ações do design-system 5.5.
+- Evento concluído ou cancelado: a barra não aparece (`podeEditar()`).
+
+### D8. Estados
+
+| Momento | O que aparece |
+|---|---|
+| Salvando | Botão principal desabilitado, sem mudar o texto. |
+| Erro de campo | `mat-error`: "Informe o título.", "Escolha o evento.", "Informe a data do prazo.", "Escolha ao menos uma pessoa." (em Escolher, sem ninguém marcado). |
+| 400 da regra (tela antiga, corrida) | Toast de erro com a mensagem da API; o modal fica aberto (como hoje). |
+| Sucesso | Como hoje: fecha e mostra "Tarefa criada." ou "Tarefa atualizada."; a lista recarrega. |
+| Lista de `/tarefas` | Os estados de hoje ("Carregando…", "Nenhuma tarefa ainda", "Nada encontrado") ficam iguais. |
+
+### D9. Celular (< 960px)
+
+- O modal encosta embaixo abaixo de 640px. O foco no Título abre o teclado na hora: é o 1º passo do caminho curto.
+- As fileiras de prazo e de responsável quebram em 2 linhas a 360px. Cada chip tem pelo menos 37px de altura (o alvo atual do app); ver a P6 do mapa de design para 48px.
+- Visibilidade e Prioridade viram 1 coluna.
+- "Criar tarefa" fica no rodapé, embaixo e à direita.
+
+### D10. Acessibilidade
+
+- `aria-label` em cada fileira ("Prazo", "Responsável") e em cada campo, igual ao rótulo.
+- Os chips de escolha única têm `aria-selected` (Material); a seleção é anunciada.
+- O aviso da troca de visibilidade usa `aria-live="polite"` (D5). A opção "Só eu" desabilitada continua na lista, para quem usa leitor de tela entender por que não pode escolher.
+- Foco inicial no Título (ou no Evento); Enter no Título envia o formulário.
+- Os itens do menu "Mais ações" do Resumo têm ícone e texto.
+
+### D11. O que a tela precisa da API
+
+| Dado | Rota |
+|---|---|
+| `membroId` da assistente logada, para o botão "Eu" | `GET /api/v1/conta/area` (§7.3) |
+| Assistentes ativas, para "Assistentes" e "Escolher" | Rota de nomes de assistentes (existe) |
+| Eventos em andamento com nome e data, para o campo Evento | `GET /api/v1/eventos?situacao=EmAndamento` (existe) |
+| Criar, editar e a mensagem do 400 | §7.1 e §7.2 |
+
+### D12. Ajustes pedidos ao contrato
+
+- **A1. Texto do 400 sem gênero.** No lugar de "A cliente é responsável por esta tarefa ou por um item dela. Escolha a visibilidade Cliente ou Compartilhada.", usar: **"Com Cliente entre os responsáveis da tarefa ou de um item, a visibilidade precisa ser Cliente ou Compartilhada."**
+- Fora isso, o contrato do §7 atende a tela.
+
+### D13. Propostas (precisam de ok do humano; não entram neste card sem aprovação)
+
+1. **"Mais detalhes" recolhido no formulário.** Problema: Serviço, Descrição e Checklist ocupam meia tela no celular, abaixo do caminho curto. Proposta: os três ficam num bloco recolhido "Mais detalhes", aberto na edição quando já têm conteúdo. Impacto: médio (modal mais curto no celular). Esforço: P. É padrão de tela novo (bloco recolhível dentro de modal): **precisa de ok do humano.**
+2. **Rótulo sem gênero para a titular.** Problema: "Dona da conta" presume o gênero de quem assina (a marca pede linguagem inclusiva). Proposta: usar o primeiro nome da titular no botão (ex.: "Marina"), com "Titular da conta" quando não houver nome. Impacto: baixo-médio (vale para todo o app). Esforço: P (a área da conta precisaria trazer o nome da titular). Muda o vocabulário do produto: **precisa de ok do humano.**
+3. **Nova tarefa ao alcance do polegar no celular.** Problema: no celular, "Nova tarefa" fica no topo, e o manual pede as ações principais na metade de baixo. Proposta: a P8 do mapa de design (botão Criar flutuante, com Evento, Tarefa e Pagamento). Impacto: alto. Esforço: M. Componente novo: **precisa de ok do humano.**
 
 ## 10. Critérios de aceite
 
