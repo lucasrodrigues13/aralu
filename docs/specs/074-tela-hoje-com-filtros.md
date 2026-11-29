@@ -8,6 +8,9 @@
 > - A2: sai o `filtro=pagar-fornecedores` da Gestão Financeira. O bloco "Pagar a fornecedores" fica na própria tela Hoje.
 > - Período: de hoje até hoje + 7, os dois dias incluídos, sem as atrasadas (decisão do dono). Parcela de fornecedor vencida continua fora do cartão até o dono decidir.
 > - Merge depois do #90 (SPEC-075): a branch é atualizada com a staging antes do código.
+> - Decisão do dono (30/11/2026): parcela de fornecedor vencida e não paga **fica fora** do cartão "Próximos 7 dias" e do bloco "Pagar a fornecedores" da Hoje. Ela aparece **só em Atrasadas**.
+> - Contrato (staff): `GET /api/v1/hoje` ganha `pagamentosFornecedoresAtrasados`, com o mesmo formato dos itens de `pagamentosFornecedores` (evento, fornecedor, vencimento, parcela, valor) mais o total. Só parcelas não pagas com vencimento antes de hoje (Brasília), de eventos da conta. Vem `null` para quem não vê o financeiro. Sem rota nova.
+> - Tela: em `/tarefas?periodo=atrasadas`, acima da lista de tarefas, o bloco "Pagamentos a fornecedores atrasados" com essas parcelas. Some quando a lista vem vazia ou `null`. Os outros períodos não mostram o bloco.
 
 
 ## 1. Identificador e nome
