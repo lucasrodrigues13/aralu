@@ -1,6 +1,14 @@
 # 070. Assinatura: estorno no prazo de arrependimento (até 7 dias após o pagamento)
 
-**Status: rascunho (28/11/2026).** Fonte: card #94 do Trello. Decisão do dono em 28/11/2026: quem assina durante o teste tem os 14 dias grátis; os 7 dias de arrependimento contam da data do pagamento confirmado da 1ª cobrança, que vence no fim do teste. Ajusta o cancelamento da [SPEC-062](062-conta-assinatura-e-equipe.md) (§7 "Cancelamento" e "Estorno ou contestação") e o cancelamento com troca de plano da [SPEC-065](065-upgrade-de-plano-pro-rata.md) (§7). O texto da regra nos termos de uso é do card #100.
+**Status: aprovada para implementação (29/11/2026).** Fonte: card #94 do Trello. Decisão do dono em 28/11/2026: quem assina durante o teste tem os 14 dias grátis; os 7 dias de arrependimento contam da data do pagamento confirmado da 1ª cobrança, que vence no fim do teste. Ajusta o cancelamento da [SPEC-062](062-conta-assinatura-e-equipe.md) (§7 "Cancelamento" e "Estorno ou contestação") e o cancelamento com troca de plano da [SPEC-065](065-upgrade-de-plano-pro-rata.md) (§7). O texto da regra nos termos de uso é do card #100.
+
+> **Contrato fechado pelo staff em 29/11/2026**, depois da seção Design. Vale o contrato desta spec com os ajustes abaixo. Propostas da seção Design marcadas "precisa de ok do humano" não entram.
+>
+> - Decisões do dono (29/11/2026): a 1ª cobrança continua vencendo no 14º dia do teste (sem mudança). O estorno de arrependimento vale **só para a primeira compra da conta**: uma vez por conta, nunca para renovação mensal nem para assinatura feita depois de um estorno. Cancelar a recorrência fora do prazo mantém o acesso até o fim do período pago e desativa as próximas cobranças (já funciona).
+> - Quem assina de novo ainda no teste depois de um estorno: a cobrança vence no fim do teste original, sem novo estorno.
+> - Ajustes da seção Design aceitos: A1 (`cobrancasEstorno` na prévia, sem id), A2 (`canceladaComEstorno` também no teste), A3 (textos do toast em `mensagem`), A4 (`vencidaEm`), A5 (`origem`, `cobrancaAsaasId` só na rota de Admin, `concluidoEm`, `situacao` `NaoConcluido` calculada no servidor), A6 (formato do `detalhe`).
+> - Asaas só em sandbox fora de produção. Nenhum pagamento real neste card.
+
 
 ## 1. Identificador e nome
 
