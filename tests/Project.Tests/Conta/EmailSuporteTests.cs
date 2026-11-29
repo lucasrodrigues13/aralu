@@ -78,7 +78,8 @@ public class EmailSuporteTests
     {
         Assert.Equal("suporte@aralu.com.br", SuporteAralu.Email);
         Assert.Equal(Linha, SuporteAralu.LinhaDoRodape);
-        Assert.DoesNotContain("contato@aralu", SuporteAralu.LinhaDoRodape, StringComparison.Ordinal);
+        // O endereço de contato antigo não existe mais; montado em partes para ele não voltar ao repositório nem por aqui.
+        Assert.DoesNotContain("contato" + "@aralu", SuporteAralu.LinhaDoRodape, StringComparison.Ordinal);
     }
 
     [Fact]

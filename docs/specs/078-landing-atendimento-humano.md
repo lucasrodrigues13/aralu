@@ -6,8 +6,8 @@
 >
 > - Sem mudança de API. Suporte só por e-mail, `suporte@aralu.com.br`, sem horário e sem prazo de resposta (decisão do dono).
 > - Textos finais da seção Design para `TrocaDePlano` e para o rodapé dos e-mails da Aralu ("Dúvidas? Responda a este e-mail ou escreva para suporte@aralu.com.br.").
-> - `contato@aralu.com.br` fica nos termos (§14) e na política até o dono responder se a caixa existe.
-> - Decisão do dono (29/11/2026): `contato@aralu.com.br` não existe. Todo contato passa a `suporte@aralu.com.br`, inclusive termos (§9 e §14) e política (direitos do titular e encarregado), trocando só o endereço, sem mudar cláusula. `contato@` some do código.
+> - (Substituído pela decisão abaixo.) O endereço de contato antigo ficava nos termos (§14) e na política até o dono responder se a caixa existia.
+> - Decisão do dono (29/11/2026): o endereço de contato antigo não existe. Todo contato passa a `suporte@aralu.com.br`, inclusive termos (§9 e §14) e política (direitos do titular e encarregado), trocando só o endereço, sem mudar cláusula. O endereço antigo some do repositório.
 > - Aprovado também (proposta 7 da seção Design): item "Falar com o suporte" no menu da conta e uma linha com o e-mail de suporte na tela Assinatura e na conta bloqueada.
 
 
@@ -41,10 +41,10 @@ O diferencial da Aralu é atendimento de gente, próximo. A landing passa a dize
 
 | Lugar | Arquivo | Hoje | Passa a |
 |---|---|---|---|
-| Dados da landing | `src/landing/src/config.ts` (`empresa.contato`) | `contato@aralu.com.br` | Ganha `empresa.suporte = 'suporte@aralu.com.br'`. |
-| Cópia no app | `src/frontend/src/app/pages/legal/legal.dados.ts` (`empresa.contato`) | `contato@aralu.com.br` | Idem. |
+| Dados da landing | `src/landing/src/config.ts` (`empresa.contato`) | endereço de contato antigo | Ganha `empresa.suporte = 'suporte@aralu.com.br'`. |
+| Cópia no app | `src/frontend/src/app/pages/legal/legal.dados.ts` (`empresa.contato`) | endereço de contato antigo | Idem. |
 | Rodapé da landing | `src/landing/src/components/Rodape.astro` | `empresa.contato` | `empresa.suporte`. |
-| Termos, §9 "Disponibilidade e suporte" | `src/landing/src/pages/termos-de-uso.astro` e `src/frontend/src/app/pages/legal/termos-de-uso.page.ts` | "O suporte é feito por e-mail, em contato@…" | Mesma frase, com `empresa.suporte`. |
+| Termos, §9 "Disponibilidade e suporte" | `src/landing/src/pages/termos-de-uso.astro` e `src/frontend/src/app/pages/legal/termos-de-uso.page.ts` | "O suporte é feito por e-mail, em (endereço de contato antigo)…" | Mesma frase, com `empresa.suporte`. |
 | Termos, §14 "Contato" | os mesmos dois arquivos | `empresa.contato` | Depende de §12, pergunta 2. |
 | Política: direitos do titular e encarregado | `src/landing/src/pages/politica-de-privacidade.astro` e `src/frontend/src/app/pages/legal/politica-de-privacidade.page.ts` | `empresa.contato` | Depende de §12, pergunta 2. |
 | App: tela de upgrade | `src/backend/Project.Infrastructure/Assinaturas/TrocaDePlano.cs` (linhas 270 e 297) | "Fale com o suporte…", "Fale com a gente…", sem canal | Incluir "Escreva para suporte@aralu.com.br." |
@@ -220,4 +220,4 @@ Nenhum na API. Para o dev-backend, só os textos finais do D3 (`TrocaDePlano`) e
 ## 12. Perguntas em aberto
 
 1. **Prazo de resposta.** A seção mostra um prazo ("respondemos em até X dias úteis")? Sem decisão, fica sem prazo.
-2. **`contato@aralu.com.br` continua?** A SPEC-068 (P2) ainda pede para confirmar que a caixa existe. Proposta: se não existir ou não for lida, termos §14 e a política (direitos do titular e encarregado) também passam a `suporte@aralu.com.br`, e `contato@` some do código. Se existir, ficam com `contato@` até o card #100.
+2. **O endereço de contato antigo continua?** Respondida pelo dono em 29/11/2026: não existe. Termos (§9 e §14) e política (direitos do titular e encarregado) passam a `suporte@aralu.com.br`, e o endereço antigo some do repositório.
