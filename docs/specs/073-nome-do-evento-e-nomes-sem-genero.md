@@ -5,6 +5,7 @@
 > **Contrato fechado pelo staff em 29/11/2026**, depois da seção Design. Vale o contrato desta spec com os ajustes abaixo. Propostas da seção Design marcadas "precisa de ok do humano" não entram.
 >
 > - Ajustes ao contrato: nenhum (seção Design D8).
+> - Decisão do dono (29/11/2026): o nome do evento é **obrigatório** no `PUT /api/v1/eventos/{id}`. Sem `nome`, ou com `nome` vazio, responde 400 "Informe o nome do evento.". A regra antiga ("A & B" montado dos nomes do casal) sai da edição, e o critério 9 deixa de valer.
 
 
 ## 1. Identificador e nome
