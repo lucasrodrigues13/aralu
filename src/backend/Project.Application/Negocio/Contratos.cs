@@ -146,6 +146,9 @@ public interface IDados
     /// <summary>Referências (assistentes) já gravadas nos itens da checklist da tarefa.</summary>
     Task<IReadOnlyList<string>> ReferenciasDosItensAsync(Guid tarefaId, CancellationToken ct);
 
+    /// <summary>Papéis responsáveis da tarefa e dos itens da checklist já gravados (regra da visibilidade da cliente, SPEC-075).</summary>
+    Task<(IReadOnlyList<PapelResponsavel> Responsaveis, IReadOnlyList<PapelResponsavel> Itens)> PapeisDaTarefaAsync(Guid tarefaId, CancellationToken ct);
+
     /// <summary>Move o prazo dos itens abertos das tarefas não concluídas do evento (SPEC-012 §6.6).</summary>
     Task MoverPrazosDosItensAsync(Guid contaId, Guid eventoId, int dias, CancellationToken ct);
 
