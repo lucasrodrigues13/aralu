@@ -156,7 +156,169 @@ Exemplo do card: valor R$ 10.000,00; entrada 30% (R$ 3.000,00) hoje; 1 parcela d
 
 ## Design (ui-ux-design)
 
-_A preencher pelo ui-ux-design._
+28/11/2026. Fontes: `docs/design-system.md` (v5), `docs/marca/regras-de-design.md` e o código de `gestao-financeira.page.ts`, `definir-parcelas-contrato.dialog.ts`, `parcelas-orcamento.dialog.ts`, `novo-evento.dialog.ts`, `evento-dinheiro.page.ts`, `contratos-funil.page.ts` e `casca.component.ts`. Nenhum token, componente compartilhado ou padrão novo.
+
+### D1. Gestão Financeira x Financeiro do evento: as palavras
+
+A confusão vem de duas telas com "Financeiro" e de "contratado" querer dizer coisas diferentes nas duas. A regra que a tela passa a mostrar é a direção do dinheiro:
+
+| | Gestão Financeira | Aba Financeiro do evento |
+|---|---|---|
+| Dinheiro | **Entra**: o que o cliente paga à assessoria | **Sai**: o que se paga aos fornecedores |
+| Onde fica | Menu lateral e barra do celular | Dentro de cada evento |
+| Ação | Nova cobrança, Cobrar, Recebi | Marcar como pago, comprovante |
+
+Textos finais:
+
+- **Gestão Financeira, subtítulo do cartão da lista:** "O que seus clientes pagam à assessoria. Pagamentos a fornecedores ficam na aba Financeiro de cada evento."
+- **Aba Financeiro do evento, subtítulo** (duas linhas, `span.block` dentro do `mat-card-subtitle`):
+  - 1ª linha (muda): "{nome do evento} · fornecedores: contratado R$ X · pago R$ Y · a pagar R$ Z". O "fornecedores:" separa este "contratado" do cartão "Contratado" da Gestão Financeira.
+  - 2ª linha (nova): "Pagamentos a fornecedores deste evento. O que o cliente paga à assessoria fica na Gestão Financeira." seguida do link `a[routerLink]` **"Lançar cobrança do cliente"** → `/gestao-financeira?nova=1&evento=<id>`. O link só aparece para quem vê o financeiro (a aba já é escondida para quem não vê).
+- **Barra inferior do celular:** o atalho "Financeiro" passa a **"Honorários"**, com o mesmo ícone `payments`. Motivo: é a palavra do setor para o que o cliente paga à assessoria, não repete o nome da aba do evento e cabe no espaço (10 letras a 11px). O menu lateral continua "Gestão Financeira" (ver Proposta 1).
+
+### D2. Botão "Nova cobrança" na lista
+
+- Segue o padrão de lista (design-system 5.1): os filtros de hoje passam do `div.flex.flex-wrap.items-end.gap-4.mb-6` para `div.barra-lista > div.barra-lista-filtros`, e o botão vai em `div.barra-lista-acoes`, como em Clientes: `mat-flat-button` com ícone `add` e o texto **"Nova cobrança"**. Não vai no cabeçalho do cartão (`div.p-6`), que no padrão só tem título e subtítulo.
+- Aparece para quem vê o financeiro (a tela já é protegida pelo `financeiroGuard`).
+- Abre o diálogo D3. Pela URL `?nova=1&evento=<id>`, a página abre o mesmo diálogo com o evento escolhido e limpa os parâmetros (`replaceUrl`), para o voltar do navegador não reabrir.
+
+### D3. Diálogo "Nova cobrança"
+
+Arquivo da spec: `pages/gestao-financeira/nova-cobranca.dialog.ts`. Modal 5.10, `DIALOG` (560px), formulário em `grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4`, rótulo acima de cada campo.
+
+```
+┌ Nova cobrança ───────────────────────────────── [X] ┐
+│ Lance o que o cliente paga à assessoria e as        │
+│ parcelas. Nada é enviado ao cliente.                │
+├─────────────────────────────────────────────────────┤
+│ Evento (opcional)                      [col-span-2] │
+│ [🔍 Busque pelo nome ou deixe em branco      ✕]     │
+│ Cliente                                [col-span-2] │
+│ [Busque pelo nome ou crie um novo           ]       │
+│   └ Nome do cliente | WhatsApp   (só ao criar novo) │
+│ [alerta: evento já tem cobrança]                    │
+│ Valor total                            [col-span-2] │
+│ [R$ 10.000,00                               ]       │
+│ Número de parcelas   | Vencimento da 1ª parcela     │
+│ [1              ]    | [28/02/2027          ]       │
+│ 1 = à vista          | 10 dias antes do evento.     │
+│                      | Pode mudar.                  │
+│ [ ] Tem entrada                        [col-span-2] │
+│ Entrada em | Entrada (%) ou Valor da entrada        │
+│ Data da entrada                                     │
+│ ┌ Parcelas ───────────────────────────────────────┐ │
+│ │ Entrada    28/11/2026            R$ 3.000,00    │ │
+│ │ Parcela 1  28/02/2027            R$ 7.000,00    │ │
+│ │ Total                           R$ 10.000,00    │ │
+│ └─────────────────────────────────────────────────┘ │
+│ [erro do servidor, quando houver]                   │
+├─────────────────────────────────────────────────────┤
+│                      [Cancelar] [Lançar cobrança]   │
+└─────────────────────────────────────────────────────┘
+```
+
+**Campos e componentes reaproveitados:**
+
+| Campo | Componente / padrão | Texto |
+|---|---|---|
+| Evento (opcional) | Campo com busca do design-system 5.3: `input[matInput]` com lupa (`matIconPrefix`), `mat-autocomplete` e botão de limpar (`matIconSuffix`, `aria-label` e `matTooltip` "Remover evento"). Opção: nome do evento + `span.block.text-xs.text-muted` com data e tipo. Só eventos em andamento. | Placeholder "Busque pelo nome ou deixe em branco"; sem resultado: "Nenhum evento encontrado" |
+| Cliente | O mesmo campo do `novo-evento.dialog.ts`: autocomplete com a 1ª opção "Criar novo cliente: {busca}" (`person_add`), depois os clientes com celular na linha de apoio; `mat-hint` "Vinculado: {nome}". Ao criar novo, aparecem "Nome do cliente" e "WhatsApp" (`gdMascara="celular"`, placeholder "(00) 00000-0000"), lado a lado no computador. | Placeholder "Busque pelo nome ou crie um novo" |
+| Valor total | `app-campo-dinheiro` | Rótulo "Valor total" |
+| Número de parcelas | Igual ao `parcelas-orcamento.dialog.ts` (`type="number"`, 1 a 120) | `mat-hint` "1 = à vista" |
+| Vencimento da 1ª parcela | `app-campo-data` | Ver "Sugestão" abaixo |
+| Entrada | Igual ao `parcelas-orcamento.dialog.ts`: `mat-checkbox` "Tem entrada"; com ele marcado, "Entrada em" (`mat-select`: "Valor (R$)" / "Porcentagem (%)"), "Valor da entrada" (`app-campo-dinheiro`) ou "Entrada (%)" (`matTextSuffix` "%") e "Data da entrada" (`app-campo-data`, começa com hoje) | — |
+
+- **Evento escolhido preenche o cliente** com o 1º cliente do evento, se o campo Cliente estiver vazio. Se o evento tem mais de um cliente, o `mat-hint` diz "Vinculado: {nome}. O evento tem 2 clientes; troque se for outro."
+- **Sugestão "10 dias antes do evento":** com evento com data, e só se a 1ª parcela ainda estiver vazia, o campo já vem com "data do evento − 10 dias" e o `mat-hint` "10 dias antes do evento. Pode mudar." Se essa data já passou, o campo fica vazio e sem dica. Não é botão: o campo pré-preenchido poupa um toque e a dica explica de onde veio a data (o automático se explica).
+- **Sem acesso a Eventos:** o campo Evento não aparece. **Sem acesso a Clientes:** o autocomplete não aparece e "Nome do cliente" e "WhatsApp" já vêm abertos, com o texto de apoio "Cadastre o cliente com nome e WhatsApp."
+- **Aviso de cobrança em dobro** (Riscos): se o evento escolhido já tem cobrança não cancelada na lista carregada, alerta de atenção 5.8 abaixo do Cliente (`div.flex.items-center.gap-3.rounded.p-4.bg-light-warning.text-warning`, `role="status"`, ícone `info`): "Este evento já tem uma cobrança de R$ 10.000,00. Confira antes de lançar outra." Não impede salvar. Precisa do Ajuste A1.
+
+**Prévia das parcelas:** cartão interno do design-system 5.1 (`mat-card.border!.border-border!.shadow-none`, título `div.p-4` "Parcelas") com `table.tabela` de 3 colunas: Parcela ("Entrada", "Parcela 1"…), Vencimento (`gdData`) e Valor (`.valor`, à direita). Última linha "Total" em `font-semibold`.
+
+- Antes de ter valor e 1ª parcela: no lugar da tabela, `p.text-sm.text-muted` "Preencha o valor total e o vencimento da 1ª parcela para ver as parcelas."
+- Com evento com data e alguma parcela depois do evento: abaixo da tabela, `p.text-xs.text-muted` "2 parcelas vencem depois do evento." Só informa; não impede.
+- A prévia não é `aria-live` (mudaria a cada tecla). O leitor de tela a encontra logo antes dos botões.
+
+**Botões:** "Cancelar" (`mat-stroked-button`) e **"Lançar cobrança"** (`mat-flat-button`, `type="submit"`).
+
+**Erros de campo** (`mat-error`, ao sair do campo ou ao tentar salvar):
+
+| Campo | Texto |
+|---|---|
+| Cliente | "Escolha um cliente ou crie um novo." |
+| Nome do cliente | "Informe o nome do cliente." |
+| WhatsApp | "Informe o WhatsApp com DDD." |
+| Valor total | "Informe o valor total." |
+| Número de parcelas | "De 1 a 120." |
+| Vencimento da 1ª parcela | "Informe o vencimento da 1ª parcela." |
+| Entrada | "A entrada precisa ser menor que o valor total." / "Informe a data da entrada." |
+
+**Estados:**
+
+| Momento | O que aparece |
+|---|---|
+| Listas de eventos e clientes carregando | O autocomplete mostra uma opção desabilitada "Carregando…". O resto do formulário já funciona. |
+| Lista não carregou | Opção desabilitada "Não foi possível carregar. Feche e abra de novo." No Cliente, "Criar novo cliente" continua disponível. |
+| Salvando | "Lançar cobrança" desabilitado, sem mudar o texto. |
+| Erro do servidor (400/404) | O diálogo não fecha. No fim do `mat-dialog-content`, `p.flex.items-center.gap-2.text-error.text-sm` com ícone `error` e `role="alert"`, com a mensagem da API (ver Ajuste A2). O que foi digitado fica. |
+| Sucesso | O diálogo fecha, a lista recarrega com o filtro "Todos" e a busca limpa (para a cobrança nova aparecer) e o toast diz **"Cobrança lançada. As parcelas já estão na lista."** |
+
+### D4. Lista da Gestão Financeira
+
+- **Marca do lançado:** na coluna Contrato, a linha de apoio (`span.block.text-xs.text-muted`) muda de "{data}" para **"Lançado aqui em {data}"** quando `lancado`. A 1ª linha (Assinado / Em andamento) continua igual. Sem etiqueta nova: o lançado não é uma situação, é a origem.
+- **Estados da lista** (design-system 5.8, hoje a tela não diferencia):
+  - Antes da 1ª resposta: `app-estado titulo="Carregando…"`.
+  - Sem nenhuma cobrança: `app-estado` com título "Nenhuma cobrança ainda" e texto "Fechou um cliente fora do funil? Use Nova cobrança para lançar o valor e as parcelas."
+  - Filtro ou busca sem resultado: título "Nada encontrado", texto "Mude a busca ou os filtros."
+- O resto (cartões do topo, Cobranças a fazer, Cobrar, Recebi, Desfazer) não muda.
+
+### D5. Parcelar / Refazer parcelamento
+
+Subtítulo do diálogo quando `lancado`: "{nome}. O valor lançado é {valorTotal}. Para receber de uma vez, use 1 parcela." Sem `lancado`, continua o texto de hoje.
+
+### D6. Contratos do funil
+
+- Coluna Situação, cobrança lançada sem texto: abaixo do "Não enviado" de hoje, `span.block.text-xs.text-muted` "Lançado na Gestão Financeira".
+- **Ver contrato** de um contrato sem texto: no lugar da folha em branco, `app-estado` com ícone `description`, título "Contrato sem texto" e texto "Ele foi lançado na Gestão Financeira. Use Editar para escrever o texto."
+
+### D7. Celular (< 960px)
+
+- Abaixo de 640px o diálogo encosta embaixo; o formulário vira 1 coluna (`grid-cols-1`). Nome e WhatsApp, Número de parcelas e Vencimento ficam um embaixo do outro.
+- A prévia tem 3 colunas e cabe a 360px. "Lançar cobrança" fica no rodapé, embaixo e à direita.
+- Valor e WhatsApp abrem o teclado numérico (`inputmode` de `app-campo-dinheiro` e `inputmode="tel"`).
+- Na barra de lista, o botão "Nova cobrança" quebra para a linha de baixo dos filtros, à direita (comportamento atual do `.barra-lista-acoes`).
+- "Honorários" na barra inferior: 10 letras a 11px, cabe nas 5 posições a 360px. Conferir no print.
+
+### D8. Acessibilidade
+
+- Todo campo tem `aria-label` igual ao rótulo ("Evento (opcional)", "Cliente", "Valor total"…).
+- O botão de limpar o evento é só ícone: `aria-label` e `matTooltip` "Remover evento".
+- Erros com `mat-error` (lidos pelo leitor de tela) e o erro do servidor com `role="alert"`.
+- A dica "10 dias antes do evento. Pode mudar." fica em `mat-hint`, ligada ao campo pelo Material (`aria-describedby`).
+- O link "Lançar cobrança do cliente" é texto que diz o destino; não é "clique aqui".
+- Alerta de atenção e etiquetas usam as cores de hoje, que falham AA no claro (mapa de design, P2). Não piora com este card; corrige junto com a Proposta 1 do #94.
+
+### D9. O que a tela precisa da API
+
+| Tela | Dado | Rota |
+|---|---|---|
+| Diálogo, Evento | Eventos em andamento com `id`, `nome`, `data`, `tipo` | `GET /api/v1/eventos` (existe) |
+| Diálogo, Cliente | Clientes com `id`, `nome`, `celular` | `GET /api/v1/clientes` (existe) |
+| Diálogo, cliente do evento | Clientes do evento | `GET /api/v1/eventos/{id}/clientes` (existe) |
+| Diálogo, aviso de dobro | `eventoId` de cada cobrança da lista (A1) | `GET /api/v1/contratos-funil` |
+| Diálogo, salvar | §7.1 e mensagens de A2 | `POST /api/v1/gestao-financeira/cobrancas` |
+| Lista, Refazer, Contratos | `lancado` | `GET /api/v1/contratos-funil` e `/{id}` |
+
+### D10. Ajustes pedidos ao contrato
+
+- **A1. `eventoId` na leitura do contrato.** `ContratoFunilLeitura` ganha `eventoId` (o da oportunidade, ou `null`), para o aviso de cobrança em dobro. Sem ele, o frontend não liga a linha da lista ao evento escolhido.
+- **A2. Mensagens do `POST` no tom da tela.** O 404 hoje diz "Indisponível.". Para o diálogo: "Este cliente ou evento não está mais disponível. Escolha outro." Evento concluído ou cancelado (400): "Este evento já foi concluído ou cancelado. Escolha outro ou lance sem evento." As demais mensagens do §7.1 servem.
+- **A3. Ordem dos campos no diálogo.** Sem mudança de contrato, só registro: o diálogo pede Evento antes de Cliente, porque o evento preenche o cliente e encurta o caminho de quem vem da aba Financeiro.
+
+### D11. Propostas (precisam de ok do humano; não entram neste card sem aprovação)
+
+1. **Nome do item no menu lateral.** Problema: o menu diz "Gestão Financeira" e a barra do celular passa a dizer "Honorários". Proposta: o menu lateral e o título da tela passam a "Honorários" (ou ficam "Gestão financeira", só com a 1ª letra maiúscula, como pede o manual). Impacto: médio (um nome só para a mesma tela). Esforço: P. É mudança de navegação: **precisa de ok do humano.**
+2. **Contrato sem texto não vai para "Enviar" nem "Marcar como assinado".** Problema: dá para enviar ou assinar um contrato vazio (Riscos). Proposta: na tela Contratos, esses dois itens do menu ficam escondidos enquanto o contrato não tem texto, e "Editar" fica como 1ª ação. Impacto: médio (evita registro sem sentido). Esforço: P. Muda regra de produto: **precisa de ok do humano.**
 
 ## 9. Critérios de aceite
 
