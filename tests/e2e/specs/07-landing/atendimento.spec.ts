@@ -121,3 +121,20 @@ test.describe('landing: atendimento por e-mail', () => {
     expect(quebrados).toEqual([]);
   });
 });
+
+// Review do qa (#98): nas páginas públicas do APP, o link de suporte no meio do texto também é sublinhado
+// (a cor sozinha mede 1,36:1 contra o texto ao redor).
+test.describe('app: páginas legais com o link de suporte sublinhado', () => {
+  test.use({ baseURL: URLS.app });
+
+  for (const caminho of ['/termos-de-uso', '/politica-de-privacidade']) {
+    test(`${caminho}: todo link de suporte no texto é sublinhado`, async ({ page }) => {
+      await page.goto(caminho);
+      const links = page.locator(`.prosa a[href="mailto:${SUPORTE}"]`);
+      await expect(links.first()).toBeVisible();
+      const decoracoes = await links.evaluateAll((els) => els.map((el) => getComputedStyle(el).textDecorationLine));
+      expect(decoracoes.length).toBeGreaterThan(0);
+      for (const d of decoracoes) expect(d).toContain('underline');
+    });
+  }
+});
