@@ -155,7 +155,124 @@ Os mesmos erros valem para `tipoEventoOutro` na oportunidade e no lead público.
 
 ## Design (ui-ux-design)
 
-_A preencher pelo ui-ux-design._
+28/11/2026. Fontes: `docs/design-system.md` (v5), `docs/marca/regras-de-design.md` e o código de `novo-evento.dialog.ts`, `evento-form.page.ts`, `eventos.page.ts`, `evento-home.page.ts`, `oportunidades.page.ts` e `lead-publico.page.ts`. **Feito depois da SPEC-073 (#86) e em cima dela:** a edição usa o bloco de nome no topo da aba desenhado lá (SPEC-073, Design D1). Nenhum token, componente ou padrão novo: o campo de texto livre segue o "Origem → Outro → De onde veio?" que a oportunidade já tem.
+
+### D1. Textos finais
+
+| Elemento | Texto |
+|---|---|
+| Chip e opção de lista | Outro |
+| Campo livre na criação, na oportunidade e no lead público | **Qual tipo de evento?** (pergunta, como o "De onde veio?" da origem; não repete o "Tipo do evento" dos chips logo acima) |
+| Campo livre na edição do evento (não tem chips) | **Tipo do evento** |
+| Placeholder | "Ex.: Bodas de prata, chá revelação" |
+| Contador (`mat-hint align="end"`) | "{n}/40" |
+| Dica na edição (`mat-hint`) | "Aparece no lugar de "Outro" na lista e no evento." |
+| Dica no modelo de evento "Outro" | "Vale para todos os eventos do tipo Outro, qualquer que seja o nome." |
+| Erro: vazio | "Informe o tipo do evento." |
+| Erro: acima de 40 (só se a API recusar; o `maxlength="40"` já impede) | "O tipo do evento pode ter até 40 caracteres." |
+| Erro: caractere de controle (só ao colar texto com tab) | "Use só letras, números e pontuação no tipo do evento." |
+| Nome do evento no "Outro" (`rotuloNome`) | Nome do evento |
+| Local (`rotuloLocal`) e início (`rotuloInicio`) | Local do evento · Início do evento |
+
+### D2. Novo evento (`novo-evento.dialog.ts`)
+
+```
+Tipo do evento *
+[♥ Casamento] [✦ 15 anos] [🎂 Aniversário] [💼 Corporativo] [🎓 Formatura] [📅 Outro]
+
+(só com "Outro" escolhido)
+Qual tipo de evento? *                         [col-span-2]
+[Ex.: Bodas de prata, chá revelação            ]     0/40
+
+Nome do evento *                               [col-span-2]
+Data              │ Horário
+Convidados        │ Local do evento
+Cliente                                        [col-span-2]
+```
+
+- Chip "Outro" por último, com o ícone `event` (`mat-icon[matChipAvatar]`), o mesmo que hoje é o ícone de reserva de `ICONES`: um evento genérico, sem supor festa, homenageado ou casal. Entra explícito em `ICONES`.
+- "Qual tipo de evento?" aparece logo abaixo dos chips, antes do nome: é a resposta ao "qual tipo", e o nome vem depois, como nos outros tipos. Campo 5.2 com asterisco (`<span class="text-error" aria-hidden="true">*</span>`), `required`, `maxlength="40"` e contador.
+- Trocar de "Outro" para outro chip esconde o campo e não envia `tipoOutro`; o texto digitado fica guardado na tela, caso ela volte para "Outro".
+- Os campos seguem a tabela do §5.3: um local só ("Local do evento"), sem padrinhos e damas.
+- Com o card #66 (oportunidade que vira evento), o campo já vem preenchido com o `tipoEventoOutro` da oportunidade.
+
+### D3. Editar evento (`evento-form.page.ts`)
+
+Evento "Outro", aba "Informações gerais", no bloco de nome da SPEC-073:
+
+```
+Nome do evento *                               [col-span-2]
+[Bodas de prata de Rosa e Luís                       ]
+Aparece na lista, na agenda e nos links dos clientes.
+
+Tipo do evento *          │
+[Bodas de prata        ]  │
+Aparece no lugar de…  14/40
+
+Foto · Data · … (como na SPEC-073)
+```
+
+- "Tipo do evento" ocupa 1 coluna no computador (o texto tem até 40 caracteres) e fica logo abaixo do nome.
+- O tipo em si (`Outro`) não muda na edição (§3). Os outros tipos não mostram esse campo.
+- Salvar com o campo vazio segue a regra da SPEC-073 (D4): volta para a aba "Informações gerais", marca o campo e põe o foco nele.
+
+### D4. Onde o nome livre aparece
+
+| Lugar | Como |
+|---|---|
+| Lista de eventos (`eventos.page.ts`) | Linha de apoio abaixo do nome (`span.block.text-xs.text-muted`), com o texto do tipo. Essa linha ganha `whitespace-normal`: a célula do nome é `whitespace-nowrap` e, sem isso, um tipo de 40 letras alarga a coluna. O nome do evento continua numa linha. |
+| Filtro "Tipo" da lista de eventos e da oportunidade | Opção "Outro" por último, depois dos 5 tipos ("Todos" continua primeiro). |
+| Cabeçalho do evento (`evento-home.page.ts`) | "Bodas de prata · {data}", no lugar do rótulo do tipo. |
+| Agenda (diálogo do evento) | Subtítulo "Evento · Bodas de prata". Os outros tipos passam a mostrar o rótulo ("15 anos"), não o valor cru. |
+| Cartão da oportunidade | "Bodas de prata · {data prevista}". Quebra em 2 linhas se precisar; não corta com reticências (o texto é curto e cortar esconde a informação). |
+| Modelos de evento | Opção "Outro" na lista de tipos, com a dica do D1 quando escolhida. Na lista de modelos, o tipo aparece como "Outro". |
+
+### D5. Oportunidade e formulário público de lead
+
+- **Modal da oportunidade:** abaixo do select "Tipo" (bloco "Evento"), com "Outro" escolhido, aparece "Qual tipo de evento?" no mesmo formato do "De onde veio?" da origem: campo 5.2, placeholder e contador do D1. Não tem asterisco: na oportunidade o tipo é opcional, mas com "Outro" o texto é obrigatório (mesma regra do `fonteOutro`), com o erro "Informe o tipo do evento.".
+- **Formulário público de lead** (`lead-publico.page.ts`, dentro de `app-pagina-publica`, sempre tema claro): mesmo campo, abaixo de "Tipo de evento", com o mesmo texto. É a única tela pública com o campo.
+- **Pergunta 1 da §12:** do lado da experiência, recomendo **mostrar** "Outro" no formulário público. Sem ele, quem organiza bodas escolhe um tipo errado ou deixa em branco, e o erro chega à oportunidade e às tags. A decisão é do dono.
+
+### D6. Estados
+
+| Momento | O que aparece |
+|---|---|
+| Campo livre vazio ao criar ou salvar | `mat-error` "Informe o tipo do evento." no campo. Na criação, o botão "Criar evento" continua habilitado e a validação roda ao tocar nele, como no nome. |
+| Erro da API | Como hoje em cada tela (toast de erro no evento e na oportunidade; mensagem no formulário público). |
+| Dado antigo "Outro" sem nome livre | O texto do tipo mostra "Outro" (§5.1.3). Na edição, o campo abre vazio e pede o tipo ao salvar. |
+| Lista e filtro | Sem estado novo: o filtro "Outro" sem resultado usa o "Nada encontrado" de hoje. |
+
+### D7. Celular (< 960px)
+
+- Os 6 chips quebram em 2 ou 3 linhas a 360px, como os 5 de hoje. "Outro" fica por último, ainda na área do polegar.
+- O campo livre ocupa a largura toda. Com o teclado aberto, o contador fica visível abaixo do campo.
+- Lista e cartão: o tipo longo quebra em 2 linhas, sem rolagem lateral.
+
+### D8. Acessibilidade
+
+- `aria-label` igual ao rótulo ("Qual tipo de evento?" / "Tipo do evento").
+- O campo aparece logo depois dos chips na ordem do DOM: o Tab seguinte, depois de escolher "Outro", cai nele. O foco **não** pula sozinho ao escolher o chip, para não desorientar quem navega pelo teclado.
+- O contador fica em `mat-hint` (o Material liga ao campo); o leitor de tela lê "14/40" junto com a dica.
+- O ícone do chip é decorativo (o texto "Outro" já diz o tipo).
+- Erro com `mat-error` e frase de correção.
+
+### D9. O que a tela precisa da API
+
+| Tela | Dado | Rota |
+|---|---|---|
+| Lista e filtro de eventos | `tipo`, `tipoOutro`; filtro `?tipo=Outro` | `GET /api/v1/eventos` |
+| Cabeçalho, edição, agenda | `tipo`, `tipoOutro` | `GET /api/v1/eventos/{id}` |
+| Criar e editar | `tipoOutro` | `POST /api/v1/eventos`, `PUT /api/v1/eventos/{id}` |
+| Oportunidade (modal, cartão, filtro, vira evento) | `tipoEventoOutro` | `/api/v1/oportunidades` |
+| Lead público | `tipoEventoOutro` | `POST /api/v1/public/leads/{contaId}` |
+
+### D10. Ajustes pedidos ao contrato
+
+Nenhum. O contrato do §7 atende as telas. Só um registro: a agenda abre o evento pelo `GET /api/v1/eventos/{id}`, que já ganha `tipoOutro`; se o diálogo da agenda usar outra leitura, ela também precisa do campo.
+
+### D11. Propostas (precisam de ok do humano; não entram neste card sem aprovação)
+
+1. **Sugestões dos tipos já usados.** Problema: "Bodas", "bodas de prata" e "Bodas Prata" viram três tipos diferentes (Riscos). Proposta: o campo livre vira `mat-autocomplete` com os nomes de "Outro" já usados na conta, sem impedir texto novo (o padrão de busca do design-system 5.3). Impacto: médio (grafia única e menos digitação no celular). Esforço: M (precisa de uma rota que liste os nomes usados). Está fora do escopo da §3: **precisa de ok do humano.**
 
 ## 9. Critérios de aceite
 
