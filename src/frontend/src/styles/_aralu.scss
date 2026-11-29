@@ -636,6 +636,12 @@ body:has(app-pagina-publica) app-tema.tema-fixo {
     padding-bottom: 104px;
   }
 
+  // Menu sobreposto (celular): deixa o espaço da barra inferior (64px, fixa e acima do menu) para o rodapé do menu
+  // ("Conectado como" e Sair) não ficar atrás dela.
+  .mat-drawer.sidebarNav.mat-drawer-over {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+
   .barra-inferior {
     position: fixed;
     left: 0;
