@@ -1,6 +1,13 @@
 # 080. Manual de uso por seções: uma seção por tela, com finalidade e exemplo prático
 
-**Status: rascunho (28/11/2026).** Fonte: card #80 do Trello. Decisão do dono (28/11/2026): implementar conforme o card; a versão do manual está quase fechada. A [SPEC-081](081-ajuda-contextual.md) (card #95) aponta para as seções definidas aqui e usa os mesmos ids.
+**Status: aprovada para implementação (29/11/2026).** Fonte: card #80 do Trello. Decisão do dono (28/11/2026): implementar conforme o card; a versão do manual está quase fechada. A [SPEC-081](081-ajuda-contextual.md) (card #95) aponta para as seções definidas aqui e usa os mesmos ids.
+
+> **Contrato fechado pelo staff em 29/11/2026**, depois da seção Design. Vale o contrato desta spec com os ajustes abaixo. Propostas da seção Design marcadas "precisa de ok do humano" não entram.
+>
+> - Sem mudança de API. Conteúdo: `docs/manual/fonte/guia-das-telas.md` (ui-ux-design). Tabela 5.4: "Passo a passo" de `tela-eventos`, `tela-clientes` e `tela-minha-conta` conforme a seção Design; entra `tela-tarefa-cadastro`.
+> - Prints com o CPF antigo (`27a-ver-contrato.png`, `30a-virar-cliente.png`) são refeitos se mostrarem o número.
+> - Merge antes do #95 (SPEC-081).
+
 
 ## 1. Identificador e nome
 
