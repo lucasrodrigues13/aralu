@@ -51,7 +51,7 @@ export function folhasWordParaImpressao(raiz: HTMLElement): FolhasParaImpressao 
   styles: `
     .area { overflow: auto; max-height: 70vh; padding: 16px; background: var(--mat-sys-surface-container-high, #e5e5e5); border-radius: var(--mat-sys-corner-small); }
     .area.ampliada { max-height: none; height: 100%; box-sizing: border-box; }
-    .destino ::ng-deep .docx-wrapper { background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .destino ::ng-deep .docx-wrapper { background: transparent; padding: 0; display: flex; flex-direction: column; align-items: safe center; gap: 16px; }
     .destino ::ng-deep .docx-wrapper > section.docx { box-shadow: 0 2px 8px rgb(0 0 0 / 20%); margin: 0; flex: none; }
     .erro { margin: 0 0 8px; font-size: 12px; color: #92400e; }
   `,
