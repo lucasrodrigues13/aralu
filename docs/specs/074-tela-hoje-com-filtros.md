@@ -190,7 +190,131 @@ Erros seguem o padrão atual: `{ codigo, mensagem }`, com `Codigos.Validacao` �
 
 ## 9. Design (ui-ux-design)
 
-_A preencher pelo ui-ux-design._
+28/11/2026. Fontes: `docs/design-system.md` (v5), `docs/marca/regras-de-design.md` e o código de `hoje.page.ts`, `tarefas.page.ts`, `eventos.page.ts` e `gestao-financeira.page.ts`. Regra do dono: de hoje até hoje + 7, nunca semana fechada; o texto é sempre "Próximos 7 dias". Nenhum token, componente ou padrão novo. **O cabeçalho de `/tarefas` (D1) é um desenho só, igual na SPEC-075 (#90), §9 D1.**
+
+### D1. Cabeçalho de `/tarefas` (desenho único com a SPEC-075)
+
+Segue a página de lista (design-system 5.1): o cabeçalho do cartão (`div.p-6`) fica só com título e subtítulo; atalhos de período e "Nova tarefa" vão na `div.barra-lista`, que já é fixa no topo ao rolar. Os filtros detalhados e a escolha da visão ficam abaixo, como hoje.
+
+```
+┌ Tarefas ────────────────────────────────────────────────────────────┐
+│ Tarefas                                                             │
+│ Pendências dos eventos da assessoria.                               │
+├─────────────────────────────────────────────────────────────────────┤
+│ barra-lista (fixa ao rolar)                                         │
+│ [Todas|Atrasadas|Hoje|Próximos 7 dias]              [+ Nova tarefa] │
+│ Só tarefas não concluídas de eventos em andamento.  ← só com período│
+├─────────────────────────────────────────────────────────────────────┤
+│ Situação · Evento · Responsável · Serviço · Prazo de/até · Tag      │
+│ [Filtrar] [Limpar]                                                  │
+│ [Lista|Quadro por situação|Quadro por dia]                          │
+│ lista ou quadro                                                     │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+- **Atalhos de período** (esta spec): `mat-button-toggle-group` (design-system 5.4), `aria-label="Período"`, dentro de `div.barra-lista-filtros`. Ordem: **Todas · Atrasadas · Hoje · Próximos 7 dias**: o padrão primeiro, depois a ordem do tempo. Abaixo de 600px "Próximos 7 dias" encurta para "7 dias", com `aria-label="Próximos 7 dias"` no botão.
+- Valores na URL: `?periodo=atrasadas`, `hoje`, `7-dias`; "Todas" tira o parâmetro. `?filtro=atrasadas` abre em Atrasadas.
+- **Nova tarefa** (SPEC-075): `mat-flat-button` com ícone `add`, em `div.barra-lista-acoes`. É o único botão principal da tela.
+- **Linha de explicação**, só com um período escolhido: `p.text-sm.text-muted.m-0.w-full` "Só tarefas não concluídas de eventos em andamento."
+- O alerta "Mostrando só as tarefas atrasadas" com "Ver todas" sai.
+- Os dois `mat-button-toggle-group` da tela (Período em cima, Visão embaixo) ficam em linhas diferentes e com `aria-label` próprios.
+- **Celular (< 600px):** a barra quebra em 2 linhas: os atalhos na 1ª, "Nova tarefa" na 2ª, à direita. Os 4 atalhos com "7 dias" cabem em 360px.
+- **Estados da lista com período:** "Carregando…" até a 1ª resposta; sem tarefas no período, `app-estado` com título "Nenhuma tarefa neste período" e texto por período: Atrasadas "Nenhuma tarefa atrasada nos eventos em andamento."; Hoje "Nada vence hoje nos eventos em andamento."; Próximos 7 dias "Nada vence até {sáb., 05/12} nos eventos em andamento." Com filtros por cima e nada sobrando: o "Nada encontrado" de hoje.
+
+### D2. Cartões da Hoje
+
+Mesmo cartão de número de destaque (design-system 5.7), mesmas cores e ícones de hoje. Muda o título, a linha de apoio (`span.block.text-xs.mt-1`, na cor do cartão) e o destino.
+
+| Cartão | Título | Linha de apoio | Destino |
+|---|---|---|---|
+| Hoje | Tarefas para hoje | — | `/tarefas?periodo=hoje` |
+| Atrasadas | Tarefas atrasadas | — | `/tarefas?periodo=atrasadas` |
+| 7 dias | **Tarefas dos próximos 7 dias** | **"até sáb., 05/12"** | `/tarefas?periodo=7-dias` |
+| Cobranças | Cobranças a fazer | "atrasadas e próximos 7 dias" (como hoje) | como hoje |
+| Convidados | Respostas de convidados | como hoje | `/eventos?situacao=EmAndamento&respostas=pendentes` |
+| Pagamentos | Pagar a fornecedores | **"R$ 3.500,00 até sáb., 05/12"** (sai "nesta semana") | bloco "Pagar a fornecedores" na própria Hoje (D5) |
+
+- A data vem de `ateSeteDias` e é escrita no formato da marca para a interface: dia da semana abreviado com ponto e dd/mm ("sáb., 05/12"; regras-de-design §7.9).
+- Nenhum cartão usa "semana".
+
+### D3. Quadro por dia
+
+Cada `button.cartao` passa a ter até 3 linhas, uma informação por linha (o manual pede no máximo uma etiqueta por linha):
+
+```
+┌──────────────────────────┐
+│ Confirmar buffet         │  título (como hoje)
+│ Casamento Ana e Bia      │  span.block.text-xs.text-muted
+│ [Atrasada]               │  STATUS.erro, só com tarefa.atrasada
+└──────────────────────────┘
+```
+
+- O texto do botão já forma a frase que o leitor de tela lê: "Confirmar buffet, Casamento Ana e Bia, Atrasada".
+- O clique continua abrindo a leitura.
+
+### D4. Eventos com `?respostas=pendentes`
+
+- **Alerta** no topo do `mat-card-content` (design-system 5.8): `div.flex.items-center.gap-3.rounded.p-4.mb-6.bg-light-info.text-info`, `role="status"`, ícone `how_to_reg`, texto **"Mostrando 3 eventos com 42 convidados sem resposta."** e o `mat-stroked-button` **"Ver todos os eventos"** (tira o filtro, fica na aba Em andamento).
+- **Coluna "Sem resposta"**, só com o filtro (sem ele, a tabela fica como está). Fica logo antes da Situação. Valor alinhado à direita (`text-end!`), com link `a[routerLink]` para `/eventos/{id}/convidados?situacao=Pendente`; texto do link: o número ("12"), com `aria-label="12 convidados sem resposta"`.
+- **Vazio com o filtro:** `app-estado` com ícone `how_to_reg`, título "Nenhum convidado sem resposta" e texto "Todos os convidados dos eventos em andamento já responderam."
+- **Celular:** a coluna é curta (número) e cabe; o alerta quebra o botão para a linha de baixo.
+
+### D5. "Pagar a fornecedores": bloco na própria Hoje, não na Gestão Financeira
+
+**Decisão de lugar.** A Gestão Financeira passa a dizer, no #87, "O que seus clientes pagam à assessoria. Pagamentos a fornecedores ficam na aba Financeiro de cada evento." Pôr ali um bloco de fornecedores desmente a frase e mistura dinheiro que entra com dinheiro que sai (o risco "Gestão Financeira com dois assuntos" do §11). A Hoje já tem o cartão-tabela "Cobranças a fazer" para o dinheiro que entra; o de fornecedores fica ao lado dele, no mesmo formato.
+
+```
+┌ Próximo evento (lg:4) ┐ ┌ Cobranças a fazer (lg:8) ──────────────────┐
+└───────────────────────┘ └────────────────────────────────────────────┘
+┌ Pagar a fornecedores (col-span-12) ────────────────────────────────────┐
+│ Parcelas a fornecedores que vencem de hoje até sáb., 05/12.            │
+│ Marque como pago no Financeiro do evento.                              │
+│ Evento                     │ Vencimento          │            Valor    │
+│ Casamento Ana e Bia        │ ter., 01/12         │      R$ 2.000,00    │
+│ Buffet X · Buffet          │ Parcela 2           │                     │
+│ Total · 2 parcelas                                     R$ 3.500,00     │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+- Cartão `mat-card.cardWithShadow` com `id="pagar-fornecedores"`, título `mat-card-title` "Pagar a fornecedores" e o subtítulo acima. Só para quem vê o financeiro.
+- `table.tabela` com 3 colunas, iguais no computador e no celular: **Evento** (nome com link para `/eventos/{id}/dinheiro`; abaixo, `span.block.text-xs.text-muted` "{fornecedor} · {serviço}"), **Vencimento** (data; abaixo, a parcela), **Valor** (`.valor`, à direita). Última linha: "Total · N parcelas" e a soma, em `font-semibold`.
+- **Vazio:** `app-estado` com título "Nenhum pagamento a fornecedor" e texto "Considera de hoje até sáb., 05/12." (o mesmo formato do vazio de Cobranças).
+- **O cartão "Pagar a fornecedores" do topo** leva a `/hoje#pagar-fornecedores`: rola até o bloco (`scrollIntoView`, sem animação com "reduzir movimento" ligado) e põe o foco no título do bloco (`tabindex="-1"`), para o leitor de tela e o teclado chegarem lá.
+- **Número = lista:** com a lista na mesma resposta da Hoje (Ajuste A1), o número do cartão e as linhas do bloco vêm da mesma consulta.
+
+### D6. Celular (< 960px)
+
+- Cartões da Hoje: grade de 2 colunas (como hoje). "até sáb., 05/12" cabe numa linha.
+- `/tarefas`: ver D1.
+- Bloco de fornecedores: 3 colunas, cabe a 360px; nome longo quebra.
+- Eventos: ver D4.
+
+### D7. Acessibilidade
+
+- `aria-label` nos grupos de atalhos ("Período", "Visão").
+- Cartões da Hoje: o link tem como nome o título e o número; a linha "até sáb., 05/12" entra no nome também.
+- O alerta de Eventos usa `role="status"`; o estado nunca só por cor (etiqueta "Atrasada" com a palavra).
+- Foco no título do bloco ao vir do cartão (D5).
+- Contraste: os cartões `bg-light-*` e a etiqueta `STATUS.erro` usam as cores atuais, que falham AA no claro (mapa de design, P2; Proposta 1 do #94). Este card não piora.
+
+### D8. O que a tela precisa da API
+
+| Tela | Dado | Rota |
+|---|---|---|
+| Hoje | `tarefasHoje`, `tarefasAtrasadas`, `tarefasSemana`, `ateSeteDias`, `pagamentosSemana`, `valorPagamentosSemana` e a lista de parcelas (A1) | `GET /api/v1/hoje` |
+| Tarefas | lista por período e `atrasada`; `evento` no item (para o Quadro por dia) | `GET /api/v1/tarefas?periodo=` |
+| Eventos | `convidadosSemResposta`; filtro `respostas=pendentes` | `GET /api/v1/eventos` |
+
+### D9. Ajustes pedidos ao contrato
+
+- **A1. A lista de pagamentos vem no `GET /api/v1/hoje`.** No lugar do `GET /api/v1/pagamentos-fornecedores` (§7.3), a Hoje ganha `pagamentosFornecedores: { quantidade, total, parcelas: [...] }` (mesmos campos do §7.3), só para quem vê o financeiro, como `cobrancas`. Motivos: a tela não tem mais o bloco na Gestão Financeira (D5), o número e a lista saem da mesma consulta e é uma chamada a menos. Se o contrato mantiver a rota separada, o desenho funciona igual; só a garantia "número = lista" passa a depender do teste.
+- **A2. `filtro=pagar-fornecedores` na Gestão Financeira não é mais preciso** (§5.7 itens 3 e 4).
+- **A3. Mensagem do 400 de período no tom da tela:** "Período inválido. Use hoje, 7-dias ou atrasadas." serve; a tela nunca a mostra, porque não envia valor desconhecido.
+
+### D10. Propostas (precisam de ok do humano; não entram neste card sem aprovação)
+
+1. **Cor dos cartões "Pagar a fornecedores" e "Respostas de convidados".** Problema: "Pagar a fornecedores" usa a cor de sucesso (verde) para algo que ainda vai ser pago, e "Respostas de convidados" usa o dourado (`secondary`), que a marca reserva para o logo e o "Tudo em dia". Proposta: os dois em `bg-light-primary` / `text-primary`, já que nenhum é estado. Impacto: médio (cor de estado só para estado). Esforço: P. Muda o uso de cor do painel: **precisa de ok do humano.**
+2. **Contagem nos atalhos de período.** Proposta: "Atrasadas 2 · Hoje 1 · Próximos 7 dias 5" nos próprios atalhos, com os números da Hoje. Impacto: médio (a pessoa vê onde clicar). Esforço: P a M (a lista de tarefas precisaria dos números ou chamaria a Hoje). **Precisa de ok do humano.**
 
 ## 10. Critérios de aceite
 
