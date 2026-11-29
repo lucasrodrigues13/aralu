@@ -1,6 +1,12 @@
 # 079. Contrato de modelo Word: baixar também em PDF
 
-**Status: rascunho (28/11/2026).** Fonte: card #93 do Trello. Parte do contrato do funil com modelo Word ([SPEC-050](050-contrato-do-funil-com-tags.md), [avaliação do upload de Word](../avaliacoes/upload-de-contrato-word.md)), do Live Preview ([SPEC-055](055-live-preview-do-modelo-de-contrato.md)) e da impressão do contrato do editor ([SPEC-056](056-logo-e-fundo-do-modelo-de-contrato.md) §5.2 e §9.5). Liga com o card #77 (envio para assinatura, em andamento), sem depender dele.
+**Status: aprovada para implementação (29/11/2026).** Fonte: card #93 do Trello. Parte do contrato do funil com modelo Word ([SPEC-050](050-contrato-do-funil-com-tags.md), [avaliação do upload de Word](../avaliacoes/upload-de-contrato-word.md)), do Live Preview ([SPEC-055](055-live-preview-do-modelo-de-contrato.md)) e da impressão do contrato do editor ([SPEC-056](056-logo-e-fundo-do-modelo-de-contrato.md) §5.2 e §9.5). Liga com o card #77 (envio para assinatura, em andamento), sem depender dele.
+
+> **Contrato fechado pelo staff em 29/11/2026**, depois da seção Design. Vale o contrato desta spec com os ajustes abaixo. Propostas da seção Design marcadas "precisa de ok do humano" não entram.
+>
+> - Sem mudança de API. Botão "Salvar em PDF" (ícone `picture_as_pdf`), "Baixar Word" secundário.
+> - Entra também, por segurança, a troca do `<script>` dentro da janela de impressão do contrato do editor por chamada feita pelo código do app (CSP `script-src 'self'`). O rótulo "Imprimir" do editor não muda sem ok do humano.
+
 
 ## 1. Identificador e nome
 
