@@ -10,7 +10,7 @@ import { MatDialog, MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angu
 import { mensagemDeErro } from '../../core/mensagem-erro';
 import { AssistentesClient, Assistente } from '../../core/assistentes.client';
 import { AuthService } from '../../core/auth.service';
-import { MudancaEvento, NegocioClient, PreviaAvisoMudanca } from '../../core/negocio.client';
+import { MudancaEvento, NegocioClient, PreviaAvisoMudanca, TIPO_OUTRO_MAXIMO } from '../../core/negocio.client';
 import { ToastService } from '../../core/toast.service';
 import { CampoDataComponent } from '../../shared/campo-data';
 import { camposDoTipo } from '../../shared/campos-por-tipo';
@@ -25,6 +25,7 @@ import { MoverPrazosDialog } from './mover-prazos.dialog';
 import { NOME_DO_CASAL_MAXIMO, NOME_DO_EVENTO_MAXIMO, nomeObrigatorio, nomesDoPedido } from './nome-do-evento';
 import { nomesDoCasal } from './noivos-do-evento';
 import { FecharModal } from '../../shared/fechar-modal';
+import { tipoOutroValido } from '../../shared/tipo-outro';
 
 type AvisoConfirmado = { mudancas: MudancaEvento[]; recado: string | null };
 
@@ -54,6 +55,17 @@ export interface EventoFormDados {
                     <mat-error>Informe o nome do evento.</mat-error>
                   </mat-form-field>
                 </div>
+                @if (tipo() === 'Outro') {
+                  <div class="campo">
+                    <mat-label class="font-semibold mb-2 block">Tipo do evento <span class="text-error" aria-hidden="true">*</span></mat-label>
+                    <mat-form-field appearance="outline" class="w-full">
+                      <input #campoTipoOutro [attr.aria-label]="'Tipo do evento'" matInput required [attr.maxlength]="tipoOutroMaximo" formControlName="tipoOutro" placeholder="Ex.: Bodas de prata, chá revelação" />
+                      <mat-hint>Aparece no lugar de "Outro" na lista e no evento.</mat-hint>
+                      <mat-hint align="end">{{ formulario.controls.tipoOutro.value.length }}/{{ tipoOutroMaximo }}</mat-hint>
+                      @if (formulario.controls.tipoOutro.invalid) { <mat-error>{{ formulario.controls.tipoOutro.getError('tipoOutro') }}</mat-error> }
+                    </mat-form-field>
+                  </div>
+                }
                 @if (tipo() === 'Casamento') {
                   <fieldset class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 border-0 p-0 m-0 min-w-0">
                     <legend class="font-semibold sm:col-span-2">Nomes do casal</legend>
@@ -157,13 +169,17 @@ export class EventoFormPage implements OnInit {
   protected id = '';
   private dataOriginal: string | null = null;
   protected readonly nomeMaximo = NOME_DO_EVENTO_MAXIMO;
+  protected readonly tipoOutroMaximo = TIPO_OUTRO_MAXIMO;
   protected readonly casalMaximo = NOME_DO_CASAL_MAXIMO;
   protected readonly abaAtiva = signal(0);
   protected readonly nomesDeClientes = signal(false);
   private readonly campoNome = viewChild<ElementRef<HTMLInputElement>>('campoNome');
+  private readonly campoTipoOutro = viewChild<ElementRef<HTMLInputElement>>('campoTipoOutro');
 
   protected readonly formulario = this.fb.group({
     nome: this.fb.nonNullable.control('', nomeObrigatorio),
+    // Nome livre do tipo "Outro" (SPEC-072): só vale, e só é validado, quando o evento é "Outro".
+    tipoOutro: this.fb.nonNullable.control({ value: '', disabled: true }, tipoOutroValido),
     primeiroNome: '',
     segundoNome: '',
     data: this.fb.control<Date | null>(null),
@@ -191,6 +207,10 @@ export class EventoFormPage implements OnInit {
       this.negocio.evento(this.id).subscribe({
         next: (evento) => {
           this.tipo.set(evento.tipo);
+          if (evento.tipo === 'Outro') {
+            this.formulario.controls.tipoOutro.enable({ emitEvent: false });
+            this.formulario.controls.tipoOutro.setValue(evento.tipoOutro ?? '', { emitEvent: false });
+          }
           this.urlSite.set(evento.urlSite ?? '');
           this.dataOriginal = evento.data ? evento.data.slice(0, 10) : null;
           // Nome 1 e Nome 2 só mostram o que está gravado quando não é a cópia do nome do evento (SPEC-073 §5.1.4).
@@ -230,11 +250,13 @@ export class EventoFormPage implements OnInit {
 
   /** Pergunta, nesta ordem, se move os prazos (data mudou) e se avisa o cliente (card #83); depois grava. */
   protected salvar(): void {
-    if (this.formulario.controls.nome.invalid) {
-      // O nome mora na primeira aba: sem voltar para ela, quem está em outra aba toca em Salvar e nada parece acontecer.
-      this.formulario.controls.nome.markAsTouched();
+    const { nome, tipoOutro } = this.formulario.controls;
+    if (nome.invalid || tipoOutro.invalid) {
+      // Nome e tipo moram na primeira aba: sem voltar para ela, quem está em outra aba toca em Salvar e nada parece acontecer.
+      nome.markAsTouched();
+      tipoOutro.markAsTouched();
       this.abaAtiva.set(0);
-      setTimeout(() => this.campoNome()?.nativeElement.focus());
+      setTimeout(() => (nome.invalid ? this.campoNome() : this.campoTipoOutro())?.nativeElement.focus());
       return;
     }
     const pedido = this.pedido();
@@ -375,6 +397,8 @@ export class EventoFormPage implements OnInit {
     const valor = this.formulario.getRawValue();
     return {
       ...nomesDoPedido(this.tipo(), valor),
+      // Só o "Outro" leva o nome livre; o tipo em si não muda na edição.
+      tipoOutro: this.tipo() === 'Outro' ? (valor.tipoOutro ?? '').trim() : null,
       data: deDataParaIso(valor.data),
       hora: horaParaApi(valor.hora),
       orcamentoEstimado: valor.orcamentoEstimado,

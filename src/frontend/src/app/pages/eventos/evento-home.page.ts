@@ -11,7 +11,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
 import { AuthService } from '../../core/auth.service';
 import { mensagemDeErro } from '../../core/mensagem-erro';
-import { AlertaEvento, Cliente, EventoDetalhe, NegocioClient, ResumoEvento, ROTULO_PAPEL, TIPOS } from '../../core/negocio.client';
+import { AlertaEvento, Cliente, EventoDetalhe, NegocioClient, ResumoEvento, ROTULO_PAPEL, textoDoTipo } from '../../core/negocio.client';
 import { ToastService } from '../../core/toast.service';
 import { ConfirmaDialog } from '../../shared/confirma-dialog';
 import { DIALOG, DIALOG_LARGO, DIALOG_PEQUENO } from '../../shared/dialog';
@@ -175,7 +175,7 @@ export class ClientesEventoDialog implements OnInit {
               <div class="min-w-0">
                 <h3 class="text-xl font-semibold">{{ atual.nome }}</h3>
                 <p class="text-muted mt-1">
-                  {{ rotuloTipo(atual.tipo) }} ·
+                  {{ textoDoTipo(atual.tipo, atual.tipoOutro) }} ·
                   @if (atual.data) {
                     {{ atual.data | gdData }}@if (atual.hora) { às {{ atual.hora | gdHora }} }
                   } @else {
@@ -322,9 +322,7 @@ export class EventoHomePage implements OnInit, OnDestroy {
     return letras.length === 2 ? `${letras[0]}&${letras[1]}` : letras[0] || 'E';
   }
 
-  protected rotuloTipo(tipo: string): string {
-    return TIPOS.find((item) => item.valor === tipo)?.rotulo ?? tipo;
-  }
+  protected readonly textoDoTipo = textoDoTipo;
 
   protected local(atual: EventoDetalhe): string {
     return atual.recepcao.nome || atual.cerimonia.nome || '';

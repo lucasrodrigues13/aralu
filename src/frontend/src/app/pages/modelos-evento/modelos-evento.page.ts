@@ -10,7 +10,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { mensagemDeErro } from '../../core/mensagem-erro';
-import { Modelo, NegocioClient, TIPOS } from '../../core/negocio.client';
+import { Modelo, NegocioClient, textoDoTipo, TIPOS } from '../../core/negocio.client';
 import { ToastService } from '../../core/toast.service';
 import { ConfirmaDialog } from '../../shared/confirma-dialog';
 import { DIALOG, DIALOG_PEQUENO } from '../../shared/dialog';
@@ -160,7 +160,7 @@ export class ModelosEventoPage implements OnInit {
   }
 
   protected rotuloTipo(tipo: string): string {
-    return this.tipos.find((item) => item.valor === tipo)?.rotulo ?? tipo;
+    return textoDoTipo(tipo);
   }
 
   protected buscar(evento: Event): void {

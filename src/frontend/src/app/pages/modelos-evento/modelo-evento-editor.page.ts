@@ -153,6 +153,9 @@ export class RemoverServicoModeloDialog {
                 <mat-select aria-label="Tipo" formControlName="tipo">
                   @for (tipo of tipos; track tipo.valor) { <mat-option [value]="tipo.valor">{{ tipo.rotulo }}</mat-option> }
                 </mat-select>
+                @if (form.controls.tipo.value === 'Outro') {
+                  <mat-hint>Vale para todos os eventos do tipo Outro, qualquer que seja o nome.</mat-hint>
+                }
               </mat-form-field>
             </div>
           </div>
