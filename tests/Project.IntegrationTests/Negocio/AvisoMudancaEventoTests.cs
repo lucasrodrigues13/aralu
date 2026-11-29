@@ -113,6 +113,7 @@ public class AvisoMudancaEventoTests
 
     private static object Pedido(string data, string hora, string recepcao) => new
     {
+        nome = "Ana & Bruno",
         primeiroNome = "Ana",
         segundoNome = "Bruno",
         data,
