@@ -14,11 +14,26 @@ describe('desfecho do aviso de mudança (card #83)', () => {
     expect(desfechoDoEnvio({ enviados: 1 }).tipo).toBe('sucesso');
   });
 
-  it('com falhas: aviso com as contagens, sem nome nem e-mail', () => {
-    expect(desfechoDoEnvio({ enviados: 1, falhas: 2 })).toEqual({
+  it('falha parcial: aviso com as contagens, sem nome nem e-mail, e a concordância certa', () => {
+    const texto = (enviados: number, falhas: number) => desfechoDoEnvio({ enviados, falhas });
+
+    expect(texto(1, 2)).toEqual({
       tipo: 'aviso',
-      mensagem: 'Aviso enviado para 1 contato(s). 2 não receberam; confira os e-mails cadastrados.',
+      mensagem: 'Evento atualizado. O aviso chegou a 1 cliente; 2 não receberam. Confira os e-mails cadastrados.',
     });
+    expect(texto(1, 1).mensagem).toBe('Evento atualizado. O aviso chegou a 1 cliente; 1 não recebeu. Confira os e-mails cadastrados.');
+    expect(texto(2, 1).mensagem).toBe('Evento atualizado. O aviso chegou a 2 clientes; 1 não recebeu. Confira os e-mails cadastrados.');
+    expect(texto(3, 2).mensagem).toBe('Evento atualizado. O aviso chegou a 3 clientes; 2 não receberam. Confira os e-mails cadastrados.');
+  });
+
+  it('todos falharam: avisa que não chegou a nenhum cliente, sem repetir a ideia', () => {
+    expect(desfechoDoEnvio({ enviados: 0, falhas: 1 })).toEqual({
+      tipo: 'aviso',
+      mensagem: 'Evento atualizado, mas o aviso não chegou a nenhum cliente. Confira os e-mails cadastrados.',
+    });
+    expect(desfechoDoEnvio({ enviados: 0, falhas: 3 }).mensagem).toBe(
+      'Evento atualizado, mas o aviso não chegou a nenhum cliente. Confira os e-mails cadastrados.',
+    );
   });
 
   it('erro do envio (400): mensagem do servidor, como erro', () => {

@@ -140,12 +140,29 @@ test.describe('evento: aviso de mudança de data, horário ou local', () => {
     await salvarEAvisarComEnvio(page, '2100', { status: 200, corpo: { enviados: 1, falhas: 2 } });
 
     const toast = page.locator('.aralu-toast');
-    await expect(toast).toContainText('Aviso enviado para 1 contato(s). 2 não receberam; confira os e-mails cadastrados.');
+    await expect(toast).toContainText('Evento atualizado. O aviso chegou a 1 cliente; 2 não receberam. Confira os e-mails cadastrados.');
     await expect(toast).toHaveClass(/toast-aviso/);
     await expect(toast).not.toHaveClass(/toast-sucesso/);
     await expect(toast).not.toContainText(clienteEmail);
-    await expect(toast).not.toContainText('Evento atualizado.');
+    await expect(toast).not.toContainText('aviso enviado');
     await erros.conferir();
+  });
+
+  test('um cliente não recebeu: singular ("1 não recebeu")', async ({ page }) => {
+    await salvarEAvisarComEnvio(page, '2110', { status: 200, corpo: { enviados: 2, falhas: 1 } });
+
+    const toast = page.locator('.aralu-toast');
+    await expect(toast).toContainText('Evento atualizado. O aviso chegou a 2 clientes; 1 não recebeu. Confira os e-mails cadastrados.');
+    await expect(toast).toHaveClass(/toast-aviso/);
+  });
+
+  test('todos falharam: "não chegou a nenhum cliente", sem repetir a ideia', async ({ page }) => {
+    await salvarEAvisarComEnvio(page, '2120', { status: 200, corpo: { enviados: 0, falhas: 2 } });
+
+    const toast = page.locator('.aralu-toast');
+    await expect(toast).toContainText('Evento atualizado, mas o aviso não chegou a nenhum cliente. Confira os e-mails cadastrados.');
+    await expect(toast).toHaveClass(/toast-aviso/);
+    await expect(toast).not.toContainText('não receberam');
   });
 
   test('todos falham (400): o erro com a mensagem do servidor fica visível sozinho, sem o sucesso por cima', async ({ page }) => {
