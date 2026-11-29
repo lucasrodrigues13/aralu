@@ -20,30 +20,58 @@ describe('ForcaSenha (SPEC-076 D1)', () => {
     };
   }
 
-  it('campo vazio: sem nível, itens neutros (sem "Cumprido" nem "Falta") e a dica fixa', () => {
+  it('campo vazio: sem nível e a lista "Regras da senha" neutra (sem "Cumprido" nem "Falta")', () => {
     const { raiz, nivel, itens } = montar('');
     expect(nivel()).toBe('');
+    expect(raiz.textContent).toContain('Regras da senha');
     expect(itens()).toEqual([
-      'Pelo menos 10 caracteres',
-      'Pelo menos uma letra minúscula',
+      'Mínimo de 10 caracteres',
+      'Uma letra minúscula',
       'Letras, não só números e símbolos',
       'Não ser fácil de adivinhar',
     ]);
-    expect(raiz.textContent).toContain('Dica: junte três ou mais palavras, como ceu-de-junho-42.');
     expect(raiz.querySelectorAll('.sr-only').length).toBe(0);
   });
 
-  it('Aralu2026! é fraca; o item "fácil de adivinhar" falha com o motivo, em palavra e não só em cor', () => {
+  it('não há dica nem exemplo de senha em lugar nenhum (decisão do dono)', () => {
+    for (const senha of ['', 'abcdefg', 'Aralu2026!', '12345678ab', 'minhacasaazul', 'ceu-de-junho-42']) {
+      const texto = montar(senha, 'maria@exemplo.com').raiz.textContent ?? '';
+      expect(texto, senha).not.toMatch(/dica|ceu-de-junho|junte|como aralu2026|como 12345678ab|exemplo/i);
+    }
+  });
+
+  it('a lista é nomeada "Regras da senha" para o leitor de tela', () => {
+    const { raiz } = montar('');
+    const lista = raiz.querySelector('ul') as HTMLElement;
+    const titulo = raiz.querySelector('#' + lista.getAttribute('aria-labelledby')) as HTMLElement;
+    expect(titulo.textContent?.trim()).toBe('Regras da senha');
+  });
+
+  it('Aralu2026! é fraca; "Não ser fácil de adivinhar" falha sem ✓, só com o nome da regra, em palavra e não só em cor', () => {
     const { raiz, nivel, itens } = montar('Aralu2026!');
     expect(nivel()).toBe('Fraca: ainda não pode ser usada.');
-    expect(itens().at(-1)).toContain('Falta: Não ser fácil de adivinhar');
-    expect(raiz.textContent).toContain('Palavra comum ou de casamento com números em volta, como aralu2026!.');
+    expect(itens().at(-1)).toBe('Falta: Não ser fácil de adivinhar');
+    const facil = Array.from(raiz.querySelectorAll('li')).at(-1) as HTMLElement;
+    expect(facil.textContent).not.toContain('check_circle');
+    expect(facil.querySelectorAll('p')).toHaveLength(0);
     expect(raiz.querySelector('.text-error')).not.toBeNull();
+  });
+
+  it('regra cumprida diz "Cumprido:" e leva ✓ (ícone de marcado)', () => {
+    const { raiz, itens } = montar('minhacasaazul');
+    expect(itens()[0]).toBe('Cumprido: Mínimo de 10 caracteres');
+    expect(itens()[1]).toBe('Cumprido: Uma letra minúscula');
+    expect(raiz.querySelectorAll('li mat-icon.text-success').length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('só lista regras que o servidor aplica: nada de caractere especial, maiúscula ou número obrigatórios', () => {
+    const texto = (montar('abc', 'a@b.com').raiz.textContent ?? '').toLowerCase();
+    expect(texto).not.toMatch(/especial|maiúscula|maiuscula|número obrigatório|um número/);
   });
 
   it('mostra quantos caracteres faltam', () => {
     const { itens } = montar('abcdefg');
-    expect(itens()[0]).toContain('Falta: Pelo menos 10 caracteres (faltam 3)');
+    expect(itens()[0]).toContain('Falta: Mínimo de 10 caracteres (faltam 3)');
   });
 
   it('minhacasaazul é média e ceu-de-junho-42 é forte', () => {

@@ -35,13 +35,16 @@ test.describe('força da senha nas telas que criam senha', () => {
     await page.getByLabel('E-mail').fill(conta);
     const senha = page.getByLabel('Senha', { exact: true });
 
-    await expect(page.locator('app-forca-senha')).toContainText('Dica: junte três ou mais palavras, como ceu-de-junho-42.');
+    // Só o medidor e a lista "Regras da senha": nenhuma dica nem exemplo de senha.
+    await expect(page.locator('app-forca-senha')).toContainText('Regras da senha');
+    await expect(page.locator('app-forca-senha')).toContainText('Mínimo de 10 caracteres');
+    await expect(page.locator('app-forca-senha')).not.toContainText(/dica|ceu-de-junho|junte/i);
     await expect(nivel(page)).toHaveText('');
 
     await senha.fill('Aralu2026!');
     await expect(nivel(page)).toHaveText('Fraca: ainda não pode ser usada.');
     await expect(page.locator('app-forca-senha li').filter({ hasText: 'Não ser fácil de adivinhar' })).toContainText('Falta:');
-    await expect(page.locator('app-forca-senha')).toContainText('Palavra comum ou de casamento com números em volta');
+    await expect(page.locator('app-forca-senha')).not.toContainText('Palavra comum ou de casamento');
 
     await senha.fill('minhacasaazul');
     await expect(nivel(page)).toHaveText('Média: pode ser usada.');

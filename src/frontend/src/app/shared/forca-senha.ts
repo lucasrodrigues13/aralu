@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { AvaliacaoSenha, EstadoItem, MotivoFacil, NivelSenha, avaliarSenha } from '../core/senha/avaliar-senha';
+import { AvaliacaoSenha, EstadoItem, NivelSenha, avaliarSenha } from '../core/senha/avaliar-senha';
 
 const TEXTO_DO_NIVEL: Record<NivelSenha, string> = {
   vazia: '',
@@ -16,12 +16,6 @@ const ICONE_DO_NIVEL: Record<NivelSenha, { nome: string; classe: string }> = {
   forte: { nome: 'verified', classe: 'text-success' },
 };
 
-const MOTIVO_FACIL: Record<MotivoFacil, string> = {
-  maisUsadas: 'Está entre as senhas mais usadas.',
-  palavraComNumeros: 'Palavra comum ou de casamento com números em volta, como aralu2026!.',
-  sequencia: 'Sequência de números com poucas letras, como 12345678ab.',
-};
-
 /** Partes cheias da barra de 3 partes e a classe de cor de cada nível (SPEC-076 D1). */
 const BARRA: Record<NivelSenha, { cheias: number; classe: string }> = {
   vazia: { cheias: 0, classe: '' },
@@ -34,12 +28,12 @@ interface ItemDaLegenda {
   chave: string;
   texto: string;
   estado: EstadoItem;
-  detalhe: string | null;
 }
 
 /**
- * Indicador (fraca, média ou forte) e legenda da senha nova (SPEC-076 D1). A avaliação é local: a senha não sai do
- * navegador. O estado de cada item é dito em palavra ("Cumprido:" ou "Falta:" para o leitor de tela), não só em cor.
+ * Medidor (fraca, média ou forte) e lista "Regras da senha" da senha nova (SPEC-076 D1 e decisão do dono de 29/11/2026:
+ * sem dica e sem exemplo de senha). A avaliação é local: a senha não sai do navegador. O estado de cada regra é dito em
+ * palavra ("Cumprido:" ou "Falta:" para o leitor de tela), não só em cor ou ícone. Só entram regras que o servidor aplica.
  *
  * O campo da senha aponta para a legenda com `aria-describedby="{id}-legenda"` (o `id` padrão é `forca-senha`).
  */
@@ -60,7 +54,8 @@ interface ItemDaLegenda {
         <!-- Só o texto do nível é uma região viva, e ele só muda quando o nível muda (não a cada tecla). -->
         <span class="text-sm font-semibold" aria-live="polite">{{ textoDoNivel() }}</span>
       </div>
-      <ul class="list-none m-0 p-0 flex flex-col gap-1">
+      <p class="text-xs font-semibold text-muted m-0 mt-1" [id]="id() + '-regras'">Regras da senha</p>
+      <ul class="list-none m-0 p-0 flex flex-col gap-1" [attr.aria-labelledby]="id() + '-regras'">
         @for (item of itens(); track item.chave) {
           <li>
             <div class="flex items-center gap-2 text-sm" [class.text-muted]="item.estado === 'neutro'">
@@ -75,13 +70,9 @@ interface ItemDaLegenda {
                 {{ item.texto }}
               </span>
             </div>
-            @if (item.detalhe) {
-              <p class="text-xs text-muted m-0 ml-6">{{ item.detalhe }}</p>
-            }
           </li>
         }
       </ul>
-      <p class="text-xs text-muted m-0">Dica: junte três ou mais palavras, como ceu-de-junho-42.</p>
     </div>
   `,
   styles: `
@@ -105,26 +96,21 @@ export class ForcaSenha {
   });
 
   protected readonly itens = computed<ItemDaLegenda[]>(() => {
-    const { itens, faltam, motivoFacil } = this.avaliacao();
+    const { itens, faltam } = this.avaliacao();
     const lista: ItemDaLegenda[] = [
       {
         chave: 'tamanho',
-        texto: itens.tamanho === 'falta' ? `Pelo menos 10 caracteres (faltam ${faltam})` : 'Pelo menos 10 caracteres',
+        texto: itens.tamanho === 'falta' ? `Mínimo de 10 caracteres (faltam ${faltam})` : 'Mínimo de 10 caracteres',
         estado: itens.tamanho,
-        detalhe: null,
       },
-      { chave: 'minuscula', texto: 'Pelo menos uma letra minúscula', estado: itens.minuscula, detalhe: null },
-      { chave: 'letras', texto: 'Letras, não só números e símbolos', estado: itens.letras, detalhe: null },
+      { chave: 'minuscula', texto: 'Uma letra minúscula', estado: itens.minuscula },
+      { chave: 'letras', texto: 'Letras, não só números e símbolos', estado: itens.letras },
     ];
     if (this.email()?.trim()) {
-      lista.push({ chave: 'email', texto: 'Diferente do seu e-mail', estado: itens.email, detalhe: null });
+      lista.push({ chave: 'email', texto: 'Diferente do seu e-mail', estado: itens.email });
     }
-    lista.push({
-      chave: 'facil',
-      texto: 'Não ser fácil de adivinhar',
-      estado: itens.facil,
-      detalhe: itens.facil === 'falta' && motivoFacil ? MOTIVO_FACIL[motivoFacil] : null,
-    });
+    // Quando falha, aparece sem ✓ e sem frase de dica: o motivo, se o servidor recusar, vem na mensagem dele.
+    lista.push({ chave: 'facil', texto: 'Não ser fácil de adivinhar', estado: itens.facil });
     return lista;
   });
 }
