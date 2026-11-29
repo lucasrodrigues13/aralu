@@ -121,12 +121,14 @@ export class ContratoFunilDialog implements OnInit {
 /** Contrato gerado como chega ao cliente: logo, texto e fundo do modelo, com botão de imprimir (SPEC-056). */
 @Component({
   selector: 'app-contrato-funil-ver-dialog',
-  imports: [FecharModal, MatDialogModule, MatButtonModule, MatIconModule, FolhaContrato, PreviaWordComponent],
+  imports: [FecharModal, MatDialogModule, MatButtonModule, MatIconModule, FolhaContrato, PreviaWordComponent, Estado],
   template: `
     <h2 mat-dialog-title>Contrato de {{ dados.oportunidadeNome }} <app-fechar-modal /></h2>
     <mat-dialog-content>
       @if (dados.documentoArquivoId) {
         <app-previa-word [documento]="word()" />
+      } @else if (semTexto) {
+        <app-estado icone="description" titulo="Contrato sem texto" texto="Ele foi lançado na Gestão Financeira. Use Editar para escrever o texto." />
       } @else {
         <app-folha-contrato titulo="Contrato" [html]="html" [logoUrl]="logoUrl()" [fundoUrl]="fundoUrl()" />
       }
@@ -135,7 +137,7 @@ export class ContratoFunilDialog implements OnInit {
       <button mat-stroked-button type="button" mat-dialog-close>Fechar</button>
       @if (dados.documentoArquivoId) {
         <button mat-stroked-button type="button" [disabled]="!wordBlob()" (click)="baixarWord()"><mat-icon>download</mat-icon> Baixar Word</button>
-      } @else {
+      } @else if (!semTexto) {
         <button mat-flat-button type="button" (click)="imprimir()"><mat-icon>print</mat-icon> Imprimir</button>
       }
     </mat-dialog-actions>
@@ -145,6 +147,8 @@ export class ContratoFunilVerDialog {
   private readonly negocio = inject(NegocioClient);
   protected readonly dados = inject<ContratoFunil>(MAT_DIALOG_DATA);
   protected readonly html = textoEmHtml(this.dados.conteudo);
+  /** Cobrança lançada na Gestão Financeira ainda sem texto: no lugar da folha em branco, um aviso (SPEC-071 D6). */
+  protected readonly semTexto = !!this.dados.lancado && !this.dados.conteudo?.trim() && !this.dados.documentoArquivoId;
   protected readonly logoUrl = signal<string | null>(null);
   protected readonly fundoUrl = signal<string | null>(null);
   protected readonly word = signal<ArrayBuffer | null>(null);
@@ -238,6 +242,9 @@ export class ContratoFunilVerDialog {
                 <span class="text-sm">Enviado em {{ item.enviadoEm | gdData }}</span>
               } @else if (item.situacao === 'EmAndamento') {
                 <span class="text-xs text-muted">Não enviado</span>
+              }
+              @if (item.lancado && !item.conteudo?.trim()) {
+                <span class="block text-xs text-muted">Lançado na Gestão Financeira</span>
               }
             </td>
           </ng-container>

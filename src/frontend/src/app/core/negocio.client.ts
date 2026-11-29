@@ -1409,6 +1409,11 @@ export class NegocioClient {
     return this.http.delete<ContratoFunil>(`${this.base}/api/v1/contratos-funil/${id}/parcelas/${parcelaId}/recebimentos/ultimo`);
   }
 
+  /** Lança uma cobrança na Gestão Financeira: só registro, sem Asaas. Devolve o contrato no formato da lista, sem telefone nem Pix. */
+  lancarCobranca(pedido: PedidoCobranca) {
+    return this.http.post<ContratoFunil>(`${this.base}/api/v1/gestao-financeira/cobrancas`, pedido);
+  }
+
   /** Define ou refaz o parcelamento do contrato (Gestão Financeira, SPEC-041); 1 parcela = à vista. */
   definirParcelasContratoFunil(id: string, pedido: PedidoParcelas) {
     return this.http.put<ContratoFunil>(`${this.base}/api/v1/contratos-funil/${id}/parcelas`, pedido);
@@ -1795,6 +1800,10 @@ export interface ContratoFunil {
   fundoArquivoId?: string | null;
   /** Gerado de modelo Word: o .docx já preenchido. */
   documentoArquivoId?: string | null;
+  /** Evento da oportunidade do contrato; serve ao aviso de cobrança em dobro (SPEC-071 A1). */
+  eventoId?: string | null;
+  /** Cobrança lançada na Gestão Financeira, sem passar pelo funil (SPEC-071). */
+  lancado?: boolean;
 }
 
 export interface OrcamentoFunil {
@@ -1818,6 +1827,15 @@ export interface OrcamentoFunil {
   parcelas: ParcelaOrcamento[];
   /** Dias de validade do último envio (SPEC-064); nulo antes do primeiro envio. */
   diasValidade?: number | null;
+}
+
+/** Pedido de `POST /api/v1/gestao-financeira/cobrancas` (SPEC-071 §7.1): exatamente um entre `clienteId` e `clienteNovo`. */
+export interface PedidoCobranca {
+  clienteId: string | null;
+  clienteNovo: { nome: string; whatsApp: string } | null;
+  eventoId: string | null;
+  valorTotal: number;
+  parcelamento: PedidoParcelas;
 }
 
 export interface PedidoParcelas {

@@ -18,6 +18,7 @@ import { STATUS } from '../../shared/status';
 import { linkWhatsapp, textoCobranca } from '../dinheiro/cobranca';
 import { ChavePixDialog, ReceberDialog } from '../dinheiro/dinheiro.dialogs';
 import { DefinirParcelasContratoDialog } from './definir-parcelas-contrato.dialog';
+import { NovaCobrancaDados, NovaCobrancaDialog } from './nova-cobranca.dialog';
 import { ParcelasContratoDialog } from './parcelas-contrato.dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Estado } from '../../shared/estado';
@@ -194,10 +195,11 @@ function hojeLocal(): string {
     <mat-card class="cardWithShadow">
       <div class="p-6">
         <mat-card-title class="mb-0">Gestão Financeira</mat-card-title>
-        <mat-card-subtitle>Contratos fechados com seus clientes e o que falta receber de cada um.</mat-card-subtitle>
+        <mat-card-subtitle>O que seus clientes pagam à assessoria. Pagamentos a fornecedores ficam na aba Financeiro de cada evento.</mat-card-subtitle>
       </div>
       <mat-card-content class="border-t border-border">
-        <div class="flex flex-wrap items-end gap-4 mb-6">
+        <div class="barra-lista">
+        <div class="barra-lista-filtros">
           <div class="campo w-full sm:w-56">
             <mat-label class="font-semibold mb-2 block">Situação</mat-label>
             <mat-form-field appearance="outline" class="w-full">
@@ -219,8 +221,16 @@ function hojeLocal(): string {
             </mat-form-field>
           </div>
         </div>
-        @if (visiveis().length === 0) {
-          <app-estado titulo="Nenhum contrato ainda" />
+        <div class="barra-lista-acoes">
+          <button mat-flat-button type="button" (click)="nova()"><mat-icon>add</mat-icon> Nova cobrança</button>
+        </div>
+        </div>
+        @if (!carregado()) {
+          <app-estado titulo="Carregando…" />
+        } @else if (visiveis().length === 0 && semNenhuma()) {
+          <app-estado titulo="Nenhuma cobrança ainda" texto="Fechou um cliente fora do funil? Use Nova cobrança para lançar o valor e as parcelas." />
+        } @else if (visiveis().length === 0) {
+          <app-estado titulo="Nada encontrado" texto="Mude a busca ou os filtros." />
         } @else {
           <div class="relative">
             <table class="tabela tabela-contratos">
@@ -241,7 +251,7 @@ function hojeLocal(): string {
                     <td>{{ item.oportunidadeNome }}</td>
                     <td>
                       <span class="block text-sm">{{ item.assinadoEm ? 'Assinado' : 'Em andamento' }}</span>
-                      <span class="block text-xs text-muted">{{ item.criadoEm | gdData }}</span>
+                      <span class="block text-xs text-muted">{{ item.lancado ? 'Lançado aqui em ' : '' }}{{ item.criadoEm | gdData }}</span>
                     </td>
                     <td class="text-end! valor">{{ item.valorTotal | gdDinheiro }}</td>
                     <td class="text-end! whitespace-nowrap">{{ item.recebido | gdDinheiro }}</td>
@@ -286,6 +296,8 @@ export class GestaoFinanceiraPage implements OnInit {
   protected readonly status = STATUS;
   protected readonly filtro = signal<FiltroFinanceiro>(filtroDaUrl(this.route.snapshot.queryParamMap.get('filtro')));
   protected readonly busca = signal('');
+  protected readonly carregado = signal(false);
+  protected readonly semNenhuma = computed(() => this.lista().length === 0);
   protected readonly emCobranca = computed(() => this.filtro() === 'Cobrancas');
 
   protected readonly visiveis = computed(() => {
@@ -311,7 +323,26 @@ export class GestaoFinanceiraPage implements OnInit {
   protected readonly totalSaldo = computed(() => this.visiveis().reduce((soma, item) => soma + item.saldo, 0));
 
   ngOnInit(): void {
-    this.carregar();
+    // "?nova=1&evento=<id>" (link da aba Financeiro do evento) abre o diálogo com o evento escolhido e limpa a URL.
+    const consulta = this.route.snapshot.queryParamMap;
+    const abrir = consulta.get('nova') === '1';
+    const evento = consulta.get('evento');
+    this.carregar(() => {
+      if (!abrir) return;
+      void this.router.navigate([], { relativeTo: this.route, queryParams: { nova: null, evento: null }, queryParamsHandling: 'merge', replaceUrl: true });
+      this.nova(evento);
+    });
+  }
+
+  /** Abre o diálogo "Nova cobrança" (SPEC-071). Lançada, a lista recarrega sem filtro nem busca, para a cobrança nova aparecer. */
+  protected nova(eventoId: string | null = null): void {
+    const dados: NovaCobrancaDados = { contratos: this.lista(), eventoId };
+    this.dialog.open(NovaCobrancaDialog, { ...DIALOG, data: dados }).afterClosed().subscribe((lancada) => {
+      if (!lancada) return;
+      this.busca.set('');
+      this.mudarFiltro('');
+      this.carregar();
+    });
   }
 
   /** Mantém o filtro na URL, para voltar e compartilhar a tela já filtrada. */
@@ -379,10 +410,17 @@ export class GestaoFinanceiraPage implements OnInit {
     window.open(linkWhatsapp(texto, '55', contrato.oportunidadeTelefone ?? ''), '_blank', 'noopener');
   }
 
-  private carregar(): void {
+  private carregar(depois?: () => void): void {
     this.negocio.contratosFunil({}).subscribe({
-      next: (lista) => this.lista.set(lista.filter((item) => item.situacao !== 'Cancelado')),
-      error: (erro: unknown) => this.toast.erro(mensagemDeErro(erro)),
+      next: (lista) => {
+        this.lista.set(lista.filter((item) => item.situacao !== 'Cancelado'));
+        this.carregado.set(true);
+        depois?.();
+      },
+      error: (erro: unknown) => {
+        this.carregado.set(true);
+        this.toast.erro(mensagemDeErro(erro));
+      },
     });
   }
 }

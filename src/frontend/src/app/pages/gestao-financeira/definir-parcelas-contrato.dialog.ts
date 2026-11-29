@@ -6,6 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { ContratoFunil, NegocioClient, PedidoParcelas } from '../../core/negocio.client';
+import { GdDinheiroPipe } from '../../shared/gd-dinheiro.pipe';
 import { mensagemDeErro } from '../../core/mensagem-erro';
 import { ToastService } from '../../core/toast.service';
 import { CampoDataComponent } from '../../shared/campo-data';
@@ -19,11 +20,15 @@ import { FecharModal } from '../../shared/fechar-modal';
  */
 @Component({
   selector: 'app-definir-parcelas-contrato-dialog',
-  imports: [FecharModal, ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, CampoDataComponent, CampoDinheiroComponent],
+  imports: [FecharModal, ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, CampoDataComponent, CampoDinheiroComponent, GdDinheiroPipe],
   template: `
     <h2 mat-dialog-title>{{ dados.parcelas.length ? 'Refazer parcelamento' : 'Parcelar contrato' }} <app-fechar-modal /></h2>
     <p class="text-muted text-sm px-6 -mt-2 mb-4">
-      {{ dados.oportunidadeNome }}. O valor vem do orçamento aprovado. Para receber de uma vez, use 1 parcela.
+      @if (dados.lancado) {
+        {{ dados.oportunidadeNome }}. O valor lançado é {{ dados.valorTotal | gdDinheiro }}. Para receber de uma vez, use 1 parcela.
+      } @else {
+        {{ dados.oportunidadeNome }}. O valor vem do orçamento aprovado. Para receber de uma vez, use 1 parcela.
+      }
     </p>
     <mat-dialog-content>
       <form id="parcelar" class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4" [formGroup]="form" (ngSubmit)="salvar()">

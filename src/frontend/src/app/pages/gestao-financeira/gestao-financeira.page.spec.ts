@@ -1,5 +1,11 @@
-import { ContratoFunil } from '../../core/negocio.client';
-import { filtroDaUrl, parcelasACobrar, parcelasAtrasadas, parcelasDoMes, situacaoFinanceira } from './gestao-financeira.page';
+import { TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
+import { of } from 'rxjs';
+import { ContratoFunil, NegocioClient } from '../../core/negocio.client';
+import { ToastService } from '../../core/toast.service';
+import { filtroDaUrl, GestaoFinanceiraPage, parcelasACobrar, parcelasAtrasadas, parcelasDoMes, situacaoFinanceira } from './gestao-financeira.page';
 
 function comParcelas(nome: string, parcelas: { id: string; vencimento: string; saldo: number; situacao: string }[]): ContratoFunil {
   return { oportunidadeNome: nome, parcelas } as unknown as ContratoFunil;
@@ -62,5 +68,90 @@ describe('situacaoFinanceira (SPEC-041)', () => {
 
   it('sem saldo, está quitado', () => {
     expect(situacaoFinanceira(contrato([{ situacao: 'Recebida' }], 0))).toBe('Quitados');
+  });
+});
+
+describe('GestaoFinanceiraPage: Nova cobrança (SPEC-071)', () => {
+  const lancado = {
+    id: 'k1', oportunidadeNome: 'Ana Souza', situacao: 'EmAndamento', criadoEm: '2026-11-28T10:00:00', parcelas: [], valorTotal: 10000, recebido: 0, saldo: 10000, lancado: true, assinadoEm: null,
+  } as unknown as ContratoFunil;
+  const doFunil = { ...lancado, id: 'k2', oportunidadeNome: 'Bia Lima', lancado: false } as unknown as ContratoFunil;
+
+  function montar(consulta: Record<string, string>, contratos: ContratoFunil[]) {
+    const abrir = vi.fn(() => ({ afterClosed: () => of(false) }));
+    const navegar = vi.fn().mockResolvedValue(true);
+    TestBed.configureTestingModule({
+      imports: [GestaoFinanceiraPage],
+      providers: [
+        provideNoopAnimations(),
+        { provide: NegocioClient, useValue: { contratosFunil: () => of(contratos) } },
+        { provide: MatDialog, useValue: { open: abrir } },
+        { provide: Router, useValue: { navigate: navegar } },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(consulta) } } },
+        { provide: ToastService, useValue: { erro: vi.fn(), sucesso: vi.fn() } },
+      ],
+    });
+    const fixture = TestBed.createComponent(GestaoFinanceiraPage);
+    fixture.detectChanges();
+    return { fixture, raiz: fixture.nativeElement as HTMLElement, abrir, navegar };
+  }
+
+  const texto = (el: HTMLElement) => (el.textContent ?? '').replace(/\s+/g, ' ');
+
+  it('tem o botão Nova cobrança e o subtítulo que separa a Gestão Financeira do Financeiro do evento', () => {
+    const { raiz } = montar({}, [doFunil]);
+
+    expect(Array.from(raiz.querySelectorAll('button')).some((b) => texto(b).includes('Nova cobrança'))).toBe(true);
+    expect(texto(raiz)).toContain('O que seus clientes pagam à assessoria. Pagamentos a fornecedores ficam na aba Financeiro de cada evento.');
+  });
+
+  it('o botão abre o diálogo com as cobranças da lista', () => {
+    const { raiz, abrir } = montar({}, [doFunil]);
+
+    (Array.from(raiz.querySelectorAll('button')).find((b) => texto(b).includes('Nova cobrança')) as HTMLButtonElement).click();
+
+    expect(abrir).toHaveBeenCalledTimes(1);
+    expect((abrir.mock.calls[0] as unknown[])[1]).toMatchObject({ data: { contratos: [doFunil], eventoId: null } });
+  });
+
+  it('?nova=1&evento=<id> abre o diálogo com o evento escolhido e limpa a URL (critério 10)', () => {
+    const { abrir, navegar } = montar({ nova: '1', evento: 'e1' }, [doFunil]);
+
+    expect(abrir).toHaveBeenCalledTimes(1);
+    expect((abrir.mock.calls[0] as unknown[])[1]).toMatchObject({ data: { eventoId: 'e1' } });
+    expect(navegar).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { nova: null, evento: null }, replaceUrl: true }));
+  });
+
+  it('sem ?nova=1 não abre nada sozinho', () => {
+    const { abrir } = montar({ evento: 'e1' }, [doFunil]);
+
+    expect(abrir).not.toHaveBeenCalled();
+  });
+
+  it('marca a cobrança lançada aqui, e só ela', () => {
+    const { raiz } = montar({}, [lancado, doFunil]);
+    const linhas = Array.from(raiz.querySelectorAll('tbody tr')).map((tr) => texto(tr as HTMLElement));
+
+    expect(linhas.find((l) => l.includes('Ana Souza'))).toContain('Lançado aqui em');
+    expect(linhas.find((l) => l.includes('Bia Lima'))).not.toContain('Lançado aqui');
+  });
+
+  it('sem nenhuma cobrança: o estado vazio leva ao botão', () => {
+    const { raiz } = montar({}, []);
+
+    expect(texto(raiz)).toContain('Nenhuma cobrança ainda');
+    expect(texto(raiz)).toContain('Fechou um cliente fora do funil? Use Nova cobrança para lançar o valor e as parcelas.');
+  });
+
+  it('busca sem resultado: "Nada encontrado", não "Nenhuma cobrança ainda"', () => {
+    const { fixture, raiz } = montar({}, [doFunil]);
+    const busca = raiz.querySelector('input[aria-label="Buscar"]') as HTMLInputElement;
+
+    busca.value = 'zzz';
+    busca.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(texto(raiz)).toContain('Nada encontrado');
+    expect(texto(raiz)).not.toContain('Nenhuma cobrança ainda');
   });
 });
