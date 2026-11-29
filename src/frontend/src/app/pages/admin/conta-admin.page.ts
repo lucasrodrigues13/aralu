@@ -1,20 +1,21 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { mensagemDeErro } from '../../core/mensagem-erro';
-import { ContaAssinatura, Plano, PlanosClient } from '../../core/planos.client';
+import { ContaAssinatura, EstornoAdmin, Plano, PlanosClient } from '../../core/planos.client';
 import { ToastService } from '../../core/toast.service';
 
 /** Admin → Contas → conta (SPEC-062 §13): plano, valor, desconto, trial e histórico. Toda ação pede motivo. */
 @Component({
   selector: 'app-conta-admin',
-  imports: [FormsModule, RouterLink, MatCardModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, CurrencyPipe, DatePipe],
+  imports: [FormsModule, RouterLink, MatCardModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, CurrencyPipe, DatePipe],
   template: `
     <mat-card class="cardWithShadow">
       <div class="p-6">
@@ -81,6 +82,45 @@ import { ToastService } from '../../core/toast.service';
             </div>
           </div>
 
+          @if (c.estornos?.length) {
+            <h3 class="font-semibold mt-8 mb-2">Estornos</h3>
+            @if (naoConcluido()) {
+              <div class="flex items-center gap-3 rounded p-4 mb-4 bg-light-error text-error" role="status">
+                <mat-icon aria-hidden="true">error</mat-icon>
+                <span>Estorno não concluído depois de 10 tentativas. Faça o estorno pelo painel do Asaas. O aviso do Asaas fecha o registro aqui.</span>
+              </div>
+            }
+            <div class="relative overflow-auto">
+              <table class="tabela">
+                <thead>
+                  <tr>
+                    <th>Pedido em</th>
+                    <th>Cobrança</th>
+                    <th class="text-end">Valor</th>
+                    <th>Situação</th>
+                    <th>Tentativas</th>
+                    <th>Último erro</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (e of c.estornos; track e.cobrancaAsaasId) {
+                    <tr>
+                      <td>{{ e.solicitadoEm | date: 'dd/MM/yyyy HH:mm' }}</td>
+                      <td>
+                        {{ e.origem === 'Upgrade' ? 'Upgrade' : 'Mensalidade' }}
+                        <span class="block text-xs text-muted">{{ e.cobrancaAsaasId }}</span>
+                      </td>
+                      <td class="text-end">{{ e.valor | currency: 'BRL' }}</td>
+                      <td><span [class]="etiquetaDoEstorno(e.situacao).classe">{{ etiquetaDoEstorno(e.situacao).texto }}</span></td>
+                      <td>{{ e.tentativas }} de 10</td>
+                      <td>@if (e.erro) { <span class="text-xs text-muted">{{ e.erro }}</span> } @else { — }</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+
           <h3 class="font-semibold mt-8 mb-2">Histórico</h3>
           @if (c.historico.length === 0) {
             <p class="text-muted">Nenhuma alteração.</p>
@@ -89,8 +129,12 @@ import { ToastService } from '../../core/toast.service';
             @for (h of c.historico; track h.feitoEm) {
               <li class="border-t border-border pt-2">
                 <strong>{{ h.tipo }}</strong> · {{ h.feitoEm | date: 'dd/MM/yyyy HH:mm' }} · {{ h.feitoPor }}<br />
-                @if (h.planoAnterior !== h.planoNovo) { {{ h.planoAnterior }} → {{ h.planoNovo }} · }
-                {{ h.valorAnterior | currency: 'BRL' }} → {{ h.valorNovo | currency: 'BRL' }}
+                @if (h.tipo === 'Estorno') {
+                  {{ h.valorNovo | currency: 'BRL' }} estornado
+                } @else {
+                  @if (h.planoAnterior !== h.planoNovo) { {{ h.planoAnterior }} → {{ h.planoNovo }} · }
+                  {{ h.valorAnterior | currency: 'BRL' }} → {{ h.valorNovo | currency: 'BRL' }}
+                }
                 @if (h.detalhe) { · {{ h.detalhe }} }
                 <br /><span class="text-muted">Motivo: {{ h.motivo }}</span>
               </li>
@@ -110,6 +154,8 @@ export class ContaAdminPage implements OnInit {
   protected readonly conta = signal<ContaAssinatura | null>(null);
   protected readonly planos = signal<Plano[]>([]);
   protected readonly aviso = signal('Carregando…');
+  /** SPEC-070 D5: algum estorno parou depois de 10 tentativas e o Admin precisa resolver pelo painel do Asaas. */
+  protected readonly naoConcluido = computed(() => this.conta()?.estornos?.some((e) => e.situacao === 'NaoConcluido') === true);
   protected motivo = '';
   protected planoId: string | null = null;
   protected valor: number | null = null;
@@ -122,6 +168,21 @@ export class ContaAdminPage implements OnInit {
     this.contaId = this.rota.snapshot.paramMap.get('contaId') ?? '';
     this.cliente.listar().subscribe({ next: (lista) => this.planos.set(lista.filter((p) => p.ativo)), error: () => undefined });
     this.carregar();
+  }
+
+  /** Etiqueta da situação do estorno (D5): "Não concluído" é o único que pede ação do Admin. */
+  protected etiquetaDoEstorno(situacao: EstornoAdmin['situacao']): { texto: string; classe: string } {
+    const base = 'inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap ';
+    switch (situacao) {
+      case 'Concluido':
+        return { texto: 'Estornada', classe: base + 'bg-light-success text-success' };
+      case 'EmAndamento':
+        return { texto: 'Em andamento no Asaas', classe: base + 'bg-light-info text-info' };
+      case 'Pendente':
+        return { texto: 'Tentando de novo', classe: base + 'bg-light-warning text-warning' };
+      case 'NaoConcluido':
+        return { texto: 'Não concluído', classe: base + 'bg-light-error text-error' };
+    }
   }
 
   protected ajustar(tipo: 'plano' | 'valor' | 'desconto' | 'trial', pedido: Record<string, unknown>): void {

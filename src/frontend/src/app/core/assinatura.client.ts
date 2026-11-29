@@ -18,6 +18,41 @@ export interface SituacaoAssinatura {
   diagnosticoNoNavegador: boolean;
   /** SPEC-065: upgrade esperando pagamento ou downgrade agendado. */
   trocaPendente: TrocaPendente | null;
+  /** SPEC-070 A2: a conta cancelou com estorno e ainda não assinou de novo (inclusive no teste). */
+  canceladaComEstorno?: boolean;
+}
+
+/** Os cinco casos do cancelamento (SPEC-070 §5.3). O servidor decide; a tela só mostra e confirma. */
+export type CasoCancelamento = 'TesteSemCobranca' | 'TesteComEstorno' | 'Estorno' | 'SemEstorno' | 'EmAtraso';
+
+/** Uma cobrança que o cancelamento vai estornar, sem id (SPEC-070 A1). */
+export interface CobrancaEstorno {
+  origem: 'Mensal' | 'Upgrade';
+  valor: number;
+}
+
+/** Prévia do cancelamento (SPEC-070 §7.1). Vem também no corpo do 409 `cancelamento_mudou`. */
+export interface PreviaCancelamento {
+  caso: CasoCancelamento;
+  valorEstorno: number;
+  formaPagamento: 'Cartao' | 'Pix' | null;
+  prazoEstornoAte: string | null;
+  acessoAte: string | null;
+  trialTerminaEm: string | null;
+  cobrancasEstorno: CobrancaEstorno[];
+  /** SPEC-070 A4: vencimento da fatura vencida, no caso EmAtraso. */
+  vencidaEm: string | null;
+}
+
+/** Situação do estorno que o Dono enxerga: nunca "NaoConcluido" (só o Admin vê). */
+export type SituacaoEstornoDono = 'Concluido' | 'EmAndamento' | 'Pendente';
+
+export interface CancelarResposta {
+  mensagem: string;
+  caso: CasoCancelamento;
+  estorno: { valor: number; situacao: SituacaoEstornoDono } | null;
+  acessoAte: string | null;
+  diagnostico: PassoAsaas[] | null;
 }
 
 export interface TrocaPendente {
@@ -80,6 +115,8 @@ export interface Fatura {
   formaPagamento: string | null;
   pagaEm: string | null;
   link: string | null;
+  /** SPEC-070 §7.4: estorno desta fatura, se houve. */
+  estorno?: SituacaoEstornoDono | null;
 }
 
 export interface EventoAsaas {
@@ -123,8 +160,14 @@ export class AssinaturaClient {
     return this.http.post<AssinarResposta>(`${this.base}/api/v1/assinatura/reativar`, null);
   }
 
-  cancelar() {
-    return this.http.post<{ mensagem: string; diagnostico: PassoAsaas[] | null }>(`${this.base}/api/v1/assinatura/cancelar`, null);
+  /** SPEC-070 §7.1: o que acontece se cancelar agora (caso, valor, datas). Não muda nada. */
+  cancelamento() {
+    return this.http.get<PreviaCancelamento>(`${this.base}/api/v1/assinatura/cancelamento`);
+  }
+
+  /** SPEC-070 §7.2: confirma o caso que a pessoa viu. Se mudou, a API responde 409 `cancelamento_mudou` com a prévia nova. */
+  cancelar(caso: CasoCancelamento) {
+    return this.http.post<CancelarResposta>(`${this.base}/api/v1/assinatura/cancelar`, { caso });
   }
 
   /** SPEC-065: planos para trocar, com o valor do upgrade ou a data do downgrade. */

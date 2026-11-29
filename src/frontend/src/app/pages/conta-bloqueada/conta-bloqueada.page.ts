@@ -15,10 +15,20 @@ import { Estado } from '../../shared/estado';
     <mat-card class="cardWithShadow">
       <mat-card-content>
         @if (auth.ehAssistente()) {
-          <app-estado icone="lock" [titulo]="titulo()" texto="A conta da assessoria está bloqueada. Fale com o responsável pela conta." />
+          <app-estado
+            icone="lock"
+            [titulo]="titulo()"
+            [texto]="canceladaComEstorno() ? 'A assinatura da assessoria foi cancelada. Fale com o responsável pela conta.' : 'A conta da assessoria está bloqueada. Fale com o responsável pela conta.'"
+          />
         } @else {
-          <app-estado icone="lock" [titulo]="titulo()" texto="Seus dados estão guardados. Assine para voltar a usar a plataforma. Os links dos seus clientes continuam funcionando.">
-            <a mat-flat-button routerLink="/configuracoes/assinatura">Assinar</a>
+          <app-estado
+            icone="lock"
+            [titulo]="titulo()"
+            [texto]="canceladaComEstorno()
+              ? 'Você cancelou a assinatura e pedimos o estorno. Seus dados estão guardados e os links dos seus clientes continuam funcionando. Acompanhe o estorno em Assinatura.'
+              : 'Seus dados estão guardados. Assine para voltar a usar a plataforma. Os links dos seus clientes continuam funcionando.'"
+          >
+            <a mat-flat-button routerLink="/configuracoes/assinatura">{{ canceladaComEstorno() ? 'Assinar de novo' : 'Assinar' }}</a>
             <p class="text-muted text-sm m-0">Dúvidas sobre a cobrança? Escreva para <a class="text-primary" [href]="mailtoSuporte">{{ emailSuporte }}</a>.</p>
           </app-estado>
         }
@@ -33,6 +43,8 @@ export class ContaBloqueadaPage implements OnInit {
   private readonly assinatura = inject(AssinaturaClient);
   private readonly router = inject(Router);
   protected readonly titulo = signal('Sua conta está bloqueada');
+  /** SPEC-070 D4: a conta foi bloqueada por um cancelamento com estorno (não por falta de pagamento). */
+  protected readonly canceladaComEstorno = signal(false);
 
   ngOnInit(): void {
     this.assinatura.situacao().subscribe({
@@ -42,7 +54,10 @@ export class ContaBloqueadaPage implements OnInit {
           return;
         }
 
-        this.titulo.set(situacao.situacao === 'Expirada' ? 'Seu teste acabou' : 'Sua conta está bloqueada');
+        this.canceladaComEstorno.set(situacao.canceladaComEstorno === true);
+        this.titulo.set(
+          situacao.canceladaComEstorno ? 'Assinatura cancelada' : situacao.situacao === 'Expirada' ? 'Seu teste acabou' : 'Sua conta está bloqueada',
+        );
       },
       error: () => undefined,
     });
