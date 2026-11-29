@@ -1,6 +1,11 @@
 # 073. Editar evento: "Nome do evento" e nomes do casal sem gênero
 
-**Status: rascunho (28/11/2026).** Fonte: card #86 do Trello. Revisa a regra de nome da edição de casamento da [SPEC-008](008-cadastro-completo-de-evento.md) v4 (§ regras, item "Na edição de casamento, o nome da noiva e o do noivo continuam opcionais: com os dois preenchidos, o nome do evento é a junção deles com `&`"). A criação não muda.
+**Status: aprovada para implementação (29/11/2026).** Fonte: card #86 do Trello. Revisa a regra de nome da edição de casamento da [SPEC-008](008-cadastro-completo-de-evento.md) v4 (§ regras, item "Na edição de casamento, o nome da noiva e o do noivo continuam opcionais: com os dois preenchidos, o nome do evento é a junção deles com `&`"). A criação não muda.
+
+> **Contrato fechado pelo staff em 29/11/2026**, depois da seção Design. Vale o contrato desta spec com os ajustes abaixo. Propostas da seção Design marcadas "precisa de ok do humano" não entram.
+>
+> - Ajustes ao contrato: nenhum (seção Design D8).
+
 
 ## 1. Identificador e nome
 
