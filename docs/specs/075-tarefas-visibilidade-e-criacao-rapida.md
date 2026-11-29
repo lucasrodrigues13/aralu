@@ -1,6 +1,13 @@
 # 075. Tarefas: cliente responsável sempre vê a tarefa, e criação de tarefa mais rápida
 
-**Status: rascunho (28/11/2026).** Fonte: card #90 do Trello. Revisa a [SPEC-003](003-tarefas-do-evento.md) v5 §6.1 (criar pelo botão) e §6.5 (responsáveis e visibilidade). Vale também para o editor de tarefa do modelo ([SPEC-012](012-modelos-de-evento.md) v3), que usa o mesmo formulário.
+**Status: aprovada para implementação (29/11/2026).** Fonte: card #90 do Trello. Revisa a [SPEC-003](003-tarefas-do-evento.md) v5 §6.1 (criar pelo botão) e §6.5 (responsáveis e visibilidade). Vale também para o editor de tarefa do modelo ([SPEC-012](012-modelos-de-evento.md) v3), que usa o mesmo formulário.
+
+> **Contrato fechado pelo staff em 29/11/2026**, depois da seção Design. Vale o contrato desta spec com os ajustes abaixo. Propostas da seção Design marcadas "precisa de ok do humano" não entram.
+>
+> - Mensagem do 400 da regra de visibilidade: "Com Cliente entre os responsáveis da tarefa ou de um item, a visibilidade precisa ser Cliente ou Compartilhada."
+> - Cabeçalho de `/tarefas` conforme o desenho único da seção Design (§9 D1), igual ao do #84.
+> - Merge antes do #84 (SPEC-074).
+
 
 ## 1. Identificador e nome
 
