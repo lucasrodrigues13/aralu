@@ -36,7 +36,8 @@ public sealed record EventoLinha(
     int Tarefas,
     int ConvidadosConfirmados,
     int Convidados,
-    bool ContratoPendente = false);
+    bool ContratoPendente = false,
+    string? TipoOutro = null);
 
 public sealed record ContagemSituacao(SituacaoEvento Situacao, int Quantidade);
 

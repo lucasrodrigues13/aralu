@@ -3455,3 +3455,28 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261129041133_TipoDeEventoOutro') THEN
+    ALTER TABLE "Oportunidades" ADD "TipoEventoOutro" character varying(40);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261129041133_TipoDeEventoOutro') THEN
+    ALTER TABLE "Eventos" ADD "TipoOutro" character varying(40);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261129041133_TipoDeEventoOutro') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261129041133_TipoDeEventoOutro', '10.0.4');
+    END IF;
+END $EF$;
+COMMIT;
+

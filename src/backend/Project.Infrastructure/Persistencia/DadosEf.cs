@@ -125,7 +125,8 @@ public sealed class DadosEf(AppDbContext banco) : IDados
                 banco.Oportunidades.Any(oportunidade =>
                     oportunidade.EventoId == evento.Id
                     && banco.ContratosFunil.Any(contrato => contrato.OportunidadeId == oportunidade.Id && contrato.Situacao != SituacaoContratoFunil.Cancelado)
-                    && !banco.ContratosFunil.Any(contrato => contrato.OportunidadeId == oportunidade.Id && contrato.Situacao == SituacaoContratoFunil.Assinado))))
+                    && !banco.ContratosFunil.Any(contrato => contrato.OportunidadeId == oportunidade.Id && contrato.Situacao == SituacaoContratoFunil.Assinado)),
+                evento.TipoOutro))
             .ToListAsync(ct);
         return linhas;
     }

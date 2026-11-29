@@ -1518,6 +1518,10 @@ namespace Project.Infrastructure.Persistencia.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("TipoOutro")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CronogramaId");
@@ -2877,6 +2881,10 @@ namespace Project.Infrastructure.Persistencia.Migrations
 
                     b.Property<string>("TipoEvento")
                         .HasColumnType("text");
+
+                    b.Property<string>("TipoEventoOutro")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
 
                     b.Property<string>("Uf")
                         .HasColumnType("text");

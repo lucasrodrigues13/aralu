@@ -56,7 +56,8 @@ public sealed record OportunidadeLeitura(
     string? CriadoPor = null,
     ContratanteDados? Contratante = null,
     bool DadosContratoCompletos = false,
-    Guid? EventoId = null);
+    Guid? EventoId = null,
+    string? TipoEventoOutro = null);
 
 public sealed record ContatoOportunidadePedido(string? Nome, string? Telefone, string? Email, bool Contratante = false);
 
@@ -99,7 +100,9 @@ public sealed record SalvarOportunidade(
     TimeOnly? HoraCerimonia = null,
     TimeOnly? HoraRecepcao = null,
     TimeOnly? HoraFesta = null,
-    ContratanteDados? Contratante = null);
+    ContratanteDados? Contratante = null,
+    /// <summary>Nome livre do tipo "Outro" (SPEC-072); obrigatório com tipo Outro, ignorado nos outros.</summary>
+    string? TipoEventoOutro = null);
 
 public sealed record MoverOportunidade(string? Estagio, string? MotivoDescarte);
 
@@ -131,7 +134,8 @@ public sealed record LeadPublicoPedido(
     string? Cidade = null,
     string? Uf = null,
     string? Site = null,
-    long? IniciadoEm = null)
+    long? IniciadoEm = null,
+    string? TipoEventoOutro = null)
 {
     /// <summary>Envio antes disso (desde que o formulário abriu) é tratado como robô.</summary>
     public const long TempoMinimoMs = 3_000;
@@ -217,6 +221,7 @@ public sealed class OportunidadeServico(IDados dados)
         item.ServicoProduto = novo.ServicoProduto;
         item.ModeloServicoFunilId = novo.ModeloServicoFunilId;
         item.TipoEvento = novo.TipoEvento;
+        item.TipoEventoOutro = novo.TipoEventoOutro;
         item.QuantidadeConvidados = novo.QuantidadeConvidados;
         item.DataPrevista = novo.DataPrevista;
         item.Horarios = novo.Horarios;
@@ -447,6 +452,12 @@ public sealed class OportunidadeServico(IDados dados)
             tipo = lido;
         }
 
+        var (tipoOutro, erroTipoOutro) = TipoEventoTexto.Ler(tipo, pedido.TipoEventoOutro);
+        if (erroTipoOutro is not null)
+        {
+            return Resultado<OportunidadeLeitura>.Erro(Codigos.Validacao, erroTipoOutro);
+        }
+
         if (pedido.QuantidadeConvidados is < 0)
         {
             return Resultado<OportunidadeLeitura>.Erro(Codigos.Validacao, "Número de convidados inválido.");
@@ -454,7 +465,7 @@ public sealed class OportunidadeServico(IDados dados)
 
         // O cliente não escolhe o nome da oportunidade: ela nasce como "Casamento Marina".
         var nome = Domain.Comum.Texto.Limpo(pedido.Nome)
-            ?? (tipo is null ? contatoNome : $"{RotuloTipoLead(tipo.Value)} {contatoNome}");
+            ?? (tipo is null ? contatoNome : $"{TipoEventoTexto.Rotulo(tipo, tipoOutro)} {contatoNome}");
 
         var agora = Relogio.Agora;
         var estagios = await dados.ListarEstagiosFunilAsync(contaId, ct);
@@ -474,6 +485,7 @@ public sealed class OportunidadeServico(IDados dados)
             EstagioFunil = primeiro,
             Fonte = OrigensFunil.FormularioSite,
             TipoEvento = tipo,
+            TipoEventoOutro = tipoOutro,
             DataPrevista = pedido.DataPrevista,
             QuantidadeConvidados = pedido.QuantidadeConvidados,
             Cidade = Domain.Comum.Texto.Limpo(pedido.Cidade),
@@ -524,13 +536,6 @@ public sealed class OportunidadeServico(IDados dados)
                 estagio.Tipo.ToString());
         }).ToArray();
     }
-
-    private static string RotuloTipoLead(TipoEvento tipo) => tipo switch
-    {
-        TipoEvento.QuinzeAnos => "15 anos",
-        TipoEvento.Aniversario => "Aniversário",
-        _ => tipo.ToString(),
-    };
 
     /// <summary>Primeiro estágio aberto: onde nasce o lead público e o do RSVP.</summary>
     private static bool Longo(string? valor, int maximo) => valor is not null && valor.Trim().Length > maximo;
@@ -695,6 +700,12 @@ public sealed class OportunidadeServico(IDados dados)
             tipo = lido;
         }
 
+        var (tipoOutro, erroTipoOutro) = TipoEventoTexto.Ler(tipo, pedido.TipoEventoOutro);
+        if (erroTipoOutro is not null)
+        {
+            return Resultado<Oportunidade>.Erro(Codigos.Validacao, erroTipoOutro);
+        }
+
         var montada = new Oportunidade
         {
             Id = id,
@@ -711,6 +722,7 @@ public sealed class OportunidadeServico(IDados dados)
             ServicoProduto = servicoProduto,
             ModeloServicoFunilId = modeloServicoId,
             TipoEvento = tipo,
+            TipoEventoOutro = tipoOutro,
             QuantidadeConvidados = pedido.QuantidadeConvidados,
             DataPrevista = pedido.DataPrevista,
             Horarios = Domain.Comum.Texto.Limpo(pedido.Horarios),
@@ -814,6 +826,7 @@ public sealed class OportunidadeServico(IDados dados)
             item.CriadoPor,
             ContratanteRegras.Ler(item),
             ContratanteRegras.Faltando(ContratanteRegras.Ler(item)).Count == 0,
-            item.EventoId);
+            item.EventoId,
+            item.TipoEventoOutro);
     }
 }

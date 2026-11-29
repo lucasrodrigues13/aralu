@@ -20,6 +20,9 @@ public sealed class Evento : ITemConta
 
     public TipoEvento Tipo { get; set; }
 
+    /// <summary>Nome livre do tipo quando <see cref="Tipo"/> é <see cref="TipoEvento.Outro"/> (SPEC-072). Nulo nos outros tipos.</summary>
+    public string? TipoOutro { get; set; }
+
     public SituacaoEvento Situacao { get; set; } = SituacaoEvento.EmAndamento;
 
     public DateOnly? Data { get; set; }
