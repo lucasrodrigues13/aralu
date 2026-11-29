@@ -1,6 +1,12 @@
 # 071. Nova cobrança na Gestão Financeira: lançar o contrato e as parcelas do cliente sem passar pelo funil
 
-**Status: rascunho (28/11/2026).** Fonte: card #87 do Trello. Origem: relatório de testes S1, ERR-002 (Alto). Decisão do dono (28/11/2026): "Apresentar opção de criar um novo pagamento/cobrança na gestão financeira do organizador". Mexe na [SPEC-041](041-gestao-financeira.md) (Gestão Financeira) e usa as parcelas da [SPEC-040](040-parcelas-por-documento.md). Não muda o fluxo do funil da [SPEC-022](022-contratos-do-funil.md)/[SPEC-050](050-contrato-do-funil-com-tags.md).
+**Status: aprovada para implementação (29/11/2026).** Fonte: card #87 do Trello. Origem: relatório de testes S1, ERR-002 (Alto). Decisão do dono (28/11/2026): "Apresentar opção de criar um novo pagamento/cobrança na gestão financeira do organizador". Mexe na [SPEC-041](041-gestao-financeira.md) (Gestão Financeira) e usa as parcelas da [SPEC-040](040-parcelas-por-documento.md). Não muda o fluxo do funil da [SPEC-022](022-contratos-do-funil.md)/[SPEC-050](050-contrato-do-funil-com-tags.md).
+
+> **Contrato fechado pelo staff em 29/11/2026**, depois da seção Design. Vale o contrato desta spec com os ajustes abaixo. Propostas da seção Design marcadas "precisa de ok do humano" não entram.
+>
+> - Decisão do dono (29/11/2026): a oportunidade criada por trás aparece no funil em Contratado e conta como "Fechado" nos relatórios.
+> - Ajustes da seção Design aceitos: A1 (`eventoId` em `ContratoFunilLeitura`), A2 (mensagens do 404 e do 400 de evento concluído ou cancelado). A3 é só de tela.
+
 
 ## 1. Identificador e nome
 
