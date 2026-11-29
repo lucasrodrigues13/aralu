@@ -80,6 +80,12 @@ public sealed class MailKitEmailSender : IEmailSender<ApplicationUser>
         var mensagem = new MimeMessage();
         mensagem.From.Add(MailboxAddress.Parse(_opcoes.From));
         mensagem.To.Add(MailboxAddress.Parse(email));
+        if (conteudo.DaAralu)
+        {
+            // Quem responde a um e-mail da Aralu chega no suporte (SPEC-078 §5.3).
+            mensagem.ReplyTo.Add(MailboxAddress.Parse(SuporteAralu.Email));
+        }
+
         mensagem.Subject = conteudo.Assunto;
         mensagem.Body = Corpo(conteudo, _urlPublica);
 
