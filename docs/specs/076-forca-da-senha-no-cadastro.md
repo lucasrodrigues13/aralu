@@ -147,7 +147,119 @@ Peças novas (nomes sugeridos):
 
 ## Design (ui-ux-design)
 
-_A preencher pelo ui-ux-design._
+28/11/2026. Fontes: `docs/design-system.md` (v5, §6 telas de acesso), `docs/marca/regras-de-design.md` (§4.3 estado = cor + ícone + palavra; §7 voz) e o código de `cadastro.page.ts`, `redefinir-senha.page.ts`, `convite-assistente.page.ts` e `area-usuario.page.ts`. Decisão do dono: indicador fraca/média/forte e legenda com a regra; a regra não muda.
+
+### D1. O bloco "força da senha"
+
+Fica logo abaixo do campo de senha nova, **fora** do `mat-form-field` (o `mat-hint` só tem uma linha). O `mat-hint` atual "Pelo menos 10 caracteres. Evite senhas comuns." sai.
+
+```
+Senha
+[••••••••••••••                                  ]
+▰▰▱  Média: pode ser usada.             ← nível (só depois de digitar)
+✓ Pelo menos 10 caracteres
+✓ Pelo menos uma letra minúscula
+✓ Letras, não só números e símbolos
+✓ Diferente do seu e-mail
+✗ Não ser fácil de adivinhar
+    Palavra comum ou de casamento com números em volta.   ← motivo, só quando falha
+Dica: junte três ou mais palavras, como ceu-de-junho-42.
+```
+
+**Nível:**
+
+- Barra de 3 partes (`div.grid.grid-cols-3.gap-1`, cada parte `h-1 rounded`), com as classes de cor que já existem: vazia `bg-border`; Fraca 1 parte `bg-error`; Média 2 partes `bg-warning`; Forte 3 partes `bg-success`. A barra é `aria-hidden="true"`: ela repete o texto ao lado.
+- Ao lado, ícone de 20px + texto em `text-sm` na cor do texto principal (o texto carrega o sentido; a cor só reforça, regras-de-design §4.3):
+
+| Nível | Ícone | Texto |
+|---|---|---|
+| (vazio) | — | Nada; só a legenda |
+| Fraca | `error` (`text-error`) | **Fraca: ainda não pode ser usada.** |
+| Média | `check_circle` (`text-warning`) | **Média: pode ser usada.** |
+| Forte | `verified` (`text-success`) | **Forte.** |
+
+**Legenda: 5 itens, não 7.** A §5.3 lista 7. Junto os três tipos de senha "fácil de adivinhar" (R3a, R3d, R3e) num item só e mostro o motivo exato embaixo dele, só quando falha. A lista fica curta no celular e a pessoa lê só o que precisa corrigir (regras-de-design §1, "Simples antes de completo"). A regra continua a mesma, item por item.
+
+| # | Item | Regra | Detalhe enquanto digita |
+|---|---|---|---|
+| 1 | Pelo menos 10 caracteres | R1 | "Pelo menos 10 caracteres (faltam 3)" enquanto não cumpre |
+| 2 | Pelo menos uma letra minúscula | R2 | — |
+| 3 | Letras, não só números e símbolos | R3c | — |
+| 4 | Diferente do seu e-mail | R3b | Só aparece quando a tela conhece o e-mail (D4) |
+| 5 | Não ser fácil de adivinhar | R3a, R3d, R3e | Motivo abaixo, recuado, `text-xs text-muted`: R3a "Está entre as senhas mais usadas."; R3d "Palavra comum ou de casamento com números em volta, como aralu2026!."; R3e "Sequência de números com poucas letras, como 12345678ab." |
+
+- Cada item: `li.flex.items-center.gap-2.text-sm` com ícone de 16px e o texto.
+  - Antes de digitar: `radio_button_unchecked`, texto `text-muted`.
+  - Cumprido: `check_circle` (`text-success`), texto normal, e `span.sr-only` "Cumprido:" antes do texto.
+  - Não cumprido: `cancel` (`text-error`), texto normal, e `span.sr-only` "Falta:" antes do texto.
+- **Dica fixa**, depois da lista: `p.text-xs.text-muted` "Dica: junte três ou mais palavras, como ceu-de-junho-42."
+- Os itens 2 e 3 só ficam "Falta" depois que a pessoa digitou algo; com o campo vazio, todos ficam neutros.
+
+### D2. Erros
+
+| Quando | Onde | Texto |
+|---|---|---|
+| Envio com senha fraca | `mat-error` do campo; o formulário não chama a API | "A senha ainda é fraca. Veja o que falta abaixo." |
+| Campo vazio | `mat-error` | "Informe a senha." (como hoje) |
+| Servidor recusa (diferença rara de Unicode) | `mat-error` do campo, com a mensagem da API (§5.5) | Texto do servidor |
+| Confirmação diferente (cadastro) | Como hoje | "As senhas não conferem." |
+
+O botão principal só desabilita enquanto envia (design-system §6), não quando a senha é fraca: a pessoa toca, vê o erro e a legenda diz o que falta.
+
+### D3. As quatro telas
+
+| Tela | Campo com o bloco | E-mail para o item 4 | Mudança extra |
+|---|---|---|---|
+| Criar conta (`/cadastro`) | Senha | Campo E-mail do formulário | — |
+| Redefinir senha (`/redefinir-senha`) | Nova senha | `.../redefinir-senha/verificar` | Subtítulo vira "Crie a nova senha da conta {e-mail}." |
+| Criar sua senha (convite) | Senha | `.../aceitar-convite/verificar` | Subtítulo vira "Crie sua senha para entrar com {e-mail}." |
+| Minha conta › Trocar senha | Nova senha | `minhaConta().email` | O bloco fica abaixo de "Nova senha", na mesma coluna |
+
+O campo de confirmação não leva o bloco. O e-mail no subtítulo confirma para quem abriu o link qual conta está sendo mexida; ele só aparece para quem tem o token válido (§7).
+
+### D4. Estados de redefinir senha e convite
+
+| Momento | O que aparece |
+|---|---|
+| Verificando o link | `app-estado titulo="Carregando…"` dentro da `app-casca-acesso`, no lugar do formulário. |
+| Link válido | O formulário, com o e-mail no subtítulo e o item 4 na legenda. |
+| Link inválido ou vencido (redefinir) | `app-estado` com ícone `link_off`, título "Este link não vale mais", texto "O link é inválido ou expirou." e o `mat-flat-button` "Pedir novo link" → `/esqueci-senha`. |
+| Convite inválido, vencido ou já aceito | `app-estado` com ícone `link_off`, título "Este convite não vale mais" e o texto "Este convite expirou. Peça um novo ao responsável pela conta." Sem botão. |
+| Falha de rede ao verificar | O formulário aparece sem o item 4 (a tela não sabe o e-mail); o servidor ainda confere tudo no envio. |
+| 429 (muitas tentativas) | Toast de erro com a mensagem da API. |
+| Sucesso | Como hoje em cada tela. |
+
+### D5. Celular (< 960px)
+
+- As telas de acesso já viram uma coluna abaixo de `lg`. O bloco ocupa a largura do campo.
+- O bloco tem cerca de 7 linhas (nível, 5 itens e a dica). Com o teclado aberto, o nível e os primeiros itens ficam logo abaixo do campo, à vista enquanto a pessoa digita.
+- Nenhum texto de item passa de uma linha a 360px; o motivo do item 5 pode quebrar em 2.
+
+### D6. Acessibilidade
+
+- O `input` da senha nova tem `aria-describedby` apontando para a legenda e para a dica: quem usa leitor de tela ouve as regras ao entrar no campo.
+- O texto do nível fica num elemento com `aria-live="polite"` e **só muda quando o nível muda** (critério 13), não a cada tecla.
+- Os itens da legenda não são `aria-live` (seriam lidos a cada tecla). O estado de cada item vem em palavra ("Cumprido:" / "Falta:", `sr-only`), não só pelo ícone.
+- Ícones decorativos com `aria-hidden="true"`.
+- Contraste: o texto do nível e dos itens fica na cor do texto principal (passa AA). Ícones e barra nas cores de estado do template ficam abaixo de 3:1 no claro (mapa de design, P2), mas repetem o que o texto já diz. Com a P2, passam a cumprir também.
+### D7. O que a tela precisa da API
+
+| Tela | Dado | Rota |
+|---|---|---|
+| Redefinir senha | `email` do link | `POST /api/v1/conta/redefinir-senha/verificar` (§7) |
+| Convite | `email` do convite | `POST /api/v1/conta/aceitar-convite/verificar` (§7) |
+| As quatro | Mensagem por motivo no erro | Rotas de hoje (§5.5) |
+
+### D8. Ajustes pedidos ao contrato
+
+- **A1. Mensagem do R3d mais curta.** A da §5.5 tem 25 palavras (a regra da interface é até 20). Proposta: **"Palavras comuns ou de casamento com números em volta são fáceis de adivinhar. Junte outras palavras."**
+- **A2. R3a** sem o "Escolha outra." repetido no fim, que não diz o que fazer: **"Essa senha está entre as mais usadas. Junte três ou mais palavras."**
+- Fora isso, o contrato atende as telas.
+
+### D9. Propostas (precisam de ok do humano; não entram neste card sem aprovação)
+
+1. **Componente compartilhado `app-forca-senha` no design system.** Problema: o bloco é usado em 4 telas e não existe hoje. Proposta: registrar o componente (barra de 3 partes, nível e legenda, D1) em `docs/design-system.md` (§2 e §6) depois de pronto. Impacto: médio (um desenho só nas 4 telas). Esforço: P (é o mesmo trabalho do card). **É componente novo: precisa de ok do humano.**
+2. **Botão "Mostrar senha".** Problema: com senha longa ("ceu-de-junho-42") digitada no celular, errar uma letra é fácil e o campo esconde tudo. Proposta: `mat-icon-button` em `matIconSuffix` com `visibility` / `visibility_off`, `aria-label` e `matTooltip` "Mostrar senha" / "Esconder senha", nas telas de acesso e em Minha conta. Impacto: médio (menos erro, menos "Esqueci a senha"). Esforço: P. **Precisa de ok do humano.**
 
 ## 9. Critérios de aceite
 
