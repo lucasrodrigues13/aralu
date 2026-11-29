@@ -19,7 +19,7 @@ import { Estado } from '../../shared/estado';
         } @else {
           <app-estado icone="lock" [titulo]="titulo()" texto="Seus dados estão guardados. Assine para voltar a usar a plataforma. Os links dos seus clientes continuam funcionando.">
             <a mat-flat-button routerLink="/configuracoes/assinatura">Assinar</a>
-            <p class="text-muted text-sm m-0">Dúvidas sobre a cobrança? Escreva para <a class="text-primary" [href]="mailtoSuporte">{{ emailSuporte }}</a>.</p>
+            <p class="text-muted text-sm m-0">Dúvidas sobre a cobrança? Escreva para <a class="text-primary underline" [href]="mailtoSuporte">{{ emailSuporte }}</a>.</p>
           </app-estado>
         }
       </mat-card-content>

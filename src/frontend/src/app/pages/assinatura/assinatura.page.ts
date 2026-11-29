@@ -194,7 +194,7 @@ const SITUACOES: Record<string, string> = {
             </tbody>
           </table>
         }
-        <p class="text-muted text-sm mt-6 mb-0">Dúvidas sobre a cobrança? Escreva para <a class="text-primary" [href]="mailtoSuporte">{{ emailSuporte }}</a>.</p>
+        <p class="text-muted text-sm mt-6 mb-0">Dúvidas sobre a cobrança? Escreva para <a class="text-primary underline" [href]="mailtoSuporte">{{ emailSuporte }}</a>.</p>
       </mat-card-content>
     </mat-card>
   `,

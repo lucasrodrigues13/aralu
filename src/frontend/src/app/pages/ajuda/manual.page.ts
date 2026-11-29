@@ -12,7 +12,7 @@ import { EMAIL_SUPORTE, MAILTO_SUPORTE } from '../../core/suporte';
       <div>
         <h1 class="text-2xl font-semibold">Manual de uso</h1>
         <p class="text-muted text-sm">Um passo a passo da Aralu, do primeiro acesso ao pós-evento.</p>
-        <p class="text-muted text-sm">Dúvidas? Escreva para <a class="text-primary" [href]="mailto">{{ email }}</a>.</p>
+        <p class="text-muted text-sm">Dúvidas? Escreva para <a class="text-primary underline" [href]="mailto">{{ email }}</a>.</p>
       </div>
       <a mat-stroked-button href="/manual/index.html" target="_blank" rel="noopener">
         <mat-icon>open_in_new</mat-icon> Abrir em nova aba
