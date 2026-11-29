@@ -10,21 +10,24 @@ import { MatDialog, MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angu
 import { mensagemDeErro } from '../../core/mensagem-erro';
 import { AssistentesClient, Assistente } from '../../core/assistentes.client';
 import { AuthService } from '../../core/auth.service';
-import { NegocioClient } from '../../core/negocio.client';
+import { MudancaEvento, NegocioClient, PreviaAvisoMudanca } from '../../core/negocio.client';
 import { ToastService } from '../../core/toast.service';
 import { CampoDataComponent } from '../../shared/campo-data';
 import { camposDoTipo } from '../../shared/campos-por-tipo';
 import { CampoDinheiroComponent } from '../../shared/campo-dinheiro';
 import { CampoHoraComponent } from '../../shared/campo-hora';
 import { deDataParaIso, deIsoParaData } from '../../shared/data';
-import { DIALOG_PEQUENO } from '../../shared/dialog';
+import { DIALOG, DIALOG_PEQUENO } from '../../shared/dialog';
 import { grupoLocal, localPedido, LocalCamposComponent } from '../../shared/local-campos';
 import { aplicarMascara, horaParaApi } from '../../shared/mascaras';
+import { AvisoMudancaDados, AvisoMudancaDialog, AvisoMudancaEscolha } from './aviso-mudanca.dialog';
 import { MoverPrazosDialog } from './mover-prazos.dialog';
 import { nomesDosNoivos } from './noivos-do-evento';
 import { FecharModal } from '../../shared/fechar-modal';
 
-type LocalDoEvento = { nome: string | null; pais: string | null; cep: string | null; endereco: string | null; numero: string | null; estado: string | null; cidade: string | null; bairro: string | null };
+type AvisoConfirmado = { mudancas: MudancaEvento[]; recado: string | null };
+
+type LocalDoEvento ={ nome: string | null; pais: string | null; cep: string | null; endereco: string | null; numero: string | null; estado: string | null; cidade: string | null; bairro: string | null };
 
 export interface EventoFormDados {
   id?: string;
@@ -85,9 +88,6 @@ export interface EventoFormDados {
                   <mat-form-field appearance="outline" class="w-full"><input [attr.aria-label]="'Tags'" matInput formControlName="tags" placeholder="Assessoria completa" /></mat-form-field>
                 </div>
                 <div class="sm:col-span-2 flex flex-wrap gap-x-4 gap-y-1">
-                  <mat-checkbox formControlName="notificarAssessor">Notificar assessor(a)</mat-checkbox>
-                  <mat-checkbox formControlName="notificarAssistentes">Notificar assistentes</mat-checkbox>
-                  <mat-checkbox formControlName="notificarClientes">Notificar clientes</mat-checkbox>
                   <mat-checkbox formControlName="salvarNaAgenda">Salvar na agenda</mat-checkbox>
                 </div>
                 @if (formulario.controls.salvarNaAgenda.value) { <p class="text-muted sm:col-span-2">O vínculo com o Google fica vazio.</p> }
@@ -156,9 +156,6 @@ export class EventoFormPage implements OnInit {
     orcamentoEstimado: this.fb.control<number | null>(null),
     convidadosEstimados: '',
     tags: '',
-    notificarAssessor: true,
-    notificarAssistentes: true,
-    notificarClientes: true,
     salvarNaAgenda: false,
     tempoFesta: '',
     inicioCerimonia: '',
@@ -189,9 +186,6 @@ export class EventoFormPage implements OnInit {
             orcamentoEstimado: evento.orcamentoEstimado,
             convidadosEstimados: evento.convidadosEstimados?.toString() ?? '',
             tags: evento.tags.join(', '),
-            notificarAssessor: evento.notificarAssessor,
-            notificarAssistentes: evento.notificarAssistentes,
-            notificarClientes: evento.notificarClientes,
             salvarNaAgenda: evento.salvarNaAgenda,
             tempoFesta: (evento.tempoFesta ?? '').slice(0, 5),
             inicioCerimonia: (evento.inicioCerimonia ?? '').slice(0, 5),
@@ -214,11 +208,21 @@ export class EventoFormPage implements OnInit {
     this.foto = entrada.files?.[0] ?? null;
   }
 
+  /** Pergunta, nesta ordem, se move os prazos (data mudou) e se avisa o cliente (card #83); depois grava. */
   protected salvar(): void {
+    const pedido = this.pedido();
+    this.decidirPrazos((moverPrazos) =>
+      this.negocio.previaAvisoMudanca(this.id, pedido).subscribe({
+        next: (previa) => this.decidirAviso(previa, (aviso) => this.gravar(pedido, moverPrazos, aviso)),
+        error: (erro: unknown) => this.toast.erro(mensagemDeErro(erro)),
+      }));
+  }
+
+  private decidirPrazos(seguir: (moverPrazos: boolean | null) => void): void {
     const dataNova = deDataParaIso(this.formulario.controls.data.value);
     const dataMudou = this.dataOriginal != null && dataNova != null && this.dataOriginal !== dataNova;
     if (!dataMudou) {
-      this.gravar(null);
+      seguir(null);
       return;
     }
 
@@ -231,26 +235,44 @@ export class EventoFormPage implements OnInit {
               || t.checklist.some((item) => !!item.prazo && item.prazoRelativo == null && !item.feito && !item.cancelado)),
         );
         if (!afetadas) {
-          this.gravar(null);
+          seguir(null);
           return;
         }
         this.dialog.open(MoverPrazosDialog, { ...DIALOG_PEQUENO }).afterClosed().subscribe((mover) => {
           if (mover === undefined) {
             return;
           }
-          this.gravar(!!mover);
+          seguir(!!mover);
         });
       },
       error: (erro: unknown) => this.toast.erro(mensagemDeErro(erro)),
     });
   }
 
-  private gravar(moverPrazos: boolean | null): void {
-    const pedido = { ...this.pedido(), moverPrazos };
+  /** Data, horário ou local mudou e há cliente com e-mail: mostra a mensagem e deixa a organizadora decidir. */
+  private decidirAviso(previa: PreviaAvisoMudanca, seguir: (aviso: AvisoConfirmado | null) => void): void {
+    if (previa.mudancas.length === 0 || previa.destinatarios.length === 0) {
+      seguir(null);
+      return;
+    }
+    this.dialog
+      .open<AvisoMudancaDialog, AvisoMudancaDados, AvisoMudancaEscolha | undefined>(AvisoMudancaDialog, { ...DIALOG, data: { previa, tipo: this.tipo() } })
+      .afterClosed()
+      .subscribe((escolha) => {
+        if (!escolha) {
+          return;
+        }
+        seguir(escolha.enviar ? { mudancas: previa.mudancas, recado: escolha.recado } : null);
+      });
+  }
+
+  private gravar(pedidoBase: Record<string, unknown>, moverPrazos: boolean | null, aviso: AvisoConfirmado | null): void {
+    const pedido = { ...pedidoBase, moverPrazos };
     this.negocio.atualizarEvento(this.id, pedido).subscribe({
       next: (evento) => {
+        let mensagem = 'Evento atualizado.';
         const fechar = () => {
-          this.toast.sucesso('Evento atualizado.');
+          this.toast.sucesso(mensagem);
           this.dialogRef.close(evento.id);
         };
         // SPEC-032 §6.4: só a dona escolhe as assistentes do evento.
@@ -268,15 +290,33 @@ export class EventoFormPage implements OnInit {
             },
           });
         };
-        if (!this.foto) {
-          seguir();
+        const foto = () => {
+          if (!this.foto) {
+            seguir();
+            return;
+          }
+          this.negocio.imagemEvento(evento.id, this.foto).subscribe({
+            next: seguir,
+            error: (erro: unknown) => {
+              this.toast.erro(mensagemDeErro(erro));
+              seguir();
+            },
+          });
+        };
+        if (!aviso) {
+          foto();
           return;
         }
-        this.negocio.imagemEvento(evento.id, this.foto).subscribe({
-          next: seguir,
+        // O evento já está salvo: falha no envio só avisa, não desfaz a edição.
+        this.negocio.enviarAvisoMudanca(evento.id, aviso.mudancas, aviso.recado).subscribe({
+          next: (r) => {
+            mensagem = r.enviados === 1 ? 'Evento atualizado e aviso enviado.' : `Evento atualizado e aviso enviado para ${r.enviados} clientes.`;
+            foto();
+          },
           error: (erro: unknown) => {
-            this.toast.erro(mensagemDeErro(erro));
-            seguir();
+            this.toast.erro(`Evento atualizado, mas o aviso não foi enviado. ${mensagemDeErro(erro)}`);
+            mensagem = 'Evento atualizado.';
+            foto();
           },
         });
       },
@@ -305,9 +345,6 @@ export class EventoFormPage implements OnInit {
       orcamentoEstimado: valor.orcamentoEstimado,
       convidadosEstimados: this.numero(valor.convidadosEstimados ?? ''),
       tags: (valor.tags ?? '').split(',').map((item) => item.trim()).filter(Boolean),
-      notificarAssessor: !!valor.notificarAssessor,
-      notificarAssistentes: !!valor.notificarAssistentes,
-      notificarClientes: !!valor.notificarClientes,
       salvarNaAgenda: !!valor.salvarNaAgenda,
       tempoFesta: horaParaApi(valor.tempoFesta),
       inicioCerimonia: horaParaApi(valor.inicioCerimonia),

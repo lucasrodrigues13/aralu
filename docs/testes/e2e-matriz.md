@@ -69,7 +69,7 @@ Para cada módulo, testar também Ver × Editar × Excluir (`AcaoModulo`): assis
 3. **Dono configura** — perfil, propostas, estágios do funil, modelos (todos), fornecedores, serviços; 2 grupos de acesso × 2 assistentes; desativar/reativar/excluir assistente; reenviar convite.
 4. **Assistentes** — cada uma loga e faz o que o grupo permite; tenta o que não permite (UI e API).
 5. **Funil por tipo de evento** — para cada `TipoEvento` (Casamento, QuinzeAnos, Aniversario, Corporativo, Formatura): lead → briefing → orçamento → aceite → contrato → assinar → virar cliente → evento. E um lead desistente por tipo (descartado com motivo, dados sensíveis apagados).
-6. **Evento** — tarefas, fornecedores (avançar/voltar/contratar/contrato assinado), dinheiro, link do cliente, convidados (manual e planilha), RSVP, 2 organizadores em eventos diferentes, portaria com QR, concluir/cancelar.
+6. **Evento** — tarefas, fornecedores (avançar/voltar/contratar/contrato assinado), dinheiro, link do cliente, convidados (manual e planilha), RSVP, 2 organizadores em eventos diferentes, portaria com QR, concluir/cancelar. Editar evento sem as opções "Notificar"; mudar data, horário ou local pergunta se avisa o casal, mostra o e-mail e só envia ao confirmar (Voltar não salva; Salvar sem avisar não envia) — card #83.
 7. **Financeiro** — parcelas, recebimento parcial/total, desfazer, refazer parcelamento, atrasadas (relógio).
 8. **Relatórios** — números batem com o que as jornadas criaram.
 

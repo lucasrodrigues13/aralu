@@ -8,6 +8,12 @@
       "port": 4200
     },
     {
+      "name": "stack-e2e",
+      "runtimeExecutable": "docker",
+      "runtimeArgs": ["compose", "-p", "aralu-e2e", "-f", "compose.e2e.yaml", "up", "--build"],
+      "port": 18080
+    },
+    {
       "name": "landing",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "src/landing", "run", "dev", "--", "--port", "4321"],

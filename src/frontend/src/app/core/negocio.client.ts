@@ -344,9 +344,6 @@ export interface EventoDetalhe extends EventoResumo {
   quantidadePadrinhos: number | null;
   quantidadeDamas: number | null;
   urlSite: string | null;
-  notificarAssessor: boolean;
-  notificarAssistentes: boolean;
-  notificarClientes: boolean;
   salvarNaAgenda: boolean;
   vinculoGoogle: string | null;
   imagemId: string | null;
@@ -355,6 +352,23 @@ export interface EventoDetalhe extends EventoResumo {
   servicos: EventoServico[];
   convidadosPendentes: number;
   convidadosRecusados: number;
+}
+
+/** Card #83: mudança de data, horário ou local, já em texto para o cliente. */
+export interface MudancaEvento {
+  campo: string;
+  antes: string;
+  depois: string;
+}
+
+/** O que o aviso de mudança diria se o evento fosse salvo; nada é gravado nem enviado. */
+export interface PreviaAvisoMudanca {
+  mudancas: MudancaEvento[];
+  destinatarios: { nome: string; email: string }[];
+  assunto: string;
+  titulo: string;
+  paragrafos: string[];
+  nota: string | null;
 }
 
 export interface EventoServico {
@@ -1032,6 +1046,14 @@ export class NegocioClient {
 
   atualizarEvento(id: string, pedido: unknown) {
     return this.http.put<EventoDetalhe>(`${this.base}/api/v1/eventos/${id}`, pedido);
+  }
+
+  previaAvisoMudanca(id: string, pedido: unknown) {
+    return this.http.post<PreviaAvisoMudanca>(`${this.base}/api/v1/eventos/${id}/aviso-mudanca/previa`, pedido);
+  }
+
+  enviarAvisoMudanca(id: string, mudancas: MudancaEvento[], recado: string | null) {
+    return this.http.post<{ enviados: number }>(`${this.base}/api/v1/eventos/${id}/aviso-mudanca`, { mudancas, recado });
   }
 
   resumoEvento(id: string) {

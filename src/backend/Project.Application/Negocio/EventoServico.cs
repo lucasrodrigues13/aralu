@@ -27,9 +27,6 @@ public sealed record SalvarEvento(
     LocalPedido? Cerimonia,
     LocalPedido? Recepcao,
     IReadOnlyList<string>? Tags,
-    bool? NotificarAssessor,
-    bool? NotificarAssistentes,
-    bool? NotificarClientes,
     bool? SalvarNaAgenda,
     TimeOnly? TempoFesta,
     TimeOnly? InicioCerimonia,
@@ -105,9 +102,6 @@ public sealed record EventoDetalhe(
     int? QuantidadePadrinhos,
     int? QuantidadeDamas,
     string? UrlSite,
-    bool NotificarAssessor,
-    bool NotificarAssistentes,
-    bool NotificarClientes,
     bool SalvarNaAgenda,
     string? VinculoGoogle,
     Guid? ImagemId,
@@ -136,7 +130,7 @@ public sealed record EventoResumo(
     int Convidados,
     bool ContratoPendente);
 
-public sealed class EventoServico(IDados dados, IConsultaCep cep)
+public sealed class EventoServico(IDados dados, IConsultaCep cep, IEnvioEmail email)
 {
     public async Task<IReadOnlyList<EventoResumo>> ListarAsync(
         Guid contaId,
@@ -267,9 +261,6 @@ public sealed class EventoServico(IDados dados, IConsultaCep cep)
             ConvidadosEstimados = pedido.ConvidadosEstimados,
             Cerimonia = cerimonia.Valor!,
             Recepcao = recepcao.Valor!,
-            NotificarAssessor = pedido.NotificarAssessor ?? true,
-            NotificarAssistentes = pedido.NotificarAssistentes ?? true,
-            NotificarClientes = pedido.NotificarClientes ?? true,
             // Evento com data entra na agenda (SPEC-008 v2, 8.1); a edição pode tirar.
             SalvarNaAgenda = pedido.SalvarNaAgenda ?? pedido.Data is not null,
             TempoFesta = pedido.TempoFesta,
@@ -392,9 +383,6 @@ public sealed class EventoServico(IDados dados, IConsultaCep cep)
         evento.Recepcao ??= new LocalEvento();
         CopiarLocal(evento.Cerimonia, cerimonia.Valor!);
         CopiarLocal(evento.Recepcao, recepcao.Valor!);
-        evento.NotificarAssessor = pedido.NotificarAssessor ?? evento.NotificarAssessor;
-        evento.NotificarAssistentes = pedido.NotificarAssistentes ?? evento.NotificarAssistentes;
-        evento.NotificarClientes = pedido.NotificarClientes ?? evento.NotificarClientes;
         evento.SalvarNaAgenda = pedido.SalvarNaAgenda ?? evento.SalvarNaAgenda;
         evento.TempoFesta = pedido.TempoFesta;
         evento.InicioCerimonia = pedido.InicioCerimonia;
@@ -410,6 +398,73 @@ public sealed class EventoServico(IDados dados, IConsultaCep cep)
         }
 
         return Resultado<EventoDetalhe>.Sucesso(await DetalheAsync(contaId, evento, hoje, ct));
+    }
+
+    /// <summary>
+    /// Antes de salvar a edição (card #83): o que mudou em data, horário e local, quem receberia o aviso
+    /// e o texto do e-mail. Não grava nem envia nada.
+    /// </summary>
+    public async Task<Resultado<PreviaAvisoMudanca>> PreviaAvisoAsync(Guid contaId, Guid id, SalvarEvento pedido, CancellationToken ct)
+    {
+        var evento = await dados.ObterEventoAsync(contaId, id, ct);
+        if (evento is null)
+        {
+            return Resultado<PreviaAvisoMudanca>.Erro(Codigos.Indisponivel, "Indisponível.");
+        }
+
+        var cerimonia = await LocalAsync(pedido.Cerimonia, ct);
+        if (!cerimonia.Ok)
+        {
+            return Resultado<PreviaAvisoMudanca>.Erro(cerimonia.Falha!.Codigo, cerimonia.Falha.Mensagem);
+        }
+
+        var recepcao = await LocalAsync(pedido.Recepcao, ct);
+        if (!recepcao.Ok)
+        {
+            return Resultado<PreviaAvisoMudanca>.Erro(recepcao.Falha!.Codigo, recepcao.Falha.Mensagem);
+        }
+
+        var mudancas = AvisoMudancaEvento.Comparar(evento, pedido.Data, pedido.Hora, cerimonia.Valor!, recepcao.Valor!);
+        var destinatarios = AvisoMudancaEvento.Destinatarios(await dados.ClientesDoEventoAsync(contaId, id, ct));
+        var perfil = await dados.ObterPerfilAsync(contaId, ct);
+        var conteudo = AvisoMudancaEvento.Montar(evento, perfil?.NomeEmpresa, mudancas, null);
+        return Resultado<PreviaAvisoMudanca>.Sucesso(new PreviaAvisoMudanca(
+            mudancas,
+            destinatarios,
+            conteudo.Assunto,
+            conteudo.Titulo,
+            conteudo.Paragrafos,
+            conteudo.Nota));
+    }
+
+    /// <summary>Envia o aviso confirmado na tela para os clientes do evento com e-mail (card #83).</summary>
+    public async Task<Resultado<AvisoMudancaEnviado>> EnviarAvisoAsync(Guid contaId, Guid id, EnviarAvisoMudanca pedido, CancellationToken ct)
+    {
+        var evento = await dados.ObterEventoAsync(contaId, id, ct);
+        if (evento is null)
+        {
+            return Resultado<AvisoMudancaEnviado>.Erro(Codigos.Indisponivel, "Indisponível.");
+        }
+
+        if (AvisoMudancaEvento.Validar(pedido) is { } erro)
+        {
+            return Resultado<AvisoMudancaEnviado>.Erro(Codigos.Validacao, erro);
+        }
+
+        var destinatarios = AvisoMudancaEvento.Destinatarios(await dados.ClientesDoEventoAsync(contaId, id, ct));
+        if (destinatarios.Count == 0)
+        {
+            return Resultado<AvisoMudancaEnviado>.Erro(Codigos.Validacao, "Nenhum cliente do evento tem e-mail cadastrado.");
+        }
+
+        var perfil = await dados.ObterPerfilAsync(contaId, ct);
+        var conteudo = AvisoMudancaEvento.Montar(evento, perfil?.NomeEmpresa, pedido.Mudancas!, pedido.Recado);
+        foreach (var destino in destinatarios)
+        {
+            await email.EnviarAsync(destino.Email, conteudo, ct);
+        }
+
+        return Resultado<AvisoMudancaEnviado>.Sucesso(new AvisoMudancaEnviado(destinatarios.Count));
     }
 
     public async Task<Resultado<EventoDetalhe>> EncerrarAsync(

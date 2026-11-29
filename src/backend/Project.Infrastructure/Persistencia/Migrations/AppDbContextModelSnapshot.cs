@@ -1482,15 +1482,6 @@ namespace Project.Infrastructure.Persistencia.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<bool>("NotificarAssessor")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("NotificarAssistentes")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("NotificarClientes")
-                        .HasColumnType("boolean");
-
                     b.Property<decimal?>("OrcamentoEstimado")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");

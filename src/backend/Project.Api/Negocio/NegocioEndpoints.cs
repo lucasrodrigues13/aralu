@@ -89,6 +89,8 @@ public static class NegocioEndpoints
         api.MapGet("/eventos/{id:guid}", Evento);
         api.MapPost("/eventos", CriarEvento).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
         api.MapPut("/eventos/{id:guid}", AtualizarEvento).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
+        api.MapPost("/eventos/{id:guid}/aviso-mudanca/previa", PreviaAvisoMudanca).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
+        api.MapPost("/eventos/{id:guid}/aviso-mudanca", EnviarAvisoMudanca).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
         api.MapPost("/eventos/{id:guid}/concluir", Concluir).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
         api.MapPost("/eventos/{id:guid}/cancelar", Cancelar).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
         api.MapPost("/eventos/{id:guid}/imagem", ImagemEvento).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe)).DisableAntiforgery();
@@ -725,6 +727,13 @@ public static class NegocioEndpoints
 
     private static Task<IResult> AtualizarEvento(Guid id, SalvarEvento pedido, ClaimsPrincipal usuario, EventoServico servico, CancellationToken ct) =>
         ComConta(usuario, conta => De(servico.AtualizarAsync(conta, id, pedido, Hoje(), ct)));
+
+    /// <summary>Card #83: o que o aviso de mudança diria se o evento fosse salvo com este pedido. Não grava.</summary>
+    private static Task<IResult> PreviaAvisoMudanca(Guid id, SalvarEvento pedido, ClaimsPrincipal usuario, EventoServico servico, CancellationToken ct) =>
+        ComConta(usuario, conta => De(servico.PreviaAvisoAsync(conta, id, pedido, ct)));
+
+    private static Task<IResult> EnviarAvisoMudanca(Guid id, EnviarAvisoMudanca pedido, ClaimsPrincipal usuario, EventoServico servico, CancellationToken ct) =>
+        ComConta(usuario, conta => De(servico.EnviarAvisoAsync(conta, id, pedido, ct)));
 
     private static Task<IResult> Concluir(Guid id, ClaimsPrincipal usuario, EventoServico servico, CancellationToken ct) =>
         ComConta(usuario, conta => De(servico.EncerrarAsync(conta, id, SituacaoEvento.Concluido, Hoje(), ct)));
