@@ -14,7 +14,11 @@ public sealed record RespostasConvidadosHoje(int Pendentes, int Sim, int Nao);
 
 public sealed record ParcelaHojeDado(Guid ContratoId, string Oportunidade, int Numero, bool Entrada, DateOnly Vencimento, decimal Saldo);
 
-public sealed record PagamentoSemanaDado(DateOnly Vencimento, decimal Valor);
+/// <summary>Parcela pendente de fornecedor contratado, de evento em andamento (SPEC-074 §5.7).</summary>
+public sealed record PagamentoFornecedorLinha(Guid EventoId, string Evento, string Servico, string Fornecedor, string Parcela, DateOnly Vencimento, decimal Valor);
+
+/// <summary>"Pagar a fornecedores": parcelas de hoje até hoje + 7. O número do cartão e a lista saem desta mesma consulta.</summary>
+public sealed record PagamentosFornecedoresHoje(DateOnly De, DateOnly Ate, int Quantidade, decimal Total, IReadOnlyList<PagamentoFornecedorLinha> Parcelas);
 
 public sealed record ConfiguracaoContaDado(bool TemPerfil, bool TemPix, bool TemContrato);
 
@@ -44,7 +48,7 @@ public interface IDadosHoje
 
     Task<IReadOnlyList<ParcelaHojeDado>> CobrancasAsync(Guid contaId, DateOnly ate, CancellationToken ct);
 
-    Task<IReadOnlyList<PagamentoSemanaDado>> PagamentosPendentesAsync(Guid contaId, IReadOnlyCollection<Guid> eventoIds, DateOnly de, DateOnly ate, CancellationToken ct);
+    Task<IReadOnlyList<PagamentoFornecedorLinha>> PagamentosPendentesAsync(Guid contaId, IReadOnlyCollection<Guid> eventoIds, DateOnly de, DateOnly ate, CancellationToken ct);
 
     Task<ConfiguracaoContaDado> ConfiguracaoAsync(Guid contaId, CancellationToken ct);
 
@@ -80,7 +84,9 @@ public sealed record HojeLeitura(
     IReadOnlyList<FunilEstagio> Funil,
     ConfiguracaoContaDado Configuracao,
     IReadOnlyList<RetornoFunilHoje> RetornosFunil,
-    IReadOnlyList<TarefaSemResponsavelAtivo> TarefasSemResponsavelAtivo);
+    IReadOnlyList<TarefaSemResponsavelAtivo> TarefasSemResponsavelAtivo,
+    DateOnly AteSeteDias,
+    PagamentosFornecedoresHoje? PagamentosFornecedores);
 
 /// <summary>Regras da tela Hoje (SPEC-007 v2, decisões de 18/11/2026).</summary>
 public static class HojeRegras
@@ -88,10 +94,15 @@ public static class HojeRegras
     public static bool Ativa(SituacaoTarefa situacao) => situacao != SituacaoTarefa.Concluida;
 
     public static bool Atrasada(TarefaHojeDado tarefa, DateOnly hoje) =>
-        Ativa(tarefa.Situacao) && (tarefa.Situacao == SituacaoTarefa.Atrasada || (tarefa.Prazo is DateOnly prazo && prazo < hoje));
+        RegrasPeriodoTarefa.Pertence(tarefa.Situacao, tarefa.Prazo, PeriodoTarefa.Atrasadas, hoje);
 
-    /// <summary>"N tarefas pedem você hoje": ativas com prazo hoje, de qualquer evento.</summary>
-    public static bool PedeHoje(TarefaHojeDado tarefa, DateOnly hoje) => Ativa(tarefa.Situacao) && tarefa.Prazo == hoje;
+    /// <summary>"N tarefas pedem você hoje" e o cartão Hoje (SPEC-074 §5.1): prazo hoje, não concluída e não atrasada.</summary>
+    public static bool PedeHoje(TarefaHojeDado tarefa, DateOnly hoje) =>
+        RegrasPeriodoTarefa.Pertence(tarefa.Situacao, tarefa.Prazo, PeriodoTarefa.Hoje, hoje);
+
+    /// <summary>Cartão "Tarefas dos próximos 7 dias": de hoje até hoje + 7, os dois dias, sem as atrasadas.</summary>
+    public static bool NosProximosSeteDias(TarefaHojeDado tarefa, DateOnly hoje) =>
+        RegrasPeriodoTarefa.Pertence(tarefa.Situacao, tarefa.Prazo, PeriodoTarefa.ProximosSeteDias, hoje);
 
     /// <summary>Faltam menos de 2 meses para o evento e 50% ou mais dos convidados ainda não responderam.</summary>
     public static bool RespostasAbaixo(DateOnly? dataEvento, DateOnly hoje, int total, int pendentes) =>
@@ -122,8 +133,13 @@ public sealed class HojeServico(IDadosHoje dados, PainelServico painel)
         var ids = eventos.Select(evento => evento.Id).ToArray();
         var tarefas = await dados.TarefasAsync(contaId, ids, ct);
         var convidados = (await dados.ConvidadosAsync(contaId, ids, ct)).ToDictionary(item => item.EventoId);
-        var cobrancas = comFinanceiro && eventosLiberados is null ? await dados.CobrancasAsync(contaId, hoje.AddDays(7), ct) : [];
-        var pagamentos = comFinanceiro ? await dados.PagamentosPendentesAsync(contaId, ids, hoje, hoje.AddDays(6), ct) : [];
+        var cobrancas = comFinanceiro && eventosLiberados is null ? await dados.CobrancasAsync(contaId, RegrasPeriodoTarefa.FimDaJanela(hoje), ct) : [];
+        var fimDaJanela = RegrasPeriodoTarefa.FimDaJanela(hoje);
+        var pagamentos = comFinanceiro
+            ? (await dados.PagamentosPendentesAsync(contaId, ids, hoje, fimDaJanela, ct))
+                .OrderBy(item => item.Vencimento).ThenBy(item => item.Evento).ThenBy(item => item.Parcela)
+                .ToArray()
+            : [];
         var funil = (await painel.ObterAsync(contaId, ct)).Funil;
 
         var proximo = eventos
@@ -158,7 +174,7 @@ public sealed class HojeServico(IDadosHoje dados, PainelServico painel)
             hoje,
             tarefas.Count(tarefa => HojeRegras.PedeHoje(tarefa, hoje)),
             tarefas.Count(tarefa => HojeRegras.Atrasada(tarefa, hoje)),
-            tarefas.Count(tarefa => HojeRegras.Ativa(tarefa.Situacao) && tarefa.Prazo is DateOnly prazo && prazo >= hoje && prazo <= hoje.AddDays(6)),
+            tarefas.Count(tarefa => HojeRegras.NosProximosSeteDias(tarefa, hoje)),
             cobrancas
                 .OrderBy(item => item.Vencimento)
                 .Select(item => new CobrancaHoje(
@@ -173,7 +189,7 @@ public sealed class HojeServico(IDadosHoje dados, PainelServico painel)
                 convidados.Values.Sum(item => item.Pendentes),
                 convidados.Values.Sum(item => item.Confirmados),
                 convidados.Values.Sum(item => item.NaoVao)),
-            pagamentos.Count,
+            pagamentos.Length,
             pagamentos.Sum(item => item.Valor),
             proximo,
             carteira,
@@ -184,6 +200,8 @@ public sealed class HojeServico(IDadosHoje dados, PainelServico painel)
                 .OrderBy(item => item.Data)
                 .ThenBy(item => item.Hora ?? TimeOnly.MaxValue)
                 .ToArray(),
-            comPendencias ? await dados.TarefasSemResponsavelAtivoAsync(contaId, ct) : []);
+            comPendencias ? await dados.TarefasSemResponsavelAtivoAsync(contaId, ct) : [],
+            fimDaJanela,
+            comFinanceiro ? new PagamentosFornecedoresHoje(hoje, fimDaJanela, pagamentos.Length, pagamentos.Sum(item => item.Valor), pagamentos) : null);
     }
 }
