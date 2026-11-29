@@ -7,7 +7,7 @@ using Project.IntegrationTests.Suporte;
 
 namespace Project.IntegrationTests.Negocio;
 
-/// <summary>SPEC-073 (card #86): o campo opcional "nome" do PUT /api/v1/eventos/{id} renomeia o evento; Nome 1 e Nome 2 não mudam o nome.</summary>
+/// <summary>SPEC-073 (card #86): o campo obrigatório "nome" do PUT /api/v1/eventos/{id} renomeia o evento; Nome 1 e Nome 2 não mudam o nome.</summary>
 [Collection(ColecaoApi.Nome)]
 public class EventoNomeTests
 {
@@ -43,21 +43,23 @@ public class EventoNomeTests
     }
 
     [Fact]
-    public async Task Sem_nome_no_pedido_vale_a_regra_antiga()
+    public async Task Nome_e_obrigatorio_na_edicao_e_sem_ele_a_regra_antiga_de_montar_ana_e_bruno_saiu()
     {
         var dono = await Entrar();
         var eventoId = await CriarCasamento(dono, "Ana", "Bia");
+        const string mensagem = "Informe o nome do evento.";
 
-        // Critério 9.
-        var editado = await Ler(await dono.PutAsJsonAsync($"/api/v1/eventos/{eventoId}", Pedido(nome: null, primeiroNome: "Ana", segundoNome: "Bruno")));
-        Assert.Equal("Ana & Bruno", editado.GetProperty("nome").GetString());
+        // Decisão do dono (29/11): sem "nome", com "nome" nulo, vazio ou só espaços, 400 e nada muda. Nome 1 e Nome 2 não o montam mais.
+        var semCampo = await dono.PutAsJsonAsync($"/api/v1/eventos/{eventoId}", new { primeiroNome = "Ana", segundoNome = "Bruno", data = "2027-06-20" });
+        Assert.Equal(HttpStatusCode.BadRequest, semCampo.StatusCode);
+        Assert.Contains(mensagem, await semCampo.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        await AssertRecusa(dono, eventoId, Pedido(nome: null, primeiroNome: "Ana", segundoNome: "Bruno"), mensagem);
+        await AssertRecusa(dono, eventoId, Pedido(nome: "", primeiroNome: "Ana", segundoNome: "Bruno"), mensagem);
+        await AssertRecusa(dono, eventoId, Pedido(nome: " ", primeiroNome: "Ana", segundoNome: "Bruno"), mensagem);
 
-        var umSo = await Ler(await dono.PutAsJsonAsync($"/api/v1/eventos/{eventoId}", Pedido(nome: null, primeiroNome: "Maria e João", segundoNome: null)));
-        Assert.Equal("Maria e João", umSo.GetProperty("nome").GetString());
-
-        var vazio = await dono.PutAsJsonAsync($"/api/v1/eventos/{eventoId}", Pedido(nome: null, primeiroNome: " ", segundoNome: " "));
-        Assert.Equal(HttpStatusCode.BadRequest, vazio.StatusCode);
-        Assert.Contains("Informe o nome.", await vazio.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        // Também nos outros tipos.
+        var aniversario = (await Ler(await dono.PostAsJsonAsync("/api/v1/eventos", new { tipo = "Aniversario", primeiroNome = "Helena" }))).GetProperty("id").GetGuid();
+        await AssertRecusa(dono, aniversario, Pedido(nome: null, primeiroNome: "Helena 50", segundoNome: null), mensagem);
     }
 
     [Fact]
@@ -72,7 +74,6 @@ public class EventoNomeTests
         await AssertRecusa(dono, eventoId, Pedido(nome: "Casamento\tAna", primeiroNome: "Ana", segundoNome: "Bia"), "O nome do evento deve ter uma linha só.");
         await AssertRecusa(dono, eventoId, Pedido(nome: "Casamento", primeiroNome: new string('a', 121), segundoNome: "Bia"), "Cada nome pode ter até 120 caracteres.");
         await AssertRecusa(dono, eventoId, Pedido(nome: "Casamento", primeiroNome: "Ana", segundoNome: new string('b', 121)), "Cada nome pode ter até 120 caracteres.");
-        await AssertRecusa(dono, eventoId, Pedido(nome: null, primeiroNome: new string('a', 121), segundoNome: null), "Cada nome pode ter até 120 caracteres.");
 
         // O limite exato passa.
         var noLimite = await Ler(await dono.PutAsJsonAsync($"/api/v1/eventos/{eventoId}", Pedido(nome: new string('a', 200), primeiroNome: new string('b', 120), segundoNome: null)));
@@ -96,10 +97,6 @@ public class EventoNomeTests
         Assert.Equal("Aniversário de 50 anos da Helena", editado.GetProperty("nome").GetString());
         Assert.Equal("Aniversário de 50 anos da Helena", editado.GetProperty("primeiroNome").GetString());
         Assert.Equal(JsonValueKind.Null, editado.GetProperty("segundoNome").ValueKind);
-
-        // Sem "nome", o outro tipo segue a regra antiga: o nome é o primeiro nome.
-        var antigo = await Ler(await dono.PutAsJsonAsync($"/api/v1/eventos/{eventoId}", Pedido(nome: null, primeiroNome: "Helena 50", segundoNome: null)));
-        Assert.Equal("Helena 50", antigo.GetProperty("nome").GetString());
     }
 
     [Fact]

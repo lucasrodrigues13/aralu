@@ -41,7 +41,7 @@ public sealed record SalvarEvento(
     bool? MoverPrazos = null,
     /// <summary>Na criação: lead contratado de onde o evento vem (card #66). Completa o que faltar com os dados dele.</summary>
     Guid? OportunidadeId = null,
-    /// <summary>Na edição: nome do evento (SPEC-073). Sem ele, o nome sai de PrimeiroNome e SegundoNome, como antes.</summary>
+    /// <summary>Na edição: nome do evento, obrigatório (SPEC-073). Não é lido na criação, que usa PrimeiroNome e SegundoNome.</summary>
     string? Nome = null);
 
 /// <summary>Cliente criado junto com o evento: só nome e WhatsApp (SPEC-008 v2).</summary>
@@ -333,30 +333,18 @@ public sealed class EventoServico(IDados dados, IConsultaCep cep, IEnvioEmail em
             return Resultado<EventoDetalhe>.Erro(Codigos.Validacao, "O evento não está em andamento.");
         }
 
-        // Com "nome" (SPEC-073), o nome do evento é só ele e Nome 1 e Nome 2 não o mudam; sem "nome", vale a regra antiga.
-        string? nome;
-        if (pedido.Nome is not null)
+        // O nome do evento é obrigatório na edição (SPEC-073, decisão do dono de 29/11): Nome 1 e Nome 2 não o mudam.
+        if (NomeDoEvento.ErroDoNome(pedido.Nome) is { } erroNome)
         {
-            if (NomeDoEvento.ErroDoNome(pedido.Nome) is { } erroNome)
-            {
-                return Resultado<EventoDetalhe>.Erro(Codigos.Validacao, erroNome);
-            }
-
-            nome = Domain.Comum.Texto.Limpo(pedido.Nome);
-        }
-        else
-        {
-            nome = NomeDoEvento.Montar(evento.Tipo, pedido.PrimeiroNome, pedido.SegundoNome);
-            if (nome is null)
-            {
-                return Resultado<EventoDetalhe>.Erro(Codigos.Validacao, "Informe o nome.");
-            }
+            return Resultado<EventoDetalhe>.Erro(Codigos.Validacao, erroNome);
         }
 
         if (NomeDoEvento.ErroDosNomesDoCasal(pedido.PrimeiroNome, pedido.SegundoNome) is { } erroNomes)
         {
             return Resultado<EventoDetalhe>.Erro(Codigos.Validacao, erroNomes);
         }
+
+        var nome = Domain.Comum.Texto.Limpo(pedido.Nome)!;
 
         var numeros = ValidarNumeros(pedido);
         if (numeros is not null)
@@ -403,8 +391,8 @@ public sealed class EventoServico(IDados dados, IConsultaCep cep, IEnvioEmail em
             await dados.MoverPrazosDosItensAsync(contaId, id, delta, ct);
         }
 
-        evento.Nome = nome!;
-        if (pedido.Nome is not null && evento.Tipo != TipoEvento.Casamento)
+        evento.Nome = nome;
+        if (evento.Tipo != TipoEvento.Casamento)
         {
             // Outros tipos têm um nome só: PrimeiroNome acompanha o nome do evento (SPEC-073 §5.3.1).
             evento.PrimeiroNome = nome;
