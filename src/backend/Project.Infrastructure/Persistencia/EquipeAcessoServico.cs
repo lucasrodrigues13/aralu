@@ -124,7 +124,8 @@ public sealed class EquipeAcessoServico(AppDbContext banco, IEnvioEmail email, R
                     codigo,
                     $"O código vale {minutos} minutos.",
                 ],
-                Nota: "Se você não pediu este código, ignore este e-mail."),
+                Nota: "Se você não pediu este código, ignore este e-mail.",
+                Modelo: "codigo-acesso-equipe-evento"),
             ct);
 
         return Resultado<AcessoEquipeLeitura>.Sucesso(new AcessoEquipeLeitura(

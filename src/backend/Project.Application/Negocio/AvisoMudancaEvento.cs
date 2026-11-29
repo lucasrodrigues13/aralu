@@ -95,7 +95,8 @@ public static class AvisoMudancaEvento
             "Mudança no evento",
             paragrafos,
             Nota: quem is null ? "Qualquer dúvida, fale com a organização do evento." : $"Qualquer dúvida, fale com {quem}.",
-            Motivo: $"Você recebeu este e-mail porque é cliente do evento {evento.Nome}.");
+            Motivo: $"Você recebeu este e-mail porque é cliente do evento {evento.Nome}.",
+            Modelo: "aviso-mudanca-evento");
     }
 
     /// <summary>Confere o que volta da tela antes de virar e-mail; null quando está tudo certo.</summary>

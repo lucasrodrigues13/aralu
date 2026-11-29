@@ -41,29 +41,33 @@ public sealed class MailKitEmailSender : IEmailSender<ApplicationUser>
 
     internal async Task EnviarAsync(string email, EmailConteudo conteudo, CancellationToken cancellationToken)
     {
-        var assunto = conteudo.Assunto;
+        // O log traz só o modelo do e-mail e o resultado. Assunto, destinatário e corpo ficam de fora:
+        // carregam dado pessoal (nome do casal e do evento, endereço, código). Pela mesma razão a
+        // exceção não é registrada inteira: a mensagem do servidor SMTP e a do parser de endereço
+        // podem repetir o destinatário. Sai o tipo da exceção e, quando há, o código SMTP.
+        var modelo = conteudo.Modelo ?? "sem-modelo";
         try
         {
             await EnviarSemRegistroAsync(email, conteudo, cancellationToken);
             _log.LogInformation(
-                "E-mail aceito pelo SMTP ({Autenticacao}, caixa {Caixa}, assunto \"{Assunto}\").",
+                "E-mail aceito pelo SMTP (modelo {Modelo}, {Autenticacao}, caixa {Caixa}).",
+                modelo,
                 _opcoes.UsaOAuth ? "OAuth2" : "senha",
-                _opcoes.Username,
-                assunto);
+                _opcoes.Username);
         }
         catch (Exception ex)
         {
             // Registra aqui para que todo caminho de envio deixe a causa no log, mesmo quando o
-            // chamador engole a falha. Não entram senha, secret, token nem o corpo da mensagem.
+            // chamador engole a falha. Não entram senha, secret, token, assunto, destinatário nem corpo.
             _log.LogError(
-                ex,
-                "Falha ao enviar e-mail ({Autenticacao}, {Host}:{Porta}, caixa {Caixa}, assunto \"{Assunto}\"): {Detalhe}",
+                "Falha ao enviar e-mail (modelo {Modelo}, {Autenticacao}, {Host}:{Porta}, caixa {Caixa}): {Erro}{CodigoSmtp}.",
+                modelo,
                 _opcoes.UsaOAuth ? "OAuth2" : "senha",
                 _opcoes.Host,
                 _opcoes.Port,
                 _opcoes.Username,
-                assunto,
-                ex.Message);
+                ex.GetType().Name,
+                ex is SmtpCommandException comando ? $" (SMTP {(int)comando.StatusCode})" : "");
             throw;
         }
     }
@@ -74,7 +78,7 @@ public sealed class MailKitEmailSender : IEmailSender<ApplicationUser>
             || string.IsNullOrWhiteSpace(_opcoes.From)
             || (!_opcoes.UsaOAuth && string.IsNullOrWhiteSpace(_opcoes.Password)))
         {
-            throw new InvalidOperationException("O envio de e-mail não está configurado.");
+            throw new EnvioNaoConfiguradoException();
         }
 
         var mensagem = new MimeMessage();
@@ -107,3 +111,6 @@ public sealed class MailKitEmailSender : IEmailSender<ApplicationUser>
             TextBody = EmailModelo.Texto(conteudo),
         }.ToMessageBody();
 }
+
+/// <summary>O envio de e-mail não está configurado. O tipo basta para o log dizer a causa.</summary>
+public sealed class EnvioNaoConfiguradoException() : InvalidOperationException("O envio de e-mail não está configurado.");
