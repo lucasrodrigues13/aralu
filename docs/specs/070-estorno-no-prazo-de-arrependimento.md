@@ -281,7 +281,174 @@ Prévia do cancelamento. Não muda nada.
 
 ## Design (ui-ux-design)
 
-_A preencher pelo ui-ux-design._
+28/11/2026. Fontes: `docs/design-system.md` (v5), `docs/marca/regras-de-design.md` e o código atual de `assinatura.page.ts`, `confirma-dialog.ts`, `conta-bloqueada.page.ts` e `conta-admin.page.ts`. Nenhum token, componente compartilhado ou padrão novo. Datas no formato que o app já usa (`gdData`, dd/mm/aaaa); valores com `currency: 'BRL'` (R$ 179,00).
+
+### D1. Diálogo "Cancelar assinatura"
+
+**Por que não o `ConfirmaDialog`:** ele tem o botão fixo "Cancelar", que ao lado de "Cancelar assinatura" fica ambíguo, e só aceita um parágrafo. O diálogo fica na pasta da tela (`pages/assinatura/cancelar-assinatura.dialog.ts`), como o `aviso-mudanca.dialog.ts` do #83. Não é componente compartilhado novo.
+
+**Padrões reaproveitados:** modal 5.10 com `DIALOG_PEQUENO` (448px) e `app-fechar-modal`; lista de dados `dl` da agenda (`agenda.page.ts`, `grid grid-cols-1 gap-y-3 [&_dt]:text-xs [&_dt]:font-semibold [&_dt]:text-muted [&_dd]:m-0 [&_dd]:mt-0.5`); alerta 5.8; botão `botao-perigo`.
+
+**Layout (mesmo para os 5 casos, só o texto muda):**
+
+```
+┌ Cancelar assinatura ─────────────────── [X] ┐
+│ [alerta: só depois de um 409 ou de um erro] │
+│ Frase de abertura (1 linha, com a data)     │
+│                                             │
+│ ESTORNO | COBRANÇA        ← dt              │
+│ R$ 179,00 de volta no Pix ← dd, font-semibold│
+│ Mensalidade R$ 149,00 + upgrade R$ 30,00    │
+│   ← só com upgrade, text-xs text-muted      │
+│ ACESSO                                      │
+│ [lock] Bloqueado ao confirmar, para você e  │
+│ toda a equipe                               │
+│ SEUS DADOS                                  │
+│ Guardados. Os links dos clientes continuam  │
+│ funcionando.                                │
+│                                             │
+│ Nota (text-sm text-muted), quando houver    │
+├─────────────────────────────────────────────┤
+│        [Manter assinatura] [Botão vermelho] │
+└─────────────────────────────────────────────┘
+```
+
+Hierarquia: o dinheiro primeiro, o acesso depois, os dados por último. Os três itens respondem às três dúvidas de quem cancela, sem parágrafo longo.
+
+**Textos finais por caso** (título sempre "Cancelar assinatura"; botão secundário sempre "Manter assinatura"):
+
+| Caso | Abertura | 1º item | Acesso | Nota | Botão vermelho |
+|---|---|---|---|---|---|
+| `TesteSemCobranca` | "Você está no teste grátis até {trialTerminaEm}." | **Cobrança:** "Nada é cobrado" | "Liberado até {acessoAte}, fim do teste" | — | Cancelar assinatura |
+| `TesteComEstorno` | "Você está no teste grátis até {trialTerminaEm} e já pagou a 1ª mensalidade." | **Estorno:** "{valorEstorno} de volta no {Pix \| cartão}" | "Liberado até {acessoAte}, fim do teste" | "O prazo para o valor voltar depende do banco ou da operadora do cartão. Para voltar a usar, assine de novo, sem novo teste grátis." | Cancelar e receber estorno |
+| `Estorno` | "Você está no prazo de arrependimento, até {prazoEstornoAte}." | **Estorno:** "{valorEstorno} de volta no {Pix \| cartão}" | ícone `lock` + "Bloqueado ao confirmar, para você e toda a equipe" | Igual ao `TesteComEstorno` | Cancelar e receber estorno |
+| `SemEstorno` | "O prazo de 7 dias para estorno terminou em {prazoEstornoAte}." Sem `prazoEstornoAte`: "Esta assinatura não tem estorno." | **Cobrança:** "A cobrança mensal para. Nada é devolvido" | "Liberado até {acessoAte}. Depois, bloqueado" | — | Cancelar assinatura |
+| `EmAtraso` | "A fatura de {vencidaEm} está vencida." Sem data: "Há uma fatura vencida." | **Cobrança:** "A fatura vencida é cancelada e não é cobrada" | ícone `lock` + "Bloqueado ao confirmar, para você e toda a equipe" | — | Cancelar assinatura |
+
+- "Seus dados" é igual nos 5 casos: "Guardados. Os links dos clientes continuam funcionando."
+- Forma de pagamento: `Pix` → "no Pix"; `Cartao` → "no cartão".
+- Linha do upgrade (regra 4 do §5.2): "Mensalidade R$ 149,00 + upgrade R$ 30,00". Só aparece quando há mais de uma cobrança a estornar (ver Ajuste A1).
+- O botão de confirmar é vermelho (`botao-perigo`) **nos 5 casos**, não só no `Estorno`: cancelar a assinatura é ação destrutiva (design-system §1, regra 2), e o código atual já faz assim.
+- Os textos do §8.1 da spec ficam substituídos por estes. Mudanças: frases mais curtas (até 20 palavras), o dado na frente e o "para você e toda a equipe" separado, para o bloqueio na hora não passar despercebido (Riscos, "Bloqueio na hora").
+
+**Estados do diálogo e do botão da página:**
+
+| Momento | O que aparece |
+|---|---|
+| Toque em "Cancelar assinatura" na página | O botão fica desabilitado (`enviando`) enquanto a prévia (`GET /cancelamento`) carrega. Nenhum diálogo vazio abre. |
+| Prévia falhou | Não abre o diálogo. Toast de erro com `mensagemDeErro`. No 400 "Não há assinatura ativa para cancelar.", a página recarrega a situação. |
+| Confirmando (`POST /cancelar`) | O diálogo **continua aberto**; os dois botões e o X ficam desabilitados (`disableClose` enquanto envia). O texto do botão não muda. |
+| 409 `cancelamento_mudou` | O diálogo não fecha: troca o conteúdo pela prévia nova e mostra no topo o alerta de atenção `div.flex.items-center.gap-3.rounded.p-4.mb-4.bg-light-warning.text-warning` com `role="status"`, ícone `info` e o texto "As condições do cancelamento mudaram. Confira antes de confirmar." Assim ninguém confirma um estorno que já não existe. |
+| 502 ou outro erro | O diálogo não fecha. Alerta de erro no topo (`bg-light-error text-error`, `role="alert"`, ícone `error`): no 502, "Não conseguimos cancelar agora. Nada mudou na sua assinatura. Tente de novo em alguns minutos."; nos outros, `mensagemDeErro`. Os botões voltam a funcionar. |
+| Sucesso | O diálogo fecha e mostra o toast de sucesso (texto em `mensagem`, Ajuste A3). Casos `Estorno` e `EmAtraso`: vai direto para `/conta-bloqueada` (sem esperar um 402 levar a conta para lá). Outros casos: recarrega a página. |
+
+**Toasts de sucesso** (vêm prontos em `mensagem`):
+
+| Caso / estorno | Texto |
+|---|---|
+| `TesteSemCobranca` | "Assinatura cancelada. O teste segue até {dd/mm/aaaa}." |
+| `SemEstorno` | "Assinatura cancelada. A conta segue liberada até {dd/mm/aaaa}." |
+| `EmAtraso` | "Assinatura cancelada. A fatura vencida foi cancelada." |
+| Com estorno `Concluido` ou `EmAndamento` | "Assinatura cancelada. Pedimos o estorno de R$ 179,00." |
+| Com estorno `Pendente` | "Assinatura cancelada. O estorno de R$ 179,00 está em andamento. Acompanhe em Faturas." |
+
+### D2. Página Assinatura depois de cancelar com estorno
+
+- **Caso `TesteComEstorno`** (a conta segue no teste): alerta de informação no topo do `mat-card-content`, `div.flex.items-center.gap-3.rounded.p-4.mb-6.bg-light-info.text-info`, `role="status"`, ícone `info`: "Você cancelou a assinatura e pedimos o estorno. O teste segue até {trialTerminaEm}." Abaixo, o formulário de assinar volta, como hoje.
+- A frase atual do formulário "A primeira cobrança vence no último dia do teste: você não perde os dias que faltam." **não pode aparecer** depois de um `TesteComEstorno` se a nova assinatura vencer no dia (ver Ajuste A2). Nesse caso: "Como você já usou o teste grátis, a cobrança vence no dia da assinatura."
+- Bloco "Reativar assinatura" não aparece (sem `PagoAte`), como diz o §8.1.
+
+### D3. Faturas
+
+A tabela continua a mesma (`table.tabela`, 4 colunas). Muda só a coluna Situação, com esta ordem de leitura: `estorno` vence `status`.
+
+| Dado | Texto na coluna Situação |
+|---|---|
+| `estorno = Concluido` ou `status = REFUNDED` | Estornada |
+| `estorno = EmAndamento` ou `Pendente`, ou `status = REFUND_IN_PROGRESS` | Estorno em andamento |
+| Os demais | Os textos de hoje (`statusFatura`) |
+
+- **Mudança em relação ao §8.1:** o Dono vê um texto só, "Estorno em andamento", para `EmAndamento` e `Pendente`. "Em andamento" e "Em processamento" querem dizer a mesma coisa para quem lê, e nos dois casos o Dono não precisa fazer nada. A diferença fica para o Admin (D5).
+- Com alguma fatura em "Estorno em andamento", aparece abaixo da tabela: `p.text-sm.text-muted.mt-2` "O prazo para o estorno chegar depende do banco ou da operadora do cartão."
+- "Abrir fatura" continua na fatura estornada (o Asaas mostra o estorno lá).
+
+### D4. Conta bloqueada
+
+Mesmo `app-estado` de hoje, com ícone `lock`. Com `canceladaComEstorno`:
+
+| Quem | Título | Texto | Ação |
+|---|---|---|---|
+| Dono | Assinatura cancelada | "Você cancelou a assinatura e pedimos o estorno. Seus dados estão guardados e os links dos seus clientes continuam funcionando. Acompanhe o estorno em Assinatura." | `mat-flat-button` "Assinar de novo" → `/configuracoes/assinatura` |
+| Membro | Assinatura cancelada | "A assinatura da assessoria foi cancelada. Fale com o responsável pela conta." | — |
+
+Sem `canceladaComEstorno`, os textos de hoje ficam como estão. "Assinar de novo" no lugar de "Assinar" deixa claro que é a mesma conta, com os dados de volta.
+
+### D5. Admin → Contas → conta: bloco "Estornos"
+
+- Fica entre os ajustes e o Histórico, com o mesmo formato do Histórico: `h3.font-semibold.mt-8.mb-2` "Estornos". Só aparece com pelo menos 1 estorno.
+- Alerta, quando há estorno `NaoConcluido`: `div.flex.items-center.gap-3.rounded.p-4.mb-4.bg-light-error.text-error`, `role="status"`, ícone `error`: "Estorno não concluído depois de 10 tentativas. Faça o estorno pelo painel do Asaas. O aviso do Asaas fecha o registro aqui."
+- Tabela `table.tabela` (lista curta, sem paginação, como Faturas) dentro de `div.relative.overflow-auto`:
+
+| Coluna | Conteúdo |
+|---|---|
+| Pedido em | dd/mm/aaaa hh:mm |
+| Cobrança | "Mensalidade" ou "Upgrade"; abaixo, `span.block.text-xs.text-muted` com o id da cobrança no Asaas, para achar no painel |
+| Valor | `.valor` (à direita) |
+| Situação | Etiqueta `STATUS`: `Concluido` → "Estornada" (`sucesso`); `EmAndamento` → "Em andamento no Asaas" (`info`); `Pendente` → "Tentando de novo" (`alerta`); `NaoConcluido` → "Não concluído" (`erro`) |
+| Tentativas | "3 de 10" |
+| Último erro | `span.text-xs.text-muted` com `erro`; vazio mostra "—" |
+
+- **Histórico, registro `Estorno`:** a 2ª linha de hoje ("valor anterior → valor novo") não faz sentido para estorno. Para `tipo = "Estorno"`, mostrar "R$ 179,00 estornado · {detalhe}", com `detalhe` no formato "2 cobranças · prazo até 17/12/2026". O "Motivo" continua.
+
+### D6. E-mail "Estorno solicitado"
+
+Segue a regras-de-design §9 (`EmailModelo.cs`):
+
+- Assunto: "Assinatura cancelada e estorno de R$ 179,00 pedido"
+- Preheader: "O prazo para o valor voltar depende do banco ou da operadora do cartão."
+- Título: "Pedimos o seu estorno"
+- Texto: "Sua assinatura da Aralu foi cancelada e pedimos o estorno de R$ 179,00 no {Pix | cartão}." / "O prazo para o valor voltar depende do banco ou da operadora do cartão." / "Seus dados continuam guardados. Para voltar a usar, assine de novo."
+- Botão: "Abrir assinatura" → `{PublicUrl}/configuracoes/assinatura`. Link alternativo abaixo.
+- Rodapé: "Você recebe este e-mail porque cancelou a assinatura da Aralu."
+
+### D7. Celular (< 960px)
+
+- O diálogo já encosta embaixo abaixo de 640px (`_aralu.scss`). Em telas estreitas, "Manter assinatura" e "Cancelar e receber estorno" não cabem numa linha: o rodapé quebra em 2 linhas (`flex-wrap` do `mat-dialog-actions`) e o vermelho fica na linha de baixo, à direita, ao alcance do polegar. Conferir no print a 360px.
+- O `dl` já é de 1 coluna. Nada de tabela no diálogo.
+- Faturas: as 4 colunas cabem a 360px com "Estorno em andamento" quebrando em 2 linhas. Sem mudança.
+- Admin: a tabela rola na horizontal (`overflow-auto`). Tela de uso no computador.
+
+### D8. Acessibilidade
+
+- O diálogo tem `aria-labelledby` no título (Material) e `ariaDescribedBy` apontando para a frase de abertura e o `dl`, para o leitor de tela ler a consequência antes dos botões.
+- O foco inicial fica no X (`autoFocus: 'first-tabbable'` do `DIALOG_PEQUENO`), nunca no botão vermelho.
+- O alerta do 409 usa `role="status"`; o de erro usa `role="alert"`. Os dois têm ícone e texto, nunca só cor.
+- O ícone `lock` do item Acesso é decorativo (`aria-hidden="true"`); o texto já diz "Bloqueado".
+- **Contraste que já falha hoje (não é deste card):** o `botao-perigo` (texto branco sobre `--mat-sys-error`, rgb(250 137 107)) fica em cerca de 2,4:1, abaixo de 4,5:1, e as etiquetas e alertas `bg-light-error text-error` / `bg-light-warning text-warning` ficam entre 1,5 e 2:1. Este card usa os dois. A correção é a P2 do mapa de design (estados com as cores do manual), que precisa de ok do humano (Proposta 1).
+
+### D9. O que a tela precisa da API
+
+| Tela | Dado | Rota |
+|---|---|---|
+| Diálogo | `caso`, `valorEstorno`, `formaPagamento`, `prazoEstornoAte`, `acessoAte`, `trialTerminaEm`, cobranças a estornar com origem e valor (A1), data da fatura vencida (A4) | `GET /assinatura/cancelamento` |
+| Diálogo | `mensagem` pronta (A3), `caso`, `estorno.situacao`, 409 com a prévia nova | `POST /assinatura/cancelar` |
+| Página e Conta bloqueada | `canceladaComEstorno` (A2) | `GET /assinatura` |
+| Faturas | `estorno` | `GET /assinatura/faturas` |
+| Admin | `estornos[]` com os campos de A5 | `GET /admin/contas/{contaId}/assinatura` |
+
+### D10. Ajustes pedidos ao contrato
+
+- **A1. Prévia com as cobranças a estornar.** `GET /cancelamento` ganha `cobrancasEstorno: [{ "origem": "Mensal" | "Upgrade", "valor": 149.00 }]` (sem id). A tela mostra "Mensalidade R$ 149,00 + upgrade R$ 30,00" quando há upgrade.
+- **A2. `canceladaComEstorno` também no teste.** Verdadeiro depois de qualquer cancelamento com estorno (`Estorno` e `TesteComEstorno`) até a próxima assinatura, não só com a conta bloqueada. E confirmar a regra do vencimento ao assinar de novo ainda no teste, depois de um `TesteComEstorno`: vence no dia (o documento já usou o teste) ou no fim do teste? A frase do formulário depende disso (D2).
+- **A3. Textos do toast em `mensagem`.** `POST /cancelar` devolve em `mensagem` os textos da tabela de toasts do D1. O frontend só mostra.
+- **A4. Data da fatura vencida.** No caso `EmAtraso`, a prévia traz `vencidaEm` (data da fatura vencida), para a frase de abertura.
+- **A5. Estornos no Admin.** Cada item de `estornos` ganha `origem` (`Mensal` | `Upgrade`), `cobrancaAsaasId` (o Admin precisa dele para achar a cobrança no painel do Asaas; a rota é só de Admin) e `concluidoEm`. `situacao` passa a ter `NaoConcluido`, calculado no servidor (10 tentativas sem sucesso), em vez de o frontend contar tentativas.
+- **A6. `detalhe` do registro `Estorno`** no formato "2 cobranças · prazo até 17/12/2026" (D5).
+
+### D11. Propostas (precisam de ok do humano; não entram neste card sem aprovação)
+
+1. **Cores de estado e do botão de perigo com contraste AA (P2 do mapa).** Problema: o botão vermelho e os alertas deste diálogo ficam abaixo de 4,5:1. Proposta: as famílias de estado do manual (tom 700 sobre o 50) em `--color-error/warning/info/success` e no `--mat-sys-error`. Impacto: alto (o app inteiro). Esforço: P para as cores. **É mudança de token: precisa de ok do humano.**
+2. **"Estorno não concluído" na lista de contas do Admin.** Problema: o Admin só vê o alerta abrindo a conta. Proposta: etiqueta `STATUS.erro` "Estorno não concluído" na linha da conta em Admin → Contas (e, se fizer sentido, e-mail ao Admin depois da 10ª falha). Impacto: médio (dinheiro de cliente parado). Esforço: P.
 
 ## 9. Critérios de aceite
 
