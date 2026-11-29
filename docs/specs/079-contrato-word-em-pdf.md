@@ -149,7 +149,82 @@ Se o Design pedir algo do servidor (por exemplo, um nome de arquivo pronto), abr
 
 ## Design (ui-ux-design)
 
-_A preencher pelo ui-ux-design._
+28/11/2026. Fontes: `docs/design-system.md` (v5, §5.10 modal), `docs/marca/regras-de-design.md` (§7 voz) e o código de `contratos-funil.page.ts` (`ContratoFunilVerDialog`, `ContratoFunilDialog`). Nenhum token, componente ou padrão novo.
+
+### D1. Nome do botão: **"Salvar em PDF"**
+
+- O botão não baixa um arquivo: ele abre a impressão do navegador, e é lá que a pessoa escolhe o destino. "Baixar PDF" promete um download que não acontece, e quem não lê a instrução manda para a impressora achando que vai baixar (Riscos, "Nome do botão" e "Diálogo de impressão").
+- "Salvar em PDF" diz a ação com verbo (regras-de-design §7, regra 3) e usa a mesma palavra da opção que a pessoa vai escolher no navegador ("Salvar como PDF"). A instrução fica curta porque o botão e a opção combinam.
+- Ícone `picture_as_pdf`.
+- Responde à pergunta 1 da §12.
+
+### D2. Diálogo "Ver contrato" de contrato Word
+
+Modal 5.10 com `DIALOG_PREVIA` (1200px), como hoje.
+
+```
+┌ Contrato de Casamento Ana e Bia ───────────────────────────── [X] ┐
+│ Salvar em PDF abre a impressão do navegador. Em Destino, escolha   │
+│ Salvar como PDF.                                                   │
+├────────────────────────────────────────────────────────────────────┤
+│                 folhas do contrato (app-previa-word)               │
+├────────────────────────────────────────────────────────────────────┤
+│                  [Fechar] [⤓ Baixar Word] [▣ Salvar em PDF]        │
+└────────────────────────────────────────────────────────────────────┘
+```
+
+- **Instrução**: na descrição do modal (`p.text-muted.text-sm.px-6.-mt-2.mb-4`, design-system 5.10), logo abaixo do título: **"Salvar em PDF abre a impressão do navegador. Em Destino, escolha Salvar como PDF."** Fica antes das folhas, onde se lê antes de clicar. Não promete que o PDF vem marcado (§2.3).
+- **Rodapé**, na ordem do design-system 5.10: **Fechar** (`mat-stroked-button`), **Baixar Word** (`mat-stroked-button`, ícone `download`, como hoje) e **Salvar em PDF** (`mat-flat-button`, ícone `picture_as_pdf`), o único principal.
+- O contrato escrito no editor não muda: continua com **Imprimir** (critério 2; ver Proposta 1).
+
+### D3. Estados
+
+| Momento | O que aparece |
+|---|---|
+| Desenhando o documento | As folhas mostram o carregando do `PreviaWordComponent`. **Baixar Word** e **Salvar em PDF** desabilitados. |
+| Desenho falhou | O erro atual do `PreviaWordComponent`. **Salvar em PDF** fica desabilitado e a descrição do modal troca para: "Não foi possível mostrar o contrato aqui. Baixe o Word para abrir no computador." **Baixar Word** continua. |
+| Clique em Salvar em PDF | A janela de impressão abre no mesmo clique. Ao terminar (imprimir ou cancelar, evento `afterprint`), a janela se fecha sozinha e a pessoa volta ao diálogo, com o foco no botão **Salvar em PDF**. Sem isso, fica uma aba em branco aberta. |
+| Pop-up bloqueado | Toast de erro: **"O navegador bloqueou a janela de impressão. Libere pop-ups para este site e tente de novo."** |
+| Sucesso | Nada a mostrar: o PDF é salvo pelo navegador. Sem toast (o sistema não sabe se a pessoa salvou ou cancelou). |
+
+### D4. A página impressa
+
+- Só as folhas, uma por página, no tamanho da seção do Word; sem sombra, sem fundo cinza, sem botões (§5.2).
+- Margem de página zero e `print-color-adjust: exact` (logo, fundo e sombreado de tabela saem).
+- Título da janela `Contrato - <oportunidade>`, que vira o nome sugerido do PDF.
+- **Validar no review com prints:** o modelo de teste com logo e fundo (critério 7) em Chrome, Edge e Firefox, e a última página sem folha em branco (critério 6). Não validei: não rodei o app.
+
+### D5. Textos que mudam
+
+| Onde | Texto final |
+|---|---|
+| `ContratoFunilDialog` | "Este modelo é um documento Word: o contrato sai do arquivo do modelo, com as tags trocadas pelos dados da oportunidade." / "Depois de gerado, use Ver para salvar em PDF ou baixar o Word." |
+| Manual (`index.html`, contrato do funil) | "No contrato feito de modelo Word, abra **Ver** e use **Salvar em PDF**. A impressão do navegador abre: em **Destino**, escolha **Salvar como PDF**. **Baixar Word** continua, para quem precisa do arquivo editável." |
+
+### D6. Celular (< 960px)
+
+- O modal encosta embaixo abaixo de 640px. Os três botões quebram em 2 linhas; **Salvar em PDF** fica por último, embaixo e à direita.
+- **Decisão (pergunta 3 da §12):** o botão aparece no celular também. O QA testa no Safari do iPhone e no Chrome do Android (§11). Se não funcionar em algum dos dois, o botão some só nesse caso, e a descrição do modal vira "Para salvar em PDF, abra este contrato no computador." **Baixar Word** continua. Não escondo de antemão, porque nos dois sistemas a impressão do navegador costuma oferecer salvar em PDF.
+
+### D7. Acessibilidade
+
+- Os botões têm ícone e texto; o ícone é decorativo.
+- A instrução fica na descrição do modal, ligada ao diálogo pelo `aria-describedby` do Material: quem usa leitor de tela ouve a instrução ao abrir.
+- Botões desabilitados enquanto carrega: o estado de carregando do `PreviaWordComponent` é anunciado como hoje.
+- O foco volta para **Salvar em PDF** quando a janela de impressão fecha (D3).
+- O toast de pop-up bloqueado usa o `role` do `aralu-toast`, como os outros avisos.
+
+### D8. O que a tela precisa da API
+
+Nada novo: `documentoArquivoId` (lista) e `GET /api/v1/arquivos/{id}` (o `.docx`), como hoje. O nome sugerido sai do `oportunidadeNome`, que a tela já tem.
+
+### D9. Ajustes pedidos ao contrato
+
+Nenhum.
+
+### D10. Propostas (precisam de ok do humano; não entram neste card sem aprovação)
+
+1. **Um botão só para os dois contratos.** Problema: o contrato do editor diz **Imprimir** e o do Word, **Salvar em PDF**, mas os dois fazem a mesma coisa (abrem a impressão). Proposta: o contrato do editor também passa a **Salvar em PDF**, com a mesma instrução na descrição do modal, e a impressão dele passa a chamar `print()` pelo código do app, como a nova (corrige o risco de CSP do `<script>` na janela). Impacto: médio (um nome só, e a CSP pode passar a valer). Esforço: P. É a pergunta 2 da §12 e está fora do escopo (§3): **precisa de ok do humano.**
 
 ## 9. Critérios de aceite
 
