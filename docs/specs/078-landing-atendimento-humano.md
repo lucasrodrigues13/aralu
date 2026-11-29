@@ -89,7 +89,96 @@ Sem mudança de API. Muda só o texto das mensagens de `TrocaDePlano`.
 
 ## Design (ui-ux-design)
 
-_A preencher pelo ui-ux-design._
+28/11/2026. Fontes: `src/landing/src/pages/index.astro`, `conteudo.ts`, `components/Rodape.astro` (tokens `--cor-*` da landing, já com os nomes do manual), `docs/marca/regras-de-design.md` (§7 voz, §9 e-mails) e a SPEC-068. Decisão do dono: suporte só por e-mail, `suporte@aralu.com.br`; sem WhatsApp, sem telefone, sem horário. Nenhum texto abaixo promete horário ou prazo.
+
+### D1. Seção `#atendimento` na landing
+
+Entre "Por que a Aralu" (`#diferenciais`) e `<Depoimentos />`, como a §5.2. É uma seção própria, não um 4º cartão em "Por que a Aralu": o dono quer o atendimento como diferencial, e um cartão a mais na grade de 3 some entre os outros.
+
+```
+┌ section.secao#atendimento ────────────────────────────────────────────┐
+│ .pagina .atendimento (2 colunas a partir de 900px)                    │
+│                                                                       │
+│  Quem responde é uma pessoa            ┌ .cartao ────────────────────┐ │
+│  (h2.titulo-secao)                     │ [envelope-simple, light]    │ │
+│                                        │ Escreva para                │ │
+│  Mandou uma dúvida para o suporte?     │ suporte@aralu.com.br  ← link│ │
+│  Quem lê e responde é uma pessoa da    │ Conte o que aconteceu e em  │ │
+│  equipe da Aralu.                      │ qual tela você estava.      │ │
+│  (p.texto-grande)                      └─────────────────────────────┘ │
+└───────────────────────────────────────────────────────────────────────┘
+```
+
+- **Componentes e classes que já existem:** `section.secao`, `div.pagina`, `h2.titulo-secao`, `p.texto-grande`, `li/div.cartao` (o mesmo cartão dos diferenciais, com `padding: 24px`, `32px` a partir de 1024px), `Icone.astro` com `envelope-simple` e `peso="light"` na cor `--cor-icone-apoio`, e a classe `entra` para a entrada, como as outras seções. Nada de estilo novo além da grade de 2 colunas da seção (`.atendimento`, no mesmo formato de `.dia-grade`: 1 coluna; `grid-template-columns: 1fr 1fr; gap: 80px` a partir de 900px).
+- **Textos finais:**
+
+| Elemento | Texto |
+|---|---|
+| Título (`h2`) | **Quem responde é uma pessoa** |
+| Texto | **Mandou uma dúvida para o suporte? Quem lê e responde é uma pessoa da equipe da Aralu.** |
+| Rótulo no cartão (`p.texto-apoio`) | **Escreva para** |
+| Link | **suporte@aralu.com.br** (`a[href="mailto:suporte@aralu.com.br"]`) |
+| Dica (`p.texto-apoio`) | **Conte o que aconteceu e em qual tela você estava.** |
+
+- Tirei do texto provisório "que conhece o trabalho de cerimonial": não tenho como confirmar e a marca pede frase com dado concreto, sem promessa (regras-de-design §7). A dica do cartão ajuda quem escreve e encurta a troca de e-mails.
+- **O e-mail é link, não botão** (SPEC-068 §5.4: um botão principal por dobra, "Experimentar por 14 dias"). Estilo: `font-weight: 600`, `font-size: 20px`, `color: var(--cor-texto-link)`, sublinhado, `display: inline-flex; min-height: 44px; align-items: center` (alvo de toque do manual).
+- **Prazo de resposta (§12, pergunta 1):** se o dono decidir um prazo, ele entra como última linha do cartão, no mesmo `p.texto-apoio` ("Respondemos em até X dias úteis."). Sem decisão, a linha não existe.
+
+### D2. Pergunta frequente, rodapé e dados estruturados
+
+- **Pergunta** (`conteudo.ts`, `perguntas`): "Como falo com a Aralu?" → **"Por e-mail, em suporte@aralu.com.br. Quem responde é uma pessoa da equipe da Aralu."** Entra depois da última pergunta sobre preço e teste, para não empurrar as dúvidas de quem ainda decide.
+- **Rodapé** (`Rodape.astro`): o link de e-mail passa a `empresa.suporte`, com o endereço como texto do link, no mesmo lugar e estilo de hoje (`min-height: 44px`).
+- **`contactPoint`** do JSON-LD: como a §5.2, sem `hoursAvailable`.
+
+### D3. Linha de suporte no app
+
+| Lugar | Texto final | Forma |
+|---|---|---|
+| Manual de uso (`manual.page.ts`), cabeçalho | **"Dúvidas? Escreva para suporte@aralu.com.br."** | `p.text-muted.text-sm`, logo abaixo da frase "Um passo a passo da Aralu…", com o endereço em `a[href="mailto:…"]` |
+| Tela de aceite (`pagina-aceite.ts`, modal de ajuda) | **"Prefere não montar? A Aralu monta a sua página a partir da sua apresentação. Escreva para suporte@aralu.com.br e mande o arquivo."** | No mesmo `p.destaque`, com o endereço em `mailto` |
+| Troca de plano (`TrocaDePlano.cs`), upgrade abaixo do mínimo | **"O valor do upgrade fica abaixo do mínimo de cobrança (R$ 5,00). Para trocar de plano, escreva para suporte@aralu.com.br."** | Texto que a tela Assinatura já mostra no cartão do plano |
+| Troca de plano, valor combinado | **"Sua conta tem um valor combinado com a Aralu. Para trocar de plano, escreva para suporte@aralu.com.br."** | Idem |
+
+Nas mensagens de `TrocaDePlano` o endereço fica como texto (a tela mostra a mensagem da API como texto puro); dá para selecionar e copiar.
+
+### D4. Rodapé dos e-mails da Aralu
+
+Segue a regras-de-design §9.1 item 9 (rodapé em 12px, Neutro 600), abaixo da linha "Aralu · Tudo em dia" e do motivo do e-mail:
+
+- HTML: **"Dúvidas? Responda a este e-mail ou escreva para suporte@aralu.com.br."**, com o endereço em `<a href="mailto:suporte@aralu.com.br">` na cor `#0F4D5C` (Petróleo), sublinhado.
+- Texto puro: a mesma frase, com o endereço por extenso.
+- "Responda a este e-mail" é o caminho mais curto, e o `Reply-To: suporte@aralu.com.br` da §5.3 faz ele funcionar.
+- Só nos e-mails da própria Aralu (§5.3). Os enviados em nome da assessoria não mudam.
+
+### D5. Estados
+
+A landing é estática e o link é `mailto`: não há carregando, vazio nem erro. Sem programa de e-mail configurado, o navegador decide o que fazer com o `mailto`; o endereço continua visível para copiar, e por isso ele é o próprio texto do link (nunca "Fale conosco" escondendo o endereço).
+
+### D6. Celular
+
+- A seção vira 1 coluna: título e texto em cima, o cartão do e-mail embaixo, na largura toda.
+- "suporte@aralu.com.br" a 20px cabe numa linha a 360px; o alvo do link tem 44px.
+- O cartão fica no fluxo normal da página, sem nada preso na tela.
+
+### D7. Acessibilidade
+
+- O `h2` segue a ordem dos títulos da página (as outras seções também usam `h2`).
+- O texto do link é o endereço: diz o destino e o canal, sem "clique aqui".
+- O ícone é decorativo (`aria-hidden`, como os dos diferenciais).
+- Contraste: `--cor-texto-link` (Petróleo `#0F4D5C` no claro) sobre o fundo da página passa AA; os textos usam os tokens de texto da landing, já medidos na SPEC-068.
+- A entrada `entra` respeita "reduzir movimento", como as outras seções.
+
+### D8. O que a tela precisa da API
+
+Nada. Sem mudança de API.
+
+### D9. Ajustes pedidos ao contrato
+
+Nenhum na API. Para o dev-backend, só os textos finais do D3 (`TrocaDePlano`) e do D4 (rodapé dos e-mails), no lugar dos provisórios da §5.1 e da §5.3.
+
+### D10. Propostas (precisam de ok do humano; não entram neste card sem aprovação)
+
+1. **Suporte à mão dentro do app.** Problema: no app, o e-mail de suporte só aparece no Manual de uso; quem tem um problema na Assinatura ou com a conta bloqueada não o vê. Proposta: o item "Falar com o suporte" (ícone `mail`, `mailto:suporte@aralu.com.br`) no menu da conta da topbar, depois de "Minha conta", e a linha "Dúvidas sobre a cobrança? Escreva para suporte@aralu.com.br." na tela Assinatura e na tela de conta bloqueada do Dono. Impacto: médio (o suporte aparece onde a dúvida nasce). Esforço: P. É item novo no menu e texto novo em telas fora da §5.1: **precisa de ok do humano.**
 
 ## 9. Critérios de aceite
 
