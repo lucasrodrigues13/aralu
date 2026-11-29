@@ -14,7 +14,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { startWith } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
 import { mensagemDeErro } from '../../core/mensagem-erro';
-import { Cliente, ContratoFunil, EventoResumo, NegocioClient } from '../../core/negocio.client';
+import { Cliente, ContratoFunil, EventoResumo, NegocioClient, TIPOS } from '../../core/negocio.client';
 import { ToastService } from '../../core/toast.service';
 import { CampoDataComponent } from '../../shared/campo-data';
 import { CampoDinheiroComponent } from '../../shared/campo-dinheiro';
@@ -70,7 +70,7 @@ function hojeLocal(): string {
                   <mat-option disabled>Não foi possível carregar. Feche e abra de novo.</mat-option>
                 } @else {
                   @for (evento of eventosFiltrados(); track evento.id) {
-                    <mat-option [value]="evento">{{ evento.nome }} <span class="block text-xs text-muted">{{ dataDoEvento(evento) }} · {{ evento.tipo }}</span></mat-option>
+                    <mat-option [value]="evento">{{ evento.nome }} <span class="block text-xs text-muted">{{ dataDoEvento(evento) }} · {{ rotuloTipo(evento.tipo) }}</span></mat-option>
                   } @empty {
                     <mat-option disabled>Nenhum evento encontrado</mat-option>
                   }
@@ -350,6 +350,11 @@ export class NovaCobrancaDialog implements OnInit {
         error: () => this.clientesEstado.set('erro'),
       });
     }
+  }
+
+  /** Rótulo do tipo, como na lista de eventos ("15 anos", não "QuinzeAnos"). */
+  protected rotuloTipo(tipo: string): string {
+    return TIPOS.find((item) => item.valor === tipo)?.rotulo ?? tipo;
   }
 
   protected dataDoEvento(evento: EventoResumo): string {

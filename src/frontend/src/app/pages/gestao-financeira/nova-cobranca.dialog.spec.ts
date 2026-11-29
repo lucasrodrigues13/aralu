@@ -76,6 +76,14 @@ describe('NovaCobrancaDialog (SPEC-071)', () => {
     expect(linhas[2]).toContain('10.000,00');
   });
 
+  it('o campo Evento mostra o rótulo do tipo ("15 anos"), não o valor cru ("QuinzeAnos")', () => {
+    const { c } = montar();
+    const rotulo = (c as unknown as { rotuloTipo(tipo: string): string }).rotuloTipo.bind(c);
+    expect(rotulo('QuinzeAnos')).toBe('15 anos');
+    expect(rotulo('Aniversario')).toBe('Aniversário');
+    expect(rotulo('TipoQueNaoExiste')).toBe('TipoQueNaoExiste');
+  });
+
   it('entrada que não fecha com o total mostra o aviso e não deixa lançar', () => {
     const { fixture, raiz, c } = montar();
     preencherEscolhendoAna(c, fixture);
