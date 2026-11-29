@@ -489,11 +489,9 @@ export class EventoTarefasComponent implements OnInit {
   }
 }
 
-/** Mesma regra do resumo do evento: não concluída e marcada como atrasada ou com prazo vencido. */
+/** Atrasada vem da API (regra única do servidor, com a data de Brasília), não do relógio do navegador (SPEC-074 §5.5). */
 function atrasada(tarefa: Tarefa): boolean {
-  if (tarefa.situacao === 'Concluida') return false;
-  if (tarefa.situacao === 'Atrasada') return true;
-  return !!tarefa.prazo && tarefa.prazo.slice(0, 10) < hojeIso();
+  return tarefa.atrasada === true;
 }
 
 function hojeIso(): string {

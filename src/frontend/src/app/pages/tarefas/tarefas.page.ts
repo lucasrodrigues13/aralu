@@ -1,6 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
@@ -14,13 +14,13 @@ import { MatTableModule } from '@angular/material/table';
 import { mensagemDeErro } from '../../core/mensagem-erro';
 import { AssistentesClient } from '../../core/assistentes.client';
 import { AuthService } from '../../core/auth.service';
-import { NegocioClient, SITUACOES_TAREFA, Tarefa } from '../../core/negocio.client';
+import { NegocioClient, PeriodoTarefa, SITUACOES_TAREFA, Tarefa } from '../../core/negocio.client';
 import { opcoesResponsavel, OpcaoResponsavel, rotuloResponsavel } from '../../shared/responsaveis';
 import { ToastService } from '../../core/toast.service';
 import { DIALOG, DIALOG_PEQUENO } from '../../shared/dialog';
 import { ConfirmaDialog } from '../../shared/confirma-dialog';
 import { CampoDataComponent } from '../../shared/campo-data';
-import { deDataParaIso } from '../../shared/data';
+import { deDataParaIso, formatarDiaCurto, hojeEmBrasilia, somarDiasIso } from '../../shared/data';
 import { GdDataPipe } from '../../shared/gd-data.pipe';
 import { colunasPorDia, filtrarTarefas, FiltroTarefasLista } from './grupo-tarefa';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -44,21 +44,25 @@ import { Paginacao } from '../../shared/paginacao';
     </div>
     <mat-card-content class="border-t border-border">
     <div class="barra-lista" role="toolbar" aria-label="Ações das tarefas">
-      <div class="barra-lista-filtros"></div>
+      <div class="barra-lista-filtros">
+        <!-- Atalhos de período (SPEC-074): a lista vem do servidor já filtrada; a tela não recalcula o período. -->
+        <mat-button-toggle-group [value]="periodo()" (change)="mudarPeriodo($event.value)" aria-label="Período">
+          <mat-button-toggle value="todas">Todas</mat-button-toggle>
+          <mat-button-toggle value="atrasadas">Atrasadas</mat-button-toggle>
+          <mat-button-toggle value="hoje">Hoje</mat-button-toggle>
+          <mat-button-toggle value="7-dias" aria-label="Próximos 7 dias"><span class="max-sm:hidden">Próximos 7 dias</span><span class="sm:hidden">7 dias</span></mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
       <div class="barra-lista-acoes">
         <button mat-flat-button type="button" (click)="nova()">
           <mat-icon>add</mat-icon>
           Nova tarefa
         </button>
       </div>
+      @if (periodo() !== 'todas') {
+        <p class="text-sm text-muted m-0 w-full">Só tarefas não concluídas de eventos em andamento.</p>
+      }
     </div>
-    @if (somenteAtrasadas()) {
-      <div class="flex items-center gap-3 rounded p-4 mb-6 bg-light-warning text-warning">
-        <mat-icon>warning</mat-icon>
-        <strong class="flex-1 min-w-0">Mostrando só as tarefas atrasadas.</strong>
-        <button mat-stroked-button type="button" (click)="somenteAtrasadas.set(false); pagina.inicio()">Ver todas</button>
-      </div>
-    }
     <form class="flex flex-wrap items-end gap-4 mb-6" [formGroup]="filtro" (ngSubmit)="aplicarFiltro()">
       <div class="campo w-full sm:w-48">
         <mat-label class="font-semibold mb-2 block">Situação</mat-label>
@@ -116,7 +120,7 @@ import { Paginacao } from '../../shared/paginacao';
         @if (!carregado()) {
           <app-estado titulo="Carregando…" />
         } @else if (visiveis().length === 0) {
-          <app-estado [titulo]="tarefas().length === 0 ? 'Nenhuma tarefa ainda' : 'Nada encontrado'" [texto]="tarefas().length === 0 ? undefined : 'Mude a busca ou os filtros.'" />
+          <app-estado [titulo]="vazio().titulo" [texto]="vazio().texto" />
         } @else {
           <div class="relative">
           <table mat-table class="min-w-full" [dataSource]="pagina.itens()" multiTemplateDataRows>
@@ -195,7 +199,7 @@ import { Paginacao } from '../../shared/paginacao';
       @if (!carregado()) {
         <app-estado titulo="Carregando…" />
       } @else if (visiveis().length === 0) {
-        <app-estado [titulo]="tarefas().length === 0 ? 'Nenhuma tarefa ainda' : 'Nada encontrado'" [texto]="tarefas().length === 0 ? undefined : 'Mude a busca ou os filtros.'" />
+        <app-estado [titulo]="vazio().titulo" [texto]="vazio().texto" />
       } @else {
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           @for (coluna of situacoes; track coluna.valor) {
@@ -212,14 +216,18 @@ import { Paginacao } from '../../shared/paginacao';
       @if (!carregado()) {
         <app-estado titulo="Carregando…" />
       } @else if (porDia().length === 0) {
-        <app-estado [titulo]="tarefas().length === 0 ? 'Nenhuma tarefa ainda' : 'Nada encontrado'" [texto]="tarefas().length === 0 ? undefined : 'Mude a busca ou os filtros.'" />
+        <app-estado [titulo]="vazio().titulo" [texto]="vazio().texto" />
       } @else {
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           @for (coluna of porDia(); track coluna.id) {
             <mat-card class="border! border-border! shadow-none mb-0!"><mat-card-content>
               <mat-card-title class="mb-2">{{ coluna.id === 'sem-prazo' ? coluna.rotulo : (coluna.rotulo | gdData) }}</mat-card-title>
               @for (tarefa of coluna.tarefas; track tarefa.id) {
-                <button type="button" class="cartao" (click)="ler(tarefa)">{{ tarefa.titulo }}</button>
+                <button type="button" class="cartao" (click)="ler(tarefa)">
+                  {{ tarefa.titulo }}
+                  <span class="block text-xs text-muted">{{ tarefa.evento }}</span>
+                  @if (tarefa.atrasada) { <span class="block mt-1"><span [class]="classeSituacao('Atrasada')">Atrasada</span></span> }
+                </button>
               }
             </mat-card-content></mat-card>
           }
@@ -263,6 +271,7 @@ import { Paginacao } from '../../shared/paginacao';
 export class TarefasPage implements OnInit {
   private readonly negocio = inject(NegocioClient);
   private readonly rota = inject(ActivatedRoute);
+  private readonly roteador = inject(Router);
   private readonly dialog = inject(MatDialog);
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder);
@@ -273,7 +282,8 @@ export class TarefasPage implements OnInit {
   protected readonly tarefas = signal<Tarefa[]>([]);
   protected readonly carregado = signal(false);
   protected readonly visao = signal('lista');
-  protected readonly somenteAtrasadas = signal(false);
+  /** Atalho de período escolhido; vem do `?periodo=` (ou do antigo `?filtro=atrasadas`) e fica na URL (SPEC-074 §5.4). */
+  protected readonly periodo = signal<PeriodoSelecionado>(periodoDaUrl(this.rota.snapshot.queryParamMap.get('periodo'), this.rota.snapshot.queryParamMap.get('filtro')));
   protected readonly filtroAplicado = signal<FiltroTarefasLista>(filtroVazio());
   protected readonly filtro = this.fb.nonNullable.group({
     situacao: '',
@@ -285,9 +295,10 @@ export class TarefasPage implements OnInit {
     prazoAte: this.fb.control<Date | null>(null),
   });
   protected readonly visiveis = computed(() => {
-    const base = this.somenteAtrasadas() ? this.tarefas().filter(atrasada) : this.tarefas();
-    return filtrarTarefas(base, this.filtroAplicado());
+    return filtrarTarefas(this.tarefas(), this.filtroAplicado());
   });
+  /** Estado vazio: sem tarefa no período, o texto diz o período; com filtros por cima, o "Nada encontrado" de sempre. */
+  protected readonly vazio = computed(() => textoVazio(this.periodo(), this.tarefas().length === 0, formatarDiaCurto(somarDiasIso(hojeEmBrasilia(), 7))));
   protected readonly pagina = new Paginacao(this.visiveis);
   protected readonly porDia = computed(() => colunasPorDia(this.visiveis()));
   protected readonly eventos = computed(() => {
@@ -312,7 +323,21 @@ export class TarefasPage implements OnInit {
       next: (nomes) => this.papeis.set(opcoesResponsavel(nomes, this.auth.ehAssistente() ? 'Dona da conta' : 'Eu', nomes.map((item) => `Assistente:${item.id}`))),
       error: () => undefined,
     });
-    this.somenteAtrasadas.set(this.rota.snapshot.queryParamMap.get('filtro') === 'atrasadas');
+    this.carregar();
+  }
+
+  /** Troca o atalho, grava na URL (sem empilhar histórico) e pede a lista nova ao servidor. */
+  protected mudarPeriodo(valor: PeriodoSelecionado): void {
+    if (valor === this.periodo()) return;
+    this.periodo.set(valor);
+    this.pagina.inicio();
+    this.carregado.set(false);
+    void this.roteador.navigate([], {
+      relativeTo: this.rota,
+      queryParams: { periodo: valor === 'todas' ? null : valor, filtro: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
     this.carregar();
   }
 
@@ -410,7 +435,8 @@ export class TarefasPage implements OnInit {
   }
 
   private carregar(): void {
-    this.negocio.tarefas().subscribe({
+    const periodo = this.periodo();
+    this.negocio.tarefas(periodo === 'todas' ? undefined : periodo).subscribe({
       next: (tarefas) => { this.tarefas.set(tarefas); this.carregado.set(true); },
       error: (erro: unknown) => { this.carregado.set(true); this.toast.erro(mensagemDeErro(erro)); },
     });
@@ -421,11 +447,28 @@ function filtroVazio(): FiltroTarefasLista {
   return { situacao: '', eventoId: '', responsavel: '', servicoId: '', tag: '', prazoDe: null, prazoAte: null };
 }
 
-/** Mesma regra do resumo do evento: não concluída e marcada como atrasada ou com prazo vencido. */
-function atrasada(tarefa: Tarefa): boolean {
-  if (tarefa.situacao === 'Concluida') return false;
-  if (tarefa.situacao === 'Atrasada') return true;
-  const hoje = new Date();
-  const iso = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
-  return !!tarefa.prazo && tarefa.prazo.slice(0, 10) < iso;
+export type PeriodoSelecionado = 'todas' | PeriodoTarefa;
+
+const PERIODOS: PeriodoTarefa[] = ['hoje', '7-dias', 'atrasadas'];
+
+/**
+ * Atalho que a URL pede: `?periodo=` (sem diferenciar maiúsculas), ou o antigo `?filtro=atrasadas`. Valor desconhecido
+ * abre em Todas, sem erro: a tela nunca manda à API um período que ela recusaria (SPEC-074 §5.4 itens 5 e 6).
+ */
+export function periodoDaUrl(periodo: string | null, filtroAntigo: string | null): PeriodoSelecionado {
+  const alvo = (periodo ?? '').toLowerCase();
+  const valido = PERIODOS.find((item) => item === alvo);
+  if (valido) return valido;
+  return !periodo && (filtroAntigo ?? '').toLowerCase() === 'atrasadas' ? 'atrasadas' : 'todas';
+}
+
+/** Título e texto do estado vazio da lista (SPEC-074 D1). `semNenhuma`: o servidor não devolveu tarefa nenhuma. */
+export function textoVazio(periodo: PeriodoSelecionado, semNenhuma: boolean, ateSeteDias: string): { titulo: string; texto?: string } {
+  if (!semNenhuma) return { titulo: 'Nada encontrado', texto: 'Mude a busca ou os filtros.' };
+  switch (periodo) {
+    case 'atrasadas': return { titulo: 'Nenhuma tarefa neste período', texto: 'Nenhuma tarefa atrasada nos eventos em andamento.' };
+    case 'hoje': return { titulo: 'Nenhuma tarefa neste período', texto: 'Nada vence hoje nos eventos em andamento.' };
+    case '7-dias': return { titulo: 'Nenhuma tarefa neste período', texto: `Nada vence até ${ateSeteDias} nos eventos em andamento.` };
+    default: return { titulo: 'Nenhuma tarefa ainda' };
+  }
 }

@@ -319,6 +319,8 @@ export interface EventoResumo {
   convidados: number;
   /** Contrato do cliente gerado e ainda não assinado. */
   contratoPendente?: boolean;
+  /** Convidados com situação Pendente (SPEC-074 §5.6); a soma dos eventos em andamento é o número do cartão da Hoje. */
+  convidadosSemResposta?: number;
 }
 
 export interface Local {
@@ -452,6 +454,8 @@ export interface Tarefa {
   grupoPrazo: string | null;
   eventoEmAndamento: boolean;
   tags: string[];
+  /** Atrasada pela regra única do servidor (situação Atrasada ou prazo antes de hoje em Brasília), SPEC-074 §5.5. */
+  atrasada: boolean;
 }
 
 export interface Cliente {
@@ -569,6 +573,9 @@ export const TIPOS = [
   { valor: 'Corporativo', rotulo: 'Corporativo' },
   { valor: 'Formatura', rotulo: 'Formatura' },
 ];
+
+/** Períodos de tarefa da API: de hoje até hoje + 7, os dois dias incluídos; atrasadas à parte (SPEC-074 §5.1). */
+export type PeriodoTarefa = 'hoje' | '7-dias' | 'atrasadas';
 
 export const SITUACOES_TAREFA = [
   { valor: 'Pendente', rotulo: 'Pendente' },
@@ -1078,8 +1085,10 @@ export class NegocioClient {
     return this.http.delete(`${this.base}/api/v1/eventos/${id}/imagem`);
   }
 
-  tarefas() {
-    return this.http.get<Tarefa[]>(`${this.base}/api/v1/tarefas`);
+  /** Sem `periodo`, todas as tarefas da conta; com ele, a lista já filtrada pelo servidor (SPEC-074 §5.1). */
+  tarefas(periodo?: PeriodoTarefa) {
+    const params = periodo ? new HttpParams().set('periodo', periodo) : undefined;
+    return this.http.get<Tarefa[]>(`${this.base}/api/v1/tarefas`, { params });
   }
 
   tarefasDoEvento(id: string) {

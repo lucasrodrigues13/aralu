@@ -28,6 +28,7 @@ function tarefa(parcial: Partial<Tarefa> & Pick<Tarefa, 'id' | 'titulo'>): Taref
     grupoPrazo: null,
     eventoEmAndamento: true,
     tags: [],
+    atrasada: false,
     ...parcial,
   };
 }
@@ -105,7 +106,7 @@ describe('Tarefas do evento no Resumo', () => {
 
   it('mostrarAtrasadas filtra só as atrasadas', () => {
     const fixture = montar('EmAndamento', [
-      tarefa({ id: '1', titulo: 'Velha', prazo: '2020-01-01' }),
+      tarefa({ id: '1', titulo: 'Velha', prazo: '2020-01-01', atrasada: true }),
       tarefa({ id: '2', titulo: 'Concluída velha', prazo: '2020-01-01', situacao: 'Concluida' }),
       tarefa({ id: '3', titulo: 'Futura', prazo: '2099-01-01' }),
     ]);

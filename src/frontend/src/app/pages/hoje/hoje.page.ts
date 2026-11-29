@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -15,6 +15,7 @@ import { API_BASE_URL } from '../../core/api-base-url';
 import { AuthService } from '../../core/auth.service';
 import { mensagemDeErro } from '../../core/mensagem-erro';
 import { ToastService } from '../../core/toast.service';
+import { formatarDiaCurto } from '../../shared/data';
 import { GdDataPipe } from '../../shared/gd-data.pipe';
 import { GdDinheiroPipe } from '../../shared/gd-dinheiro.pipe';
 import { STATUS } from '../../shared/status';
@@ -31,6 +32,24 @@ export interface TarefaSemResponsavel {
   assistente: string;
 }
 
+export interface PagamentoFornecedorHoje {
+  eventoId: string;
+  evento: string;
+  servico: string;
+  fornecedor: string;
+  parcela: string;
+  vencimento: string;
+  valor: number;
+}
+
+export interface PagamentosFornecedoresHoje {
+  de: string;
+  ate: string;
+  quantidade: number;
+  total: number;
+  parcelas: PagamentoFornecedorHoje[];
+}
+
 export interface Hoje {
   hoje: string;
   tarefasHoje: number;
@@ -40,6 +59,10 @@ export interface Hoje {
   respostasConvidados: { pendentes: number; sim: number; nao: number };
   pagamentosSemana: number;
   valorPagamentosSemana: number;
+  /** Último dia da janela "próximos 7 dias" (hoje + 7), vindo do servidor: a tela não calcula a data (SPEC-074 §5.3). */
+  ateSeteDias: string;
+  /** Parcelas a pagar a fornecedores de hoje até hoje + 7; `null` para quem não vê o financeiro (some o bloco). */
+  pagamentosFornecedores: PagamentosFornecedoresHoje | null;
   proximoEvento: { id: string; nome: string; data: string; dias: number } | null;
   carteira: {
     id: string; nome: string; data: string | null; percentualTarefas: number; responderam: number;
@@ -105,7 +128,7 @@ function lerPulados(): string[] {
       }
 
       <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-6 mb-6">
-        <a class="block no-underline" routerLink="/tarefas">
+        <a class="block no-underline" routerLink="/tarefas" [queryParams]="{ periodo: 'hoje' }">
           <mat-card class="shadow-none text-center mb-0! h-full bg-light-primary card-hover">
             <mat-card-content>
               <mat-icon class="text-primary">today</mat-icon>
@@ -114,7 +137,7 @@ function lerPulados(): string[] {
             </mat-card-content>
           </mat-card>
         </a>
-        <a class="block no-underline" routerLink="/tarefas" [queryParams]="{ filtro: 'atrasadas' }">
+        <a class="block no-underline" routerLink="/tarefas" [queryParams]="{ periodo: 'atrasadas' }">
           <mat-card class="shadow-none text-center mb-0! h-full bg-light-error card-hover">
             <mat-card-content>
               <mat-icon class="text-error">schedule</mat-icon>
@@ -123,12 +146,13 @@ function lerPulados(): string[] {
             </mat-card-content>
           </mat-card>
         </a>
-        <a class="block no-underline" routerLink="/tarefas">
+        <a class="block no-underline" routerLink="/tarefas" [queryParams]="{ periodo: '7-dias' }">
           <mat-card class="shadow-none text-center mb-0! h-full bg-light-info card-hover">
             <mat-card-content>
               <mat-icon class="text-info">date_range</mat-icon>
-              <h4 class="text-sm font-semibold text-info mt-2!">Tarefas da semana</h4>
+              <h4 class="text-sm font-semibold text-info mt-2!">Tarefas dos próximos 7 dias</h4>
               <h6 class="text-xl font-semibold text-info mt-2!">{{ d.tarefasSemana }}</h6>
+              <span class="block text-xs text-info mt-1">até {{ diaCurto(d.ateSeteDias) }}</span>
             </mat-card-content>
           </mat-card>
         </a>
@@ -144,7 +168,7 @@ function lerPulados(): string[] {
           </mat-card>
         </a>
         }
-        <a class="block no-underline" routerLink="/eventos">
+        <a class="block no-underline" routerLink="/eventos" [queryParams]="{ situacao: 'EmAndamento', respostas: 'pendentes' }">
           <mat-card class="shadow-none text-center mb-0! h-full bg-light-secondary card-hover">
             <mat-card-content>
               <mat-icon class="text-secondary">how_to_reg</mat-icon>
@@ -154,14 +178,14 @@ function lerPulados(): string[] {
             </mat-card-content>
           </mat-card>
         </a>
-        @if (auth.podeVerFinanceiro()) {
-        <a class="block no-underline" routerLink="/eventos">
+        @if (d.pagamentosFornecedores) {
+        <a class="block no-underline" routerLink="/hoje" fragment="pagar-fornecedores" (click)="irParaPagamentos($event)">
           <mat-card class="shadow-none text-center mb-0! h-full bg-light-success card-hover">
             <mat-card-content>
               <mat-icon class="text-success">payments</mat-icon>
               <h4 class="text-sm font-semibold text-success mt-2!">Pagar a fornecedores</h4>
               <h6 class="text-xl font-semibold text-success mt-2!">{{ d.pagamentosSemana }}</h6>
-              <span class="block text-xs text-success mt-1">{{ d.valorPagamentosSemana | gdDinheiro }} nesta semana</span>
+              <span class="block text-xs text-success mt-1">{{ d.valorPagamentosSemana | gdDinheiro }} até {{ diaCurto(d.ateSeteDias) }}</span>
             </mat-card-content>
           </mat-card>
         </a>
@@ -218,6 +242,42 @@ function lerPulados(): string[] {
         </mat-card>
         }
       </div>
+
+      @if (d.pagamentosFornecedores; as pagamentos) {
+        <mat-card class="cardWithShadow" id="pagar-fornecedores">
+          <mat-card-content>
+            <mat-card-title tabindex="-1" class="outline-none">Pagar a fornecedores</mat-card-title>
+            <mat-card-subtitle>Parcelas a fornecedores que vencem de hoje até {{ diaCurto(pagamentos.ate) }}. Marque como pago no Financeiro do evento.</mat-card-subtitle>
+            @if (pagamentos.parcelas.length === 0) {
+              <app-estado titulo="Nenhum pagamento a fornecedor" [texto]="'Considera de hoje até ' + diaCurto(pagamentos.ate) + '.'" />
+            } @else {
+              <div class="relative mt-4">
+                <table class="tabela">
+                  <thead>
+                    <tr><th>Evento</th><th>Vencimento</th><th class="text-end!">Valor</th></tr>
+                  </thead>
+                  <tbody>
+                    @for (item of pagamentos.parcelas; track $index) {
+                      <tr>
+                        <td>
+                          <a [routerLink]="['/eventos', item.eventoId, 'dinheiro']">{{ item.evento }}</a>
+                          <span class="block text-xs text-muted">{{ item.fornecedor }} · {{ item.servico }}</span>
+                        </td>
+                        <td class="whitespace-nowrap">{{ diaCurto(item.vencimento) }}<span class="block text-xs text-muted">{{ item.parcela }}</span></td>
+                        <td class="text-end!"><span class="valor">{{ item.valor | gdDinheiro }}</span></td>
+                      </tr>
+                    }
+                    <tr class="font-semibold">
+                      <td colspan="2">Total · {{ pagamentos.quantidade }} {{ pagamentos.quantidade === 1 ? 'parcela' : 'parcelas' }}</td>
+                      <td class="text-end!"><span class="valor">{{ pagamentos.total | gdDinheiro }}</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
+      }
 
       <mat-card class="cardWithShadow">
         <mat-card-content>
@@ -361,7 +421,10 @@ export class HojePage implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly base = inject(API_BASE_URL);
   private readonly toast = inject(ToastService);
+  private readonly roteador = inject(Router);
+  private readonly rota = inject(ActivatedRoute);
   protected readonly status = STATUS;
+  protected readonly diaCurto = formatarDiaCurto;
   protected readonly dados = signal<Hoje | null>(null);
   private readonly pulados = signal<string[]>(lerPulados());
   protected readonly frase = fraseHoje;
@@ -444,6 +507,8 @@ export class HojePage implements OnInit {
       next: (dados) => {
         this.dados.set(dados);
         if ((dados.tarefasSemResponsavelAtivo ?? []).length > 0) this.carregarOpcoesDeTroca();
+        // Veio do link `/hoje#pagar-fornecedores`: o bloco só existe depois que a Hoje carrega.
+        if (this.rota.snapshot.fragment === 'pagar-fornecedores') setTimeout(() => this.rolarParaPagamentos());
       },
       error: (erro: unknown) => this.toast.erro(mensagemDeErro(erro)),
     });
@@ -457,6 +522,21 @@ export class HojePage implements OnInit {
         ...nomes.filter((item) => !item.removida).map((item) => ({ valor: `Assistente:${item.id}`, rotulo: item.nome })),
       ]);
     });
+  }
+
+  /** O cartão "Pagar a fornecedores" leva ao bloco da própria Hoje: rola até ele e põe o foco no título (SPEC-074 D5). */
+  protected irParaPagamentos(evento: Event): void {
+    evento.preventDefault();
+    void this.roteador.navigate([], { relativeTo: this.rota, fragment: 'pagar-fornecedores', replaceUrl: true });
+    this.rolarParaPagamentos();
+  }
+
+  private rolarParaPagamentos(): void {
+    const bloco = document.getElementById('pagar-fornecedores');
+    if (!bloco) return;
+    const reduzir = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    bloco.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' });
+    bloco.querySelector<HTMLElement>('mat-card-title')?.focus({ preventScroll: true });
   }
 
   protected dataExtenso(iso: string): string {
