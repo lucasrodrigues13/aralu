@@ -70,7 +70,7 @@ export class AjudaService {
       <iframe #quadro class="quadro" src="/manual/index.html" title="Manual de uso da Aralu" sandbox="allow-same-origin" (load)="aoCarregar()"></iframe>
     </mat-dialog-content>
     <mat-dialog-actions align="end">
-      <a mat-button class="mr-auto" [class]="falhou() ? '' : 'max-sm:hidden'" [href]="link()" target="_blank" rel="noopener noreferrer">
+      <a mat-button class="mr-auto" [class]="falhou() ? '' : 'max-sm:hidden!'" [href]="link()" target="_blank" rel="noopener noreferrer">
         <mat-icon>open_in_new</mat-icon> Abrir em nova aba
       </a>
       @if (origem() === 'tela') {
@@ -80,7 +80,7 @@ export class AjudaService {
     </mat-dialog-actions>
   `,
   styles: `
-    .corpo { position: relative; padding: 0 !important; overflow: hidden !important; height: max(320px, calc(90dvh - 220px)); }
+    .corpo { flex: none !important; position: relative; padding: 0 !important; overflow: hidden !important; height: max(320px, calc(90dvh - 220px)); }
     .quadro { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
     .sobre { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; background: var(--mat-sys-surface); }
   `,

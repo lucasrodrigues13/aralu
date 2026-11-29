@@ -126,5 +126,7 @@ test.describe('ajuda contextual (?)', () => {
     await ajuda.click();
     await expect(painel(page).getByRole('heading', { level: 2 })).toHaveText(/Eventos/);
     await expect(painel(page).locator('mat-dialog-actions').getByRole('button', { name: 'Fechar' })).toBeVisible();
+    // No celular a aba nova atrapalha mais do que ajuda: o link do rodapé some (Design D4).
+    await expect(painel(page).locator('mat-dialog-actions').getByRole('link', { name: 'Abrir em nova aba' })).toBeHidden();
   });
 });
