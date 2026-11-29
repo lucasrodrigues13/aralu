@@ -20,6 +20,9 @@ public sealed record PagamentoFornecedorLinha(Guid EventoId, string Evento, stri
 /// <summary>"Pagar a fornecedores": parcelas de hoje até hoje + 7. O número do cartão e a lista saem desta mesma consulta.</summary>
 public sealed record PagamentosFornecedoresHoje(DateOnly De, DateOnly Ate, int Quantidade, decimal Total, IReadOnlyList<PagamentoFornecedorLinha> Parcelas);
 
+/// <summary>"Pagamentos a fornecedores atrasados" (SPEC-074, decisão de 30/11): parcelas não pagas com vencimento antes de hoje, só para quem vê o financeiro. Ficam fora do cartão de 7 dias.</summary>
+public sealed record PagamentosFornecedoresAtrasadosHoje(int Quantidade, decimal Total, IReadOnlyList<PagamentoFornecedorLinha> Parcelas);
+
 public sealed record ConfiguracaoContaDado(bool TemPerfil, bool TemPix, bool TemContrato);
 
 /// <summary>Lead com retorno marcado até hoje, num estágio aberto (SPEC-031 §6.3).</summary>
@@ -86,7 +89,8 @@ public sealed record HojeLeitura(
     IReadOnlyList<RetornoFunilHoje> RetornosFunil,
     IReadOnlyList<TarefaSemResponsavelAtivo> TarefasSemResponsavelAtivo,
     DateOnly AteSeteDias,
-    PagamentosFornecedoresHoje? PagamentosFornecedores);
+    PagamentosFornecedoresHoje? PagamentosFornecedores,
+    PagamentosFornecedoresAtrasadosHoje? PagamentosFornecedoresAtrasados = null);
 
 /// <summary>Regras da tela Hoje (SPEC-007 v2, decisões de 18/11/2026).</summary>
 public static class HojeRegras
@@ -137,6 +141,12 @@ public sealed class HojeServico(IDadosHoje dados, PainelServico painel)
         var fimDaJanela = RegrasPeriodoTarefa.FimDaJanela(hoje);
         var pagamentos = comFinanceiro
             ? (await dados.PagamentosPendentesAsync(contaId, ids, hoje, fimDaJanela, ct))
+                .OrderBy(item => item.Vencimento).ThenBy(item => item.Evento).ThenBy(item => item.Parcela)
+                .ToArray()
+            : [];
+        // Vencidas e não pagas: só aqui e na aba Atrasadas de /tarefas. Fora do cartão e do bloco de 7 dias.
+        var atrasados = comFinanceiro
+            ? (await dados.PagamentosPendentesAsync(contaId, ids, DateOnly.MinValue, hoje.AddDays(-1), ct))
                 .OrderBy(item => item.Vencimento).ThenBy(item => item.Evento).ThenBy(item => item.Parcela)
                 .ToArray()
             : [];
@@ -202,6 +212,7 @@ public sealed class HojeServico(IDadosHoje dados, PainelServico painel)
                 .ToArray(),
             comPendencias ? await dados.TarefasSemResponsavelAtivoAsync(contaId, ct) : [],
             fimDaJanela,
-            comFinanceiro ? new PagamentosFornecedoresHoje(hoje, fimDaJanela, pagamentos.Length, pagamentos.Sum(item => item.Valor), pagamentos) : null);
+            comFinanceiro ? new PagamentosFornecedoresHoje(hoje, fimDaJanela, pagamentos.Length, pagamentos.Sum(item => item.Valor), pagamentos) : null,
+            comFinanceiro ? new PagamentosFornecedoresAtrasadosHoje(atrasados.Length, atrasados.Sum(item => item.Valor), atrasados) : null);
     }
 }

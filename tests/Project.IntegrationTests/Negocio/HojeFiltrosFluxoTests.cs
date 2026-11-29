@@ -203,6 +203,149 @@ public class HojeFiltrosFluxoTests
     }
 
     [Fact]
+    public async Task Pagamentos_atrasados_trazem_so_parcela_nao_paga_vencida_antes_de_hoje_e_ficam_fora_dos_sete_dias()
+    {
+        var dono = await Entrar();
+        var outra = await Entrar();
+        var hoje = Relogio.Hoje;
+        var evento = await CriarEvento(dono, "Casamento Atrasado");
+        var encerrado = await CriarEvento(dono, "Evento Encerrado Atrasado");
+        var daOutra = await CriarEvento(outra, "Evento da Outra");
+        await ContratarComParcela(dono, evento, "Buffet", "Buffet X", hoje.AddDays(-1), 1000m);
+        await ContratarComParcela(dono, evento, "Música", "Banda Y", hoje.AddDays(-10), 2500m);
+        await ContratarComParcela(dono, evento, "Foto", "Foto Z", hoje, 400m);
+        await ContratarComParcela(dono, evento, "Flores", "Flor W", hoje.AddDays(3), 300m);
+        var paga = await ContratarComParcela(dono, evento, "Doces", "Doce V", hoje.AddDays(-2), 600m);
+        await ContratarComParcela(dono, encerrado, "Bolo", "Bolo U", hoje.AddDays(-3), 800m);
+        await ContratarComParcela(outra, daOutra, "Som", "Som T", hoje.AddDays(-4), 9000m);
+        Assert.Equal(HttpStatusCode.OK, (await dono.PutAsJsonAsync($"/api/v1/eventos/{evento}/dinheiro/pagamentos/{paga.VinculoId}/parcelas/{paga.ParcelaId}/pago", new { pago = true })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await dono.PostAsync($"/api/v1/eventos/{encerrado}/concluir", null)).StatusCode);
+
+        var painel = await Ler(await dono.GetAsync("/api/v1/hoje"));
+        var atrasados = painel.GetProperty("pagamentosFornecedoresAtrasados");
+
+        // Ontem e antes entram, do mais antigo para o mais novo. Hoje, futura, paga, de evento encerrado e de outra conta, não.
+        Assert.Equal(2, atrasados.GetProperty("quantidade").GetInt32());
+        Assert.Equal(3500m, atrasados.GetProperty("total").GetDecimal());
+        var parcelas = atrasados.GetProperty("parcelas").EnumerateArray().ToArray();
+        Assert.Equal(["Banda Y", "Buffet X"], parcelas.Select(item => item.GetProperty("fornecedor").GetString()!).ToArray());
+        Assert.Equal([hoje.AddDays(-10).ToString("yyyy-MM-dd"), hoje.AddDays(-1).ToString("yyyy-MM-dd")], parcelas.Select(item => item.GetProperty("vencimento").GetString()!).ToArray());
+        Assert.All(parcelas, item =>
+        {
+            Assert.Equal(evento, item.GetProperty("eventoId").GetGuid());
+            Assert.Equal("Casamento Atrasado", item.GetProperty("evento").GetString());
+            Assert.Equal("Parcela 1", item.GetProperty("parcela").GetString());
+            Assert.True(item.TryGetProperty("servico", out _));
+            Assert.True(item.TryGetProperty("valor", out _));
+        });
+        Assert.Equal(parcelas.Sum(item => item.GetProperty("valor").GetDecimal()), atrasados.GetProperty("total").GetDecimal());
+
+        // O cartão e o bloco de 7 dias não mudam: só hoje e hoje + 3, sem nenhuma vencida.
+        var bloco = painel.GetProperty("pagamentosFornecedores");
+        Assert.Equal(2, bloco.GetProperty("quantidade").GetInt32());
+        Assert.Equal(700m, bloco.GetProperty("total").GetDecimal());
+        Assert.Equal(2, painel.GetProperty("pagamentosSemana").GetInt32());
+        Assert.Equal(700m, painel.GetProperty("valorPagamentosSemana").GetDecimal());
+        Assert.All(bloco.GetProperty("parcelas").EnumerateArray(), item =>
+            Assert.True(DateOnly.Parse(item.GetProperty("vencimento").GetString()!) >= hoje));
+
+        // Outra conta: vê só o que é dela, nada da conta A.
+        var painelOutra = await Ler(await outra.GetAsync("/api/v1/hoje"));
+        var atrasadosOutra = painelOutra.GetProperty("pagamentosFornecedoresAtrasados");
+        Assert.Equal(1, atrasadosOutra.GetProperty("quantidade").GetInt32());
+        Assert.Equal(9000m, atrasadosOutra.GetProperty("total").GetDecimal());
+        Assert.Equal("Som T", atrasadosOutra.GetProperty("parcelas")[0].GetProperty("fornecedor").GetString());
+
+        // Conta sem nenhuma parcela vencida: o bloco vem com zero, não nulo (nulo é só para quem não vê o financeiro).
+        var vazia = await Ler(await (await Entrar()).GetAsync("/api/v1/hoje"));
+        Assert.Equal(0, vazia.GetProperty("pagamentosFornecedoresAtrasados").GetProperty("quantidade").GetInt32());
+        Assert.Equal(0m, vazia.GetProperty("pagamentosFornecedoresAtrasados").GetProperty("total").GetDecimal());
+        Assert.Empty(vazia.GetProperty("pagamentosFornecedoresAtrasados").GetProperty("parcelas").EnumerateArray());
+    }
+
+    [Fact]
+    public async Task Pagamentos_atrasados_usam_a_data_de_Brasilia_perto_da_meia_noite()
+    {
+        var dono = await Entrar();
+        var hoje = Relogio.Hoje;
+        var evento = await CriarEvento(dono, "Meia-noite de Brasília");
+        await ContratarComParcela(dono, evento, "Buffet", "Buffet X", hoje, 1000m);
+        await ContratarComParcela(dono, evento, "Música", "Banda Y", hoje.AddDays(-1), 2000m);
+
+        // 23h30 em Brasília de `hoje` já é o dia seguinte em UTC. Pela data de Brasília, a parcela de hoje ainda não venceu.
+        var relogio = new RelogioControlavel();
+        relogio.Definir(new DateTimeOffset(hoje.AddDays(1).ToDateTime(new TimeOnly(2, 30)), TimeSpan.Zero));
+        Assert.Equal(hoje, Project.Domain.Comum.HorarioBrasil.Data(relogio.GetUtcNow()));
+        Assert.NotEqual(hoje, DateOnly.FromDateTime(relogio.GetUtcNow().UtcDateTime));
+        JsonElement painel;
+        try
+        {
+            Relogio.Usar(relogio);
+            painel = await Ler(await dono.GetAsync("/api/v1/hoje"));
+        }
+        finally
+        {
+            Relogio.Usar(TimeProvider.System);
+        }
+
+        var atrasados = painel.GetProperty("pagamentosFornecedoresAtrasados");
+        Assert.Equal(1, atrasados.GetProperty("quantidade").GetInt32());
+        Assert.Equal("Banda Y", atrasados.GetProperty("parcelas")[0].GetProperty("fornecedor").GetString());
+        Assert.Equal(hoje.ToString("yyyy-MM-dd"), painel.GetProperty("hoje").GetString());
+        Assert.Equal("Buffet X", painel.GetProperty("pagamentosFornecedores").GetProperty("parcelas")[0].GetProperty("fornecedor").GetString());
+
+        // Passada a meia-noite de Brasília, a parcela de hoje passa a atrasada e sai dos 7 dias.
+        relogio.Definir(new DateTimeOffset(hoje.AddDays(1).ToDateTime(new TimeOnly(3, 30)), TimeSpan.Zero));
+        try
+        {
+            Relogio.Usar(relogio);
+            painel = await Ler(await dono.GetAsync("/api/v1/hoje"));
+        }
+        finally
+        {
+            Relogio.Usar(TimeProvider.System);
+        }
+
+        atrasados = painel.GetProperty("pagamentosFornecedoresAtrasados");
+        Assert.Equal(2, atrasados.GetProperty("quantidade").GetInt32());
+        Assert.Equal(["Banda Y", "Buffet X"], atrasados.GetProperty("parcelas").EnumerateArray().Select(item => item.GetProperty("fornecedor").GetString()!).ToArray());
+        Assert.Equal(0, painel.GetProperty("pagamentosFornecedores").GetProperty("quantidade").GetInt32());
+    }
+
+    [Fact]
+    public async Task Pagamentos_atrasados_vem_nulos_sem_financeiro_e_a_assistente_restrita_so_ve_o_evento_dela()
+    {
+        var dono = await Entrar();
+        var hoje = Relogio.Hoje;
+        var marcado = await CriarEvento(dono, "Marcado Atrasado");
+        var fora = await CriarEvento(dono, "Fora do alcance Atrasado");
+        await ContratarComParcela(dono, marcado, "Buffet", "Buffet X", hoje.AddDays(-2), 1000m);
+        await ContratarComParcela(dono, fora, "Música", "Banda Y", hoje.AddDays(-3), 2000m);
+        var (semFinanceiro, _) = await Convidar(dono, veTodos: true, comFinanceiro: false);
+        var (restrita, restritaId) = await Convidar(dono, veTodos: false, comFinanceiro: true);
+        var (completa, _) = await Convidar(dono, veTodos: true, comFinanceiro: true);
+        Assert.Equal(HttpStatusCode.OK, (await dono.PutAsJsonAsync($"/api/v1/eventos/{marcado}/assistentes", new { assistentes = new[] { restritaId } })).StatusCode);
+
+        // Sem o financeiro: campo nulo (não lista vazia).
+        var semFin = await Ler(await semFinanceiro.GetAsync("/api/v1/hoje"));
+        Assert.Equal(JsonValueKind.Null, semFin.GetProperty("pagamentosFornecedoresAtrasados").ValueKind);
+
+        // Restrita com financeiro: só o evento liberado.
+        var daRestrita = (await Ler(await restrita.GetAsync("/api/v1/hoje"))).GetProperty("pagamentosFornecedoresAtrasados");
+        Assert.Equal(1, daRestrita.GetProperty("quantidade").GetInt32());
+        Assert.Equal(1000m, daRestrita.GetProperty("total").GetDecimal());
+        Assert.Equal("Buffet X", daRestrita.GetProperty("parcelas")[0].GetProperty("fornecedor").GetString());
+        Assert.Equal(marcado, daRestrita.GetProperty("parcelas")[0].GetProperty("eventoId").GetGuid());
+
+        // Quem vê tudo, com financeiro, e o dono: os dois eventos.
+        Assert.Equal(2, (await Ler(await completa.GetAsync("/api/v1/hoje"))).GetProperty("pagamentosFornecedoresAtrasados").GetProperty("quantidade").GetInt32());
+        Assert.Equal(3000m, (await Ler(await dono.GetAsync("/api/v1/hoje"))).GetProperty("pagamentosFornecedoresAtrasados").GetProperty("total").GetDecimal());
+
+        // Sem login: 401.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await _banco.Fabrica.CreateClient().GetAsync("/api/v1/hoje")).StatusCode);
+    }
+
+    [Fact]
     public async Task Respostas_pendentes_filtra_eventos_e_a_soma_da_coluna_e_o_numero_do_cartao()
     {
         var dono = await Entrar();
