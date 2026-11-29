@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { mensagemDeErro } from '../../core/mensagem-erro';
 
 /** Aviso final que a tela mostra depois de salvar o evento; só um por vez (card #83). */
@@ -14,12 +15,12 @@ export interface ResultadoDoEnvio {
 
 export const DESFECHO_SALVO: DesfechoDoEvento = { tipo: 'sucesso', mensagem: 'Evento atualizado.' };
 
-/** 200 do envio: sem falhas é sucesso; com falhas, aviso (alguém não recebeu). */
+/**
+ * 200 do envio: sem falhas é sucesso; com falhas, aviso (alguém não recebeu). Quando todos falham a API responde 400
+ * (ver `desfechoDoErroDeEnvio`): o 200 sempre tem ao menos um envio.
+ */
 export function desfechoDoEnvio(resultado: ResultadoDoEnvio): DesfechoDoEvento {
   const falhas = resultado.falhas ?? 0;
-  if (falhas > 0 && resultado.enviados === 0) {
-    return { tipo: 'aviso', mensagem: 'Evento atualizado, mas o aviso não chegou a nenhum cliente. Confira os e-mails cadastrados.' };
-  }
   if (falhas > 0) {
     // Concordância: 1 cliente / 2 clientes; 1 não recebeu / 2 não receberam.
     const clientes = resultado.enviados === 1 ? '1 cliente' : `${resultado.enviados} clientes`;
@@ -34,7 +35,16 @@ export function desfechoDoEnvio(resultado: ResultadoDoEnvio): DesfechoDoEvento {
   };
 }
 
-/** Erro do envio (por exemplo 400 "Não foi possível enviar o aviso."): o evento já está salvo, e o erro aparece sozinho. */
+/** Texto de quando nenhum cliente recebeu o aviso. O evento já está salvo. */
+const MENSAGEM_NENHUM_CLIENTE = 'Evento atualizado, mas o aviso não chegou a nenhum cliente. Confira os e-mails cadastrados.';
+
+/**
+ * Erro do envio: o evento já está salvo, e o erro aparece sozinho. O 400 é o caso de todos os envios falharem (ou de
+ * nenhum cliente com e-mail): a mensagem diz isso sem repetir "aviso". Outros erros (rede, 5xx) levam a mensagem da API.
+ */
 export function desfechoDoErroDeEnvio(erro: unknown): DesfechoDoEvento {
+  if (erro instanceof HttpErrorResponse && erro.status === 400) {
+    return { tipo: 'erro', mensagem: MENSAGEM_NENHUM_CLIENTE };
+  }
   return { tipo: 'erro', mensagem: `Evento atualizado, mas o aviso não foi enviado. ${mensagemDeErro(erro)}` };
 }
