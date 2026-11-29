@@ -303,6 +303,12 @@ html {
   overflow-wrap: anywhere;
 }
 
+// Com `anywhere` a largura mínima da célula vira um caractere e a tabela espreme a coluna Tarefa ("Pag / ar / sald / o").
+// Nela, quebra entre palavras; palavra longa sem espaço ainda quebra para não estourar a tabela (SPEC-077 §5.5).
+.pageWrapper :is(th, td):is(.coluna-tarefa, .coluna-evento) {
+  overflow-wrap: break-word;
+}
+
 .pageWrapper th,
 .aralu-dialog th,
 .mat-mdc-table .mat-mdc-header-cell,
