@@ -60,6 +60,28 @@ public class EmailLogTests
     }
 
     [Fact]
+    public async Task Destinatario_recusado_pelo_smtp_com_550_nao_deixa_o_endereco_no_log()
+    {
+        // Caso do qa: o servidor responde "550 5.1.1 <endereço>: Recipient address rejected" e a mensagem repete o e-mail.
+        using var smtp = new SmtpDeTeste(recusarDestinatario: true);
+        var coletor = new ColetorDeLog();
+        var envio = Criar(coletor, new EmailOpcoes { Host = "127.0.0.1", Port = smtp.Porta, Username = "caixa@aralu.test", Password = "segredo-123", From = "caixa@aralu.test", StartTls = false });
+        var conteudo = AvisoMudancaEvento.Montar(new Evento { Nome = Casal }, null, [new MudancaEvento("Data", "a", "b")], null);
+
+        var erro = await Assert.ThrowsAsync<MailKit.Net.Smtp.SmtpCommandException>(() => envio.EnviarAsync(Destino, conteudo, CancellationToken.None));
+
+        // A exceção que sobe carrega o endereço (por isso o handler da API não pode registrá-la)...
+        Assert.Contains(Destino, erro.Message, StringComparison.Ordinal);
+        // ...mas o log do envio traz só o tipo e o código SMTP.
+        var entrada = Assert.Single(coletor.Entradas);
+        Assert.Equal(LogLevel.Error, entrada.Nivel);
+        Assert.Contains("modelo aviso-mudanca-evento", entrada.Mensagem, StringComparison.Ordinal);
+        Assert.Contains("SmtpCommandException (SMTP 550)", entrada.Mensagem, StringComparison.Ordinal);
+        Assert.DoesNotContain("Recipient address rejected", entrada.Mensagem, StringComparison.Ordinal);
+        SemDadoPessoal(coletor, conteudo);
+    }
+
+    [Fact]
     public async Task Envio_nao_configurado_diz_a_causa_pelo_tipo_e_nao_registra_o_codigo_de_redefinicao()
     {
         var coletor = new ColetorDeLog();
@@ -162,15 +184,17 @@ public class EmailLogTests
         }
     }
 
-    /// <summary>SMTP mínimo em memória (sem TLS): aceita uma mensagem e guarda o que recebeu.</summary>
+    /// <summary>SMTP mínimo em memória (sem TLS): aceita uma mensagem e guarda o que recebeu; com <c>recusarDestinatario</c>, responde 550 ao RCPT.</summary>
     private sealed class SmtpDeTeste : IDisposable
     {
+        private readonly bool _recusarDestinatario;
         private readonly TcpListener _servidor = new(IPAddress.Loopback, 0);
         private readonly StringBuilder _recebido = new();
         private readonly Task _tarefa;
 
-        public SmtpDeTeste()
+        public SmtpDeTeste(bool recusarDestinatario = false)
         {
+            _recusarDestinatario = recusarDestinatario;
             _servidor.Start();
             _tarefa = Task.Run(AtenderAsync);
         }
@@ -226,6 +250,11 @@ public class EmailLogTests
                 else if (linha.StartsWith("AUTH", StringComparison.OrdinalIgnoreCase))
                 {
                     await escritor.WriteLineAsync("235 autenticado");
+                }
+                else if (_recusarDestinatario && linha.StartsWith("RCPT TO", StringComparison.OrdinalIgnoreCase))
+                {
+                    // Como servidores reais: a recusa repete o endereço na mensagem.
+                    await escritor.WriteLineAsync($"550 5.1.1 {linha[8..]}: Recipient address rejected: User unknown in virtual mailbox table");
                 }
                 else if (linha.StartsWith("DATA", StringComparison.OrdinalIgnoreCase))
                 {
