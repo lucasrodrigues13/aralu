@@ -7,6 +7,8 @@
 > - Sem mudança de API. Suporte só por e-mail, `suporte@aralu.com.br`, sem horário e sem prazo de resposta (decisão do dono).
 > - Textos finais da seção Design para `TrocaDePlano` e para o rodapé dos e-mails da Aralu ("Dúvidas? Responda a este e-mail ou escreva para suporte@aralu.com.br.").
 > - `contato@aralu.com.br` fica nos termos (§14) e na política até o dono responder se a caixa existe.
+> - Decisão do dono (29/11/2026): `contato@aralu.com.br` não existe. Todo contato passa a `suporte@aralu.com.br`, inclusive termos (§9 e §14) e política (direitos do titular e encarregado), trocando só o endereço, sem mudar cláusula. `contato@` some do código.
+> - Aprovado também (proposta 7 da seção Design): item "Falar com o suporte" no menu da conta e uma linha com o e-mail de suporte na tela Assinatura e na conta bloqueada.
 
 
 ## 1. Identificador e nome
