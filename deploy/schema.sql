@@ -3455,3 +3455,56 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261129055611_EstornoArrependimento') THEN
+    ALTER TABLE "CobrancasAssinatura" ADD "EstornadaEm" timestamp with time zone;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261129055611_EstornoArrependimento') THEN
+    ALTER TABLE "CobrancasAssinatura" ADD "EstornoErro" character varying(500);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261129055611_EstornoArrependimento') THEN
+    ALTER TABLE "CobrancasAssinatura" ADD "EstornoSolicitadoEm" timestamp with time zone;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261129055611_EstornoArrependimento') THEN
+    ALTER TABLE "CobrancasAssinatura" ADD "EstornoTentativas" integer NOT NULL DEFAULT 0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261129055611_EstornoArrependimento') THEN
+    ALTER TABLE "CobrancasAssinatura" ADD "Origem" character varying(10) NOT NULL DEFAULT 'Mensal';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261129055611_EstornoArrependimento') THEN
+    ALTER TABLE "Assinaturas" ADD "CobrancaContratacaoId" character varying(100);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261129055611_EstornoArrependimento') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261129055611_EstornoArrependimento', '10.0.4');
+    END IF;
+END $EF$;
+COMMIT;
+

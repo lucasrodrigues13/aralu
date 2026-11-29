@@ -64,6 +64,15 @@ public sealed class AvisosAssinaturaServico(AppDbContext banco, IEnvioEmail emai
     public Task UpgradeConfirmadoAsync(Assinatura assinatura, string plano, decimal valorPago, CancellationToken ct) =>
         EnviarAosDonosAsync(assinatura.ContaId, EmailsAssinatura.UpgradeConfirmado(plano, valorPago, assinatura.Valor, assinatura.ProximoVencimento, Link()), ct);
 
+    /// <summary>E-mail do cancelamento com estorno (SPEC-070 §5.8), uma vez por dia da conta. A conta só tem um estorno de arrependimento.</summary>
+    public async Task EstornoSolicitadoAsync(Assinatura assinatura, decimal valor, FormaPagamento? forma, DateTimeOffset agora, CancellationToken ct)
+    {
+        if (await RegistrarAsync(assinatura.ContaId, "EstornoSolicitado", HorarioBrasil.Data(agora), agora, ct))
+        {
+            await EnviarAosDonosAsync(assinatura.ContaId, EmailsAssinatura.EstornoSolicitado(valor, forma, Link()), ct);
+        }
+    }
+
     /// <summary>E-mail do downgrade agendado (SPEC-065 §6.2 passo 6).</summary>
     public Task DowngradeAgendadoAsync(Assinatura assinatura, string plano, DateOnly aplicaEm, decimal mensalidade, CancellationToken ct) =>
         EnviarAosDonosAsync(assinatura.ContaId, EmailsAssinatura.DowngradeAgendado(plano, aplicaEm, mensalidade, Link()), ct);
@@ -253,6 +262,20 @@ public sealed class ControleDiarioAssinaturas(IServiceScopeFactory escopos, ICon
             catch (Exception erro) when (erro is not OperationCanceledException)
             {
                 logs.LogError(erro, "Reprocessamento dos avisos do Asaas falhou.");
+            }
+
+            try
+            {
+                using var escopo = escopos.CreateScope();
+                var aceitos = await escopo.ServiceProvider.GetRequiredService<AssinaturaServico>().ReprocessarEstornosPendentesAsync(ct);
+                if (aceitos > 0)
+                {
+                    logs.LogInformation("Estornos de arrependimento reenviados ao Asaas: {Estornos}.", aceitos);
+                }
+            }
+            catch (Exception erro) when (erro is not OperationCanceledException)
+            {
+                logs.LogError(erro, "Reprocessamento dos estornos do Asaas falhou.");
             }
 
             await Task.Delay(Intervalo, ct);

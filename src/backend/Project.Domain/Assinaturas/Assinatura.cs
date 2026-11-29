@@ -75,6 +75,12 @@ public sealed class Assinatura : ITemConta
 
     public DateOnly? DowngradeEm { get; set; }
 
+    /// <summary>
+    /// 1ª cobrança mensal paga da conta, a única que dá direito ao estorno de arrependimento (SPEC-070, decisão do dono de 29/11).
+    /// Gravada uma vez, no 1º pagamento confirmado, e nunca esvaziada: assinar de novo não abre outro prazo.
+    /// </summary>
+    public string? CobrancaContratacaoId { get; set; }
+
     public bool TemTrocaPendente => UpgradePlanoId is not null || DowngradePlanoId is not null;
 
     public void DescartarTroca()

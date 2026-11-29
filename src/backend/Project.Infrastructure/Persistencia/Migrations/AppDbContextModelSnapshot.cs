@@ -247,6 +247,10 @@ namespace Project.Infrastructure.Persistencia.Migrations
                     b.Property<DateTimeOffset?>("CanceladaEm")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("CobrancaContratacaoId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<Guid>("ContaId")
                         .HasColumnType("uuid");
 
@@ -372,12 +376,34 @@ namespace Project.Infrastructure.Persistencia.Migrations
                     b.Property<DateTimeOffset>("CriadaEm")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTimeOffset?>("EstornadaEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("EstornoErro")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTimeOffset?>("EstornoSolicitadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("EstornoTentativas")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
                     b.Property<string>("FormaPagamento")
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
 
                     b.Property<string>("LinkFatura")
                         .HasColumnType("text");
+
+                    b.Property<string>("Origem")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasDefaultValue("Mensal");
 
                     b.Property<DateTimeOffset?>("PagaEm")
                         .HasColumnType("timestamp with time zone");

@@ -88,6 +88,12 @@ public interface IAsaas
 
     /// <summary>Cobrança avulsa (upgrade, SPEC-065): fora da recorrência, identificada pelo externalReference.</summary>
     Task<CobrancaAsaas> CriarCobrancaAsync(string clienteId, string formaPagamento, decimal valor, DateOnly vencimento, string descricao, string referencia, List<PassoAsaas> passos, CancellationToken ct);
+
+    /// <summary>Estorno integral de uma cobrança paga (sem valor, SPEC-070 §6.2). Devolve a cobrança com o status novo (REFUNDED ou REFUND_IN_PROGRESS).</summary>
+    Task<CobrancaAsaas> EstornarCobrancaAsync(string cobrancaId, string descricao, List<PassoAsaas> passos, CancellationToken ct);
+
+    /// <summary>Lê uma cobrança. O estorno consulta antes de tentar de novo, para não estornar duas vezes (SPEC-070 §5.5).</summary>
+    Task<CobrancaAsaas> CobrancaAsync(string cobrancaId, List<PassoAsaas> passos, CancellationToken ct);
 }
 
 /// <summary>API v3 do Asaas (https://docs.asaas.com). Autenticação pelo header access_token.</summary>
@@ -169,6 +175,21 @@ public sealed class AsaasHttp(HttpClient http, IOptions<AsaasOpcoes> opcoes, ILo
             ["description"] = descricao,
             ["externalReference"] = referencia,
         }, passos, ct);
+        return LerCobranca(resposta ?? throw new ErroAsaas("Resposta do Asaas vazia."));
+    }
+
+    public async Task<CobrancaAsaas> EstornarCobrancaAsync(string cobrancaId, string descricao, List<PassoAsaas> passos, CancellationToken ct)
+    {
+        var resposta = await EnviarAsync("Estornar cobrança", HttpMethod.Post, $"/v3/payments/{Uri.EscapeDataString(cobrancaId)}/refund", new JsonObject
+        {
+            ["description"] = descricao,
+        }, passos, ct);
+        return LerCobranca(resposta ?? throw new ErroAsaas("Resposta do Asaas vazia."));
+    }
+
+    public async Task<CobrancaAsaas> CobrancaAsync(string cobrancaId, List<PassoAsaas> passos, CancellationToken ct)
+    {
+        var resposta = await EnviarAsync("Consultar cobrança", HttpMethod.Get, $"/v3/payments/{Uri.EscapeDataString(cobrancaId)}", null, passos, ct);
         return LerCobranca(resposta ?? throw new ErroAsaas("Resposta do Asaas vazia."));
     }
 
