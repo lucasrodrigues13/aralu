@@ -327,6 +327,19 @@ Cada `button.cartao` passa a ter até 3 linhas, uma informação por linha (o ma
 1. **Cor dos cartões "Pagar a fornecedores" e "Respostas de convidados".** Problema: "Pagar a fornecedores" usa a cor de sucesso (verde) para algo que ainda vai ser pago, e "Respostas de convidados" usa o dourado (`secondary`), que a marca reserva para o logo e o "Tudo em dia". Proposta: os dois em `bg-light-primary` / `text-primary`, já que nenhum é estado. Impacto: médio (cor de estado só para estado). Esforço: P. Muda o uso de cor do painel: **precisa de ok do humano.**
 2. **Contagem nos atalhos de período.** Proposta: "Atrasadas 2 · Hoje 1 · Próximos 7 dias 5" nos próprios atalhos, com os números da Hoje. Impacto: médio (a pessoa vê onde clicar). Esforço: P a M (a lista de tarefas precisaria dos números ou chamaria a Hoje). **Precisa de ok do humano.**
 
+### D11. Bloco "Pagamentos a fornecedores atrasados" em `/tarefas?periodo=atrasadas` (nota de design, 30/11/2026)
+
+Decisão do dono (bloco do topo desta spec). Reaproveita o bloco "Pagar a fornecedores" da Hoje (D5); nenhum token, componente ou padrão novo.
+
+- **Onde:** dentro do `mat-card-content` de `/tarefas`, logo abaixo da `barra-lista` e da linha "Só tarefas não concluídas de eventos em andamento.", antes dos filtros detalhados. Os filtros (Situação, Evento, Responsável…) e a escolha de visão não se aplicam ao bloco; por isso ele fica acima deles.
+- **Forma:** cartão interno do design-system 5.1 (`mat-card.border!.border-border!.shadow-none!.mb-6`), com `div.p-4` contendo o título `h2.text-base.font-semibold.m-0` **"Pagamentos a fornecedores atrasados"** e o subtítulo `p.text-sm.text-muted.m-0.mt-1` **"Parcelas vencidas e não pagas. Marque como pago no Financeiro do evento."**
+- **Tabela:** `table.tabela` com as mesmas 3 colunas do D5: **Evento** (nome com link para `/eventos/{id}/dinheiro`; abaixo, `span.block.text-xs.text-muted` "{fornecedor} · {serviço}"), **Vencimento** (data no formato do D5, "ter., 24/11"; abaixo, `span.block.text-xs.text-muted` com a parcela) e **Valor** (`.valor`, à direita). Última linha "Total · N parcelas" e a soma, em `font-semibold`. Ordem: da mais antiga para a mais nova, como vem da API.
+- **Sem etiqueta "Atrasada" por linha:** o título do bloco já diz isso, e o manual pede no máximo uma etiqueta por linha.
+- **Estados:** o bloco só aparece depois da resposta, com pelo menos 1 parcela. Lista vazia ou `null` (quem não vê o financeiro): nada aparece, nem estado vazio. Erro na leitura: o bloco não aparece e a lista de tarefas segue normal (sem toast; a tela não é sobre pagamentos).
+- **Celular:** as 3 colunas cabem a 360px, como no D6; nome longo quebra.
+- **Acessibilidade:** o título é um `h2`, para quem navega por títulos achar o bloco; o link do evento tem o nome do evento como texto.
+- **API:** `pagamentosFornecedoresAtrasados` de `GET /api/v1/hoje`, lido só quando o período é Atrasadas.
+
 ## 10. Critérios de aceite
 
 Hoje = 28/11/2026 (Brasília) em todos os exemplos.
