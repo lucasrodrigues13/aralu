@@ -7,6 +7,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { mensagemDeErro } from '../../core/mensagem-erro';
 import { Modelo, NegocioClient, PreviaAplicarModelo } from '../../core/negocio.client';
 import { ToastService } from '../../core/toast.service';
+import { AJUDA_POR_MODAL } from '../../shared/ajuda/ajuda-por-tela';
+import { BotaoAjuda } from '../../shared/ajuda/botao-ajuda';
 import { FecharModal } from '../../shared/fechar-modal';
 
 export interface AplicarModeloDados {
@@ -16,9 +18,9 @@ export interface AplicarModeloDados {
 
 @Component({
   selector: 'app-aplicar-modelo',
-  imports: [FecharModal, ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatSelectModule],
+  imports: [BotaoAjuda, FecharModal, ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatSelectModule],
   template: `
-    <h2 mat-dialog-title>Aplicar modelo <app-fechar-modal [manual]="true" (fechar)="ref.close(false)" /></h2>
+    <h2 mat-dialog-title>Aplicar modelo <span class="flex items-center gap-1"><app-botao-ajuda [secao]="ajuda" origem="modal" /><app-fechar-modal [manual]="true" (fechar)="ref.close(false)" /></span></h2>
     <p class="text-muted text-sm px-6 -mt-2 mb-4">Acrescenta só o que ainda não existe no evento.</p>
     <mat-dialog-content>
       <form class="grid grid-cols-1 gap-4" [formGroup]="form">
@@ -44,6 +46,8 @@ export interface AplicarModeloDados {
   `,
 })
 export class AplicarModeloDialog implements OnInit {
+  protected readonly ajuda = AJUDA_POR_MODAL.AplicarModeloDialog;
+
   protected readonly dados = inject<AplicarModeloDados>(MAT_DIALOG_DATA);
   protected readonly ref = inject(MatDialogRef<AplicarModeloDialog, boolean>);
   private readonly fb = inject(FormBuilder);

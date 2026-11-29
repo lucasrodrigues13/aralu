@@ -23,6 +23,8 @@ import { aplicarMascara, horaParaApi } from '../../shared/mascaras';
 import { AvisoMudancaDados, AvisoMudancaDialog, AvisoMudancaEscolha } from './aviso-mudanca.dialog';
 import { MoverPrazosDialog } from './mover-prazos.dialog';
 import { nomesDosNoivos } from './noivos-do-evento';
+import { AJUDA_POR_MODAL } from '../../shared/ajuda/ajuda-por-tela';
+import { BotaoAjuda } from '../../shared/ajuda/botao-ajuda';
 import { FecharModal } from '../../shared/fechar-modal';
 
 type AvisoConfirmado = { mudancas: MudancaEvento[]; recado: string | null };
@@ -35,9 +37,9 @@ export interface EventoFormDados {
 
 @Component({
   selector: 'app-evento-form',
-  imports: [FecharModal, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatCheckboxModule, MatTabsModule, MatDialogModule, CampoDataComponent, CampoHoraComponent, CampoDinheiroComponent, LocalCamposComponent],
+  imports: [BotaoAjuda, FecharModal, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatCheckboxModule, MatTabsModule, MatDialogModule, CampoDataComponent, CampoHoraComponent, CampoDinheiroComponent, LocalCamposComponent],
   template: `
-    <h2 mat-dialog-title>Editar evento <app-fechar-modal /></h2>
+    <h2 mat-dialog-title>Editar evento <span class="flex items-center gap-1"><app-botao-ajuda [secao]="ajuda" origem="modal" /><app-fechar-modal /></span></h2>
     <p class="text-muted text-sm px-6 -mt-2 mb-4">Informações, detalhes e locais do evento.</p>
     <mat-dialog-content>
       <form id="evento-form" [formGroup]="formulario" (ngSubmit)="salvar()">
@@ -131,6 +133,8 @@ export interface EventoFormDados {
 })
 /** Modal de edição do evento. A criação curta fica em NovoEventoDialog (SPEC-008 v2). */
 export class EventoFormPage implements OnInit {
+  protected readonly ajuda = AJUDA_POR_MODAL.EventoFormPage;
+
   private readonly fb = inject(FormBuilder);
   private readonly negocio = inject(NegocioClient);
   private readonly dadosDialogo = inject<EventoFormDados | null>(MAT_DIALOG_DATA, { optional: true });

@@ -63,3 +63,8 @@ export const SECOES_MANUAL = {
 } as const;
 
 export type SecaoManual = keyof typeof SECOES_MANUAL;
+
+/** Confere contra a lista fechada: só id desta lista chega ao iframe do manual (SPEC-081 §5.8). */
+export function ehSecaoManual(valor: unknown): valor is SecaoManual {
+  return typeof valor === 'string' && Object.prototype.hasOwnProperty.call(SECOES_MANUAL, valor);
+}
