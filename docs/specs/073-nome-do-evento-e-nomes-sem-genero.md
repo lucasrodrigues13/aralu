@@ -127,7 +127,99 @@ Erros (corpo `ErroResposta` de hoje):
 
 ## Design (ui-ux-design)
 
-_A preencher pelo ui-ux-design._
+28/11/2026. Fontes: `docs/design-system.md` (v5), `docs/marca/regras-de-design.md` (§7, linguagem inclusiva: "não presumir o casal") e o código de `evento-form.page.ts`, `novo-evento.dialog.ts` e `campos-por-tipo.ts`. Nenhum token, componente ou padrão novo. A SPEC-072 (#85) mexe no mesmo bloco e segue este desenho.
+
+### D1. Layout da aba "Informações gerais"
+
+O nome sobe para o topo da aba: é o que identifica o evento em todas as telas, e é o campo que a organizadora veio mudar. A foto desce para depois dos nomes.
+
+**Casamento:**
+
+```
+┌ Informações gerais ─────────────────────────────────────┐
+│ Nome do evento *                          [col-span-2]  │
+│ [Casamento Ana e Bia                                 ]  │
+│ Aparece na lista, na agenda e nos links dos clientes.   │
+│                                                         │
+│ Nomes do casal                            [col-span-2]  │
+│ Opcional. Não mudam o nome do evento.                   │
+│ Nome 1                    │ Nome 2                      │
+│ [Nome e sobrenome      ]  │ [Nome e sobrenome        ]  │
+│                                                         │
+│ Foto                                      [col-span-2]  │
+│ Data                      │ Horário do convite          │
+│ … (resto como hoje)                                     │
+└─────────────────────────────────────────────────────────┘
+```
+
+**Outros tipos:** um campo só no topo, com o rótulo do tipo (`campos().rotuloNome`), o mesmo asterisco e a mesma dica; depois Foto, Data e o resto como hoje.
+
+### D2. Componentes e marcação
+
+- Campo 5.2 (rótulo acima, `mat-form-field appearance="outline"`), dentro da grade `grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4` que a aba já usa.
+- **Nome do evento:** `div.campo.sm:col-span-2`; rótulo com o asterisco do modal de criação (`<span class="text-error" aria-hidden="true">*</span>`); `input` com `required`, `maxlength="200"` e `aria-label="Nome do evento"`; `mat-hint` com a dica.
+- **Nomes do casal:** `fieldset.sm:col-span-2.grid.grid-cols-1.sm:grid-cols-2.gap-x-6.gap-y-4` sem borda nem margem; `legend.font-semibold.sm:col-span-2` "Nomes do casal" e, logo abaixo, `p.text-sm.text-muted.sm:col-span-2.m-0` com a dica. Cada nome é um campo 5.2 com `maxlength="120"`. O `fieldset` não é componente novo: é a marcação HTML do grupo, para o leitor de tela anunciar "Nomes do casal" antes de "Nome 1".
+
+### D3. Textos finais
+
+| Elemento | Texto |
+|---|---|
+| Rótulo (casamento) | Nome do evento |
+| Placeholder | "Ex.: Casamento Ana e Bia" |
+| Dica do nome (todos os tipos) | "Aparece na lista, na agenda e nos links dos clientes." |
+| Título do grupo | Nomes do casal |
+| Dica do grupo | "Opcional. Não mudam o nome do evento." |
+| Rótulos | Nome 1 · Nome 2 |
+| Placeholder de Nome 1 e Nome 2 | "Nome e sobrenome" (mostra o formato, sem presumir quem é quem) |
+| Dica quando os nomes vieram dos clientes (§5.1.4, item 2) | "Preenchidos com os clientes do evento. Confira antes de salvar." (no lugar da dica do grupo) |
+| Erro: nome vazio | "Informe o nome do evento." |
+| Erro: nome longo (só se a API recusar; o `maxlength` já impede) | "O nome do evento pode ter até 200 caracteres." |
+| Erro: Nome 1 ou 2 longo (idem) | "Cada nome pode ter até 120 caracteres." |
+
+A dica "Aparece… nos links dos clientes" avisa, sem alarme, que renomear muda o que o cliente vê no link e no RSVP (§5.4).
+
+### D4. Estados
+
+| Momento | O que acontece |
+|---|---|
+| Abrindo | Como hoje: o formulário abre com os dados do evento. O Nome do evento já vem preenchido com `evento.nome`. |
+| Nomes vindos dos clientes | `GET /eventos/{id}/clientes` chega depois. Só preenche Nome 1 ou Nome 2 se o campo **ainda estiver vazio e sem toque** (`pristine`): nunca apaga o que a organizadora começou a digitar. |
+| Salvar com o nome vazio | O formulário não envia. O `mat-tab-group` volta para "Informações gerais" (`selectedIndex = 0`), o campo fica marcado (`markAsTouched`) com o `mat-error`, e o foco vai para ele. Sem isso, quem está na aba Detalhes ou Locais toca em Salvar e nada parece acontecer. |
+| Erro da API | Como hoje (toast de erro com `mensagemDeErro`). O formulário continua aberto, com o que foi digitado. |
+| Sucesso | Como hoje. Renomear sozinho não abre o aviso de mudança ao cliente (critério 12). |
+
+Não há estado vazio: o nome é obrigatório e sempre existe.
+
+### D5. Celular (< 960px)
+
+- A grade vira 1 coluna abaixo de `sm`: Nome 1 fica em cima de Nome 2.
+- O nome no topo da aba é o primeiro campo visível ao abrir a edição, sem rolar.
+- O título e a dica do grupo cabem em 1 linha cada a 360px.
+
+### D6. Acessibilidade
+
+- `aria-label` igual ao rótulo em cada campo ("Nome do evento", "Nome 1", "Nome 2"); o `fieldset` com `legend` dá o contexto "Nomes do casal" a Nome 1 e Nome 2.
+- O asterisco é `aria-hidden`; o obrigatório chega ao leitor de tela pelo `required` do `input`.
+- A dica do nome fica em `mat-hint` (ligada ao campo pelo `aria-describedby` do Material); a do grupo fica no `fieldset`, lida junto com o `legend`.
+- Erro com `mat-error`, com a frase de correção.
+- Nenhum rótulo, dica ou placeholder fala em noiva ou noivo (critério 10).
+
+### D7. O que a tela precisa da API
+
+| Dado | Rota |
+|---|---|
+| `nome`, `primeiroNome`, `segundoNome`, `tipo` do evento | `GET /api/v1/eventos/{id}` (existe) |
+| Clientes do evento com o papel, para o preenchimento do §5.1.4 | `GET /api/v1/eventos/{id}/clientes` (existe) |
+| Salvar `nome`, `primeiroNome` e `segundoNome` | `PUT /api/v1/eventos/{id}` (§7) |
+
+### D8. Ajustes pedidos ao contrato
+
+Nenhum. O contrato do §7 atende a tela.
+
+### D9. Propostas (precisam de ok do humano; não entram neste card sem aprovação)
+
+1. **"Nome do evento" na edição de todos os tipos.** Problema: na edição do aniversário, o campo diz "Nome do aniversariante", mas guarda o nome do evento ("Aniversário de 50 anos do João"); com a §5.2 isso fica mais visível. Proposta: na edição, o rótulo é sempre "Nome do evento"; o rótulo do tipo fica só na criação, onde o nome digitado vira o nome do evento. Impacto: médio (o rótulo diz o que o campo guarda). Esforço: P. Mexe nos rótulos do card #67, que a §3 deixou fora: **precisa de ok do humano.**
+2. **Papel do cliente sem gênero.** Problema: os papéis "Noiva" e "Noivo" do cliente (§3) presumem o casal, o que a marca pede para evitar. Proposta: acrescentar o papel "Casal" (ou "Pessoa do casal"), mantendo "Noiva" e "Noivo" para quem já usa, e aceitar os três no preenchimento de Nome 1 e Nome 2. Impacto: médio (linguagem inclusiva no cadastro de cliente). Esforço: P a M (muda o `PapelCliente`). É regra de produto: **precisa de ok do humano.**
 
 ## 9. Critérios de aceite
 
