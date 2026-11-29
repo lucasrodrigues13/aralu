@@ -1,6 +1,12 @@
 # 072. Tipo de evento "Outro" com nome livre
 
-**Status: rascunho (28/11/2026).** Fonte: card #85 do Trello. Segue a regra de campos por tipo do card #67 (`src/frontend/src/app/shared/campos-por-tipo.ts`, sem spec própria) e o padrão de "Outro" com texto livre que já existe na origem do lead (`OrigensFunil.Outro` + `Oportunidade.FonteOutro`, SPEC-031 §6.4).
+**Status: aprovada para implementação (29/11/2026).** Fonte: card #85 do Trello. Segue a regra de campos por tipo do card #67 (`src/frontend/src/app/shared/campos-por-tipo.ts`, sem spec própria) e o padrão de "Outro" com texto livre que já existe na origem do lead (`OrigensFunil.Outro` + `Oportunidade.FonteOutro`, SPEC-031 §6.4).
+
+> **Contrato fechado pelo staff em 29/11/2026**, depois da seção Design. Vale o contrato desta spec com os ajustes abaixo. Propostas da seção Design marcadas "precisa de ok do humano" não entram.
+>
+> - Ajustes ao contrato: nenhum (seção Design D10). Toda leitura de evento usada pela agenda também devolve `tipoOutro`.
+> - Merge depois do #86 (SPEC-073): a branch é atualizada com a staging antes do código.
+
 
 ## 1. Identificador e nome
 
