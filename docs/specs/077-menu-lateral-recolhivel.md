@@ -1,6 +1,11 @@
 # 077. Menu lateral mais estreito e recolhível
 
-**Status: rascunho (28/11/2026).** Fonte: card #91 do Trello. Decisão do dono: não remover itens do menu nem transformar menus em abas; itens e agrupamento continuam, só mudam a largura e o recolher. O card #81 (repaginar o frontend) voltou para o backlog e não entra aqui.
+**Status: aprovada para implementação (29/11/2026).** Fonte: card #91 do Trello. Decisão do dono: não remover itens do menu nem transformar menus em abas; itens e agrupamento continuam, só mudam a largura e o recolher. O card #81 (repaginar o frontend) voltou para o backlog e não entra aqui.
+
+> **Contrato fechado pelo staff em 29/11/2026**, depois da seção Design. Vale o contrato desta spec com os ajustes abaixo. Propostas da seção Design marcadas "precisa de ok do humano" não entram.
+>
+> - Sem mudança de API. Ajustes: nenhum.
+
 
 ## 1. Identificador e nome
 
