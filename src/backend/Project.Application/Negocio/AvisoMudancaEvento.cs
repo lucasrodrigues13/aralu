@@ -22,7 +22,8 @@ public sealed record PreviaAvisoMudanca(
 /// <summary>Envio confirmado pela organizadora: as mudanças da prévia e um recado opcional.</summary>
 public sealed record EnviarAvisoMudanca(IReadOnlyList<MudancaEvento>? Mudancas, string? Recado);
 
-public sealed record AvisoMudancaEnviado(int Enviados);
+/// <summary>Resultado do envio: quantos clientes receberam e quantos falharam (só números, sem e-mail).</summary>
+public sealed record AvisoMudancaEnviado(int Enviados, int Falhas = 0);
 
 /// <summary>
 /// Aviso ao cliente quando a data, o horário ou o local do evento muda (card #83). Substitui as antigas
