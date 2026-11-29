@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Project.Application.Comum;
+using Project.Application.Negocio;
 using Project.Domain.Assinaturas;
 using Project.Domain.Comum;
 
@@ -268,7 +269,7 @@ public sealed partial class AssinaturaServico
         var motivo = MotivoSemTroca(assinatura, agora, hoje);
         if (motivo is null && tipo == Upgrade && assinatura.Situacao == SituacaoAssinatura.Ativa && proRata.Valor < MinimoAsaas)
         {
-            motivo = "O valor do upgrade fica abaixo do mínimo de cobrança (R$ 5,00). Fale com o suporte para trocar de plano.";
+            motivo = $"O valor do upgrade fica abaixo do mínimo de cobrança (R$ 5,00). Para trocar de plano, escreva para {SuporteAralu.Email}.";
         }
 
         return new TrocaPrevia(
@@ -295,7 +296,7 @@ public sealed partial class AssinaturaServico
         if (assinatura.ValorPersonalizado is not null)
         {
             // Regra 8.
-            return "Sua conta tem um valor combinado com a Aralu. Fale com a gente para trocar de plano.";
+            return $"Sua conta tem um valor combinado com a Aralu. Para trocar de plano, escreva para {SuporteAralu.Email}.";
         }
 
         if (assinatura.UpgradePlanoId is not null)

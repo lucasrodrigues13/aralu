@@ -4,6 +4,7 @@ import { MatCardModule } from '@angular/material/card';
 import { Router, RouterLink } from '@angular/router';
 import { AssinaturaClient } from '../../core/assinatura.client';
 import { AuthService } from '../../core/auth.service';
+import { EMAIL_SUPORTE, MAILTO_SUPORTE } from '../../core/suporte';
 import { Estado } from '../../shared/estado';
 
 /** Tela de conta bloqueada (SPEC-062 §7 e §13): mensagem diferente para Dono e Membro. Nenhum dado é apagado. */
@@ -18,6 +19,7 @@ import { Estado } from '../../shared/estado';
         } @else {
           <app-estado icone="lock" [titulo]="titulo()" texto="Seus dados estão guardados. Assine para voltar a usar a plataforma. Os links dos seus clientes continuam funcionando.">
             <a mat-flat-button routerLink="/configuracoes/assinatura">Assinar</a>
+            <p class="text-muted text-sm m-0">Dúvidas sobre a cobrança? Escreva para <a class="text-primary" [href]="mailtoSuporte">{{ emailSuporte }}</a>.</p>
           </app-estado>
         }
       </mat-card-content>
@@ -25,6 +27,8 @@ import { Estado } from '../../shared/estado';
   `,
 })
 export class ContaBloqueadaPage implements OnInit {
+  protected readonly emailSuporte = EMAIL_SUPORTE;
+  protected readonly mailtoSuporte = MAILTO_SUPORTE;
   protected readonly auth = inject(AuthService);
   private readonly assinatura = inject(AssinaturaClient);
   private readonly router = inject(Router);

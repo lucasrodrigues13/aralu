@@ -16,6 +16,7 @@ public static class EmailsAssinatura
 
     public static EmailConteudo TrialAcabando(int diasRestantes, DateOnly ultimoDia, string link) => new(
         Assunto: diasRestantes <= 1 ? "Hoje é o último dia do seu teste na Aralu" : $"Faltam {diasRestantes} dias do seu teste na Aralu",
+        DaAralu: true,
         Previa: $"O teste vai até {Data(ultimoDia)}. Assine para continuar usando a plataforma.",
         Titulo: diasRestantes <= 1 ? "Último dia do teste" : $"Faltam {diasRestantes} dias do teste",
         Paragrafos:
@@ -29,6 +30,7 @@ public static class EmailsAssinatura
 
     public static EmailConteudo PagamentoConfirmado(decimal valor, DateOnly? proximoVencimento, string link) => new(
         Assunto: "Pagamento confirmado na Aralu",
+        DaAralu: true,
         Previa: $"Recebemos {Dinheiro(valor)}. Sua conta está ativa.",
         Titulo: "Pagamento confirmado",
         Paragrafos:
@@ -41,6 +43,7 @@ public static class EmailsAssinatura
 
     public static EmailConteudo PagamentoEmAtraso(DateOnly vencimento, DateOnly bloqueiaEm, string link) => new(
         Assunto: "Pagamento da Aralu em aberto",
+        DaAralu: true,
         Previa: $"A fatura venceu em {Data(vencimento)}. A conta segue liberada até {Data(bloqueiaEm.AddDays(-1))}.",
         Titulo: "Pagamento em aberto",
         Paragrafos:
@@ -53,6 +56,7 @@ public static class EmailsAssinatura
 
     public static EmailConteudo DescontoAcabando(DateOnly fim, decimal valorCheio, string link) => new(
         Assunto: "Seu desconto na Aralu termina em 7 dias",
+        DaAralu: true,
         Previa: $"Depois de {Data(fim)}, a mensalidade volta a {Dinheiro(valorCheio)}.",
         Titulo: "Desconto terminando",
         Paragrafos:
@@ -65,6 +69,7 @@ public static class EmailsAssinatura
 
     public static EmailConteudo UpgradeConfirmado(string plano, decimal valorPago, decimal mensalidade, DateOnly? proximoVencimento, string link) => new(
         Assunto: $"Sua conta agora está no plano {plano}",
+        DaAralu: true,
         Previa: $"Recebemos {Dinheiro(valorPago)} do upgrade. Os recursos do plano {plano} já estão liberados.",
         Titulo: $"Bem-vindo ao plano {plano}",
         Paragrafos:
@@ -91,6 +96,7 @@ public static class EmailsAssinatura
 
     public static EmailConteudo DowngradeAgendado(string plano, DateOnly aplicaEm, decimal mensalidade, string link) => new(
         Assunto: $"Mudança para o plano {plano} agendada",
+        DaAralu: true,
         Previa: $"Seu plano atual continua até {Data(aplicaEm.AddDays(-1))}. O plano {plano} começa em {Data(aplicaEm)}.",
         Titulo: "Mudança de plano agendada",
         Paragrafos:
@@ -103,6 +109,7 @@ public static class EmailsAssinatura
 
     public static EmailConteudo DowngradeAplicado(string plano, decimal mensalidade, string link) => new(
         Assunto: $"Sua conta agora está no plano {plano}",
+        DaAralu: true,
         Previa: $"A mudança de plano agendada foi aplicada. Mensalidade de {Dinheiro(mensalidade)}.",
         Titulo: $"Plano {plano} ativo",
         Paragrafos:

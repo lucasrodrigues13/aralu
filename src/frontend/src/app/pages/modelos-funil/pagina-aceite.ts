@@ -11,6 +11,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { forkJoin, map, Observable, of, switchMap } from 'rxjs';
 import { mensagemDeErro } from '../../core/mensagem-erro';
 import { DepoimentoAceite, MidiaAceite, NegocioClient, PreviaPaginaAceite } from '../../core/negocio.client';
+import { EMAIL_SUPORTE, MAILTO_SUPORTE } from '../../core/suporte';
 import { ToastService } from '../../core/toast.service';
 import { copiarTexto } from '../../shared/copiar-texto';
 import { DIALOG, DIALOG_LARGO, DIALOG_PREVIA } from '../../shared/dialog';
@@ -258,7 +259,7 @@ export type AssuntoAjuda = 'tags-texto' | 'tags-html' | 'pagina';
           <p>O campo aceita HTML e CSS (dentro de <code>&lt;style&gt;</code>). Por segurança, scripts, formulários e iframes são removidos.</p>
           <p><strong>O jeito mais fácil:</strong> clique em "Gerar com IA", leve o prompt e seu PDF para a IA que você usa (ChatGPT, Gemini, Claude...) e cole aqui o código que ela devolver. Depois, envie as fotos de cada espaço no assistente abaixo do código e confira no Live Preview.</p>
           <p>Deixe em branco para usar a tela padrão.</p>
-          <p class="destaque">Prefere não montar? A Aralu monta a sua página a partir da sua apresentação. Fale com o nosso suporte.</p>
+          <p class="destaque">Prefere não montar? A Aralu monta a sua página a partir da sua apresentação. Escreva para <a [href]="mailto">{{ email }}</a> e mande o arquivo.</p>
         </mat-dialog-content>
       }
     }
@@ -267,6 +268,8 @@ export type AssuntoAjuda = 'tags-texto' | 'tags-html' | 'pagina';
   styles: `.ajuda p, .ajuda li { line-height: 1.6; } .ajuda li { margin-bottom: 6px; } .destaque { padding: 10px 12px; border-radius: 8px; background: var(--mat-sys-primary-container); color: var(--mat-sys-on-primary-container); }`,
 })
 export class AjudaAceiteDialog {
+  protected readonly email = EMAIL_SUPORTE;
+  protected readonly mailto = MAILTO_SUPORTE;
   protected readonly assunto = inject<AssuntoAjuda>(MAT_DIALOG_DATA);
 }
 
