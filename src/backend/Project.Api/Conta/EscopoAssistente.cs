@@ -69,6 +69,10 @@ public static class EscopoAssistente
         }
 
         var liberados = await LiberadosAsync(usuario, banco, ct);
+        // Any, não All: há um fluxo de propósito em que o mesmo ArquivoId fica em dois recursos de módulos diferentes.
+        // ContratoFunilServico.CriarAsync copia a logo e o fundo do modelo de contrato da conta (só da dona) para o
+        // contrato do funil (Orçamentos e contratos). Com All, a assistente veria o contrato sem a logo. Quem pode ver
+        // um dos recursos já vê o arquivo na tela dele.
         return donos.Any(dono => dono.Libera(usuario, liberados));
     }
 

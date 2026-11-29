@@ -129,6 +129,41 @@ public class ArquivosPermissaoModuloTests
         await AssertNaoExiste(outra, wordId);
     }
 
+    /// <summary>
+    /// Fluxo de propósito (ContratoFunilServico.CriarAsync): a logo do modelo de contrato da conta (rota só da dona) é
+    /// copiada, com o mesmo ArquivoId, para o contrato do funil (módulo Orçamentos e contratos). A assistente que vê o
+    /// contrato precisa ver a logo; por isso basta ter permissão em um dos recursos que apontam para o arquivo.
+    /// </summary>
+    [Fact]
+    public async Task Logo_copiada_do_modelo_para_o_contrato_do_funil_abre_para_quem_ve_o_contrato()
+    {
+        var dono = await EntrarOrganizer();
+        var outra = await EntrarOrganizer();
+        var modelo = await Ler(await dono.PostAsJsonAsync("/api/v1/contratos", new { nome = "Modelo com logo", texto = "Contrato de {{contratante_nome}}" }));
+        var logoId = (await Ler(await dono.PostAsync($"/api/v1/contratos/{modelo.GetProperty("id").GetGuid()}/logo", Imagem()))).GetProperty("arquivoId").GetGuid();
+
+        var oportunidade = await Ler(await dono.PostAsJsonAsync("/api/v1/oportunidades", new
+        {
+            nome = "Casamento Lia",
+            estagio = "Contato inicial",
+            contatos = new[] { new { nome = "Lia", telefone = "11999990000" } },
+            contratante = ContratanteDeTeste.Completo,
+        }));
+        var oportunidadeId = oportunidade.GetProperty("id").GetGuid();
+        var proposta = await Ler(await dono.PostAsJsonAsync("/api/v1/orcamentos-funil", new { oportunidadeId, conteudo = "Proposta", valor = 5000 }));
+        Assert.Equal(HttpStatusCode.OK, (await dono.PostAsJsonAsync($"/api/v1/orcamentos-funil/{proposta.GetProperty("id").GetGuid()}/responder", new { tipo = "Aceitar" })).StatusCode);
+        var contrato = await Ler(await dono.PostAsJsonAsync("/api/v1/contratos-funil", new { oportunidadeId, modeloId = modelo.GetProperty("id").GetGuid() }));
+        Assert.Equal(logoId, contrato.GetProperty("logoArquivoId").GetGuid());
+
+        var comModulo = await Convidar(dono, ["OrcamentosContratos"]);
+        var semModulo = await Convidar(dono, Modulos.Except(["OrcamentosContratos"]).ToArray());
+
+        await AssertAbre(dono, logoId, "jpeg");
+        await AssertAbre(comModulo, logoId, "jpeg");
+        await AssertNaoExiste(semModulo, logoId);
+        await AssertNaoExiste(outra, logoId);
+    }
+
     private static async Task AssertAbre(HttpClient cliente, Guid arquivoId, string tipo)
     {
         var resposta = await cliente.GetAsync($"/api/v1/arquivos/{arquivoId}");
