@@ -2,7 +2,7 @@ module.exports = async (p, H) => {
   const D = 'mat-dialog-container';
   await H.go(p, '/fornecedores');
   await H.click(p, 'Serviços da conta', 'main');
-  await H.click(p, 'Adicionar serviço', 'main');
+  await H.click(p, 'Novo serviço', 'main');
   await (await p.$(D + ' input[type=checkbox]')).click();
   await H.wait(p, 400);
   await H.fill(p, 'Nomes', 'Buffet, Fotografia, Decoração, Música e DJ, Bolo e doces, Vestido da noiva', D);

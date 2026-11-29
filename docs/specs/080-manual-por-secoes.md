@@ -240,7 +240,7 @@ O texto de todas as seções da tabela 5.4 está em **`docs/manual/fonte/guia-da
 
 - Os títulos das seções (`h2`) são os curtos do arquivo ("Eventos", "Resumo do evento"), sem os parênteses da tabela 5.4, que eram descrição. `SECOES_MANUAL` usa os mesmos títulos.
 - As seções "Função" ficam logo depois da tela a que pertencem, com `h3` no lugar de `h2` (§5.2).
-- Os nomes de botão seguem a staging de 28/11/2026, já com a "Padronização de interface" do `pendencias.md`. Ver a Proposta 1 sobre a diferença com o texto da história.
+- Os nomes de botão seguem a "Padronização de interface" do `pendencias.md` e, desde 29/11/2026, também as seções Design dos cards #84 a #98 (Proposta 1 aprovada). O Guia e os capítulos usam os mesmos nomes. O fim do `guia-das-telas.md` diz o que veio de cada card, para o qa conferir quando o card entrar na staging.
 
 ### D2. Lugar do Guia e capítulos complementares
 
@@ -255,7 +255,7 @@ O texto de todas as seções da tabela 5.4 está em **`docs/manual/fonte/guia-da
 | C. Outras ações úteis | **Vira uma linha** que leva ao Guia | É uma tabela de dicas soltas. Cada linha foi para a seção da tela onde a ação acontece (Clonar e Importar modelo em `tela-modelos-evento`; Cancelar evento em `tela-evento-resumo`; filtros em `tela-eventos`; Novo cliente e Excluir em `tela-clientes`; Cancelar contrato em `tela-contratos-funil`; reabrir tarefa em `tela-tarefas-funil`; itens "em breve" em `tela-eventos`). |
 | D. Plano e assinatura | **Fica** | Tem passo a passo (assinar, trocar de plano, cancelar) e a história cita o capítulo 2 vezes. `tela-assinatura` aponta para ele. |
 
-B e C não somem: o título e o id (`comp-b`, `comp-c`) ficam, com a frase curta do arquivo do Guia, como manda a §5.6 item 4. O texto da história que cita "capítulo complementar A" e "D" não muda (critério 8). O `<span id="comp-b"></span>` também entra no início de `tela-minha-conta`.
+B e C não somem: o título e o id (`comp-b`, `comp-c`) ficam, com a frase curta do arquivo do Guia, como manda a §5.6 item 4. O texto da história que cita "capítulo complementar A" e "D" não muda. (Com a Proposta 1 aprovada, o critério 8 deixa de valer para os nomes de botão: os capítulos já trazem os nomes novos, ver D11.) O `<span id="comp-b"></span>` também entra no início de `tela-minha-conta`.
 
 ### D3. Aparência
 
@@ -270,6 +270,8 @@ Tudo com o CSS que o manual já tem (variáveis `--petroleo`, `--ceu`, `--areia`
 | `ul.funcoes` | `padding-left: 5mm; margin: 1.5mm 0 3mm`; `li` com `margin-bottom: 1mm`. Nomes de botão em `span.ui`, como na história. |
 | `p.passo` | `font-size: 9.5pt`; link em `var(--petroleo)`, sublinhado. O texto do link diz o destino ("capítulo 14, Gestão Financeira"), nunca "clique aqui". |
 | Print | **Nenhum no Guia.** O print fica no capítulo da história, que o Guia já liga. Isso mantém o PDF menor (Riscos, "PDF maior") e evita manter o mesmo print em dois lugares. |
+| `h1 .num` ("Parte 1 · Capítulo 1") | **Aprovado pelo dono (29/11/2026):** `color: var(--petroleo)` no lugar de `var(--dourado)`, com a caixa alta, o espaçamento e o peso de hoje. O dourado fica só na estrela da capa e do "Tudo em dia". O dev-frontend aplica no CSS do `index.html`. |
+| Imagens dos capítulos | **Aprovado pelo dono (29/11/2026):** `loading="lazy"` em todos os `figure img`, para o manual abrir mais rápido no modal de ajuda da SPEC-081 e no celular. Antes do merge, o dev-frontend gera o PDF pelo `pdf.js` e confere que ele ainda traz os 47 prints (§5.7 item 3). Se faltar algum, o `pdf.js` rola a página até o fim antes de imprimir; o `lazy` não sai. |
 
 **Destaque da seção aberta pelo link (`:target`)**, só em `@media screen` (o PDF não muda):
 
@@ -287,7 +289,9 @@ section.tela { scroll-margin-top: 16px; }
 
 O texto (Tinta) sobre o Petróleo 50 passa AA. A borda à esquerda é o sinal; a cor de fundo só reforça. Sem animação.
 
-### D4. Tela estreita (até 640px: celular e o painel da SPEC-081)
+### D4. Tela estreita (até 640px: celular, inclusive no modal de ajuda da SPEC-081)
+
+A SPEC-081 abre a ajuda num modal, por decisão do dono (29/11/2026), e não num painel lateral. No computador o modal é largo; o CSS abaixo vale quando ele ocupa a tela do celular.
 
 Em `@media screen and (max-width: 640px)`:
 
@@ -303,14 +307,15 @@ Em `@media screen and (max-width: 640px)`:
 - Cada seção tem o `h2` (ou `h3` na Função) como título; a ordem dos títulos não pula nível.
 - Os links do Sumário e do "Passo a passo completo" têm texto que diz o destino.
 - O destaque do `:target` usa borda e fundo, não só cor de texto.
-- Contraste: `p.onde` em Neutro 700 e links em Petróleo passam AA sobre branco. O dourado do `h1 .num` ("Parte 1 · Capítulo 1", `#A67C2E`) fica em cerca de 3,8:1, abaixo de 4,5:1, e a marca proíbe o Dourado 700 em texto. Já é assim hoje e não é deste card (Proposta 3).
+- Contraste: `p.onde` em Neutro 700 e links em Petróleo passam AA sobre branco. O `h1 .num` ("Parte 1 · Capítulo 1") passa do dourado (`#A67C2E`, cerca de 3,8:1) para o petróleo, que passa AA (D3, aprovado).
 - Nada de `<script>` (§5.1).
 
 ### D6. Dados fictícios
 
 - **CPF do capítulo 10: trocado nesta branch** por `123.456.789-09 (fictício)`. É uma sequência que ninguém lê como real e tem os dígitos verificadores certos, então a validação do sistema aceita (`Documentos.cs` só recusa dígitos todos iguais). A troca está no `index.html` (linha da tabela do 10.4) e nos roteiros `docs/manual/fonte/roteiros/s21.js` e `s22.js`, que digitam o mesmo número na captura.
-- **Prints que podem mostrar o CPF antigo:** `27a-ver-contrato.png` (contrato gerado) e `30a-virar-cliente.png` (cadastro de cliente). Refazer com `just up` local e a conta da história; não conferi as imagens. O roteiro `s21.js` também grava o `24c-aceite-dados`.
-- **CNPJ do capítulo 2** (`11.222.333/0001-81`): é o exemplo de CNPJ mais usado da internet, com dígitos válidos. Recomendo marcar "(fictício)" ao lado, como o CPF (Proposta 2).
+- **Prints que podem mostrar o CPF antigo:** `27a-ver-contrato.png` (contrato gerado) e `30a-virar-cliente.png` (cadastro de cliente). Ver a lista completa em D11.
+- **CNPJ do capítulo 2** (`11.222.333/0001-81`): marcado "(fictício; digite só os números)" na tabela do capítulo 2 (Proposta 2, aprovada). O número não muda, então o `04b-perfil-salvo.png` continua certo.
+- **Contato da Aralu:** só `suporte@aralu.com.br`. O manual não cita `contato@aralu.com.br` (conferido). O `contato@atelieflordelis.test` do capítulo 2 é a chave Pix fictícia do Ateliê, não um contato da Aralu, e fica.
 - Os testes do frontend (`mascaras.spec.ts`, `contratante-campos.spec.ts`) também usam o CPF antigo. Não mexi: são testes de código, não o manual.
 
 ### D7. Respostas às perguntas da §12
@@ -320,7 +325,7 @@ Em `@media screen and (max-width: 640px)`:
 | 1 | Depois da Parte 4 (D2). |
 | 2 | Sim: as telas sem login entram, no grupo `guia-publicas`, sem (?). |
 | 3 | Sim, gerar o PDF no fim do card: o Sumário e a estrutura mudaram. |
-| 4 | Os prints ficam para outro card. O texto da história: ver a Proposta 1. |
+| 4 | O texto da história já foi atualizado (Proposta 1, aprovada). Os prints o dev-frontend refaz com a lista do D11. |
 | 5 | A e D ficam; B e C viram uma linha cada (D2). |
 
 ### D8. O que a tela precisa da API
@@ -337,11 +342,67 @@ Nenhum na API. Na tabela 5.4, a coluna "Passo a passo" muda em três linhas, por
 | `tela-clientes` | cap. 13, complementar C | cap. 13 |
 | `tela-minha-conta` | complementar B | sem capítulo próprio (o `comp-b` aponta para a seção) |
 
-### D10. Propostas (precisam de ok do humano; não entram neste card sem aprovação)
+### D10. Propostas: aprovadas pelo dono em 29/11/2026
 
-1. **Aplicar já o texto da "Padronização de interface" na história.** Problema: o Guia usa os nomes de hoje ("Novo serviço", "Importar planilha", "Vou" / "Não vou"), e os capítulos ainda usam os antigos ("Adicionar serviço", "Confirmado" / "Não comparecerá"). Quem lê os dois vê nomes diferentes para o mesmo botão. Proposta: trocar só o texto dos capítulos neste card (cerca de 6 trechos, listados no `pendencias.md`); os prints ficam para depois. Impacto: médio (um nome só no manual). Esforço: P. Contraria o critério 8 da spec: **precisa de ok do humano.**
-2. **Marcar o CNPJ do capítulo 2 como fictício** (D6). Impacto: baixo. Esforço: P. Mexe no texto da história: **precisa de ok do humano.**
-3. **Rótulo "Parte · Capítulo" em Petróleo.** Problema: o `h1 .num` usa o Dourado 700 em texto, o que a marca proíbe e fica abaixo do contraste AA. Proposta: `color: var(--petroleo)`, mantendo a caixa alta e o espaçamento; o dourado fica só na estrela da capa e do "Tudo em dia". Impacto: baixo-médio (contraste e regra da marca em todos os capítulos). Esforço: P. Muda o visual do manual: **precisa de ok do humano.**
+| # | Proposta | Situação |
+|---|---|---|
+| 1 | Nomes novos dos botões nos capítulos da história | **Aplicada nesta branch** (D11), com a "Padronização de interface" e os nomes das seções Design dos cards #84 a #98. |
+| 2 | CNPJ do capítulo 2 marcado como fictício | **Aplicada nesta branch** (D6). |
+| 3 | Rótulo "Parte · Capítulo" em Petróleo | **Registrada no D3.** O dev-frontend aplica no CSS. |
+| — | `loading="lazy"` nas imagens (proposta 2 da SPEC-081) | **Registrada no D3.** O dev-frontend aplica e confere o PDF. |
+| — | Ajuda em modal, não em painel lateral (proposta 1 da SPEC-081: o dono prefere modal) | **Aplicada no texto**: "Como usar este manual" diz que o (?) abre a seção "numa janela por cima da tela"; D4 fala do modal. |
+
+### D11. Capítulos atualizados e prints a refazer (29/11/2026)
+
+**Capítulos e trechos que mudaram no `index.html`:**
+
+| Onde | O que mudou | Card |
+|---|---|---|
+| Antes de começar · Como a tela é organizada | (?) no topo; menu da conta com "Falar com o suporte" e "Sair de todos os dispositivos"; "Honorários" na barra do celular; parágrafo novo de "Recolher menu" / "Expandir menu" | #95, #98, #87, #91 |
+| 1 · Criar a conta e Entrar | "Criar conta"; indicador fraca/média/forte e a lista da regra; dica "junte três ou mais palavras"; "Reenviar e-mail"; "Enviar link" e "Voltar para entrar"; Hoje com "próximos 7 dias" | Padronização, #92, #84 |
+| 2 · Perfil | CNPJ "(fictício; digite só os números)" | Proposta 2 |
+| 4.1 · Serviços da conta | "Novo serviço" | Padronização |
+| 5 · Modelo de evento | "Responsável" com Organizador, Cliente, Organizador e cliente, Assistentes | #90 |
+| 8.3 · Tarefas do funil | "Nova tarefa" | Padronização |
+| 12 · O contrato | "Salvar em PDF", com a instrução de Destino; "Baixar Word" no contrato de modelo Word | #93 |
+| 14 · Gestão Financeira | "Nova cobrança" / "Lançar cobrança"; Gestão Financeira x Financeiro do evento | #87 |
+| 15.1 · Outra forma | Tipo "Outro" com "Qual tipo de evento?" | #85 |
+| 15.3 · Editar informações | "Nome do evento" (obrigatório) e "Nomes do casal › Nome 1 / Nome 2" no lugar de "Nome do noivo"; o cabeçalho esperado passa a "Casamento Beatriz e Gustavo · Casamento · 15/05/2027"; checklist do capítulo | #86 |
+| 16.1 · Nova tarefa | Cursor no Título; atalhos de prazo e de responsável; "Outra data", "Eu"; "Criar tarefa"; troca de visibilidade com Cliente | #90 |
+| 16.3 · Tarefas de todos os eventos | Atalhos "Todas · Atrasadas · Hoje · Próximos 7 dias" e "Nova tarefa" no topo | #84, #90 |
+| 18 · Pagando fornecedores | "Pagar a fornecedores" de hoje até daqui a 7 dias, com a lista na Hoje; Financeiro do evento x Gestão Financeira | #84, #87 |
+| 21.1 · Importar planilha | "Importar planilha", "Baixar planilha modelo", "Escolher planilha" | Padronização |
+| 21.4 · O convidado confirma | "Vou" / "Não vou" e "Enviar resposta" | Padronização |
+| A.2 · Convidar para a equipe | Indicador de força na senha da Bianca | #92 |
+| B · Minha conta | "Honorários" e "Sair de todos os dispositivos" (o capítulo vira uma linha quando o Guia entrar, D2) | #87, Padronização |
+| D.3 · Cancelar, reativar e bloqueio | Estorno no prazo de arrependimento, só na primeira contratação; "Cancelar e receber estorno", "Manter assinatura", "Estorno em andamento" / "Estornada", "Assinar de novo"; suporte@aralu.com.br | #94, #98 |
+
+A frase esperada do 15.3 ("Casamento Beatriz e Gustavo") supõe que o evento criado da oportunidade recebe o nome dela. O qa confere quando o #86 entrar.
+
+**Roteiros de captura ajustados nesta branch:** `s05.js` e `s06.js` ("Novo serviço"), `s14.js` e `s15.js` ("Nova tarefa" no funil), `s33.js` ("Nome 2" no lugar de "Nome do noivo"). Os outros roteiros que clicam em nomes que mudaram com os cards (por exemplo "Salvar" no formulário da tarefa, que vira "Criar tarefa", e "Imprimir") o dev-frontend ajusta ao refazer o print correspondente.
+
+**Prints que o dev-frontend precisa refazer** (`src/frontend/public/manual/shots/`, com `just up` local e a conta da história; nenhum print mudou nesta branch):
+
+| Print | Capítulo | Por quê |
+|---|---|---|
+| `27a-ver-contrato.png` | 12 | Pode mostrar o CPF antigo `529.982.247-25`; e o rodapé passa a "Salvar em PDF" (#93) |
+| `30a-virar-cliente.png` | 13 | Pode mostrar o CPF antigo no cadastro da cliente |
+| `02-hoje-vazio.png` | 1 | Cartão "Tarefas dos próximos 7 dias" (#84), (?) no topo (#95), "Recolher menu" (#91) |
+| `01-entrar.png` | 1 | Tela de entrada no cartão largo com o painel da marca (Padronização) |
+| `29a-gestao-financeira.png` | 14 | Botão "Nova cobrança" na barra da lista e subtítulo novo (#87) |
+| `31b-novo-evento-da-oportunidade.png` | 15.1 | Chip "Outro" na fileira de tipos (#85) |
+| `32b-evento-resumo-final.png` | 15.3 | Cabeçalho com o nome do evento (#86) e barra de ações fixa nas tarefas (#90); já estava pendente |
+| `35a-nova-tarefa-checklist.png` | 16.1 | Formulário novo da tarefa (#90); já estava pendente |
+| `47a-tarefas-geral.png` | 16.3 | Atalhos de período e "Nova tarefa" no topo (#84, #90) |
+| `38d-entrada-paga.png` | 18 | Subtítulo da aba Financeiro com "fornecedores:" e o link "Lançar cobrança do cliente" (#87) |
+| `19b-tarefas-funil-lista.png` | 8.3 | Botão "Nova tarefa" (Padronização) |
+| `40c-convidados-lista.png` | 21.3 | "Importar planilha" e o menu "Mais ações" na lista (Padronização) |
+| `43b-rsvp-confirmado.png` | 21.4 | Página do convite com "Vou" / "Não vou" e tema claro (Padronização) |
+| `13c-modelo-evento-tarefas.png`, `13d-colar-tarefas.png`, `51a-salvar-como-modelo.png` | 5, 23.2 | Já pendentes no `pendencias.md` (telas do modelo de evento e das tarefas) |
+
+**Conferir ao refazer** (modais e listas da Padronização de interface: X no topo, "Fechar" no lugar de "Entendi" / "Pronto", confirmação em vermelho, nome clicável, coluna Ações, paginação): `05-servico-form.png`, `07c-contrato-tags.png`, `12a-fornecedor-form.png`, `14c-gerenciar-estagios-ordem.png`, `17b-lead-beatriz-edicao.png`, `21a-orcamento-novo.png`, `23a-enviar-proposta.png`, `28a-descartar.png`, `37a-contratar-buffet.png`, `39a-contratos-aba.png`, `40b-novo-convite.png`, `41b-link-cliente-liberado.png`, `45-lista-presenca.png`, `54-convidar-assistente.png`. E todo print de página inteira com a barra do topo passa a mostrar o (?) e o botão "Recolher menu": vale refazer junto, se o print for de página.
+
+Não abri as imagens: a lista vem do texto que mudou e do `pendencias.md`.
 
 ## 9. Critérios de aceite
 

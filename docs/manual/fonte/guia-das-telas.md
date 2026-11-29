@@ -2,7 +2,7 @@
 
 Texto final das seções do **Guia das telas**, escrito pelo ui-ux-design em 28/11/2026. O dev-frontend cola cada seção no molde da SPEC-080 §5.3 (`section.tela`, `p.onde`, `bloco objetivo`, `h3.sub` + `ul.funcoes`, `bloco contexto`, `p.passo`). Os nomes de botão entre aspas simples viram `span.ui`. Os ids e a ordem são os da SPEC-080 §5.4. A história e os dados são os do manual (Helena, Ateliê Flor de Lis, Beatriz e Gustavo). Nada aqui é dado real.
 
-Os nomes de tela e de botão são os da staging de 28/11/2026, já com a "Padronização de interface" do `pendencias.md` ("Novo serviço", "Importar planilha", "Nova tarefa" no funil, "Vou" / "Não vou" no RSVP). O fim do arquivo lista as seções que mudam quando cada card do lote entrar.
+Os nomes de tela e de botão são os da "Padronização de interface" do `pendencias.md` ("Novo serviço", "Importar planilha", "Nova tarefa" no funil, "Vou" / "Não vou" no RSVP) e, desde 29/11/2026 (aprovação do dono), também os das seções Design dos cards #84 a #98, que ainda estão em PR. O fim do arquivo lista o que veio de cada card, para o qa conferir quando ele entrar na staging.
 
 ---
 
@@ -10,9 +10,9 @@ Os nomes de tela e de botão são os da staging de 28/11/2026, já com a "Padron
 
 **"Como usar este manual", parágrafo novo** (depois do parágrafo "Siga os capítulos na ordem…"):
 
-> Você também pode ir direto ao **Guia das telas**: uma seção curta para cada tela, com para que ela serve, o que dá para fazer e um exemplo da história. Em cada tela da Aralu, o botão **(?)** no topo abre a seção dela.
+> Você também pode ir direto ao **Guia das telas**: uma seção curta para cada tela, com para que ela serve, o que dá para fazer e um exemplo da história. Em cada tela da Aralu, o botão **(?)** no topo abre a seção dela numa janela por cima da tela, sem perder o que você estava preenchendo.
 
-(A última frase só entra junto com a SPEC-081, card #95. Sem ela, o parágrafo para em "exemplo da história".)
+(A última frase só entra junto com a SPEC-081, card #95, que abre a ajuda em modal por decisão do dono. Sem ela, o parágrafo para em "exemplo da história".)
 
 **Abertura do Guia** (logo abaixo do primeiro `h1` do Guia, antes de `guia-principal`):
 
@@ -36,9 +36,10 @@ Os nomes de tela e de botão são os da staging de 28/11/2026, já com a "Padron
 - **Para que serve:** mostrar, logo ao entrar, o que pede atenção hoje em todos os eventos e no funil.
 - **O que dá para fazer:**
   - 'Configure sua conta': atalhos para o perfil, a chave Pix e o primeiro contrato. 'Pular' deixa para depois.
-  - 'Tarefas para hoje', 'Tarefas atrasadas' e 'Tarefas da semana': cada cartão abre a lista de tarefas.
+  - 'Tarefas para hoje', 'Tarefas atrasadas' e 'Tarefas dos próximos 7 dias' (de hoje até daqui a 7 dias, nunca a semana do calendário): cada cartão abre a lista de Tarefas já no período dele.
   - 'Cobranças a fazer': parcelas de clientes atrasadas ou que vencem nos próximos 7 dias.
-  - 'Respostas de convidados' e 'Pagar a fornecedores': o que falta responder e o que vence para pagar.
+  - 'Respostas de convidados': abre os eventos com convidados sem resposta.
+  - 'Pagar a fornecedores': parcelas a fornecedores que vencem nos próximos 7 dias, com a lista num bloco na própria Hoje.
   - 'Retornos do funil': quem você combinou de procurar. 'Retornei' marca a próxima data.
   - 'Próximo evento', 'Carteira' (eventos em andamento) e os números do funil.
 - **Exemplo prático:** em 25/11/2026, a Helena abre a Hoje e vê o retorno da Beatriz marcado para as 10:00 em Retornos do funil. Depois da ligação, ela toca em 'Retornei' e marca a próxima data. Em dezembro, a entrada de R$ 5.400,00 da Beatriz aparece em Cobranças a fazer.
@@ -53,6 +54,7 @@ Os nomes de tela e de botão são os da staging de 28/11/2026, já com a "Padron
   - 'Situação' e 'Buscar' filtram a lista. Os cartões do topo não mudam com o filtro.
   - 'Parcelas do contrato': 'Cobrar' abre o WhatsApp com o texto de cobrança e a chave Pix; 'Recebi' registra o pagamento, inteiro ou em partes; 'Desfazer último recebimento' corrige um registro errado.
   - 'Parcelar contrato' ou 'Refazer parcelamento', enquanto não houver recebimento. Uma parcela é à vista.
+  - 'Nova cobrança': lança o valor e as parcelas de um cliente fechado fora do funil (evento opcional, cliente ou 'Criar novo cliente', 'Valor total', parcelamento e a prévia das parcelas), com 'Lançar cobrança'. A linha mostra "Lançado aqui em" e a data.
 - **Exemplo prático:** em 10/12/2026 vence a entrada da Beatriz. A Helena toca em 'Cobrar', o WhatsApp abre com a chave Pix do Ateliê e, quando o Pix cai, ela registra R$ 5.400,00 em 'Recebi'. O contrato fica com saldo de R$ 12.600,00.
 - **Passo a passo completo:** [capítulo 14, Gestão Financeira](#cap-14) e [23.1, Fechar as contas](#cap-23-1).
 
@@ -79,10 +81,11 @@ Os nomes de tela e de botão são os da staging de 28/11/2026, já com a "Padron
 - **Para que serve:** criar o evento com o mínimo e completar depois, com calma, as informações, os detalhes e os locais.
 - **O que dá para fazer:**
   - 'Novo evento': tipo, nome, data, horário, convidados, locais e o cliente. O campo 'Cliente' escolhe um cliente cadastrado ou cria um novo ali mesmo. Só o tipo e o nome são obrigatórios.
+  - Tipo 'Outro': para o que não está na lista, escreva o tipo em 'Qual tipo de evento?' (até 40 caracteres, como "Bodas de prata"). O nome livre aparece no lugar do tipo, e o evento usa os campos comuns, com um local só ('Local do evento').
   - Vindo de uma oportunidade contratada, 'Criar evento' já traz tipo, nome, data, horário, convidados, locais e o cliente.
-  - 'Editar', no Resumo: abas 'Informações gerais', 'Detalhes', 'Cerimônia' e 'Recepção' (as abas de local mudam com o tipo do evento). Ali ficam foto, orçamento, URL do site, tags, 'Salvar na agenda' e 'Assistentes do evento'.
+  - 'Editar', no Resumo: abas 'Informações gerais', 'Detalhes', 'Cerimônia' e 'Recepção' (as abas de local mudam com o tipo do evento). No topo de 'Informações gerais' fica o 'Nome do evento', obrigatório, que renomeia o evento. No casamento, logo abaixo, 'Nomes do casal' ('Nome 1' e 'Nome 2'), opcionais, que não mudam o nome do evento. Depois vêm foto, orçamento, URL do site, tags, 'Salvar na agenda' e 'Assistentes do evento'.
   - Ao mudar a data, a Aralu pergunta se deve mover as tarefas com data exata. As de prazo relativo acompanham sozinhas.
-- **Exemplo prático:** a Helena cria o casamento pelo botão 'Criar evento' da oportunidade, e a data de 15/05/2027 e os dois locais já vêm preenchidos. Depois, em 'Editar', ela registra o nome do Gustavo, o orçamento de R$ 150.000,00 do casal e os padrinhos.
+- **Exemplo prático:** a Helena cria o casamento pelo botão 'Criar evento' da oportunidade, e a data de 15/05/2027 e os dois locais já vêm preenchidos. Depois, em 'Editar', o 'Nome 1' já vem com a Beatriz, cliente do evento; ela preenche o 'Nome 2' com Gustavo Ramos, o orçamento de R$ 150.000,00 do casal e os padrinhos.
 - **Passo a passo completo:** [15.1, Criar o evento](#cap-15-1) e [15.3, Editar informações](#cap-15-3).
 
 ### `tela-tarefas` · Tarefas
@@ -90,8 +93,10 @@ Os nomes de tela e de botão são os da staging de 28/11/2026, já com a "Padron
 - **Onde:** Gestão de Eventos › Tarefas. **Quem vê:** o Dono e os grupos com o módulo Tarefas.
 - **Para que serve:** ver as tarefas de todos os eventos num lugar só, para planejar a semana sem abrir evento por evento.
 - **O que dá para fazer:**
+  - Atalhos 'Todas', 'Atrasadas', 'Hoje' e 'Próximos 7 dias': com um período escolhido, a lista mostra só tarefas não concluídas de eventos em andamento.
+  - 'Nova tarefa', ao lado dos atalhos: cria a tarefa escolhendo o evento na própria janela.
   - Filtros 'Situação', 'Evento', 'Responsável', 'Serviço', 'Prazo de' / 'Prazo até' e 'Tag'.
-  - Visões 'Lista', 'Quadro por situação' e 'Quadro por dia'.
+  - Visões 'Lista', 'Quadro por situação' e 'Quadro por dia'. No Quadro por dia, cada cartão mostra o evento e a etiqueta 'Atrasada', quando for o caso.
   - Abrir a checklist de uma tarefa e marcar os itens na própria lista.
   - O nome do evento leva ao Resumo dele.
 - **Exemplo prático:** numa segunda-feira, a Helena abre Tarefas no 'Quadro por dia' e vê o que vence na semana em todos os casamentos. "Escolher vestido da noiva", do casamento da Beatriz, aparece entre as atrasadas.
@@ -99,16 +104,18 @@ Os nomes de tela e de botão são os da staging de 28/11/2026, já com a "Padron
 
 ### `tela-tarefa-cadastro` · Função: nova e editar tarefa
 
-(Seção pedida pela SPEC-081, card #95, Design D3 e ajuste A1. Entra na tabela 5.4 da SPEC-080 logo depois de `tela-tarefas`, se o staff aprovar.)
+(Seção pedida pela SPEC-081, card #95, Design D3 e ajuste A1. Entra na tabela 5.4 da SPEC-080 logo depois de `tela-tarefas`.)
 
 - **Para que serve:** registrar o que precisa ser feito, até quando e por quem, com uma checklist quando a tarefa tem várias partes.
 - **O que dá para fazer:**
-  - 'Título', 'Descrição' e 'Serviço': a tarefa ligada a um serviço é concluída sozinha quando o fornecedor do serviço é contratado.
-  - 'Prazo': sem prazo, data exata ou 'Relativo ao evento' (quantidade, unidade e antes ou depois). O prazo relativo acompanha a data do evento.
-  - 'Responsáveis', 'Prioridade', 'Situação' (na edição) e 'Visibilidade'.
+  - 'Título': o cursor já começa nele, e Enter cria a tarefa.
+  - 'Prazo', num toque: 'Sem prazo', 'Hoje', 'Amanhã', 'Outra data' ou 'Relativo ao evento' (quantidade, unidade e antes ou depois). O prazo relativo acompanha a data do evento.
+  - 'Responsável', num toque: 'Eu', 'Cliente', 'Eu e cliente', 'Assistentes' ou 'Escolher' (pessoas pelo nome). Para quem é da equipe, aparece também 'Dona da conta'.
+  - 'Visibilidade': com Cliente entre os responsáveis, "Só eu" não pode ser usada, e a janela troca para "Cliente" mostrando o motivo.
+  - 'Prioridade', 'Situação' (na edição), 'Serviço' (a tarefa ligada a um serviço é concluída sozinha quando o fornecedor é contratado) e 'Descrição'.
   - 'Checklist': 'Adicionar item', cada um com data e responsável próprios.
-  - O mesmo formulário serve para as tarefas do modelo de evento, só com prazo relativo.
-- **Exemplo prático:** a Beatriz ainda não escolheu o vestido. A Helena cria "Escolher vestido da noiva", com prioridade Alta e a checklist dos ateliês Maria Bonita, Seda Pura e Véu de Noiva.
+  - 'Criar tarefa' ou, na edição, 'Salvar tarefa'. O mesmo formulário serve para as tarefas do modelo de evento, só com prazo relativo.
+- **Exemplo prático:** a Beatriz ainda não escolheu o vestido. A Helena cria "Escolher vestido da noiva", com 'Eu' como responsável, prioridade Alta e a checklist dos ateliês Maria Bonita, Seda Pura e Véu de Noiva.
 - **Passo a passo completo:** [16.1, Nova tarefa com checklist](#cap-16-1).
 
 ### `tela-clientes` · Clientes
@@ -146,7 +153,7 @@ Os nomes de tela e de botão são os da staging de 28/11/2026, já com a "Padron
   - Cabeçalho com o nome, o tipo, a data e quantos dias faltam. 'Editar' abre o cadastro do evento.
   - Alertas, como "N tarefas atrasadas", com 'Ver tarefas'.
   - Cartões de tarefas, convidados, serviços contratados, orçamento e cliente.
-  - 'Tarefas do evento': 'Aplicar modelo', 'Adicionar em massa' e 'Nova tarefa'; a checklist de cada tarefa; 'Buscar', 'Situação', 'Responsável' e 'Só com checklist'.
+  - 'Tarefas do evento': 'Aplicar modelo', 'Adicionar em massa' e 'Nova tarefa', numa barra que fica fixa ao rolar a lista (no celular, 'Nova tarefa' e 'Mais ações'); a checklist de cada tarefa; 'Buscar', 'Situação', 'Responsável' e 'Só com checklist'.
   - Menu 'Mais': 'Aplicar modelo', 'Link do cliente', 'Equipe de apoio', 'Salvar como modelo', 'Concluir evento' e 'Cancelar evento'.
   - Abas 'Convidados', 'Fornecedores', 'Financeiro' e 'Contratos'.
 - **Exemplo prático:** o casamento foi fechado seis meses antes, e duas tarefas do modelo já nascem atrasadas: o Resumo mostra o alerta. A Helena cria "Escolher vestido da noiva" com a checklist dos três ateliês e marca cada item depois da visita com a Beatriz.
@@ -188,7 +195,7 @@ Os nomes de tela e de botão são os da staging de 28/11/2026, já com a "Padron
 - **O que dá para fazer:**
   - Cartões 'Pendentes', 'Confirmados' e 'Não confirmados'.
   - 'Novo convite': um convite reúne quem recebe junto, como uma família, com um convidado principal que tem telefone.
-  - 'Planilha padrão' e 'Importar' para listas grandes.
+  - 'Importar planilha' para listas grandes: 'Baixar planilha modelo', preencher e enviar em 'Escolher planilha'.
   - 'Prazo de confirmação' e 'Data de envio'.
   - Em cada convite: 'Copiar link de RSVP', 'Baixar QR Code' e 'Enviar pelo WhatsApp'. 'Aceitar confirmação pelo link após o prazo' reabre só aquele convite.
   - 'Lista de presença', no dia, com a coluna 'Compareceu'.
@@ -271,6 +278,7 @@ Os nomes de tela e de botão são os da staging de 28/11/2026, já com a "Padron
 - **O que dá para fazer:**
   - Blocos 'Contato', 'Evento', 'Locais', 'Comercial' e 'Dados para contrato'.
   - '+ Contato' para mais de uma pessoa. 'É o contratante' marca quem assina o contrato (só um).
+  - Tipo 'Outro', no bloco 'Evento': escreva o tipo em 'Qual tipo de evento?'. O nome livre segue para o orçamento, o contrato e o evento.
   - 'Retornar em' agenda o próximo contato, que aparece na Hoje.
   - Sem nome ou sem contato, a oportunidade não é gravada. Contato repetido gera um aviso, sem bloquear.
 - **Exemplo prático:** a Helena renomeia o cartão para "Casamento Beatriz e Gustavo", marca a Beatriz como contratante e cadastra o Gustavo como 2º contato. Ela registra o casamento em 15/05/2027, a Capela Santa Clara e o Espaço Villa Jardim, e o retorno para 25/11/2026, às 10:00.
@@ -291,7 +299,7 @@ Os nomes de tela e de botão são os da staging de 28/11/2026, já com a "Padron
 - **O que dá para fazer:**
   - 'Novo contrato': escolha a oportunidade e o modelo. Precisa de orçamento aprovado e dos dados do contratante.
   - Abas 'Em andamento', 'Assinados' e 'Cancelados'.
-  - 'Ver contrato' mostra a folha como chega ao cliente, com 'Imprimir'. No contrato feito de modelo Word, 'Baixar Word'.
+  - 'Ver contrato' mostra a folha como chega ao cliente, com 'Salvar em PDF': a impressão do navegador abre e, em Destino, você escolhe Salvar como PDF. Vale para o contrato escrito na plataforma e para o feito de modelo Word, que também tem 'Baixar Word'.
   - 'Enviar contrato' só registra a data do envio: a Aralu não envia nada sozinha. 'Marcar como assinado' fecha o contrato.
   - 'Cancelar contrato' leva para Cancelados.
 - **Exemplo prático:** com a proposta aceita, a Helena gera o contrato da Beatriz pelo modelo "Contrato de assessoria de casamento": nome, CPF, valor e parcelas entram sozinhos. Ela manda pelo WhatsApp, registra o envio e, quando volta assinado, usa 'Marcar como assinado'. O contrato passa a aparecer na Gestão Financeira.
@@ -341,7 +349,7 @@ Os nomes de tela e de botão são os da staging de 28/11/2026, já com a "Padron
 - **Onde:** Modelos › Modelos de Evento. **Quem vê:** o Dono e os grupos com o módulo Modelos.
 - **Para que serve:** guardar o que se repete em todo evento do mesmo tipo (serviços, valores estimados, tarefas com prazo e os outros modelos), para aplicar num clique.
 - **O que dá para fazer:**
-  - 'Novo Modelo de Evento': nome e tipo; o editor abre em seguida.
+  - 'Novo Modelo de Evento': nome e tipo; o editor abre em seguida. O modelo do tipo 'Outro' vale para todos os eventos do tipo Outro, qualquer que seja o nome.
   - 'Importar modelo' traz um modelo pronto de um arquivo.
   - 'Clonar' reaproveita um modelo com pequenas mudanças. Editar e excluir em cada linha.
   - Um evento pronto também vira modelo pelo Resumo ('Mais' › 'Salvar como modelo').
@@ -447,8 +455,11 @@ Os nomes de tela e de botão são os da staging de 28/11/2026, já com a "Padron
   - 'Assinar': 'Nome de cobrança', 'CPF ou CNPJ' e 'Forma de pagamento' (Pix ou cartão de crédito).
   - 'Faturas', com 'Abrir fatura'; 'Pagar fatura em aberto' quando há atraso.
   - 'Trocar de plano': upgrade (paga a diferença dos dias que faltam, 'Desistir do upgrade') ou downgrade (vale no próximo vencimento, 'Manter plano atual').
-  - 'Cancelar assinatura' e 'Reativar assinatura'.
-  - **Conta bloqueada:** quando o teste acaba sem assinatura, o atraso passa de 5 dias ou o cancelamento vence, o Dono vê a tela de bloqueio com 'Assinar', e a equipe vê "Fale com o responsável pela conta". Nenhum dado é apagado e os links dos clientes continuam funcionando.
+  - 'Cancelar assinatura': a janela mostra antes o estorno, o acesso e os dados. Até 7 dias depois do pagamento da 1ª mensalidade, a Aralu devolve o valor ('Cancelar e receber estorno') e o acesso é bloqueado na hora (no teste, segue até o fim do teste); o estorno vale só para a primeira contratação da conta. Depois desse prazo, a cobrança mensal para e a conta segue liberada até o fim do período pago. 'Manter assinatura' fecha sem cancelar.
+  - Em 'Faturas', o estorno aparece como 'Estorno em andamento' e, depois, 'Estornada'.
+  - 'Reativar assinatura', quando o cancelamento foi sem estorno.
+  - **Conta bloqueada:** quando o teste acaba sem assinatura, o atraso passa de 5 dias ou o cancelamento vence, o Dono vê a tela de bloqueio com 'Assinar' ("Assinatura cancelada" e 'Assinar de novo', depois de um estorno), e a equipe vê "Fale com o responsável pela conta". Nenhum dado é apagado e os links dos clientes continuam funcionando.
+  - Dúvidas sobre a cobrança: suporte@aralu.com.br, escrito na própria tela.
 - **Exemplo prático:** o teste da Helena está acabando. Ela assina pelo Pix e, como assinou durante o teste, a 1ª cobrança vence no último dia dele: ela não perde os dias que faltam.
 - **Passo a passo completo:** [capítulo complementar D, Plano e assinatura](#comp-d).
 
@@ -490,12 +501,14 @@ Os nomes de tela e de botão são os da staging de 28/11/2026, já com a "Padron
 - **Onde:** menu da conta, no canto superior direito › 'Minha conta'. **Quem vê:** todas as pessoas da conta.
 - **Para que serve:** ver com qual e-mail você entrou, cuidar da senha e deixar a Aralu do jeito que você prefere ler.
 - **O que dá para fazer:**
-  - Ver o e-mail de acesso. Quem é membro da equipe também edita nome, celular e nascimento e troca a senha aqui. O Dono troca a senha por 'Esqueci a senha', na tela de entrada.
+  - Ver o e-mail de acesso. Quem é membro da equipe também edita nome, celular e nascimento e troca a senha aqui, com o indicador de força (fraca, média ou forte) e a lista do que falta. O Dono troca a senha por 'Esqueci a senha', na tela de entrada.
   - O botão de lua e sol, ao lado do menu da conta, alterna entre o modo escuro e o claro.
-  - 'Sair', no menu da conta ou no rodapé do menu lateral, encerra a sessão em todos os dispositivos.
+  - 'Falar com o suporte', no menu da conta, abre um e-mail para suporte@aralu.com.br. Quem responde é uma pessoa da equipe da Aralu.
+  - 'Sair de todos os dispositivos', no menu da conta ou no rodapé do menu lateral, encerra a sessão em todos os aparelhos.
+  - 'Recolher menu', ao lado do logo, deixa o menu lateral só com os ícones (o nome aparece ao passar o mouse); 'Expandir menu' volta. Em telas de computador menores, o menu já abre recolhido, e a sua escolha fica guardada neste navegador.
   - No menu lateral, o nome de um grupo recolhe ou abre os itens; a Aralu lembra a escolha neste navegador.
-  - No celular, o menu abre pelo ícone ☰ e a barra inferior leva a Hoje, Eventos, Novo evento (+), Financeiro e Mais.
-- **Exemplo prático:** a Helena trabalha à noite e liga o modo escuro. No menu lateral, ela recolhe o grupo Modelos, que usa pouco depois da preparação.
+  - No celular, o menu abre pelo ícone ☰ e a barra inferior leva a Hoje, Eventos, Novo evento (+), Honorários e Mais.
+- **Exemplo prático:** a Helena trabalha à noite no notebook e liga o modo escuro. Para a lista de tarefas ganhar espaço, ela usa 'Recolher menu'.
 - **Passo a passo completo:** sem capítulo próprio.
 
 ---
@@ -512,9 +525,10 @@ Abertura do grupo:
 - **Para que serve:** criar a conta da assessoria, entrar e voltar a entrar quando a senha some da memória.
 - **O que dá para fazer:**
   - 'Criar conta': e-mail, senha e aceite dos termos. Abre um teste grátis de 14 dias, sem cartão.
+  - Ao digitar a senha, a tela mostra se ela está fraca, média ou forte e marca a lista da regra: pelo menos 10 caracteres, uma letra minúscula, letras e não só números e símbolos, diferente do seu e-mail e não fácil de adivinhar. Senha fraca não pode ser usada. Dica da tela: junte três ou mais palavras, como ceu-de-junho-42.
   - Confirmar o e-mail pelo link; 'Reenviar e-mail', se não chegou.
-  - 'Esqueci a senha' › 'Enviar link' para criar uma senha nova.
-  - Quem é convidado para a equipe cria a senha pelo link do e-mail do convite.
+  - 'Esqueci a senha' › 'Enviar link' para criar uma senha nova; 'Voltar para entrar' volta à entrada. A tela da senha nova mostra a conta a que ela se refere e avisa se o link não vale mais ('Pedir novo link').
+  - Quem é convidado para a equipe cria a senha pelo link do e-mail do convite, com o mesmo indicador.
 - **Exemplo prático:** a Helena cria a conta com helena@atelieflordelis.test e confirma o e-mail. Mais tarde, a Bianca recebe o convite e cria a própria senha.
 - **Passo a passo completo:** [capítulo 1, Primeiro acesso](#cap-01) e [A.2, Convidar para a equipe](#comp-a-2).
 
@@ -522,7 +536,7 @@ Abertura do grupo:
 
 - **Onde:** o endereço de 'Link do lead', em Oportunidades. **Quem vê:** qualquer pessoa com o link.
 - **Para que serve:** deixar o interessado pedir orçamento sozinho, pelo Instagram, pelo site ou pelo WhatsApp, e já cair no funil.
-- **O que dá para fazer (quem preenche):** 'Seu nome', 'Telefone', 'E-mail', 'Tipo de evento', 'Convidados', 'Cidade' e 'UF', e 'Enviar'.
+- **O que dá para fazer (quem preenche):** 'Seu nome', 'Telefone', 'E-mail', 'Tipo de evento' (com 'Outro' e 'Qual tipo de evento?' para o que não está na lista), 'Convidados', 'Cidade' e 'UF', e 'Enviar'.
 - **Exemplo prático:** a Beatriz preenche o formulário pela bio do Instagram e vê "Recebemos o seu contato. Em breve a assessoria retorna.". O cartão dela aparece em Contato inicial, com a origem "Formulário do site".
 - **Passo a passo completo:** [7.1, O formulário público](#cap-07-1).
 
@@ -578,19 +592,21 @@ Abertura do grupo:
 
 ---
 
-## Seções que mudam quando cada card do lote entrar
+## O que veio de cada card do lote (já aplicado)
 
-Registro para o dev-frontend e para o `pendencias.md` (campo "Seção do Guia"). Este Guia descreve a staging de 28/11/2026; quando o card for para a staging, a seção indicada é revisada junto.
+Desde 29/11/2026 (aprovação do dono), o Guia e os capítulos já usam os nomes dos cards abaixo, que ainda estão em PR. Quando cada card entrar na staging, o qa confere a seção indicada contra a tela real (critério 4 da SPEC-080) e o `pendencias.md` registra a conferência.
 
-| Card | Seção do Guia | O que muda |
-|---|---|---|
-| #84 Hoje com filtros | `tela-hoje`, `tela-tarefas` | "Tarefas dos próximos 7 dias"; cartões abrem a lista filtrada; bloco "Pagar a fornecedores" na Hoje; atalhos de período em Tarefas |
-| #85 Tipo Outro | `tela-evento-cadastro`, `tela-oportunidade-cadastro`, `tela-publica-lead`, `tela-modelos-evento` | Tipo "Outro" com "Qual tipo de evento?" |
-| #86 Nome do evento | `tela-evento-cadastro` | "Nome do evento" no topo e "Nomes do casal" (Nome 1 e Nome 2); o exemplo passa a dizer "registra o Gustavo em Nomes do casal" |
-| #87 Nova cobrança | `tela-gestao-financeira`, `tela-evento-financeiro` | Botão "Nova cobrança"; na barra do celular, "Honorários" (também em `tela-minha-conta`) |
-| #90 Tarefas | `tela-tarefas`, `tela-tarefa-cadastro`, `tela-evento-resumo` | "Nova tarefa" no topo de Tarefas; atalhos de prazo e de responsável |
-| #91 Menu recolhível | `tela-minha-conta` | "Recolher menu" / "Expandir menu" |
-| #92 Força da senha | `tela-acesso`, `tela-minha-conta` | Indicador e legenda da senha |
-| #93 Contrato em PDF | `tela-contratos-funil` | "Salvar em PDF" no contrato de modelo Word |
-| #94 Estorno | `tela-assinatura` | Estorno no prazo de arrependimento; textos do cancelamento |
-| #98 Landing | `tela-acesso` | Nada no app; só se o rodapé das telas de acesso ganhar o e-mail de suporte |
+| Card | Seção do Guia | Capítulo da história | O que entrou |
+|---|---|---|---|
+| #84 Hoje com filtros | `tela-hoje`, `tela-tarefas` | 1 (A tela Hoje), 16.3, 18 | "Tarefas dos próximos 7 dias"; cartões abrem a lista no período; bloco "Pagar a fornecedores" na Hoje; atalhos de período em Tarefas; evento e "Atrasada" no Quadro por dia |
+| #85 Tipo Outro | `tela-evento-cadastro`, `tela-oportunidade-cadastro`, `tela-publica-lead`, `tela-modelos-evento` | 15.1 | Tipo "Outro" com "Qual tipo de evento?" |
+| #86 Nome do evento | `tela-evento-cadastro` | 15.3 | "Nome do evento" obrigatório no topo e "Nomes do casal" (Nome 1 e Nome 2); o cabeçalho do evento fica com o nome dado |
+| #87 Nova cobrança | `tela-gestao-financeira`, `tela-minha-conta` | Como a tela é organizada, 14, 18, B | "Nova cobrança" e "Lançar cobrança"; na barra do celular, "Honorários"; Gestão Financeira x Financeiro do evento |
+| #90 Tarefas | `tela-tarefas`, `tela-tarefa-cadastro`, `tela-evento-resumo` | 5, 16.1, 16.3 | Atalhos de prazo e de responsável, "Criar tarefa", troca de visibilidade com Cliente, "Nova tarefa" no topo de Tarefas, barra fixa no Resumo |
+| #91 Menu recolhível | `tela-minha-conta` | Como a tela é organizada | "Recolher menu" / "Expandir menu" |
+| #92 Força da senha | `tela-acesso`, `tela-minha-conta` | 1, A.2 | Indicador fraca/média/forte e a lista da regra |
+| #93 Contrato em PDF | `tela-contratos-funil` | 12 | "Salvar em PDF" no contrato escrito na plataforma e no de modelo Word |
+| #94 Estorno | `tela-assinatura` | D.3 | Estorno no prazo de arrependimento, só na primeira contratação; "Cancelar e receber estorno", "Manter assinatura", "Estorno em andamento", "Assinar de novo" |
+| #95 Ajuda | Textos fora das seções | Como a tela é organizada | (?) no topo, que abre a seção do manual numa janela (modal) |
+| #98 Suporte | `tela-assinatura`, `tela-minha-conta` | Como a tela é organizada, D.3 | "Falar com o suporte" no menu da conta; suporte@aralu.com.br na Assinatura e na conta bloqueada |
+| Padronização de interface | várias | 1, 4.1, 8.3, 21.1, 21.4, B | "Criar conta", "Reenviar e-mail", "Enviar link", "Voltar para entrar", "Novo serviço", "Nova tarefa" no funil, "Importar planilha", "Vou" / "Não vou", "Enviar resposta", "Sair de todos os dispositivos" |

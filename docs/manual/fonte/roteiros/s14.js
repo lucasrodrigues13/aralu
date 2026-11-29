@@ -12,7 +12,7 @@ module.exports = async (p, H) => {
   await H.wait(p, 1200);
   // tarefa do funil
   await H.go(p, '/tarefas-funil');
-  await H.click(p, 'Adicionar tarefa', 'main');
+  await H.click(p, 'Nova tarefa', 'main');
   await H.wd(p);
   await H.dump(p, D);
 };
