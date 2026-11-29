@@ -224,7 +224,116 @@ Sem mudança de API.
 
 ## Design (ui-ux-design)
 
-_A preencher pelo ui-ux-design._
+28/11/2026. Fontes: o próprio `src/frontend/public/manual/index.html` (CSS e texto da história), `docs/manual/pendencias.md`, `docs/marca/regras-de-design.md`, o menu de `casca.component.ts` e os módulos de `assistentes.client.ts` (para a linha "Quem vê"). Decisão do dono: pode implementar; mudanças futuras serão pequenas.
+
+### D1. O conteúdo do Guia está pronto
+
+O texto de todas as seções da tabela 5.4 está em **`docs/manual/fonte/guia-das-telas.md`**, nesta branch. Ele traz, por seção: Onde, Quem vê, Para que serve, O que dá para fazer, Exemplo prático (só com personagens, datas e valores que já estão na história) e o link do passo a passo, já com os ids da §5.5. Traz também o parágrafo novo de "Como usar este manual", a abertura do Guia e do grupo das telas públicas, e a tabela das seções que mudam quando cada card do lote (#84 a #98) entrar. O dev-frontend cola no molde da §5.3; eu não mexo na estrutura do `index.html`.
+
+- Os títulos das seções (`h2`) são os curtos do arquivo ("Eventos", "Resumo do evento"), sem os parênteses da tabela 5.4, que eram descrição. `SECOES_MANUAL` usa os mesmos títulos.
+- As seções "Função" ficam logo depois da tela a que pertencem, com `h3` no lugar de `h2` (§5.2).
+- Os nomes de botão seguem a staging de 28/11/2026, já com a "Padronização de interface" do `pendencias.md`. Ver a Proposta 1 sobre a diferença com o texto da história.
+
+### D2. Lugar do Guia e capítulos complementares
+
+**Lugar (pergunta 1):** fica onde a §5.2 propõe, depois do capítulo 23 e antes dos complementares. A história continua inteira, do capítulo 1 ao 23, para quem lê na ordem; o Guia é consulta, e quem chega pelo (?) cai direto na seção, sem passar pelo começo. O Sumário mostra o bloco "Guia das telas" logo depois da Parte 4, com os 8 grupos.
+
+**Complementares (pergunta 5):**
+
+| Capítulo | Decisão | Por quê |
+|---|---|---|
+| A. Equipe e grupos de acesso | **Fica** | Tem passo a passo e a história cita o capítulo 3 vezes. `tela-assistentes` e `tela-grupos` apontam para A.1 e A.2. |
+| B. Minha conta, senha e aparência | **Vira uma linha** que leva a `tela-minha-conta` | São 5 linhas sem passo a passo e sem história. O conteúdo foi para a seção do Guia, com uma correção: o Dono não troca a senha em Minha conta (só o membro da equipe), usa "Esqueci a senha" (SPEC-076 §3). |
+| C. Outras ações úteis | **Vira uma linha** que leva ao Guia | É uma tabela de dicas soltas. Cada linha foi para a seção da tela onde a ação acontece (Clonar e Importar modelo em `tela-modelos-evento`; Cancelar evento em `tela-evento-resumo`; filtros em `tela-eventos`; Novo cliente e Excluir em `tela-clientes`; Cancelar contrato em `tela-contratos-funil`; reabrir tarefa em `tela-tarefas-funil`; itens "em breve" em `tela-eventos`). |
+| D. Plano e assinatura | **Fica** | Tem passo a passo (assinar, trocar de plano, cancelar) e a história cita o capítulo 2 vezes. `tela-assinatura` aponta para ele. |
+
+B e C não somem: o título e o id (`comp-b`, `comp-c`) ficam, com a frase curta do arquivo do Guia, como manda a §5.6 item 4. O texto da história que cita "capítulo complementar A" e "D" não muda (critério 8). O `<span id="comp-b"></span>` também entra no início de `tela-minha-conta`.
+
+### D3. Aparência
+
+Tudo com o CSS que o manual já tem (variáveis `--petroleo`, `--ceu`, `--areia`, `--tinta`), sem cor nova:
+
+| Peça | Estilo |
+|---|---|
+| `section.tela` | `margin-top: 6mm; padding-top: 4mm; border-top: 1px solid #DDD8D0` (a mesma cor das linhas de tabela). Separa uma seção da outra sem caixa. |
+| `section.tela h2` | Como o `h2` de hoje, com `break-after: avoid` (o título não fica sozinho no pé da página do PDF). |
+| `p.onde` | `font-size: 9.5pt; color: #38464B` (Neutro 700, passa AA sobre branco). "Onde:" e "Quem vê:" em negrito. Sem fundo: é informação de apoio, não um bloco. |
+| `bloco objetivo` ("Para que serve") e `bloco contexto` ("Exemplo prático") | Os blocos de hoje (Céu e Areia), sem mudança. |
+| `ul.funcoes` | `padding-left: 5mm; margin: 1.5mm 0 3mm`; `li` com `margin-bottom: 1mm`. Nomes de botão em `span.ui`, como na história. |
+| `p.passo` | `font-size: 9.5pt`; link em `var(--petroleo)`, sublinhado. O texto do link diz o destino ("capítulo 14, Gestão Financeira"), nunca "clique aqui". |
+| Print | **Nenhum no Guia.** O print fica no capítulo da história, que o Guia já liga. Isso mantém o PDF menor (Riscos, "PDF maior") e evita manter o mesmo print em dois lugares. |
+
+**Destaque da seção aberta pelo link (`:target`)**, só em `@media screen` (o PDF não muda):
+
+```css
+section.tela { scroll-margin-top: 16px; }
+@media screen {
+  section.tela:target {
+    background: #EEF9FC;               /* Petróleo 50 do manual */
+    box-shadow: inset 3px 0 0 var(--petroleo);
+    border-radius: 3mm;
+    padding: 4mm 4mm 2mm 6mm;
+  }
+}
+```
+
+O texto (Tinta) sobre o Petróleo 50 passa AA. A borda à esquerda é o sinal; a cor de fundo só reforça. Sem animação.
+
+### D4. Tela estreita (até 640px: celular e o painel da SPEC-081)
+
+Em `@media screen and (max-width: 640px)`:
+
+- `body`: `padding: 4mm`; `font-size: 12pt` (16px: o texto de 10,5pt fica pequeno demais a 360px e a marca pede 16px na leitura em tela).
+- `h1`: `font-size: 18pt`. `.capa`: `min-height: auto`, `padding: 12mm 6mm`.
+- `.sumario`: `columns: 1`.
+- `.persona`: `flex-direction: column; gap: 1mm`.
+- **Tabelas largas:** o dev-frontend envolve cada tabela com mais de 3 colunas num `div.tabela-rolagem` (`overflow-x: auto`), com `role="region"`, `aria-label` com o assunto da tabela e `tabindex="0"`, para dar para rolar pelo teclado. Não usar `display: block` na `table`, que tira a leitura de tabela no leitor de tela.
+- O `@media print` e o `@page` não mudam.
+
+### D5. Acessibilidade
+
+- Cada seção tem o `h2` (ou `h3` na Função) como título; a ordem dos títulos não pula nível.
+- Os links do Sumário e do "Passo a passo completo" têm texto que diz o destino.
+- O destaque do `:target` usa borda e fundo, não só cor de texto.
+- Contraste: `p.onde` em Neutro 700 e links em Petróleo passam AA sobre branco. O dourado do `h1 .num` ("Parte 1 · Capítulo 1", `#A67C2E`) fica em cerca de 3,8:1, abaixo de 4,5:1, e a marca proíbe o Dourado 700 em texto. Já é assim hoje e não é deste card (Proposta 3).
+- Nada de `<script>` (§5.1).
+
+### D6. Dados fictícios
+
+- **CPF do capítulo 10: trocado nesta branch** por `123.456.789-09 (fictício)`. É uma sequência que ninguém lê como real e tem os dígitos verificadores certos, então a validação do sistema aceita (`Documentos.cs` só recusa dígitos todos iguais). A troca está no `index.html` (linha da tabela do 10.4) e nos roteiros `docs/manual/fonte/roteiros/s21.js` e `s22.js`, que digitam o mesmo número na captura.
+- **Prints que podem mostrar o CPF antigo:** `27a-ver-contrato.png` (contrato gerado) e `30a-virar-cliente.png` (cadastro de cliente). Refazer com `just up` local e a conta da história; não conferi as imagens. O roteiro `s21.js` também grava o `24c-aceite-dados`.
+- **CNPJ do capítulo 2** (`11.222.333/0001-81`): é o exemplo de CNPJ mais usado da internet, com dígitos válidos. Recomendo marcar "(fictício)" ao lado, como o CPF (Proposta 2).
+- Os testes do frontend (`mascaras.spec.ts`, `contratante-campos.spec.ts`) também usam o CPF antigo. Não mexi: são testes de código, não o manual.
+
+### D7. Respostas às perguntas da §12
+
+| # | Resposta do design |
+|---|---|
+| 1 | Depois da Parte 4 (D2). |
+| 2 | Sim: as telas sem login entram, no grupo `guia-publicas`, sem (?). |
+| 3 | Sim, gerar o PDF no fim do card: o Sumário e a estrutura mudaram. |
+| 4 | Os prints ficam para outro card. O texto da história: ver a Proposta 1. |
+| 5 | A e D ficam; B e C viram uma linha cada (D2). |
+
+### D8. O que a tela precisa da API
+
+Nada. Sem mudança de API.
+
+### D9. Ajustes pedidos ao contrato e à tabela 5.4
+
+Nenhum na API. Na tabela 5.4, a coluna "Passo a passo" muda em três linhas, porque B e C viram uma linha cada:
+
+| Id | Era | Passa a ser |
+|---|---|---|
+| `tela-eventos` | 15.1, 23.4, complementar C | 15.1, 23.3, 23.4 |
+| `tela-clientes` | cap. 13, complementar C | cap. 13 |
+| `tela-minha-conta` | complementar B | sem capítulo próprio (o `comp-b` aponta para a seção) |
+
+### D10. Propostas (precisam de ok do humano; não entram neste card sem aprovação)
+
+1. **Aplicar já o texto da "Padronização de interface" na história.** Problema: o Guia usa os nomes de hoje ("Novo serviço", "Importar planilha", "Vou" / "Não vou"), e os capítulos ainda usam os antigos ("Adicionar serviço", "Confirmado" / "Não comparecerá"). Quem lê os dois vê nomes diferentes para o mesmo botão. Proposta: trocar só o texto dos capítulos neste card (cerca de 6 trechos, listados no `pendencias.md`); os prints ficam para depois. Impacto: médio (um nome só no manual). Esforço: P. Contraria o critério 8 da spec: **precisa de ok do humano.**
+2. **Marcar o CNPJ do capítulo 2 como fictício** (D6). Impacto: baixo. Esforço: P. Mexe no texto da história: **precisa de ok do humano.**
+3. **Rótulo "Parte · Capítulo" em Petróleo.** Problema: o `h1 .num` usa o Dourado 700 em texto, o que a marca proíbe e fica abaixo do contraste AA. Proposta: `color: var(--petroleo)`, mantendo a caixa alta e o espaçamento; o dourado fica só na estrela da capa e do "Tudo em dia". Impacto: baixo-médio (contraste e regra da marca em todos os capítulos). Esforço: P. Muda o visual do manual: **precisa de ok do humano.**
 
 ## 9. Critérios de aceite
 

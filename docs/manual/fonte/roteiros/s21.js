@@ -8,7 +8,7 @@ module.exports = async (p, H) => {
   await H.click(a, 'Aceitar');
   await H.wait(a, 800);
   const f = (l, v) => H.fill(a, l, v);
-  await f('CPF/CNPJ', '52998224725');
+  await f('CPF/CNPJ', '12345678909');
   await f('Nascimento', '22/08/1994');
   await H.select(a, 'Estado civil', 'Solteir');
   await f('Nacionalidade', 'Brasileira');
