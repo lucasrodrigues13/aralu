@@ -7,6 +7,8 @@
 > - Sem mudança de API. A1: `tela-tarefa-cadastro` entra no mapa e o `TarefaFormDialog` no mapa de modais. A2: texto "Ajuda desta tela" na barra e "Ajuda" no modal.
 > - A3 (painel lateral de 480px) é padrão novo e espera ok do humano. Até lá, a ajuda abre no modal de prévia que já existe, na seção certa. Trocar depois é só o componente que abre.
 > - Depende do #80 (ids de seção). A branch é atualizada com a staging depois do merge do #80.
+> - Decisão do dono (29/11/2026): a ajuda abre em **modal** (o modal de prévia que já existe), não em painel lateral. A3 sai do contrato.
+> - Aprovado: imagens do manual com `loading="lazy"`, desde que o PDF continue saindo com todos os prints.
 
 
 ## 1. Identificador e nome
