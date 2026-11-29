@@ -42,7 +42,7 @@ import { Estado } from '../../shared/estado';
     </div>
     <mat-card-content class="border-t border-border">
     @if (podeEditar()) {
-      <div class="barra-lista" role="toolbar" aria-label="Ações das tarefas">
+      <div class="barra-lista">
         <div class="barra-lista-acoes">
           <div class="hidden sm:flex gap-2">
             <button mat-stroked-button type="button" (click)="aplicarModelo()">

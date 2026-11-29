@@ -43,7 +43,7 @@ import { Paginacao } from '../../shared/paginacao';
       </div>
     </div>
     <mat-card-content class="border-t border-border">
-    <div class="barra-lista" role="toolbar" aria-label="Ações das tarefas">
+    <div class="barra-lista">
       <div class="barra-lista-filtros"></div>
       <div class="barra-lista-acoes">
         <button mat-flat-button type="button" (click)="nova()">
