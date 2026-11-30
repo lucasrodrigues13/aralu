@@ -12,6 +12,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { AuthService, Modulo, permissoesDaArea } from '../core/auth.service';
 import { AssistentesClient } from '../core/assistentes.client';
 import { ContaClient } from '../core/conta.client';
+import { MAILTO_SUPORTE } from '../core/suporte';
 import { AssinaturaClient, SituacaoAssinatura } from '../core/assinatura.client';
 import { NegocioClient } from '../core/negocio.client';
 import { TemaService } from '../core/tema.service';
@@ -235,6 +236,7 @@ function telaEstreita(): boolean {
               <a mat-menu-item routerLink="/perfil"><mat-icon>apartment</mat-icon>Perfil da assessoria</a>
             }
             <a mat-menu-item routerLink="/conta"><mat-icon>manage_accounts</mat-icon>Minha conta</a>
+            <a mat-menu-item [href]="mailtoSuporte"><mat-icon>mail</mat-icon>Falar com o suporte</a>
             <button mat-menu-item type="button" (click)="sair()" matTooltip="Encerra a sessão em todos os dispositivos"><mat-icon>logout</mat-icon>Sair de todos os dispositivos</button>
           </mat-menu>
         </mat-toolbar>
@@ -265,6 +267,7 @@ function telaEstreita(): boolean {
   `,
 })
 export class CascaComponent implements OnDestroy {
+  protected readonly mailtoSuporte = MAILTO_SUPORTE;
   protected readonly auth = inject(AuthService);
   protected readonly tema = inject(TemaService);
   private readonly conta = inject(ContaClient);

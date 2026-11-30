@@ -116,6 +116,19 @@ services:
       timeout: 5s
       retries: 60
 
+  # Landing estática (SPEC-068/078): só para os testes de conteúdo e de links.
+  landing:
+    build:
+      context: .
+      dockerfile: src/landing/Dockerfile
+      args:
+        PUBLIC_APP_URL: http://localhost:18080
+    environment:
+      APP_URL: http://localhost:18080
+    ports:
+      - "18083:80"
+    networks: [interna]
+
   frontend:
     build:
       context: .

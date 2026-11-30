@@ -56,7 +56,7 @@ import { MAT_SNACK_BAR_DATA, MatSnackBarLabel, MatSnackBarRef } from '@angular/m
     }
   `,
   template: `
-    <mat-icon class="toast-icone">{{ erro ? 'error' : 'check_circle' }}</mat-icon>
+    <mat-icon class="toast-icone">{{ erro ? 'error' : aviso ? 'warning' : 'check_circle' }}</mat-icon>
     <span class="toast-texto" matSnackBarLabel>{{ mensagem }}</span>
     <button class="toast-fechar" type="button" aria-label="Fechar aviso" (click)="fechar()">
       <mat-icon>close</mat-icon>
@@ -64,10 +64,11 @@ import { MAT_SNACK_BAR_DATA, MatSnackBarLabel, MatSnackBarRef } from '@angular/m
   `,
 })
 export class ToastAviso {
-  private readonly dados = inject<{ mensagem: string; erro: boolean }>(MAT_SNACK_BAR_DATA);
+  private readonly dados = inject<{ mensagem: string; erro: boolean; aviso: boolean }>(MAT_SNACK_BAR_DATA);
   private readonly ref = inject(MatSnackBarRef<ToastAviso>);
   protected readonly mensagem = this.dados.mensagem;
   protected readonly erro = this.dados.erro;
+  protected readonly aviso = this.dados.aviso;
 
   protected fechar(): void {
     this.ref.dismiss();

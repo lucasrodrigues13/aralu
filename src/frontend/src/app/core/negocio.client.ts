@@ -1053,7 +1053,7 @@ export class NegocioClient {
   }
 
   enviarAvisoMudanca(id: string, mudancas: MudancaEvento[], recado: string | null) {
-    return this.http.post<{ enviados: number }>(`${this.base}/api/v1/eventos/${id}/aviso-mudanca`, { mudancas, recado });
+    return this.http.post<{ enviados: number; falhas: number }>(`${this.base}/api/v1/eventos/${id}/aviso-mudanca`, { mudancas, recado });
   }
 
   resumoEvento(id: string) {

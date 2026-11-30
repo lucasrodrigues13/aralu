@@ -142,6 +142,10 @@ export const perguntas = [
     r: 'A assinatura é mensal, por cartão de crédito ou Pix. Se você assinar durante os 14 dias, a primeira cobrança vence só no último dia do teste.',
   },
   {
+    p: 'Como falo com a Aralu?',
+    r: 'Por e-mail, em suporte@aralu.com.br. Quem responde é uma pessoa da equipe da Aralu.',
+  },
+  {
     p: 'Minha equipe entra no mesmo plano?',
     r: 'Sim. Você convida assistentes e define o que cada grupo pode ver. A equipe de apoio do dia do evento recebe um link e não precisa de conta.',
   },
