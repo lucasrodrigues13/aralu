@@ -31,6 +31,12 @@ public sealed class ContratoFunil : ITemConta
 
     public Guid? ModeloId { get; set; }
 
+    /// <summary>
+    /// Valor total digitado ao lançar a cobrança direto na Gestão Financeira (SPEC-071), sem orçamento aprovado.
+    /// Nulo nos contratos do funil, que tiram o total do orçamento aprovado.
+    /// </summary>
+    public decimal? ValorLancado { get; set; }
+
     /// <summary>Logo e fundo copiados do modelo ao gerar o contrato (SPEC-056): o contrato guarda o próprio vínculo.</summary>
     public Guid? LogoArquivoId { get; set; }
 

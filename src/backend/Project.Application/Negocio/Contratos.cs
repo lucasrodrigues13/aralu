@@ -384,6 +384,18 @@ public interface IDados
         IEnumerable<Guid> ids,
         CancellationToken ct);
 
+    /// <summary>Evento ligado a cada oportunidade (só as que têm), para o contrato dizer de que evento é (SPEC-071 A1).</summary>
+    Task<IReadOnlyDictionary<Guid, Guid>> EventosDasOportunidadesAsync(Guid contaId, IEnumerable<Guid> ids, CancellationToken ct);
+
+    /// <summary>Oportunidade ligada ao evento (no máximo uma, índice único), com os contatos.</summary>
+    Task<Oportunidade?> OportunidadeDoEventoAsync(Guid contaId, Guid eventoId, CancellationToken ct);
+
+    /// <summary>
+    /// Grava a cobrança lançada (SPEC-071) num <c>SaveChanges</c> só: cliente novo, oportunidade nova (ou o vínculo de cliente da
+    /// existente), contrato e parcelas. Falha em qualquer parte não grava nada.
+    /// </summary>
+    Task InserirCobrancaAsync(Cliente? clienteNovo, Oportunidade? oportunidadeNova, ContratoFunil contrato, CancellationToken ct);
+
     Task<IReadOnlyList<Oportunidade>> ListarOportunidadesPorCriacaoAsync(
         Guid contaId,
         DateTimeOffset inicio,

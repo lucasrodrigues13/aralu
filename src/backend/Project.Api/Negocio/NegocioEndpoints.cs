@@ -174,6 +174,7 @@ public static class NegocioEndpoints
         api.MapDelete("/contratos-funil/{id:guid}/parcelas/{parcelaId:guid}/recebimentos/ultimo", DesfazerRecebimentoContratoFunil).RequireAuthorization(EquipeEndpoints.PoliticaFinanceiro);
         api.MapPut("/contratos-funil/{id:guid}/parcelas", DefinirParcelasContratoFunil).RequireAuthorization(EquipeEndpoints.PoliticaFinanceiro);
         api.MapDelete("/contratos-funil/{id:guid}", ExcluirContratoFunil).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
+        api.MapPost("/gestao-financeira/cobrancas", LancarCobranca).RequireAuthorization(EquipeEndpoints.PoliticaFinanceiro);
 
         api.MapGet("/orcamentos-funil/parametros", () => Results.Ok(ParametrosOrcamento.Lista)).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
         api.MapGet("/orcamentos-funil/modelo-aplicado", TextoDoModeloOrcamento).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
@@ -1434,6 +1435,20 @@ public static class NegocioEndpoints
 
     private static Task<IResult> CriarContratoFunil(SalvarContratoFunil pedido, ClaimsPrincipal usuario, ContratoFunilServico servico, CancellationToken ct) =>
         ComConta(usuario, conta => De(servico.CriarAsync(conta, pedido, ct, UsuarioId(usuario))));
+
+    /// <summary>
+    /// Nova cobrança da Gestão Financeira (SPEC-071). O cliente e o evento vêm no corpo, não na rota: o serviço filtra por conta e
+    /// aqui entra o alcance da assistente restrita (o EscopoAssistente.Filtro só olha o id da rota). Resposta sem telefone nem chave Pix.
+    /// </summary>
+    private static Task<IResult> LancarCobranca(PedidoCobranca pedido, ClaimsPrincipal usuario, ContratoFunilServico servico, AppDbContext banco, CancellationToken ct) =>
+        ComConta(usuario, async conta =>
+        {
+            var liberados = await EscopoAssistente.LiberadosAsync(usuario, banco, ct);
+            var resultado = await servico.LancarAsync(conta, pedido, UsuarioId(usuario), liberados, ct);
+            return resultado.Ok
+                ? Results.Created($"/api/v1/contratos-funil/{resultado.Valor!.Id}", resultado.Valor)
+                : Falha(resultado.Falha!);
+        });
 
     private static Task<IResult> ContratoFunil(Guid id, ClaimsPrincipal usuario, ContratoFunilServico servico, CancellationToken ct) =>
         ComConta(usuario, conta => De(servico.ObterAsync(conta, id, ct)));

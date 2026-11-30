@@ -124,19 +124,21 @@ export class ContratoFunilDialog implements OnInit {
  */
 @Component({
   selector: 'app-contrato-funil-ver-dialog',
-  imports: [FecharModal, MatDialogModule, MatButtonModule, MatIconModule, FolhaContrato, PreviaWordComponent],
+  imports: [FecharModal, MatDialogModule, MatButtonModule, MatIconModule, FolhaContrato, PreviaWordComponent, Estado],
   template: `
     <h2 mat-dialog-title>Contrato de {{ dados.oportunidadeNome }} <app-fechar-modal /></h2>
     <p id="contrato-pdf-instrucao" class="text-muted text-sm px-6 -mt-2 mb-4">
       @if (falhou()) {
         Não foi possível mostrar o contrato aqui. Baixe o Word para abrir no computador.
-      } @else {
+      } @else if (!semTexto) {
         Salvar em PDF abre a impressão do navegador. Em Destino, escolha Salvar como PDF.
       }
     </p>
     <mat-dialog-content>
       @if (dados.documentoArquivoId) {
         <app-previa-word [documento]="word()" (pronto)="pronto.set(true)" (falhou)="falhou.set(true)" />
+      } @else if (semTexto) {
+        <app-estado icone="description" titulo="Contrato sem texto" texto="Ele foi lançado na Gestão Financeira. Use Editar para escrever o texto." />
       } @else {
         <app-folha-contrato titulo="Contrato" [html]="html" [logoUrl]="logoUrl()" [fundoUrl]="fundoUrl()" />
       }
@@ -146,7 +148,7 @@ export class ContratoFunilDialog implements OnInit {
       @if (dados.documentoArquivoId) {
         <button mat-stroked-button type="button" [disabled]="!wordBlob() || (!pronto() && !falhou())" (click)="baixarWord()"><mat-icon>download</mat-icon> Baixar Word</button>
         <button mat-flat-button type="button" #botaoPdf [disabled]="!pronto() || falhou()" (click)="salvarPdfWord()"><mat-icon>picture_as_pdf</mat-icon> Salvar em PDF</button>
-      } @else {
+      } @else if (!semTexto) {
         <button mat-flat-button type="button" #botaoPdf (click)="imprimir()"><mat-icon>picture_as_pdf</mat-icon> Salvar em PDF</button>
       }
     </mat-dialog-actions>
@@ -157,6 +159,8 @@ export class ContratoFunilVerDialog {
   private readonly toast = inject(ToastService);
   protected readonly dados = inject<ContratoFunil>(MAT_DIALOG_DATA);
   protected readonly html = textoEmHtml(this.dados.conteudo);
+  /** Cobrança lançada na Gestão Financeira ainda sem texto: no lugar da folha em branco, um aviso (SPEC-071 D6). */
+  protected readonly semTexto = !!this.dados.lancado && !this.dados.conteudo?.trim() && !this.dados.documentoArquivoId;
   /** O documento Word terminou de ser desenhado / não pôde ser desenhado. */
   protected readonly pronto = signal(false);
   protected readonly falhou = signal(false);
@@ -280,6 +284,9 @@ export class ContratoFunilVerDialog {
                 <span class="text-sm">Enviado em {{ item.enviadoEm | gdData }}</span>
               } @else if (item.situacao === 'EmAndamento') {
                 <span class="text-xs text-muted">Não enviado</span>
+              }
+              @if (item.lancado && !item.conteudo?.trim()) {
+                <span class="block text-xs text-muted">Lançado na Gestão Financeira</span>
               }
             </td>
           </ng-container>

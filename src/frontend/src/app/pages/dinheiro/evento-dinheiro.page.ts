@@ -1,6 +1,7 @@
 import { ExpandirTodosComponent } from '../../shared/expandir-todos.component';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { AuthService } from '../../core/auth.service';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -32,7 +33,7 @@ import { Estado } from '../../shared/estado';
 /** Aba Financeiro do evento (SPEC-043): pagamentos a fornecedores, com parcelas, marcação de pago e comprovantes. */
 @Component({
   selector: 'app-evento-dinheiro',
-  imports: [ExpandirTodosComponent, MatCardModule, MatButtonModule, MatCheckboxModule, MatIconModule, GdDataPipe, GdDinheiroPipe, EventoAbasComponent, MatTooltipModule, Estado],
+  imports: [ExpandirTodosComponent, RouterLink, MatCardModule, MatButtonModule, MatCheckboxModule, MatIconModule, GdDataPipe, GdDinheiroPipe, EventoAbasComponent, MatTooltipModule, Estado],
   template: `
     <app-evento-abas [eventoId]="id" />
 
@@ -42,7 +43,13 @@ import { Estado } from '../../shared/estado';
           <div>
             <mat-card-title class="mb-0">Financeiro</mat-card-title>
             <mat-card-subtitle>
-              {{ nomeEvento() }} · contratado {{ d.contratado | gdDinheiro }} · pago {{ d.pago | gdDinheiro }} · a pagar {{ d.contratado - d.pago | gdDinheiro }}
+              <span class="block">{{ nomeEvento() }} · fornecedores: contratado {{ d.contratado | gdDinheiro }} · pago {{ d.pago | gdDinheiro }} · a pagar {{ d.contratado - d.pago | gdDinheiro }}</span>
+              <span class="block">
+                Pagamentos a fornecedores deste evento. O que o cliente paga à assessoria fica na Gestão Financeira.
+                @if (podeLancarCobranca) {
+                  <a class="text-primary font-semibold" [routerLink]="['/gestao-financeira']" [queryParams]="{ nova: 1, evento: id }">Lançar cobrança do cliente</a>
+                }
+              </span>
             </mat-card-subtitle>
           </div>
           <button mat-stroked-button type="button" (click)="exportarBudget()"><mat-icon>download</mat-icon> Exportar orçamento</button>
@@ -174,6 +181,9 @@ export class EventoDinheiroPage implements OnInit {
   private readonly rota = inject(ActivatedRoute);
   private readonly dialog = inject(MatDialog);
   private readonly toast = inject(ToastService);
+  private readonly auth = inject(AuthService);
+  /** O link leva à Gestão Financeira, que só abre para quem vê o financeiro. */
+  protected readonly podeLancarCobranca = this.auth.podeVerFinanceiro();
   protected readonly dados = signal<DinheiroEvento | null>(null);
   protected readonly nomeEvento = signal('');
   private readonly abertos = signal<ReadonlySet<string>>(new Set());
