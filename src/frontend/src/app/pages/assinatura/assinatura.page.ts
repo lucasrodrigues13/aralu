@@ -12,6 +12,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { interval } from 'rxjs';
 import { AssinaturaClient, EventoAsaas, Fatura, registrarNoConsole, SituacaoAssinatura, TrocaPrevia } from '../../core/assinatura.client';
 import { mensagemDeErro } from '../../core/mensagem-erro';
+import { EMAIL_SUPORTE, MAILTO_SUPORTE } from '../../core/suporte';
 import { Plano, PlanosClient } from '../../core/planos.client';
 import { ToastService } from '../../core/toast.service';
 import { ConfirmaDialog } from '../../shared/confirma-dialog';
@@ -193,11 +194,14 @@ const SITUACOES: Record<string, string> = {
             </tbody>
           </table>
         }
+        <p class="text-muted text-sm mt-6 mb-0">Dúvidas sobre a cobrança? Escreva para <a class="text-primary underline" [href]="mailtoSuporte">{{ emailSuporte }}</a>.</p>
       </mat-card-content>
     </mat-card>
   `,
 })
 export class AssinaturaPage implements OnInit {
+  protected readonly emailSuporte = EMAIL_SUPORTE;
+  protected readonly mailtoSuporte = MAILTO_SUPORTE;
   private readonly cliente = inject(AssinaturaClient);
   private readonly toast = inject(ToastService);
   private readonly dialog = inject(MatDialog);

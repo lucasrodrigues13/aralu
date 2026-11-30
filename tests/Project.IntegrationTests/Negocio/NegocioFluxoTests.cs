@@ -216,6 +216,7 @@ public class NegocioFluxoTests
             titulo = "Ligar para o buffet",
             situacao = "Concluida",
             prioridade = "Alta",
+            visibilidade = "Cliente",
             responsaveis = new[] { new { papel = "Organizer" }, new { papel = "Cliente" } },
         }));
         Assert.Equal("Feitas", atualizada.GetProperty("grupoPrazo").GetString());
@@ -311,6 +312,7 @@ public class NegocioFluxoTests
         var tarefa = await Ler(await dono.PostAsJsonAsync($"/api/v1/eventos/{eventoId}/tarefas", new
         {
             titulo = "Montar lista",
+            visibilidade = "Cliente",
             checklist = new object[]
             {
                 new { texto = "Padrinhos", feito = false, prazo = "2027-05-01", responsavel = new { papel = "Cliente" } },

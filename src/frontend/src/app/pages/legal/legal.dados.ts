@@ -6,7 +6,7 @@ export const empresa = {
   razaoSocial: '',
   cnpj: '',
   endereco: '',
-  contato: 'contato@aralu.com.br',
+  suporte: 'suporte@aralu.com.br',
   foro: '',
   vigencia: '28 de novembro de 2026',
 };

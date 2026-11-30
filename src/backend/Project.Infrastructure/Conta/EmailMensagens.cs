@@ -10,6 +10,8 @@ public static class EmailMensagens
 {
     public static EmailConteudo ConfirmacaoDeEmail(string email, string link) => new(
         Assunto: "Confirme seu e-mail na Aralu",
+        DaAralu: true,
+        Modelo: "confirmacao-email",
         Previa: "Falta um passo para entrar na Aralu: confirmar este e-mail.",
         Titulo: "Confirme seu e-mail",
         Paragrafos:
@@ -23,6 +25,8 @@ public static class EmailMensagens
 
     public static EmailConteudo RedefinicaoDeSenha(string email, string link) => new(
         Assunto: "Redefina sua senha da Aralu",
+        DaAralu: true,
+        Modelo: "redefinicao-senha",
         Previa: "Use o link para criar uma nova senha. Ele vale por 1 hora.",
         Titulo: "Redefina sua senha",
         Paragrafos:
@@ -35,6 +39,8 @@ public static class EmailMensagens
 
     public static EmailConteudo CodigoDeRedefinicao(string email, string codigo) => new(
         Assunto: "Código para redefinir sua senha da Aralu",
+        DaAralu: true,
+        Modelo: "codigo-redefinicao-senha",
         Previa: "Use o código deste e-mail para criar uma nova senha.",
         Titulo: "Código para redefinir sua senha",
         Paragrafos:
@@ -48,6 +54,8 @@ public static class EmailMensagens
     /// <param name="assessoria">Nome da empresa da conta; sem nome, "uma assessoria".</param>
     public static EmailConteudo ConviteParaEquipe(string nome, string assessoria, string link) => new(
         Assunto: $"Convite de {assessoria} para a equipe na Aralu",
+        DaAralu: true,
+        Modelo: "convite-equipe",
         Previa: $"Crie sua senha para acompanhar os eventos de {assessoria}. O link vale por 7 dias.",
         Titulo: $"Convite para a equipe de {assessoria}",
         Paragrafos:

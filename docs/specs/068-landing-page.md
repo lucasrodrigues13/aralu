@@ -39,7 +39,7 @@ A cerimonialista que pesquisa um sistema, ou que recebeu a indicação, entende 
 | `/gestao-de-eventos` | sistema de gestão de eventos | Evento: tarefas, roteiro, cronograma, briefing, convidados, portaria, dinheiro, fornecedores, equipe. Fecha com o plano e o botão. |
 | `/planos` | preço | O cartão do plano e as perguntas frequentes. |
 
-Cabeçalho em todas: logo, **Funções**, **Plano**, **Entrar** (vai para `app.aralu.com.br/entrar`) e o botão **Experimentar por 14 dias** (vai para `app.aralu.com.br/cadastro`). Rodapé: "Aralu · Tudo em dia", Termos de uso, Política de privacidade e e-mail de contato.
+Cabeçalho em todas: logo, **Funções**, **Plano**, **Entrar** (vai para `app.aralu.com.br/entrar`) e o botão **Experimentar por 14 dias** (vai para `app.aralu.com.br/cadastro`). Rodapé: "Aralu · Tudo em dia", Termos de uso, Política de privacidade e e-mail de suporte (`suporte@aralu.com.br`, SPEC-078).
 
 ### 5.2. Seções da página inicial
 
@@ -176,7 +176,7 @@ Regras do texto comparativo:
 | # | Pendência |
 |---|---|
 | P1 | **Termos e privacidade:** revisar com apoio jurídico. Pontos a decidir: prazo de guarda depois do cancelamento (o texto diz até 6 meses), limite de responsabilidade (12 meses de assinatura), aviso de reajuste (30 dias), direito de arrependimento de 7 dias, foro, e quem é o encarregado de dados. |
-| P2 | **Dados da empresa** em `src/landing/src/config.ts`: razão social, CNPJ, endereço, foro e e-mail de contato (hoje `contato@aralu.com.br`, a confirmar que a caixa existe). |
+| P2 | **Dados da empresa** em `src/landing/src/config.ts`: razão social, CNPJ, endereço, foro e e-mail de suporte (`suporte@aralu.com.br`; o endereço de contato que havia antes não existe, decisão do dono de 29/11/2026, SPEC-078). |
 | P3 | **LGPD no produto:** conferir se o que a política promete está implementado: exclusão de dados a pedido, exportação dos dados da conta, registro de acesso por 6 meses, aceite dos termos no cadastro (com data e versão) e contrato de operador com as assessorias. Listar os fornecedores e onde cada um guarda dados. |
 | P4 | **Backend dos depoimentos** (§5.5 e §9): tabela, tela do Admin e endpoint público. |
 | P5 | **Migration do valor do plano** para R$ 179,90 (§9). Até lá a landing mostra R$ 179,90 e o app cobra R$ 179,00. |
