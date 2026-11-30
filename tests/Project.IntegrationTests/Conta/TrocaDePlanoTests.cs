@@ -129,7 +129,9 @@ public partial class AssinaturaAsaasTests
             var membro = await AceitarEEntrar(email);
             Assert.Equal(HttpStatusCode.Forbidden, (await membro.PostAsJsonAsync("/api/v1/assinatura/trocar-plano", new { planoId = superior })).StatusCode);
 
-            Assert.Equal(HttpStatusCode.OK, (await dona.PostAsync("/api/v1/assinatura/cancelar", null)).StatusCode);
+            await ForaDoPrazo(contaId);
+
+            Assert.Equal(HttpStatusCode.OK, (await dona.PostAsJsonAsync("/api/v1/assinatura/cancelar", new { caso = "SemEstorno" })).StatusCode);
             Assert.Contains(cobrancaId, _banco.Fabrica.Asaas.CobrancasRemovidas);
             var cancelada = await Assinatura(contaId);
             Assert.Null(cancelada.UpgradePlanoId);

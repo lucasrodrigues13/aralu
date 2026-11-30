@@ -27,6 +27,27 @@ public sealed class CobrancaAssinatura : ITemConta
     public string? LinkFatura { get; set; }
 
     public DateTimeOffset CriadaEm { get; set; }
+
+    /// <summary>Mensal (a da recorrência) ou Upgrade (avulsa da troca de plano, SPEC-065).</summary>
+    public string Origem { get; set; } = OrigemCobranca.Mensal;
+
+    /// <summary>Quando o cancelamento com estorno marcou esta cobrança para estornar (SPEC-070 §5.4). A marca vale uma vez só.</summary>
+    public DateTimeOffset? EstornoSolicitadoEm { get; set; }
+
+    /// <summary>Quando o Asaas confirmou o estorno (status REFUNDED).</summary>
+    public DateTimeOffset? EstornadaEm { get; set; }
+
+    /// <summary>Tentativas de estorno que falharam. O job para na 10ª (SPEC-070 §5.6).</summary>
+    public int EstornoTentativas { get; set; }
+
+    /// <summary>Só a mensagem do Asaas na última falha, sem dado pessoal.</summary>
+    public string? EstornoErro { get; set; }
+}
+
+public static class OrigemCobranca
+{
+    public const string Mensal = "Mensal";
+    public const string Upgrade = "Upgrade";
 }
 
 /// <summary>Aviso bruto do Asaas. O id do evento é único: o mesmo aviso não é processado duas vezes (T16).</summary>

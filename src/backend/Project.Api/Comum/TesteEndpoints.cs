@@ -57,6 +57,10 @@ public static class TesteEndpoints
         grupo.MapPost("/jobs/controle-diario-assinaturas", async (AvisosAssinaturaServico servico, CancellationToken ct) =>
             Results.Ok(await servico.RodarAsync(Relogio.Agora, ct)));
 
+        // SPEC-070 §5.6: o job de hora em hora que tenta de novo os estornos que o Asaas recusou, disparado na hora.
+        grupo.MapPost("/jobs/reprocessar-estornos", async (AssinaturaServico servico, CancellationToken ct) =>
+            Results.Ok(new { reenviados = await servico.ReprocessarEstornosPendentesAsync(ct) }));
+
         grupo.MapPost("/jobs/processar-importacoes", async (ImportacaoServico servico, CancellationToken ct) =>
         {
             var processadas = 0;

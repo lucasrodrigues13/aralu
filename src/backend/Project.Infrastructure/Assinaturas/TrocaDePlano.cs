@@ -125,7 +125,7 @@ public sealed partial class AssinaturaServico
                 $"{PrefixoUpgrade}{assinatura.Id}:{destino.Id}",
                 passos,
                 ct);
-            await GuardarCobrancaAsync(assinatura, cobranca, agora, ct);
+            await GuardarCobrancaAsync(assinatura, cobranca, agora, ct, OrigemCobranca.Upgrade);
             assinatura.UpgradePlanoId = destino.Id;
             assinatura.UpgradeCobrancaId = cobranca.Id;
             assinatura.UpgradeValor = previa.ValorAgora;
@@ -226,8 +226,9 @@ public sealed partial class AssinaturaServico
         }
 
         var cobranca = AsaasHttp.LerCobranca(pagamento);
-        var guardada = await GuardarCobrancaAsync(assinatura, cobranca, agora, ct);
-        if (tipo is not ("PAYMENT_CONFIRMED" or "PAYMENT_RECEIVED"))
+        var guardada = await GuardarCobrancaAsync(assinatura, cobranca, agora, ct, OrigemCobranca.Upgrade, estornoNegado: tipo == "PAYMENT_REFUND_DENIED");
+        // Aviso de pagamento atrasado de upgrade já marcado para estorno não aplica a troca (SPEC-070 §5.5).
+        if (tipo is not ("PAYMENT_CONFIRMED" or "PAYMENT_RECEIVED") || guardada.EstornoSolicitadoEm is not null || SituacaoEstorno.Estornada(guardada))
         {
             return;
         }

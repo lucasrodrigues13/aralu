@@ -9,13 +9,15 @@ import { MatTooltipModule } from '@angular/material/tooltip';
   selector: 'app-fechar-modal',
   imports: [MatButtonModule, MatIconModule, MatTooltipModule],
   template: `
-    <button mat-icon-button type="button" aria-label="Fechar" matTooltip="Fechar" (click)="clicar()">
+    <button mat-icon-button type="button" aria-label="Fechar" matTooltip="Fechar" [disabled]="desabilitado()" (click)="clicar()">
       <mat-icon>close</mat-icon>
     </button>
   `,
 })
 export class FecharModal {
   readonly manual = input(false);
+  /** Desabilita o X enquanto o modal está enviando algo (SPEC-070 D1). */
+  readonly desabilitado = input(false);
   readonly fechar = output<void>();
 
   private readonly ref = inject(MatDialogRef, { optional: true });

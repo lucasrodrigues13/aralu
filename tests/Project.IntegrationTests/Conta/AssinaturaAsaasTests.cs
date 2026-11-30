@@ -166,7 +166,9 @@ public partial class AssinaturaAsaasTests
         var assinaturaId = (await Assinatura(contaId)).AsaasSubscriptionId!;
         await Ler(await Avisar(Aviso("PAYMENT_RECEIVED", assinaturaId, vencimento)));
 
-        Assert.Equal(HttpStatusCode.OK, (await dona.PostAsync("/api/v1/assinatura/cancelar", null)).StatusCode);
+        await ForaDoPrazo(contaId);
+
+        Assert.Equal(HttpStatusCode.OK, (await dona.PostAsJsonAsync("/api/v1/assinatura/cancelar", new { caso = "SemEstorno" })).StatusCode);
         Assert.Contains(assinaturaId, _banco.Fabrica.Asaas.Canceladas);
         var cancelada = await Assinatura(contaId);
         Assert.Equal(SituacaoAssinatura.Cancelada, cancelada.Situacao);
@@ -184,7 +186,8 @@ public partial class AssinaturaAsaasTests
         var vencimento = DateOnly.Parse(resposta.GetProperty("vencimento").GetString()!);
         var primeira = (await Assinatura(contaId)).AsaasSubscriptionId!;
         await Ler(await Avisar(Aviso("PAYMENT_CONFIRMED", primeira, vencimento)));
-        Assert.Equal(HttpStatusCode.OK, (await dona.PostAsync("/api/v1/assinatura/cancelar", null)).StatusCode);
+        await ForaDoPrazo(contaId);
+        Assert.Equal(HttpStatusCode.OK, (await dona.PostAsJsonAsync("/api/v1/assinatura/cancelar", new { caso = "SemEstorno" })).StatusCode);
         var pagoAte = (await Assinatura(contaId)).PagoAte!.Value;
 
         var reativada = await Ler(await dona.PostAsync("/api/v1/assinatura/reativar", null));
@@ -199,7 +202,8 @@ public partial class AssinaturaAsaasTests
         Assert.Equal(pagoAte.AddDays(1), _banco.Fabrica.Asaas.Assinaturas[depois.AsaasSubscriptionId!].Vencimento);
 
         // Cancelar de novo: a cobrança gerada pela reativação é removida e nada fica "aguardando pagamento".
-        Assert.Equal(HttpStatusCode.OK, (await dona.PostAsync("/api/v1/assinatura/cancelar", null)).StatusCode);
+        await ForaDoPrazo(contaId);
+        Assert.Equal(HttpStatusCode.OK, (await dona.PostAsJsonAsync("/api/v1/assinatura/cancelar", new { caso = "SemEstorno" })).StatusCode);
         var faturas = await Ler(await dona.GetAsync("/api/v1/assinatura/faturas"));
         Assert.DoesNotContain(faturas.EnumerateArray(), item => item.GetProperty("status").GetString() == "PENDING");
         Assert.NotEmpty(_banco.Fabrica.Asaas.CobrancasRemovidas);
@@ -223,7 +227,8 @@ public partial class AssinaturaAsaasTests
         var resposta = await Ler(await dona.PostAsJsonAsync("/api/v1/assinatura/assinar", new { documento, nomeCobranca = "Assessoria", formaPagamento = "cartao" }));
         var vencimento = DateOnly.Parse(resposta.GetProperty("vencimento").GetString()!);
         await Ler(await Avisar(Aviso("PAYMENT_CONFIRMED", (await Assinatura(contaId)).AsaasSubscriptionId!, vencimento)));
-        Assert.Equal(HttpStatusCode.OK, (await dona.PostAsync("/api/v1/assinatura/cancelar", null)).StatusCode);
+        await ForaDoPrazo(contaId);
+        Assert.Equal(HttpStatusCode.OK, (await dona.PostAsJsonAsync("/api/v1/assinatura/cancelar", new { caso = "SemEstorno" })).StatusCode);
         var pagoAte = (await Assinatura(contaId)).PagoAte!.Value;
 
         var novamente = await Ler(await dona.PostAsJsonAsync("/api/v1/assinatura/assinar", new { documento, nomeCobranca = "Assessoria", formaPagamento = "pix" }));
@@ -240,7 +245,8 @@ public partial class AssinaturaAsaasTests
         var resposta = await Ler(await dona.PostAsJsonAsync("/api/v1/assinatura/assinar", new { documento, nomeCobranca = "Assessoria", formaPagamento = "cartao" }));
         var vencimento = DateOnly.Parse(resposta.GetProperty("vencimento").GetString()!);
         await Ler(await Avisar(Aviso("PAYMENT_CONFIRMED", (await Assinatura(contaId)).AsaasSubscriptionId!, vencimento)));
-        Assert.Equal(HttpStatusCode.OK, (await dona.PostAsync("/api/v1/assinatura/cancelar", null)).StatusCode);
+        await ForaDoPrazo(contaId);
+        Assert.Equal(HttpStatusCode.OK, (await dona.PostAsJsonAsync("/api/v1/assinatura/cancelar", new { caso = "SemEstorno" })).StatusCode);
         await Mudar(contaId, item => item.PagoAte = Project.Domain.Comum.HorarioBrasil.Data(DateTimeOffset.UtcNow).AddDays(-1));
         Assert.Equal(HttpStatusCode.BadRequest, (await dona.PostAsync("/api/v1/assinatura/reativar", null)).StatusCode);
 
@@ -304,6 +310,20 @@ public partial class AssinaturaAsaasTests
         await using var banco = Banco();
         var assinatura = await banco.Assinaturas.IgnoreQueryFilters().SingleAsync(item => item.ContaId == contaId);
         mudar(assinatura);
+        await banco.SaveChangesAsync();
+    }
+
+    /// <summary>Põe o pagamento da conta fora do prazo de arrependimento (30 dias atrás), para os testes de cancelamento sem estorno.</summary>
+    private async Task ForaDoPrazo(Guid contaId)
+    {
+        await using var banco = Banco();
+        var hoje = Project.Domain.Comum.HorarioBrasil.Data(DateTimeOffset.UtcNow);
+        foreach (var cobranca in await banco.CobrancasAssinatura.IgnoreQueryFilters().Where(item => item.ContaId == contaId && item.PagaEm != null).ToListAsync())
+        {
+            cobranca.PagaEm = DateTimeOffset.UtcNow.AddDays(-30);
+            cobranca.Vencimento = hoje.AddDays(-30);
+        }
+
         await banco.SaveChangesAsync();
     }
 

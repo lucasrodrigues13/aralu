@@ -42,6 +42,11 @@ export const relogio = {
     return post('/jobs/controle-diario-assinaturas');
   },
 
+  /** Roda na hora o job que tenta de novo os estornos recusados pelo Asaas (SPEC-070). */
+  async reprocessarEstornos(): Promise<{ reenviados: number }> {
+    return post('/jobs/reprocessar-estornos');
+  },
+
   async processarImportacoes(): Promise<{ processadas: number }> {
     return post('/jobs/processar-importacoes');
   },

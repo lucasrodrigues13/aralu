@@ -53,10 +53,47 @@ public sealed class AsaasDeTeste : IAsaas
         return Task.CompletedTask;
     }
 
-    public Task CancelarAssinaturaAsync(string assinaturaId, List<PassoAsaas> passos, CancellationToken ct)
+    /// <summary>Roda dentro do cancelamento da assinatura: o teste prende dois pedidos aqui para os dois chegarem juntos à marcação do estorno.</summary>
+    public Func<Task>? AoCancelar { get; set; }
+
+    public async Task CancelarAssinaturaAsync(string assinaturaId, List<PassoAsaas> passos, CancellationToken ct)
     {
         Canceladas.Add(assinaturaId);
-        return Task.CompletedTask;
+        if (AoCancelar is { } esperar)
+        {
+            await esperar();
+        }
+    }
+
+    /// <summary>Cobranças que o Asaas aceitou estornar, na ordem.</summary>
+    public ConcurrentQueue<string> Estornadas { get; } = [];
+
+    /// <summary>Quantos pedidos de estorno ainda falham (Asaas fora do ar ou sem saldo no Pix).</summary>
+    public int FalhasDeEstorno { get; set; }
+
+    /// <summary>Status que o Asaas devolve ao aceitar o estorno (REFUNDED ou REFUND_IN_PROGRESS).</summary>
+    public string StatusDoEstorno { get; set; } = "REFUNDED";
+
+    public ConcurrentDictionary<string, string> StatusPorCobranca { get; } = new();
+
+    public Task<CobrancaAsaas> EstornarCobrancaAsync(string cobrancaId, string descricao, List<PassoAsaas> passos, CancellationToken ct)
+    {
+        passos.Add(new PassoAsaas("Estornar cobrança", "POST", $"/v3/payments/{cobrancaId}/refund", 200, null, null));
+        if (FalhasDeEstorno > 0)
+        {
+            FalhasDeEstorno--;
+            throw new ErroAsaas("Saldo insuficiente para o estorno.");
+        }
+
+        Estornadas.Enqueue(cobrancaId);
+        StatusPorCobranca[cobrancaId] = StatusDoEstorno;
+        return Task.FromResult(new CobrancaAsaas(cobrancaId, 0m, DateOnly.FromDateTime(DateTime.UtcNow), StatusDoEstorno, null, null));
+    }
+
+    public Task<CobrancaAsaas> CobrancaAsync(string cobrancaId, List<PassoAsaas> passos, CancellationToken ct)
+    {
+        passos.Add(new PassoAsaas("Consultar cobrança", "GET", $"/v3/payments/{cobrancaId}", 200, null, null));
+        return Task.FromResult(new CobrancaAsaas(cobrancaId, 0m, DateOnly.FromDateTime(DateTime.UtcNow), StatusPorCobranca.GetValueOrDefault(cobrancaId, "CONFIRMED"), null, null));
     }
 
     public ConcurrentDictionary<string, decimal> ValoresAtualizados { get; } = new();

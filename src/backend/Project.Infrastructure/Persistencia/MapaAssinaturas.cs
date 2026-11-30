@@ -49,6 +49,7 @@ public static class MapaAssinaturas
         assinatura.Property(item => item.DescontoPercentual).HasPrecision(5, 2);
         assinatura.Property(item => item.UpgradeValor).HasPrecision(12, 2);
         assinatura.Property(item => item.UpgradeCobrancaId).HasMaxLength(100);
+        assinatura.Property(item => item.CobrancaContratacaoId).HasMaxLength(100);
         assinatura.HasOne<Plano>().WithMany().HasForeignKey(item => item.PlanoId).OnDelete(DeleteBehavior.Restrict);
 
         var cobranca = modelBuilder.Entity<CobrancaAssinatura>();
@@ -57,6 +58,9 @@ public static class MapaAssinaturas
         cobranca.HasIndex(item => new { item.ContaId, item.Vencimento });
         cobranca.Property(item => item.Valor).HasPrecision(12, 2);
         cobranca.Property(item => item.FormaPagamento).HasConversion<string>().HasMaxLength(10);
+        cobranca.Property(item => item.Origem).HasMaxLength(10).HasDefaultValue(OrigemCobranca.Mensal);
+        cobranca.Property(item => item.EstornoErro).HasMaxLength(500);
+        cobranca.Property(item => item.EstornoTentativas).HasDefaultValue(0);
         cobranca.HasOne<Assinatura>().WithMany().HasForeignKey(item => item.AssinaturaId).OnDelete(DeleteBehavior.Restrict);
 
         var evento = modelBuilder.Entity<EventoWebhookAsaas>();

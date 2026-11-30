@@ -28,7 +28,8 @@ public sealed record ContaAssinaturaLeitura(
     DateTimeOffset TrialTerminaEm,
     DateOnly? ProximoVencimento,
     bool Assinada,
-    IReadOnlyList<AlteracaoLeitura> Historico);
+    IReadOnlyList<AlteracaoLeitura> Historico,
+    IReadOnlyList<EstornoAdminLeitura>? Estornos = null);
 
 public sealed record AjustePedido(Guid? PlanoId, decimal? Valor, decimal? Percentual, DateOnly? Ate, DateOnly? TrialAte, bool? Remover, string? Motivo);
 
@@ -157,6 +158,19 @@ public sealed class PlanosAdminServico(AppDbContext banco, IAsaas asaas, ILogger
             .OrderByDescending(item => item.FeitoEm)
             .Join(banco.Users, item => item.FeitoPorUsuarioId, usuario => usuario.Id, (item, usuario) => new { item, usuario.Email })
             .ToListAsync(ct);
+        var cobrancasEstornadas = await banco.CobrancasAssinatura.AsNoTracking().IgnoreQueryFilters()
+            .Where(item => item.ContaId == contaId && item.EstornoSolicitadoEm != null)
+            .OrderByDescending(item => item.EstornoSolicitadoEm)
+            .ToListAsync(ct);
+        var estornos = cobrancasEstornadas.Select(item => new EstornoAdminLeitura(
+            item.Origem,
+            item.Valor,
+            SituacaoEstorno.De(item)!,
+            item.EstornoSolicitadoEm!.Value,
+            item.EstornadaEm,
+            item.EstornoTentativas,
+            item.EstornoErro,
+            item.AsaasPaymentId)).ToList();
         var hoje = Relogio.Hoje;
         return new ContaAssinaturaLeitura(
             contaId,
@@ -180,7 +194,8 @@ public sealed class PlanosAdminServico(AppDbContext banco, IAsaas asaas, ILogger
                 h.item.Detalhe,
                 h.item.Motivo,
                 h.Email ?? "",
-                h.item.FeitoEm)).ToList());
+                h.item.FeitoEm)).ToList(),
+            estornos);
     }
 
     /// <summary>

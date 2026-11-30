@@ -25,14 +25,15 @@ public sealed record SituacaoLeitura(
     string? FormaPagamento = null,
     bool Assinada = false,
     bool DiagnosticoNoNavegador = false,
-    TrocaPendenteLeitura? TrocaPendente = null);
+    TrocaPendenteLeitura? TrocaPendente = null,
+    bool CanceladaComEstorno = false);
 
 public sealed record AssinarPedido(string? Documento, string? NomeCobranca, string? FormaPagamento, Guid? PlanoId = null);
 
 /// <summary>Resposta do "Assinar": link de pagamento do Asaas e, no staging, o passo a passo das chamadas.</summary>
 public sealed record AssinarResposta(string? LinkPagamento, DateOnly Vencimento, decimal Valor, IReadOnlyList<PassoAsaas>? Diagnostico);
 
-public sealed record FaturaLeitura(DateOnly Vencimento, decimal Valor, string Status, string? FormaPagamento, DateTimeOffset? PagaEm, string? Link);
+public sealed record FaturaLeitura(DateOnly Vencimento, decimal Valor, string Status, string? FormaPagamento, DateTimeOffset? PagaEm, string? Link, string? Estorno = null);
 
 public sealed record EventoDiagnostico(string Tipo, DateTimeOffset RecebidoEm, DateTimeOffset? ProcessadoEm, string? Erro, JsonNode? Payload);
 
@@ -77,7 +78,8 @@ public sealed partial class AssinaturaServico(AppDbContext banco, IAsaas asaas, 
             assinatura.FormaPagamento?.ToString(),
             assinatura.AsaasSubscriptionId is not null && assinatura.Situacao != SituacaoAssinatura.Cancelada,
             opcoes.Value.DiagnosticoAtivo,
-            await TrocaPendenteAsync(assinatura, ct));
+            await TrocaPendenteAsync(assinatura, ct),
+            await CanceladaComEstornoAsync(assinatura, ct));
     }
 
     /// <summary>
@@ -208,65 +210,6 @@ public sealed partial class AssinaturaServico(AppDbContext banco, IAsaas asaas, 
         }
     }
 
-    /// <summary>Cancelamento (§7): segue liberada até o fim do período pago e depois bloqueia.</summary>
-    public async Task<Resultado<IReadOnlyList<PassoAsaas>?>> CancelarAsync(Guid contaId, DateTimeOffset agora, CancellationToken ct)
-    {
-        var assinatura = await DaContaAsync(contaId, ct, rastrear: true);
-        if (assinatura?.AsaasSubscriptionId is not { } id || assinatura.Situacao == SituacaoAssinatura.Cancelada)
-        {
-            return Resultado<IReadOnlyList<PassoAsaas>?>.Erro(Codigos.Validacao, "Não há assinatura ativa para cancelar.");
-        }
-
-        var passos = new List<PassoAsaas>();
-        try
-        {
-            // SPEC-065 §7: upgrade pendente sai (a cobrança avulsa é removida) e downgrade agendado é descartado.
-            if (assinatura.UpgradeCobrancaId is { } upgrade)
-            {
-                await asaas.RemoverCobrancaAsync(upgrade, passos, ct);
-            }
-
-            assinatura.DescartarTroca();
-
-            // Só desativa a recorrência; a cobrança futura já gerada é removida para não ficar "aguardando pagamento".
-            await asaas.CancelarAssinaturaAsync(id, passos, ct);
-            var cobrancas = await asaas.CobrancasDaAssinaturaAsync(id, passos, ct);
-            foreach (var cobranca in cobrancas.Where(item => item.Status == "PENDING"))
-            {
-                await asaas.RemoverCobrancaAsync(cobranca.Id, passos, ct);
-                await GuardarCobrancaAsync(assinatura, cobranca, agora, ct);
-            }
-
-            // Inclui as que ficaram pendentes aqui de assinaturas antigas, já removidas no Asaas.
-            var pendentes = banco.CobrancasAssinatura.Local.Where(item => item.ContaId == contaId && item.Status == "PENDING")
-                .Concat(await banco.CobrancasAssinatura.IgnoreQueryFilters().Where(item => item.ContaId == contaId && item.Status == "PENDING").ToListAsync(ct))
-                .Distinct()
-                .ToList();
-            foreach (var pendente in pendentes)
-            {
-                pendente.Status = "DELETED";
-            }
-        }
-        catch (ErroAsaas erro)
-        {
-            return Resultado<IReadOnlyList<PassoAsaas>?>.Erro(ErroAsaasCodigo, erro.Message);
-        }
-
-        var estavaPaga = assinatura.Situacao is SituacaoAssinatura.Ativa or SituacaoAssinatura.EmAtraso;
-        assinatura.Situacao = estavaPaga ? SituacaoAssinatura.Cancelada : SituacaoAssinatura.Expirada;
-        if (!estavaPaga)
-        {
-            // Cancelou ainda no trial: o trial segue até o fim, sem cobrança.
-            assinatura.Situacao = agora < assinatura.TrialTerminaEm ? SituacaoAssinatura.Trial : SituacaoAssinatura.Expirada;
-            assinatura.AsaasSubscriptionId = null;
-        }
-
-        assinatura.CanceladaEm = agora;
-        assinatura.AtualizadaEm = agora;
-        await banco.SaveChangesAsync(ct);
-        return Resultado<IReadOnlyList<PassoAsaas>?>.Sucesso(Diagnostico(passos));
-    }
-
     /// <summary>
     /// Reativar (cancelou e ainda está no período pago): volta a recorrência sem cobrar agora. A primeira cobrança nova
     /// vence no dia seguinte ao fim do período pago, com a mesma forma de pagamento e o mesmo cliente no Asaas.
@@ -351,12 +294,22 @@ public sealed partial class AssinaturaServico(AppDbContext banco, IAsaas asaas, 
         }
     }
 
-    public async Task<IReadOnlyList<FaturaLeitura>> FaturasAsync(Guid contaId, CancellationToken ct) =>
-        await banco.CobrancasAssinatura.AsNoTracking().IgnoreQueryFilters()
+    public async Task<IReadOnlyList<FaturaLeitura>> FaturasAsync(Guid contaId, CancellationToken ct)
+    {
+        var cobrancas = await banco.CobrancasAssinatura.AsNoTracking().IgnoreQueryFilters()
             .Where(item => item.ContaId == contaId)
             .OrderByDescending(item => item.Vencimento)
-            .Select(item => new FaturaLeitura(item.Vencimento, item.Valor, item.Status, item.FormaPagamento == null ? null : item.FormaPagamento.ToString(), item.PagaEm, item.LinkFatura))
             .ToListAsync(ct);
+        // Para o Dono, "não concluído" (10 tentativas) também é "Pendente": o aviso de falha é do Admin (SPEC-070 D3 e A5).
+        return cobrancas.Select(item => new FaturaLeitura(
+            item.Vencimento,
+            item.Valor,
+            item.Status,
+            item.FormaPagamento?.ToString(),
+            item.PagaEm,
+            item.LinkFatura,
+            SituacaoEstorno.De(item) is { } estorno ? (estorno == SituacaoEstorno.NaoConcluido ? SituacaoEstorno.Pendente : estorno) : null)).ToList();
+    }
 
     /// <summary>
     /// Recursos que o plano da conta libera (RF-119). No trial, os do plano em que a conta está (o padrão, ou o atribuído pelo Admin).
@@ -501,12 +454,23 @@ public sealed partial class AssinaturaServico(AppDbContext banco, IAsaas asaas, 
             return;
         }
 
-        if (aviso["payment"] is not { } pagamento || pagamento["subscription"]?.GetValue<string>() is not { } assinaturaId)
+        if (aviso["payment"] is not { } pagamento)
         {
             return;
         }
 
-        var assinatura = await banco.Assinaturas.IgnoreQueryFilters().FirstOrDefaultAsync(item => item.AsaasSubscriptionId == assinaturaId, ct);
+        var assinaturaId = pagamento["subscription"]?.GetValue<string>();
+        var pagamentoId = pagamento["id"]?.GetValue<string>();
+        // Acha pela cobrança primeiro: o cancelamento com estorno esvazia AsaasSubscriptionId (SPEC-070 §5.5).
+        var conhecida = pagamentoId is null ? null : await banco.CobrancasAssinatura.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(item => item.AsaasPaymentId == pagamentoId, ct);
+        if (conhecida is null && assinaturaId is null)
+        {
+            return;
+        }
+
+        var assinatura = conhecida is not null
+            ? await banco.Assinaturas.IgnoreQueryFilters().FirstOrDefaultAsync(item => item.Id == conhecida.AssinaturaId, ct)
+            : await banco.Assinaturas.IgnoreQueryFilters().FirstOrDefaultAsync(item => item.AsaasSubscriptionId == assinaturaId, ct);
         if (assinatura is null)
         {
             logs.LogWarning("Aviso {Tipo} do Asaas para assinatura desconhecida {Assinatura}.", tipo, assinaturaId);
@@ -514,13 +478,26 @@ public sealed partial class AssinaturaServico(AppDbContext banco, IAsaas asaas, 
         }
 
         var cobranca = AsaasHttp.LerCobranca(pagamento);
-        var guardada = await GuardarCobrancaAsync(assinatura, cobranca, agora, ct);
+        var guardada = await GuardarCobrancaAsync(assinatura, cobranca, agora, ct, estornoNegado: tipo == "PAYMENT_REFUND_DENIED");
         switch (tipo)
         {
             case "PAYMENT_CONFIRMED":
             case "PAYMENT_RECEIVED":
+                // Cobrança já marcada para estorno: aviso atrasado ou repetido não paga nem ativa nada (SPEC-070 §5.5).
+                if (guardada.EstornoSolicitadoEm is not null || SituacaoEstorno.Estornada(guardada))
+                {
+                    break;
+                }
+
                 // Pagamento confirmado: ativa (ou desbloqueia, T6) e paga o mês que começa no vencimento.
                 guardada.PagaEm ??= agora;
+                if (assinatura.CobrancaContratacaoId is null
+                    && !await banco.CobrancasAssinatura.IgnoreQueryFilters().AnyAsync(item => item.ContaId == assinatura.ContaId && item.PagaEm != null && item.Id != guardada.Id, ct))
+                {
+                    // 1ª compra da conta: a única que dá direito ao estorno de arrependimento (decisão do dono, 29/11).
+                    assinatura.CobrancaContratacaoId = cobranca.Id;
+                }
+
                 var fimDoPeriodo = cobranca.Vencimento.AddMonths(1).AddDays(-1);
                 if (assinatura.PagoAte is null || fimDoPeriodo > assinatura.PagoAte)
                 {
@@ -546,9 +523,17 @@ public sealed partial class AssinaturaServico(AppDbContext banco, IAsaas asaas, 
 
                 break;
             case "PAYMENT_REFUNDED":
+                // Estorno pedido pelo cancelamento: só fecha o registro da cobrança, a conta não muda (no teste, segue Trial).
+                // Estorno feito fora daqui (painel do Asaas): bloqueia, como antes.
+                if (guardada.EstornoSolicitadoEm is null)
+                {
+                    assinatura.Situacao = SituacaoAssinatura.Bloqueada;
+                }
+
+                break;
             case "PAYMENT_CHARGEBACK_REQUESTED":
             case "PAYMENT_CHARGEBACK_DISPUTE":
-                // Estorno ou contestação: bloqueia (§7).
+                // Contestação: bloqueia (§7).
                 assinatura.Situacao = SituacaoAssinatura.Bloqueada;
                 break;
         }
@@ -556,13 +541,19 @@ public sealed partial class AssinaturaServico(AppDbContext banco, IAsaas asaas, 
         assinatura.AtualizadaEm = agora;
     }
 
-    private async Task<CobrancaAssinatura> GuardarCobrancaAsync(Assinatura assinatura, CobrancaAsaas cobranca, DateTimeOffset agora, CancellationToken ct)
+    private async Task<CobrancaAssinatura> GuardarCobrancaAsync(
+        Assinatura assinatura,
+        CobrancaAsaas cobranca,
+        DateTimeOffset agora,
+        CancellationToken ct,
+        string origem = OrigemCobranca.Mensal,
+        bool estornoNegado = false)
     {
         var existente = banco.CobrancasAssinatura.Local.FirstOrDefault(item => item.AsaasPaymentId == cobranca.Id)
             ?? await banco.CobrancasAssinatura.IgnoreQueryFilters().FirstOrDefaultAsync(item => item.AsaasPaymentId == cobranca.Id, ct);
         if (existente is null)
         {
-            existente = new CobrancaAssinatura { Id = Guid.NewGuid(), ContaId = assinatura.ContaId, AssinaturaId = assinatura.Id, AsaasPaymentId = cobranca.Id, CriadaEm = agora };
+            existente = new CobrancaAssinatura { Id = Guid.NewGuid(), ContaId = assinatura.ContaId, AssinaturaId = assinatura.Id, AsaasPaymentId = cobranca.Id, CriadaEm = agora, Origem = origem };
             banco.CobrancasAssinatura.Add(existente);
         }
 
@@ -570,9 +561,26 @@ public sealed partial class AssinaturaServico(AppDbContext banco, IAsaas asaas, 
         existente.Vencimento = cobranca.Vencimento;
         // Aviso fora de ordem (OVERDUE/PENDING depois do pagamento) não desfaz o "pago" da cobrança.
         var rebaixaPaga = existente.PagaEm is not null && cobranca.Status is "OVERDUE" or "PENDING";
-        if (!rebaixaPaga)
+        // Cobrança estornada, ou com o estorno em curso, não volta a "paga" por aviso atrasado (SPEC-070 §5.5).
+        var voltaDoEstorno = (SituacaoEstorno.Estornada(existente) || existente.Status.StartsWith("REFUND", StringComparison.Ordinal))
+            && !cobranca.Status.StartsWith("REFUND", StringComparison.Ordinal)
+            && !estornoNegado;
+        if (!rebaixaPaga && !voltaDoEstorno)
         {
             existente.Status = cobranca.Status;
+        }
+
+        if (cobranca.Status == "REFUNDED")
+        {
+            existente.EstornadaEm ??= agora;
+            existente.EstornoErro = null;
+        }
+
+        if (estornoNegado && existente.EstornoSolicitadoEm is not null && !SituacaoEstorno.Estornada(existente))
+        {
+            // O Asaas negou: a cobrança volta para nova tentativa do job, que conta esta como falha.
+            existente.EstornoTentativas++;
+            existente.EstornoErro = "O Asaas negou o estorno.";
         }
 
         existente.LinkFatura = cobranca.Link ?? existente.LinkFatura;
