@@ -158,6 +158,8 @@ describe('janela de impressão (SPEC-079 §5.2, critérios 4, 13 e 19)', () => {
     expect(html()).not.toMatch(/@page\s*\{[^}]*\d+pt/);
     expect(html()).toContain('.folha-impressao');
     expect(html()).toContain('width: 100vw; height: 100vh');
+    // a folha só é reduzida: o fator nunca passa de 1 (papel maior que a folha, como o Ofício, não a amplia)
+    expect(html()).toContain('--k: min(1, tan(atan2(100vw, var(--w))), tan(atan2(100vh, var(--h))));');
     expect(html()).toContain('break-after: page');
     expect(html()).toContain('print-color-adjust: exact');
     expect(html()).toContain('<title>Contrato - Ana</title>');

@@ -14,6 +14,10 @@ import { entrarPelaTela } from '../../support/tela';
 const daqui = (dias: number) => new Date(Date.now() + dias * 86_400_000).toISOString().slice(0, 10);
 const A4 = { nome: 'A4', formato: 'A4', largura: 794, altura: 1123, pontos: 595 } as const;
 const CARTA = { nome: 'Carta', formato: 'Letter', largura: 816, altura: 1056, pontos: 612 } as const;
+// Ofício (216 x 330 mm): a folha A4 do Word cabe com folga, então a escala é 1 (sem ampliar) e a folha fica no centro.
+const OFICIO = { nome: 'Ofício', formato: 'Legal', largura: 816, altura: 1344, pontos: 612 } as const;
+/** A folha do modelo de teste: A4, 595,3 x 841,9 pt, em px. */
+const FOLHA_A4 = { largura: 793.73, altura: 1122.53 } as const;
 
 async function contratoComModeloWord(dono: Api, docx: Buffer) {
   const dados = new FormData();
@@ -111,7 +115,7 @@ test.describe.serial('contrato Word: fundo de página e número de página no PD
     await expect(popup.locator('.folha-impressao footer')).toHaveText([/^\s*Página 1 de 2\s*$/, /^\s*Página 2 de 2\s*$/]);
   });
 
-  for (const papel of [A4, CARTA]) {
+  for (const papel of [A4, CARTA, OFICIO]) {
     test(`papel ${papel.nome}: a moldura é a página, o fundo cobre a página inteira e a folha cabe, centralizada`, async ({ page }) => {
       const popup = await abrirImpressao(page);
       const regra = await popup.evaluate(() => Array.from(document.querySelectorAll('style')).map((s) => s.textContent).join('\n').match(/@page\s*\{[^}]*\}/)?.[0] ?? '');
@@ -142,6 +146,10 @@ test.describe.serial('contrato Word: fundo de página e número de página no PD
         expect(medidas.folha.w).toBeLessThanOrEqual(papel.largura + 1);
         expect(medidas.folha.h).toBeLessThanOrEqual(papel.altura + 1);
         expect(medidas.folha.x).toBeCloseTo(papel.largura - (medidas.folha.x + medidas.folha.w), 0);
+        // (a folha ganha 1 px a menos de altura para não gerar página em branco, por isso a folga de cima e a de baixo diferem até 1,5 px)
+        expect(Math.abs(medidas.folha.y - (papel.altura - (medidas.folha.y + medidas.folha.h)))).toBeLessThanOrEqual(1.5);
+        // a escala é min(1, largura / folha, altura / folha): só reduz, nunca amplia (Ofício e A4 ficam em 1)
+        expect(medidas.folha.w / FOLHA_A4.largura, `escala da folha ${indice + 1}`).toBeCloseTo(Math.min(1, papel.largura / FOLHA_A4.largura, papel.altura / FOLHA_A4.altura), 2);
 
         const cores = await coresDoPng(popup, await popup.screenshot(), bordas(papel.largura, papel.altura));
         cores.forEach((cor, n) => expect(pertoDoBege(cor), `folha ${indice + 1}, ponto ${n} da borda: ${cor.join(',')}`).toBe(true));

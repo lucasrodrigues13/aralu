@@ -243,8 +243,8 @@ const COR_RGB = /^rgb\(\d{1,3}, \d{1,3}, \d{1,3}\)$/;
  * em A4 e papel Carta na caixa, o Chrome encolhe a folha A4 para caber e sobram faixas brancas ao lado do fundo
  * (card #124). Cada folha vem dentro de uma moldura `.folha-impressao` do tamanho da página (`100vw` x `100vh`): o fundo
  * do cabeçalho se estica até a borda da moldura, e a folha (com o texto no tamanho do Word) é reduzida na mesma
- * proporção nos dois eixos, só se não couber, e centralizada. Em A4 a escala é 1 e nada muda. O fator é
- * `min(largura da página / largura da folha, altura da página / altura da folha)`; `tan(atan2(a, b))` é a divisão de
+ * proporção nos dois eixos, só se não couber (nunca é ampliada), e centralizada. Em A4 a escala é 1 e nada muda. O fator é
+ * `min(1, largura da página / largura da folha, altura da página / altura da folha)`; `tan(atan2(a, b))` é a divisão de
  * dois comprimentos (Chrome 111 ou mais novo). A redução é `zoom`, não `transform`: o `transform` não muda o tamanho de
  * layout da folha, e uma folha A4 (1122 px) num papel Carta (1056 px) teria o rodapé empurrado para a página seguinte.
  */
@@ -257,7 +257,7 @@ export function imprimirContratoWord(nomeArquivo: string, folhas: FolhasParaImpr
   body .docx-wrapper > section.docx { margin: 0 !important; box-shadow: none !important; break-after: page; page-break-after: always; }
   body .docx-wrapper > section.docx:last-child { break-after: auto; page-break-after: auto; }
   body .docx-wrapper > .folha-impressao { position: relative; z-index: 0; overflow: hidden; box-sizing: border-box; width: 100vw; height: 100vh; margin: 0; padding: 0;
-    --k: min(tan(atan2(100vw, var(--w))), tan(atan2(100vh, var(--h)))); break-after: page; page-break-after: always; }
+    --k: min(1, tan(atan2(100vw, var(--w))), tan(atan2(100vh, var(--h)))); break-after: page; page-break-after: always; }
   body .docx-wrapper > .folha-impressao:last-child { break-after: auto; page-break-after: auto; }
   body .folha-impressao > section.docx { position: absolute !important; margin: 0 !important; box-shadow: none !important; background: transparent !important;
     zoom: var(--k); left: calc((100vw - var(--k) * var(--w)) / 2 / var(--k)); top: calc((100vh - var(--k) * var(--h)) / 2 / var(--k)); }
