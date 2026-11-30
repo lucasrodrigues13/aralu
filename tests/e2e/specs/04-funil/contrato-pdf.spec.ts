@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { Api, SENHA_PADRAO } from '../../support/api';
 import { email } from '../../support/dados';
-import { docxDeDuasPaginas } from '../../support/docx';
+import { docxComLinks, docxDeDuasPaginas } from '../../support/docx';
 import { contratante, convidarAssistente, criarGrupo, criarOportunidade } from '../../support/cenario';
 import { entrarPelaTela, vigiarErros } from '../../support/tela';
 
@@ -184,5 +184,33 @@ test.describe.serial('contrato: Salvar em PDF (SPEC-079)', () => {
     const grupo = await criarGrupo(dono, 'Sem contratos', { Clientes: 'Ver' });
     const assistente = await convidarAssistente(dono, grupo.id, 'semcontrato');
     expect((await assistente.api.get('/api/v1/contratos-funil')).status, 'sem módulo Orçamentos e contratos').toBe(403);
+  });
+  test('prévia do Word: link javascript: e data: do .docx perde o href e clicar não executa nada; https: continua', async ({ page }) => {
+    const alvos = ['javascript:window.__pwn=1', 'JaVaScRiPt:window.__pwn=2', '  javascript:window.__pwn=3', 'data:text/html;base64,PHNjcmlwdD53aW5kb3cucGFyZW50Ll9fcHduPTQ8L3NjcmlwdD4=', 'https://aralu.com.br/ok'];
+    const arquivoId = await enviarWord(dono, docxComLinks(alvos));
+    const modelo = await dono.ok<{ id: string }>('POST', '/api/v1/contratos', { nome: `Modelo links ${Date.now()}`, texto: '', formato: 'Word', wordArquivoId: arquivoId });
+    const hostil = await criarContrato(dono, { modeloId: modelo.id });
+
+    await abrirVer(page, hostil.lead.nome);
+    const dialogo = page.locator('mat-dialog-container');
+    await expect(dialogo.locator('section.docx')).toHaveCount(1);
+    await expect(dialogo.getByRole('button', { name: 'Salvar em PDF' })).toBeEnabled();
+
+    const links = dialogo.locator('section.docx a');
+    await expect(links).toHaveCount(5);
+    expect(await links.evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual([null, null, null, null, 'https://aralu.com.br/ok']);
+    expect(await dialogo.locator('section.docx').evaluate((el) => el.innerHTML)).not.toMatch(/javascript:|data:text\/html/i);
+
+    // Clicar nos links sem href não executa nada nem sai da tela.
+    for (let i = 0; i < 4; i++) await links.nth(i).click();
+    expect(await page.evaluate(() => (window as any).__pwn)).toBeUndefined();
+    await expect(page).toHaveURL(/\/contratos-funil/);
+
+    // A janela de impressão continua limpa.
+    await vigiarJanelaDeImpressao(page);
+    await dialogo.getByRole('button', { name: 'Salvar em PDF' }).click();
+    await expect.poll(() => page.evaluate(() => (window as any).__impressoes)).toBe(1);
+    const janela = await page.evaluate(() => (window as any).__janela.document.documentElement.outerHTML as string);
+    expect(janela).not.toMatch(/javascript:|<script/i);
   });
 });

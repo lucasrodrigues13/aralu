@@ -8,6 +8,36 @@ function esperarImagens(el: HTMLElement): Promise<unknown> {
   return Promise.all(pendentes.map((img) => new Promise((ok) => { img.onload = img.onerror = ok; })));
 }
 
+/** Só estes esquemas ficam num link da prévia; qualquer outro (javascript:, data:, vbscript:, relativo, âncora) perde o href. */
+const LINK_PERMITIDO = /^(https?:|mailto:)/i;
+/** Imagem da prévia: só data:image/ (o docx-preview usa base64) e blob:. */
+const IMAGEM_PERMITIDA = /^(data:image\/|blob:)/i;
+
+/**
+ * Sanea as folhas já desenhadas na prévia (a do .docx é conteúdo de terceiros): passa pelo mesmo `limparHtml` da
+ * janela de impressão (sem script, sem on*, sem iframe, só estilos seguros) e fecha o que a impressão não precisa
+ * fechar: no link só http:, https: e mailto:, e imagem só data:image/ ou blob:. O valor do atributo já vem decodificado
+ * pelo parser (entidades, espaços e quebras antes do esquema), e a conferência é por lista permitida: o que não casa sai.
+ * A janela de impressão não usa esta função.
+ */
+export function sanearPrevia(raiz: HTMLElement): void {
+  raiz.innerHTML = limparHtml(raiz.innerHTML, true);
+  raiz.querySelectorAll('[href]').forEach((el) => {
+    const valor = (el.getAttribute('href') ?? '').trim();
+    if (el.tagName.toLowerCase() === 'a' && LINK_PERMITIDO.test(valor)) {
+      el.setAttribute('href', valor);
+      el.setAttribute('target', '_blank');
+      el.setAttribute('rel', 'noopener noreferrer');
+    } else {
+      el.removeAttribute('href');
+      el.removeAttribute('target');
+    }
+  });
+  raiz.querySelectorAll('[src]').forEach((el) => {
+    if (!IMAGEM_PERMITIDA.test((el.getAttribute('src') ?? '').trim())) el.removeAttribute('src');
+  });
+}
+
 const PAGINA_A4 = '595.3pt 841.9pt';
 const MEDIDA_CSS = /^\d+(\.\d+)?(pt|px|cm|mm|in)$/;
 
@@ -93,6 +123,7 @@ export class PreviaWordComponent {
         ignoreLastRenderedPageBreak: true,
         useBase64URL: true,
       });
+      sanearPrevia(el);
       await esperarImagens(el);
       ajustarPaginasWord(el);
       this.pronto.emit();
