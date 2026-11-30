@@ -6,6 +6,7 @@ export const URLS = {
   api: process.env.E2E_API_URL ?? 'http://localhost:18081',
   mailpit: process.env.E2E_MAILPIT_URL ?? 'http://localhost:18025',
   asaas: process.env.E2E_ASAAS_URL ?? 'http://localhost:18082',
+  landing: process.env.E2E_LANDING_URL ?? 'http://localhost:18083',
 };
 
 export default defineConfig({

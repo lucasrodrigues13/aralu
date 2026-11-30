@@ -169,6 +169,32 @@ public partial class AssinaturaAsaasTests
         }
     }
 
+    [Fact]
+    public async Task Troca_negada_por_valor_combinado_manda_escrever_para_o_suporte_por_e_mail()
+    {
+        var superior = await CriarPlano(299m);
+        try
+        {
+            var (dona, contaId) = await AtivaComPeriodo(diasRestantes: 10);
+            await using (var banco = Banco())
+            {
+                await banco.Database.ExecuteSqlInterpolatedAsync($"""UPDATE "Assinaturas" SET "ValorPersonalizado" = 100 WHERE "ContaId" = {contaId}""");
+            }
+
+            // SPEC-078: o motivo diz o único canal de suporte, por e-mail (antes: "Fale com a gente").
+            var previa = (await Ler(await dona.GetAsync("/api/v1/assinatura/trocas"))).EnumerateArray().Single(item => item.GetProperty("planoId").GetGuid() == superior);
+            Assert.False(previa.GetProperty("permitida").GetBoolean());
+            Assert.Equal("Sua conta tem um valor combinado com a Aralu. Para trocar de plano, escreva para suporte@aralu.com.br.", previa.GetProperty("motivo").GetString());
+            var recusa = await dona.PostAsJsonAsync("/api/v1/assinatura/trocar-plano", new { planoId = superior });
+            Assert.Equal(HttpStatusCode.BadRequest, recusa.StatusCode);
+            Assert.Contains("suporte@aralu.com.br", await recusa.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        }
+        finally
+        {
+            await DesativarPlano(superior);
+        }
+    }
+
     /// <summary>Conta assinada e paga, com o período pago terminando daqui a N − 1 dias (hoje conta como restante).</summary>
     private async Task<(HttpClient Dona, Guid ContaId)> AtivaComPeriodo(int diasRestantes)
     {

@@ -11,7 +11,7 @@ import Plano from '../components/Plano.astro';
 import Tela from '../components/Tela.astro';
 import bastidores from '../assets/bastidores.jpg';
 import { blocos, diferenciais, perguntas } from '../conteudo';
-import { plano, site } from '../config';
+import { empresa, plano, site } from '../config';
 
 const titulo = 'Sistema para cerimonialistas: eventos, clientes e pagamentos em dia | Aralu';
 const descricao =
@@ -25,6 +25,13 @@ const dados = [
     url: site.url,
     logo: `${site.url}/apple-touch-icon.png`,
     slogan: site.promessa,
+    // Suporte só por e-mail: sem horário e sem prazo de resposta (SPEC-078).
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: empresa.suporte,
+      availableLanguage: 'Portuguese',
+    },
   },
   {
     '@context': 'https://schema.org',
@@ -121,6 +128,21 @@ const dados = [
     </div>
   </section>
 
+  <section class="secao" id="atendimento">
+    <div class="pagina atendimento">
+      <div class="atendimento-texto entra">
+        <h2 class="titulo-secao">Quem responde é uma pessoa</h2>
+        <p class="texto-grande">Mandou uma dúvida para o suporte? Quem lê e responde é uma pessoa da equipe da Aralu.</p>
+      </div>
+      <div class="cartao atendimento-cartao entra">
+        <Icone nome="envelope-simple" peso="light" classe="icone-g" />
+        <p class="texto-apoio">Escreva para</p>
+        <a class="atendimento-email" href={`mailto:${empresa.suporte}`}>{empresa.suporte}</a>
+        <p class="texto-apoio">Conte o que aconteceu e em qual tela você estava.</p>
+      </div>
+    </div>
+  </section>
+
   <Depoimentos />
   <Plano />
   <Perguntas />
@@ -156,6 +178,23 @@ const dados = [
   .diferenciais { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
   .diferencial { padding: 24px; display: grid; gap: 12px; align-content: start; }
   .diferencial :global(.icone) { color: var(--cor-icone-apoio); margin-bottom: 8px; }
+
+  .atendimento { display: grid; gap: 32px; align-items: center; }
+  .atendimento-texto { display: grid; gap: 20px; }
+  .atendimento-cartao { padding: 24px; display: grid; gap: 8px; justify-items: start; }
+  .atendimento-cartao :global(.icone) { color: var(--cor-icone-apoio); margin-bottom: 8px; }
+  /* O e-mail é link, não botão (um botão principal por dobra), com alvo de toque de 44px. */
+  .atendimento-email {
+    display: inline-flex; align-items: center; min-height: 44px; max-width: 100%;
+    font-size: 20px; font-weight: 600; overflow-wrap: anywhere;
+    color: var(--cor-texto-link); text-decoration: underline;
+  }
+  @media (min-width: 900px) {
+    .atendimento { grid-template-columns: 1fr 1fr; gap: 80px; }
+  }
+  @media (min-width: 1024px) {
+    .atendimento-cartao { padding: 32px; }
+  }
   @media (min-width: 1024px) {
     .diferencial { padding: 32px; }
   }

@@ -473,6 +473,19 @@ public sealed class DadosEf(AppDbContext banco) : IDados
             .Select(item => item.ResponsavelReferenciaId!)
             .ToListAsync(ct);
 
+    public async Task<(IReadOnlyList<PapelResponsavel> Responsaveis, IReadOnlyList<PapelResponsavel> Itens)> PapeisDaTarefaAsync(Guid tarefaId, CancellationToken ct)
+    {
+        var responsaveis = await banco.Set<ResponsavelTarefa>().AsNoTracking()
+            .Where(item => item.TarefaId == tarefaId)
+            .Select(item => item.Papel)
+            .ToListAsync(ct);
+        var itens = await banco.Set<ItemChecklistTarefa>().AsNoTracking()
+            .Where(item => item.TarefaId == tarefaId && item.ResponsavelPapel != null)
+            .Select(item => item.ResponsavelPapel!.Value)
+            .ToListAsync(ct);
+        return (responsaveis, itens);
+    }
+
     public async Task MoverPrazosDosItensAsync(Guid contaId, Guid eventoId, int dias, CancellationToken ct)
     {
         var itens = await banco.Set<ItemChecklistTarefa>()

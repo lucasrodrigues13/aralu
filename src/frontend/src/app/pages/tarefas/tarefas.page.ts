@@ -43,6 +43,15 @@ import { Paginacao } from '../../shared/paginacao';
       </div>
     </div>
     <mat-card-content class="border-t border-border">
+    <div class="barra-lista">
+      <div class="barra-lista-filtros"></div>
+      <div class="barra-lista-acoes">
+        <button mat-flat-button type="button" (click)="nova()">
+          <mat-icon>add</mat-icon>
+          Nova tarefa
+        </button>
+      </div>
+    </div>
     @if (somenteAtrasadas()) {
       <div class="flex items-center gap-3 rounded p-4 mb-6 bg-light-warning text-warning">
         <mat-icon>warning</mat-icon>
@@ -109,7 +118,8 @@ import { Paginacao } from '../../shared/paginacao';
         } @else if (visiveis().length === 0) {
           <app-estado [titulo]="tarefas().length === 0 ? 'Nenhuma tarefa ainda' : 'Nada encontrado'" [texto]="tarefas().length === 0 ? undefined : 'Mude a busca ou os filtros.'" />
         } @else {
-          <div class="relative">
+          <!-- @container: a coluna some pela largura do cartão, não da janela (SPEC-077 D6). -->
+          <div class="relative @container">
           <table mat-table class="min-w-full" [dataSource]="pagina.itens()" multiTemplateDataRows>
             <ng-container matColumnDef="expandir">
               <th mat-header-cell *matHeaderCellDef class="coluna-expandir"><span class="sr-only">Checklist</span></th>
@@ -138,8 +148,8 @@ import { Paginacao } from '../../shared/paginacao';
               </td>
             </ng-container>
             <ng-container matColumnDef="titulo">
-              <th mat-header-cell *matHeaderCellDef>Tarefa</th>
-              <td mat-cell *matCellDef="let tarefa">
+              <th mat-header-cell *matHeaderCellDef class="coluna-tarefa min-w-56">Tarefa</th>
+              <td mat-cell *matCellDef="let tarefa" class="coluna-tarefa min-w-56">
                 {{ tarefa.titulo }}
                 @if (tarefa.checklist.length > 0) {
                   <span class="block text-xs text-muted">
@@ -149,20 +159,20 @@ import { Paginacao } from '../../shared/paginacao';
               </td>
             </ng-container>
             <ng-container matColumnDef="evento">
-              <th mat-header-cell *matHeaderCellDef>Evento</th>
-              <td mat-cell *matCellDef="let tarefa"><a [routerLink]="['/eventos', tarefa.eventoId]" (click)="$event.stopPropagation()">{{ tarefa.evento }}</a></td>
+              <th mat-header-cell *matHeaderCellDef class="coluna-evento min-w-24">Evento</th>
+              <td mat-cell *matCellDef="let tarefa" class="coluna-evento min-w-24"><a [routerLink]="['/eventos', tarefa.eventoId]" (click)="$event.stopPropagation()">{{ tarefa.evento }}</a></td>
             </ng-container>
             <ng-container matColumnDef="prazo">
-              <th mat-header-cell *matHeaderCellDef>Prazo</th>
-              <td mat-cell *matCellDef="let tarefa">{{ tarefa.prazo | gdData }}</td>
+              <th mat-header-cell *matHeaderCellDef class="whitespace-nowrap">Prazo</th>
+              <td mat-cell *matCellDef="let tarefa" class="whitespace-nowrap">{{ tarefa.prazo | gdData }}</td>
             </ng-container>
             <ng-container matColumnDef="situacao">
-              <th mat-header-cell *matHeaderCellDef>Situação</th>
-              <td mat-cell *matCellDef="let tarefa"><span [class]="classeSituacao(tarefa.situacao)">{{ rotulo(tarefa.situacao) }}</span></td>
+              <th mat-header-cell *matHeaderCellDef class="whitespace-nowrap">Situação</th>
+              <td mat-cell *matCellDef="let tarefa" class="whitespace-nowrap"><span [class]="classeSituacao(tarefa.situacao)">{{ rotulo(tarefa.situacao) }}</span></td>
             </ng-container>
             <ng-container matColumnDef="responsavel">
-              <th mat-header-cell *matHeaderCellDef>Responsáveis</th>
-              <td mat-cell *matCellDef="let tarefa">{{ nomesResponsaveis(tarefa) }}</td>
+              <th mat-header-cell *matHeaderCellDef class="hidden @4xl:table-cell">Responsáveis</th>
+              <td mat-cell *matCellDef="let tarefa" class="hidden @4xl:table-cell">{{ nomesResponsaveis(tarefa) }}</td>
             </ng-container>
             <ng-container matColumnDef="acoes">
               <th mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
@@ -372,6 +382,14 @@ export class TarefasPage implements OnInit {
     this.dialog.open(TarefaLeituraDialog, { ...DIALOG, data: tarefa }).afterClosed().subscribe((acao) => {
       if (acao === 'editar') this.editar(tarefa);
       if (acao === 'mudou') this.carregar();
+    });
+  }
+
+  /** "Nova tarefa" da lista de todos os eventos: o modal pede o Evento, já preenchido se o filtro tem um (SPEC-075 §5.4). */
+  protected nova(): void {
+    const eventoId = this.filtro.controls.eventoId.value;
+    this.dialog.open(TarefaFormDialog, { ...DIALOG, data: { eventoId, escolherEvento: true } }).afterClosed().subscribe((salvo) => {
+      if (salvo) this.carregar();
     });
   }
 

@@ -12,6 +12,9 @@ public sealed class EmailCapturado : IEmailSender<ApplicationUser>, IEnvioEmail
 
     public bool Falhar { get; set; }
 
+    /// <summary>Endereços que o "SMTP" recusa com 550, repetindo o endereço na mensagem, como servidores reais.</summary>
+    public ISet<string> Recusados { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
     public IReadOnlyList<MensagemDeEmail> Mensagens
     {
         get
@@ -43,6 +46,18 @@ public sealed class EmailCapturado : IEmailSender<ApplicationUser>, IEnvioEmail
 
     public Task EnviarAsync(string email, EmailConteudo conteudo, CancellationToken ct)
     {
+        lock (Recusados)
+        {
+            if (Recusados.Contains(email))
+            {
+                throw new MailKit.Net.Smtp.SmtpCommandException(
+                    MailKit.Net.Smtp.SmtpErrorCode.RecipientNotAccepted,
+                    MailKit.Net.Smtp.SmtpStatusCode.MailboxUnavailable,
+                    new MimeKit.MailboxAddress("", email),
+                    $"5.1.1 <{email}>: Recipient address rejected: User unknown in virtual mailbox table");
+            }
+        }
+
         // Corpo = link do botão, como nos e-mails da conta.
         Registrar(email, "texto", conteudo.Botao?.Url ?? string.Join('\n', conteudo.Paragrafos), conteudo.Assunto);
         return Task.CompletedTask;

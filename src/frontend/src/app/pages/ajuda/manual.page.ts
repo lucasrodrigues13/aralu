@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { aplicarSecao, urlManual } from '../../shared/ajuda/manual-iframe';
 import { ehSecaoManual } from '../../shared/ajuda/secoes-manual';
+import { EMAIL_SUPORTE, MAILTO_SUPORTE } from '../../core/suporte';
 
 /**
  * Manual de uso: mostra o HTML de public/manual (mesma fonte do PDF em docs/manual).
@@ -19,6 +20,7 @@ import { ehSecaoManual } from '../../shared/ajuda/secoes-manual';
       <div>
         <h1 class="text-2xl font-semibold">Manual de uso</h1>
         <p class="text-muted text-sm">Um passo a passo da Aralu, do primeiro acesso ao pós-evento.</p>
+        <p class="text-muted text-sm">Dúvidas? Escreva para <a class="text-primary underline" [href]="mailto">{{ email }}</a>.</p>
       </div>
       <a mat-stroked-button [href]="link()" target="_blank" rel="noopener noreferrer">
         <mat-icon>open_in_new</mat-icon> Abrir em nova aba
@@ -44,4 +46,7 @@ export class ManualPage {
   protected aoCarregar(): void {
     aplicarSecao(this.quadro().nativeElement, this.secao());
   }
+
+  protected readonly email = EMAIL_SUPORTE;
+  protected readonly mailto = MAILTO_SUPORTE;
 }

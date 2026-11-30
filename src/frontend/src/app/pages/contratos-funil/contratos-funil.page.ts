@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
@@ -17,7 +17,7 @@ import { ToastService } from '../../core/toast.service';
 import { ConfirmaDialog } from '../../shared/confirma-dialog';
 import { DIALOG, DIALOG_LARGO, DIALOG_PEQUENO, DIALOG_PREVIA } from '../../shared/dialog';
 import { GdDataPipe } from '../../shared/gd-data.pipe';
-import { FolhaContrato, imprimirContrato } from '../contratos/folha-contrato';
+import { FolhaContrato, imprimirContrato, imprimirContratoWord } from '../contratos/folha-contrato';
 import { textoEmHtml } from '../contratos/mesclagem';
 import { PreviaWordComponent } from '../contratos/previa-word';
 import { EditorRico } from '../../shared/editor-rico';
@@ -55,7 +55,7 @@ import { Paginacao } from '../../shared/paginacao';
           </div>
         }
         @if (modeloWord()) {
-          <p class="text-sm text-muted m-0">Este modelo é um documento Word: o contrato é gerado do arquivo do modelo, com as tags trocadas pelos dados da oportunidade. Depois de gerado, use "Ver" para baixar o .docx.</p>
+          <p class="text-sm text-muted m-0">Este modelo é um documento Word: o contrato é gerado do arquivo do modelo, com as tags trocadas pelos dados da oportunidade. Depois de gerado, use Ver para salvar em PDF ou baixar o Word.</p>
         } @else {
         <div class="campo">
           <mat-label class="font-semibold mb-2 block">Conteúdo</mat-label>
@@ -118,15 +118,25 @@ export class ContratoFunilDialog implements OnInit {
   }
 }
 
-/** Contrato gerado como chega ao cliente: logo, texto e fundo do modelo, com botão de imprimir (SPEC-056). */
+/**
+ * Contrato gerado como chega ao cliente: logo, texto e fundo do modelo (SPEC-056). "Salvar em PDF" abre a impressão do
+ * navegador, onde a pessoa escolhe "Salvar como PDF" (SPEC-079); no contrato de modelo Word há também "Baixar Word".
+ */
 @Component({
   selector: 'app-contrato-funil-ver-dialog',
   imports: [FecharModal, MatDialogModule, MatButtonModule, MatIconModule, FolhaContrato, PreviaWordComponent],
   template: `
     <h2 mat-dialog-title>Contrato de {{ dados.oportunidadeNome }} <app-fechar-modal /></h2>
+    <p id="contrato-pdf-instrucao" class="text-muted text-sm px-6 -mt-2 mb-4">
+      @if (falhou()) {
+        Não foi possível mostrar o contrato aqui. Baixe o Word para abrir no computador.
+      } @else {
+        Salvar em PDF abre a impressão do navegador. Em Destino, escolha Salvar como PDF.
+      }
+    </p>
     <mat-dialog-content>
       @if (dados.documentoArquivoId) {
-        <app-previa-word [documento]="word()" />
+        <app-previa-word [documento]="word()" (pronto)="pronto.set(true)" (falhou)="falhou.set(true)" />
       } @else {
         <app-folha-contrato titulo="Contrato" [html]="html" [logoUrl]="logoUrl()" [fundoUrl]="fundoUrl()" />
       }
@@ -134,17 +144,24 @@ export class ContratoFunilDialog implements OnInit {
     <mat-dialog-actions align="end">
       <button mat-stroked-button type="button" mat-dialog-close>Fechar</button>
       @if (dados.documentoArquivoId) {
-        <button mat-stroked-button type="button" [disabled]="!wordBlob()" (click)="baixarWord()"><mat-icon>download</mat-icon> Baixar Word</button>
+        <button mat-stroked-button type="button" [disabled]="!wordBlob() || (!pronto() && !falhou())" (click)="baixarWord()"><mat-icon>download</mat-icon> Baixar Word</button>
+        <button mat-flat-button type="button" #botaoPdf [disabled]="!pronto() || falhou()" (click)="salvarPdfWord()"><mat-icon>picture_as_pdf</mat-icon> Salvar em PDF</button>
       } @else {
-        <button mat-flat-button type="button" (click)="imprimir()"><mat-icon>print</mat-icon> Imprimir</button>
+        <button mat-flat-button type="button" #botaoPdf (click)="imprimir()"><mat-icon>picture_as_pdf</mat-icon> Salvar em PDF</button>
       }
     </mat-dialog-actions>
   `,
 })
 export class ContratoFunilVerDialog {
   private readonly negocio = inject(NegocioClient);
+  private readonly toast = inject(ToastService);
   protected readonly dados = inject<ContratoFunil>(MAT_DIALOG_DATA);
   protected readonly html = textoEmHtml(this.dados.conteudo);
+  /** O documento Word terminou de ser desenhado / não pôde ser desenhado. */
+  protected readonly pronto = signal(false);
+  protected readonly falhou = signal(false);
+  private readonly botaoPdf = viewChild<ElementRef<HTMLButtonElement>>('botaoPdf');
+  private readonly previa = viewChild(PreviaWordComponent);
   protected readonly logoUrl = signal<string | null>(null);
   protected readonly fundoUrl = signal<string | null>(null);
   protected readonly word = signal<ArrayBuffer | null>(null);
@@ -177,8 +194,33 @@ export class ContratoFunilVerDialog {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  /** Mesmo nome do .docx, sem a extensão: o navegador usa como nome sugerido do PDF. */
+  private nomeDoArquivo(): string {
+    return `Contrato - ${this.dados.oportunidadeNome || 'cliente'}`;
+  }
+
+  /** Contrato escrito no editor: a mesma janela de impressão, sem `<script>`. */
   protected imprimir(): void {
-    imprimirContrato('Contrato', this.html, this.logoUrl(), this.fundoUrl());
+    const aberta = imprimirContrato('Contrato', this.html, this.logoUrl(), this.fundoUrl(), {
+      nomeArquivo: this.nomeDoArquivo(),
+      aoFechar: () => this.devolverFoco(),
+    });
+    if (!aberta) this.avisarBloqueio();
+  }
+
+  /** Contrato de modelo Word: imprime as folhas já desenhadas (sem chamada de rede antes, por causa do pop-up). */
+  protected salvarPdfWord(): void {
+    const folhas = this.previa()?.folhasParaImpressao();
+    if (!folhas) return;
+    if (!imprimirContratoWord(this.nomeDoArquivo(), folhas, () => this.devolverFoco())) this.avisarBloqueio();
+  }
+
+  private devolverFoco(): void {
+    this.botaoPdf()?.nativeElement.focus();
+  }
+
+  private avisarBloqueio(): void {
+    this.toast.erro('O navegador bloqueou a janela de impressão. Libere pop-ups para este site e tente de novo.');
   }
 
   private carregar(arquivoId: string | null | undefined, destino: { set(valor: string): void }): void {
@@ -309,7 +351,7 @@ export class ContratosFunilPage implements OnInit {
   }
 
   protected ver(item: ContratoFunil): void {
-    this.dialog.open(ContratoFunilVerDialog, { ...DIALOG_PREVIA, data: item });
+    this.dialog.open(ContratoFunilVerDialog, { ...DIALOG_PREVIA, data: item, ariaDescribedBy: 'contrato-pdf-instrucao' });
   }
 
   protected enviar(item: ContratoFunil): void {

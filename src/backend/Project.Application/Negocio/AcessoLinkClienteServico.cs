@@ -145,7 +145,8 @@ public sealed class AcessoLinkClienteServico(
                     codigo,
                     $"O código vale {minutos} minutos.",
                 ],
-                Nota: "Se você não pediu este código, ignore este e-mail."),
+                Nota: "Se você não pediu este código, ignore este e-mail.",
+                Modelo: "codigo-acesso-link-evento"),
             ct);
 
         var todos = codigos.Append(novo).ToArray();
