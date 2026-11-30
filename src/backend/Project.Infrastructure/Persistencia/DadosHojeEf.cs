@@ -130,21 +130,48 @@ public sealed class DadosHojeEf(AppDbContext banco) : IDadosHoje
             .ToArray();
     }
 
-    public async Task<IReadOnlyList<PagamentoSemanaDado>> PagamentosPendentesAsync(
+    public async Task<IReadOnlyList<PagamentoFornecedorLinha>> PagamentosPendentesAsync(
         Guid contaId,
         IReadOnlyCollection<Guid> eventoIds,
         DateOnly de,
         DateOnly ate,
-        CancellationToken ct) =>
-        await banco.Eventos.AsNoTracking()
-            .Where(evento => evento.ContaId == contaId && eventoIds.Contains(evento.Id))
-            .SelectMany(evento => evento.Servicos)
-            .SelectMany(servico => servico.Contratos.Where(contrato => servico.Fornecedores.Any(vinculo =>
-                vinculo.Id == contrato.VinculoId && vinculo.Etapa == Project.Domain.Fornecedores.EtapaNegociacao.Contratado)))
-            .SelectMany(contrato => contrato.Parcelas)
-            .Where(parcela => parcela.Situacao == SituacaoParcela.Pendente && parcela.Vencimento >= de && parcela.Vencimento <= ate)
-            .Select(parcela => new PagamentoSemanaDado(parcela.Vencimento, parcela.Valor))
-            .ToListAsync(ct);
+        CancellationToken ct)
+    {
+        // Parcela pendente de fornecedor contratado, de evento em andamento e liberado (regra de sempre).
+        var parcelas = await (
+            from evento in banco.Eventos.AsNoTracking()
+            where evento.ContaId == contaId && eventoIds.Contains(evento.Id)
+            from servico in evento.Servicos
+            from contrato in servico.Contratos
+            where servico.Fornecedores.Any(vinculo => vinculo.Id == contrato.VinculoId && vinculo.Etapa == Project.Domain.Fornecedores.EtapaNegociacao.Contratado)
+            from parcela in contrato.Parcelas
+            where parcela.Situacao == SituacaoParcela.Pendente && parcela.Vencimento >= de && parcela.Vencimento <= ate
+            select new
+            {
+                EventoId = evento.Id,
+                Evento = evento.Nome,
+                Servico = servico.Nome,
+                FornecedorId = servico.Fornecedores.Where(vinculo => vinculo.Id == contrato.VinculoId).Select(vinculo => vinculo.FornecedorId).First(),
+                parcela.Numero,
+                parcela.Entrada,
+                parcela.Vencimento,
+                parcela.Valor,
+            }).ToListAsync(ct);
+        var fornecedorIds = parcelas.Select(item => item.FornecedorId).Distinct().ToArray();
+        var nomes = await banco.Fornecedores.AsNoTracking()
+            .Where(fornecedor => fornecedor.ContaId == contaId && fornecedorIds.Contains(fornecedor.Id))
+            .ToDictionaryAsync(fornecedor => fornecedor.Id, fornecedor => fornecedor.Nome, ct);
+        return parcelas
+            .Select(item => new PagamentoFornecedorLinha(
+                item.EventoId,
+                item.Evento,
+                item.Servico,
+                nomes.GetValueOrDefault(item.FornecedorId, ""),
+                item.Entrada ? "Entrada" : $"Parcela {item.Numero}",
+                item.Vencimento,
+                item.Valor))
+            .ToArray();
+    }
 
     public async Task<ConfiguracaoContaDado> ConfiguracaoAsync(Guid contaId, CancellationToken ct)
     {

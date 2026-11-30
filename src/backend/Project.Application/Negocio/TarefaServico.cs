@@ -73,7 +73,8 @@ public sealed record TarefaLeitura(
     IReadOnlyList<AnexoTarefaLeitura> Anexos,
     GrupoPrazo? GrupoPrazo,
     bool EventoEmAndamento,
-    IReadOnlyList<string> Tags);
+    IReadOnlyList<string> Tags,
+    bool Atrasada = false);
 
 public sealed record ContextoEvento(string Nome, SituacaoEvento Situacao, DateTimeOffset? CriadoEm, IReadOnlyList<string> Tags);
 
@@ -160,6 +161,21 @@ public sealed class TarefaServico(IDados dados, Arquivos.IArmazenamentoArquivo a
     public async Task<IReadOnlyList<TarefaLeitura>> DaContaAsync(Guid contaId, DateOnly hoje, CancellationToken ct)
     {
         var tarefas = await dados.ListarTarefasAsync(contaId, null, ct);
+        return await LerListaAsync(contaId, tarefas, hoje, ct);
+    }
+
+    /// <summary>
+    /// Lista de Tarefas com período (SPEC-074): só não concluídas, de eventos em andamento (e liberados), pela mesma regra
+    /// dos cartões da Hoje.
+    /// </summary>
+    public async Task<IReadOnlyList<TarefaLeitura>> DaContaNoPeriodoAsync(
+        Guid contaId,
+        PeriodoTarefa periodo,
+        DateOnly hoje,
+        IReadOnlyCollection<Guid>? eventosLiberados,
+        CancellationToken ct)
+    {
+        var tarefas = await dados.ListarTarefasDoPeriodoAsync(contaId, periodo, hoje, eventosLiberados, ct);
         return await LerListaAsync(contaId, tarefas, hoje, ct);
     }
 
@@ -555,7 +571,8 @@ public sealed class TarefaServico(IDados dados, Arquivos.IArmazenamentoArquivo a
                 .ToArray(),
             GruposDePrazo.Classificar(tarefa.Situacao, tarefa.Prazo, criadoEm, hoje),
             contexto?.Situacao == SituacaoEvento.EmAndamento,
-            contexto?.Tags ?? []);
+            contexto?.Tags ?? [],
+            RegrasPeriodoTarefa.Atrasada(tarefa.Situacao, tarefa.Prazo, hoje));
     }
 
     private static void AplicarResponsaveis(Tarefa tarefa, Guid contaId, IReadOnlyList<ResponsavelPedido>? pedidos)

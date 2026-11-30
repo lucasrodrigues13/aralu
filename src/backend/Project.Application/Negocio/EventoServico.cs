@@ -130,7 +130,8 @@ public sealed record EventoResumo(
     int Tarefas,
     int ConvidadosConfirmados,
     int Convidados,
-    bool ContratoPendente);
+    bool ContratoPendente,
+    int ConvidadosSemResposta = 0);
 
 public sealed class EventoServico(IDados dados, IConsultaCep cep, IEnvioEmail email)
 {
@@ -153,7 +154,8 @@ public sealed class EventoServico(IDados dados, IConsultaCep cep, IEnvioEmail em
             linha.Tarefas,
             linha.ConvidadosConfirmados,
             linha.Convidados,
-            linha.ContratoPendente)).ToArray();
+            linha.ContratoPendente,
+            linha.ConvidadosSemResposta)).ToArray();
     }
 
     public async Task<Resultado<EventoDetalhe>> ObterAsync(Guid contaId, Guid id, DateOnly hoje, CancellationToken ct)

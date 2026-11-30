@@ -102,3 +102,15 @@ export function somarDiasIso(iso: string, dias: number): string {
   const data = new Date(Date.UTC(ano, mes - 1, dia + dias));
   return `${data.getUTCFullYear()}-${String(data.getUTCMonth() + 1).padStart(2, '0')}-${String(data.getUTCDate()).padStart(2, '0')}`;
 }
+
+/** "sáb., 05/12": dia da semana abreviado com ponto e dia/mês, o formato da marca para a interface. */
+export function formatarDiaCurto(iso: string | null | undefined): string {
+  const data = deIsoParaData(iso);
+  if (!data) {
+    return '';
+  }
+
+  const semana = new Intl.DateTimeFormat('pt-BR', { weekday: 'short' }).format(data);
+  const ponto = semana.endsWith('.') ? semana : `${semana}.`;
+  return `${ponto}, ${String(data.getDate()).padStart(2, '0')}/${String(data.getMonth() + 1).padStart(2, '0')}`;
+}

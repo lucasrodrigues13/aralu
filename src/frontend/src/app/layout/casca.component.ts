@@ -1,7 +1,8 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, computed, DestroyRef, inject, OnDestroy, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -17,6 +18,9 @@ import { AssinaturaClient, SituacaoAssinatura } from '../core/assinatura.client'
 import { NegocioClient } from '../core/negocio.client';
 import { TemaService } from '../core/tema.service';
 import { NovoEventoDialog } from '../pages/eventos/novo-evento.dialog';
+import { secaoDaRota } from '../shared/ajuda/ajuda-por-tela';
+import { BotaoAjuda } from '../shared/ajuda/botao-ajuda';
+import type { SecaoManual } from '../shared/ajuda/secoes-manual';
 import { DIALOG_LARGO } from '../shared/dialog';
 import { Marca } from '../shared/marca';
 import { gravarPreferenciaMenu, lerPreferenciaMenu, menuRecolhido, PreferenciaMenu } from './menu-recolhido';
@@ -60,7 +64,7 @@ function telaEstreita(): boolean {
 @Component({
   selector: 'app-casca',
   host: { class: 'block h-full' },
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatSidenavModule, MatListModule, MatToolbarModule, MatMenuModule, MatButtonModule, MatIconModule, Marca, MatTooltipModule],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatSidenavModule, MatListModule, MatToolbarModule, MatMenuModule, MatButtonModule, MatIconModule, Marca, MatTooltipModule, BotaoAjuda],
   template: `
     <mat-sidenav-container class="mainWrapper" autosize>
       <mat-sidenav
@@ -201,6 +205,9 @@ function telaEstreita(): boolean {
           @if (auth.ehAdmin() && auth.contaSelecionada(); as atual) {
             <span class="text-xs text-muted truncate">Operando a conta {{ atual.email }}</span>
           }
+          @if (secaoAjuda(); as secao) {
+            <app-botao-ajuda [secao]="secao" />
+          }
           <button
             mat-icon-button
             type="button"
@@ -283,6 +290,8 @@ export class CascaComponent implements OnDestroy {
   private readonly preferencia = signal<PreferenciaMenu>(lerPreferenciaMenu());
   protected readonly recolhido = computed(() => menuRecolhido({ estreito: this.estreito(), abaixoDe1280: this.abaixoDe1280(), preferencia: this.preferencia() }));
   protected readonly menuAberto = signal(false);
+  /** Seção do manual da tela atual (SPEC-081): vem do padrão da rota, nunca da URL. Sem seção, sem (?). */
+  protected readonly secaoAjuda = signal<SecaoManual | null>(null);
 
   protected readonly empresa = signal('');
   /** Barra de trial (SPEC-062 §13): só durante o teste, com os dias que faltam. */
@@ -412,6 +421,14 @@ export class CascaComponent implements OnDestroy {
     }
 
     const destroyRef = inject(DestroyRef);
+
+    this.secaoAjuda.set(secaoDaRota(this.router.routerState.snapshot.root));
+    this.router.events
+      .pipe(
+        filter((evento) => evento instanceof NavigationEnd),
+        takeUntilDestroyed(destroyRef),
+      )
+      .subscribe(() => this.secaoAjuda.set(secaoDaRota(this.router.routerState.snapshot.root)));
 
     if (this.auth.ehAssistente()) {
       this.conta.areaUsuario().subscribe({
