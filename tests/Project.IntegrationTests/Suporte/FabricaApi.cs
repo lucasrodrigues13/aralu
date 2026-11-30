@@ -98,6 +98,7 @@ public sealed class FabricaApi : WebApplicationFactory<Program>
         builder.UseSetting("RateLimit:LeadsPorContaPorHora", _leadsPorContaPorHora.ToString());
         builder.UseSetting("Swagger:Enabled", "false");
         builder.UseSetting("Asaas:WebhookToken", AsaasDeTeste.TokenWebhook);
+        builder.UseSetting("Asaas:SaqueToken", AsaasDeTeste.TokenSaque);
         builder.UseSetting("Asaas:DiagnosticoNoNavegador", "true");
         builder.UseSetting("Assinaturas:ControleDiario", "false");
         builder.UseSetting("Storage:Root", Path.Combine(Path.GetTempPath(), "aralu-arquivos-teste", Guid.NewGuid().ToString("N")));

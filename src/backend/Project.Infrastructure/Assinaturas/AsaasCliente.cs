@@ -19,6 +19,12 @@ public sealed class AsaasOpcoes
     public string WebhookToken { get; set; } = "";
 
     /// <summary>
+    /// Token do webhook de validação de saque (Mecanismos de segurança no Asaas), diferente do WebhookToken.
+    /// O app não faz saques: a rota recusa todo pedido. Vazio = recusa sem conferir o token.
+    /// </summary>
+    public string SaqueToken { get; set; } = "";
+
+    /// <summary>
     /// Staging: devolve ao navegador o passo a passo das chamadas ao Asaas (método, rota, status e resposta),
     /// para ver no DevTools. A chave nunca entra. Desligado em produção.
     /// </summary>

@@ -117,7 +117,60 @@ public static class AssinaturaEndpoints
 
         // Aviso do Asaas: público, autenticado pelo token do webhook. Responde 200 rápido; repetido não muda nada (T16).
         app.MapPost("/api/v1/webhooks/asaas", ReceberAviso);
+
+        // Validação de saque do Asaas: o app não faz saques pela API, então todo pedido é recusado.
+        // Um pedido aqui indica uso da chave de API fora do app (chave vazada).
+        app.MapPost("/api/v1/webhooks/asaas/saque", RecusarSaque);
     }
+
+    public const string MotivoSaqueRecusado = "A Aralu não faz saques pela API. Pedido recusado automaticamente.";
+
+    private static async Task<IResult> RecusarSaque(HttpRequest request, IOptions<AsaasOpcoes> opcoes, ILoggerFactory logs, CancellationToken ct)
+    {
+        var log = logs.CreateLogger("asaas");
+        var esperado = opcoes.Value.SaqueToken;
+        if (!string.IsNullOrWhiteSpace(esperado)
+            && !CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(request.Headers[CabecalhoTokenAsaas].ToString()), Encoding.UTF8.GetBytes(esperado)))
+        {
+            log.LogWarning("Validação de saque do Asaas recusada: token ausente ou diferente.");
+            return Results.Unauthorized();
+        }
+
+        // Qualquer corpo é recusado; a leitura serve só para o log dizer o que foi tentado.
+        string? tipo = null, id = null, valor = null;
+        try
+        {
+            using var leitor = new StreamReader(request.Body);
+            var corpo = System.Text.Json.Nodes.JsonNode.Parse(await leitor.ReadToEndAsync(ct));
+            tipo = corpo?["type"]?.ToString();
+            var operacao = tipo is null ? null : corpo?[ObjetoDoSaque(tipo)];
+            id = operacao?["id"]?.ToString();
+            valor = operacao?["value"]?.ToString();
+        }
+        catch (Exception erro) when (erro is System.Text.Json.JsonException or InvalidOperationException)
+        {
+            // Corpo inválido ou fora do formato: recusa do mesmo jeito.
+        }
+
+        log.LogError(
+            "Saque pela API do Asaas recusado: tipo {Tipo}, id {Id}, valor {Valor}. O app não faz saques; confira se a chave de API vazou.",
+            Curto(tipo), Curto(id), Curto(valor));
+        return Results.Ok(new { status = "REFUSED", refuseReason = MotivoSaqueRecusado });
+    }
+
+    /// <summary>Nome do objeto da operação no corpo, conforme o campo type (docs do Asaas).</summary>
+    private static string ObjetoDoSaque(string tipo) => tipo switch
+    {
+        "TRANSFER" => "transfer",
+        "BILL" => "bill",
+        "PIX_QR_CODE" => "pixQrCode",
+        "MOBILE_PHONE_RECHARGE" => "mobilePhoneRecharge",
+        "PIX_REFUND" => "pixRefund",
+        "PAYMENT_SPLIT" => "paymentSplit",
+        _ => "-",
+    };
+
+    private static string Curto(string? texto) => texto is null ? "-" : texto.Length > 80 ? texto[..80] : texto;
 
     private static Task<IResult> Assinar(AssinarPedido pedido, ClaimsPrincipal usuario, AssinaturaServico servico, CancellationToken ct) =>
         ComConta(usuario, async conta =>

@@ -8,6 +8,8 @@ public sealed class AsaasDeTeste : IAsaas
 {
     public const string TokenWebhook = "token-de-webhook-de-teste-com-mais-de-32-caracteres";
 
+    public const string TokenSaque = "token-de-saque-de-teste-com-mais-de-32-caracteres";
+
     public ConcurrentDictionary<string, (string ClienteId, decimal Valor, DateOnly Vencimento, string Forma)> Assinaturas { get; } = new();
 
     public ConcurrentBag<string> Canceladas { get; } = [];

@@ -82,6 +82,7 @@ services:
       Asaas__BaseUrl: ${ASAAS_BASE_URL:-https://api-sandbox.asaas.com}
       Asaas__ApiKey: ${ASAAS_API_KEY:-}
       Asaas__WebhookToken: ${ASAAS_WEBHOOK_TOKEN:-}
+      Asaas__SaqueToken: ${ASAAS_SAQUE_TOKEN:-}
       Asaas__DiagnosticoNoNavegador: ${ASAAS_DIAGNOSTICO:-false}
       Bootstrap__Enabled: ${BOOTSTRAP_ENABLED:-false}
       Bootstrap__AdminEmail: ${BOOTSTRAP_ADMIN_EMAIL:-}
