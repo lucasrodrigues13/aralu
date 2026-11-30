@@ -26,22 +26,12 @@ describe('desfecho do aviso de mudança (card #83)', () => {
     expect(texto(3, 2).mensagem).toBe('Evento atualizado. O aviso chegou a 3 clientes; 2 não receberam. Confira os e-mails cadastrados.');
   });
 
-  it('todos falharam: avisa que não chegou a nenhum cliente, sem repetir a ideia', () => {
-    expect(desfechoDoEnvio({ enviados: 0, falhas: 1 })).toEqual({
-      tipo: 'aviso',
-      mensagem: 'Evento atualizado, mas o aviso não chegou a nenhum cliente. Confira os e-mails cadastrados.',
-    });
-    expect(desfechoDoEnvio({ enviados: 0, falhas: 3 }).mensagem).toBe(
-      'Evento atualizado, mas o aviso não chegou a nenhum cliente. Confira os e-mails cadastrados.',
-    );
-  });
-
-  it('erro do envio (400): mensagem do servidor, como erro', () => {
+  it('todos os envios falharam (400): diz que não chegou a nenhum cliente, sem repetir "aviso"', () => {
     const erro = new HttpErrorResponse({ status: 400, error: { code: 'erro', message: 'Não foi possível enviar o aviso.' } });
 
     expect(desfechoDoErroDeEnvio(erro)).toEqual({
       tipo: 'erro',
-      mensagem: 'Evento atualizado, mas o aviso não foi enviado. Não foi possível enviar o aviso.',
+      mensagem: 'Evento atualizado, mas o aviso não chegou a nenhum cliente. Confira os e-mails cadastrados.',
     });
   });
 

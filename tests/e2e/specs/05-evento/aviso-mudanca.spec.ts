@@ -70,6 +70,22 @@ test.describe('evento: aviso de mudança de data, horário ou local', () => {
     await erros.conferir();
   });
 
+  test('renomear o evento não é mudança avisada: salva sem abrir o aviso e sem e-mail (card #86)', async ({ page }) => {
+    const erros = vigiarErros(page);
+    await entrarPelaTela(page, donoEmail, SENHA_PADRAO);
+    const modal = await abrirEdicao(page);
+    const nome = modal.getByLabel('Nome do evento', { exact: true });
+    await expect(nome).not.toHaveValue('');
+    await nome.fill('Casamento Ana e Bruno');
+    await modal.getByRole('button', { name: 'Salvar evento' }).click();
+
+    await expect(page.locator('.aralu-toast')).toContainText('Evento atualizado.');
+    await expect(aviso(page)).toHaveCount(0);
+    expect((await dono.ok('GET', `/api/v1/eventos/${eventoId}`)).nome).toBe('Casamento Ana e Bruno');
+    expect(await mailpit.contar(clienteEmail, assunto)).toBe(0);
+    await erros.conferir();
+  });
+
   test('"Voltar" não salva; "Salvar sem avisar" salva sem e-mail', async ({ page }) => {
     const erros = vigiarErros(page);
     await entrarPelaTela(page, donoEmail, SENHA_PADRAO);
@@ -156,21 +172,13 @@ test.describe('evento: aviso de mudança de data, horário ou local', () => {
     await expect(toast).toHaveClass(/toast-aviso/);
   });
 
-  test('todos falharam: "não chegou a nenhum cliente", sem repetir a ideia', async ({ page }) => {
-    await salvarEAvisarComEnvio(page, '2120', { status: 200, corpo: { enviados: 0, falhas: 2 } });
-
-    const toast = page.locator('.aralu-toast');
-    await expect(toast).toContainText('Evento atualizado, mas o aviso não chegou a nenhum cliente. Confira os e-mails cadastrados.');
-    await expect(toast).toHaveClass(/toast-aviso/);
-    await expect(toast).not.toContainText('não receberam');
-  });
-
-  test('todos falham (400): o erro com a mensagem do servidor fica visível sozinho, sem o sucesso por cima', async ({ page }) => {
+  test('todos falham (400): "não chegou a nenhum cliente", sem repetir "aviso", visível sozinho e sem o sucesso por cima', async ({ page }) => {
     const erros = vigiarErros(page);
     await salvarEAvisarComEnvio(page, '2200', { status: 400, corpo: { code: 'erro', message: 'Não foi possível enviar o aviso.' } });
 
     const toast = page.locator('.aralu-toast');
-    await expect(toast).toContainText('Não foi possível enviar o aviso.');
+    await expect(toast).toContainText('Evento atualizado, mas o aviso não chegou a nenhum cliente. Confira os e-mails cadastrados.');
+    await expect(toast).not.toContainText('Não foi possível enviar o aviso');
     await expect(toast).toHaveClass(/toast-erro/);
     // Só um aviso na tela, e ele não some logo depois de abrir.
     await expect(page.locator('.aralu-toast')).toHaveCount(1);

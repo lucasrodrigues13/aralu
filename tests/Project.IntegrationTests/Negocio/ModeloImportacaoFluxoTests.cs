@@ -94,6 +94,7 @@ public class ModeloImportacaoFluxoTests
         await Ler(await dono.PostAsJsonAsync($"/api/v1/eventos/{eventoId}/tarefas", new { titulo = "Pagar sinal", prazo = "2027-03-01" }));
         await Ler(await dono.PutAsJsonAsync($"/api/v1/eventos/{eventoId}", new
         {
+            nome = "Ana & Bruno",
             primeiroNome = "Ana",
             segundoNome = "Bruno",
             data = "2027-06-30",
@@ -124,7 +125,7 @@ public class ModeloImportacaoFluxoTests
         await Ler(await dono.PostAsJsonAsync($"/api/v1/eventos/{semDataId}/aplicar-modelo", new { modeloId }));
         var tarefasSemData = await Ler(await dono.GetAsync($"/api/v1/eventos/{semDataId}/tarefas"));
         Assert.All(tarefasSemData.EnumerateArray(), t => Assert.Equal(JsonValueKind.Null, t.GetProperty("prazo").ValueKind));
-        await Ler(await dono.PutAsJsonAsync($"/api/v1/eventos/{semDataId}", new { primeiroNome = "Eva", segundoNome = "Fábio", data = "2027-08-01" }));
+        await Ler(await dono.PutAsJsonAsync($"/api/v1/eventos/{semDataId}", new { nome = "Eva & Fábio", primeiroNome = "Eva", segundoNome = "Fábio", data = "2027-08-01" }));
         var comData = await Ler(await dono.GetAsync($"/api/v1/eventos/{semDataId}/tarefas"));
         Assert.Equal("2027-06-20", comData.EnumerateArray().Single(t => t.GetProperty("titulo").GetString() == "Pedir orçamentos").GetProperty("prazo").GetString());
 
