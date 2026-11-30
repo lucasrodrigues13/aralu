@@ -5,8 +5,17 @@
 
 name: aralu
 
+# Rotação dos logs dos containers (stdout). Sem isto o driver json-file do Docker cresce sem limite
+# e pode encher o disco da VPS. Até 3 arquivos de 10 MB por container.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   postgres:
+    logging: *logging
     image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-aralu}
@@ -25,6 +34,7 @@ services:
       retries: 12
 
   migrate:
+    logging: *logging
     image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
     environment:
       PGPASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
@@ -42,6 +52,7 @@ services:
     restart: "no"
 
   api:
+    logging: *logging
     build:
       context: .
       dockerfile: src/backend/Project.Api/Dockerfile
@@ -94,6 +105,7 @@ services:
       retries: 12
 
   frontend:
+    logging: *logging
     build:
       context: .
       dockerfile: src/frontend/Dockerfile
@@ -117,6 +129,7 @@ services:
   # Landing estática de aralu.com.br (SPEC-068). Só sobe onde o .env tem COMPOSE_PROFILES=landing
   # (produção); no staging o serviço é ignorado.
   landing:
+    logging: *logging
     profiles: ["landing"]
     build:
       context: .

@@ -8,8 +8,16 @@
 
 name: metricas
 
+# Rotação dos logs dos containers (mesma regra do compose.production.yaml).
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   banco:
+    logging: *logging
     image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
     environment:
       POSTGRES_USER: umami
@@ -26,6 +34,7 @@ services:
       retries: 12
 
   umami:
+    logging: *logging
     image: ghcr.io/umami-software/umami:postgresql-latest@sha256:b64f40400d77bcadd39cf5c62a1e368c99524ca442024f96e1133355a19a5dbc
     environment:
       DATABASE_URL: postgresql://umami:${UMAMI_DB_PASSWORD:?defina UMAMI_DB_PASSWORD no .env}@banco:5432/umami

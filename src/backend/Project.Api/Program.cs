@@ -225,10 +225,32 @@ app.Use(Project.Api.Conta.EquipeEndpoints.AplicarAcesso);
 app.Use(Project.Api.Conta.AdminEndpoints.AplicarContaDoAdmin);
 app.UseAuthorization();
 
-app.MapGet("/api/health", (HttpContext http, ILoggerFactory logs) =>
+// Monitor externo de uptime: 200 só quando a API responde e alcança o banco; 503 quando o banco não responde.
+// O healthcheck do container continua só na porta TCP, para o Docker não reiniciar a API por queda do banco.
+app.MapGet("/api/health", async (HttpContext http, ILoggerFactory logs,
+    Project.Infrastructure.Persistencia.AppDbContext banco, CancellationToken ct) =>
 {
     // Temporário (A06-001): confirmar na VPS que o IP real chega até a API.
     logs.CreateLogger("aralu").LogDebug("RemoteIp {RemoteIp}", http.Connection.RemoteIpAddress?.ToString());
+
+    using var limite = CancellationTokenSource.CreateLinkedTokenSource(ct);
+    limite.CancelAfter(TimeSpan.FromSeconds(3));
+    bool bancoOk;
+    try
+    {
+        bancoOk = await banco.Database.CanConnectAsync(limite.Token);
+    }
+    catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+    {
+        bancoOk = false;
+    }
+
+    if (!bancoOk)
+    {
+        logs.CreateLogger("aralu").LogWarning("Health: banco indisponível.");
+        return Results.Json(new { status = "degradado", banco = "indisponivel" }, statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+
     return Results.Ok(new { status = "ok" });
 });
 ContaEndpoints.Mapear(app);
