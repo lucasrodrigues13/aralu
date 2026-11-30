@@ -74,7 +74,7 @@ test.describe('força da senha nas telas que criam senha', () => {
       rota.fulfill({
         status: 400,
         contentType: 'application/json',
-        body: JSON.stringify({ code: 'validacao', message: 'Essa senha está entre as mais usadas. Junte três ou mais palavras.', motivo: 'comum' }),
+        body: JSON.stringify({ code: 'validacao', message: 'Essa senha está entre as mais usadas.', motivo: 'comum' }),
       }));
     await page.goto('/cadastro');
     await page.getByLabel('E-mail').fill(email('recusa'));
@@ -83,7 +83,7 @@ test.describe('força da senha nas telas que criam senha', () => {
     await page.getByRole('checkbox').check();
     await page.getByRole('button', { name: 'Criar conta' }).click();
 
-    await expect(page.locator('mat-error')).toContainText('Essa senha está entre as mais usadas. Junte três ou mais palavras.');
+    await expect(page.locator('mat-error')).toContainText('Essa senha está entre as mais usadas.');
     await expect(page).toHaveURL(/\/cadastro/);
   });
 

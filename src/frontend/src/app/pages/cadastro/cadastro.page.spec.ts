@@ -159,12 +159,12 @@ describe('CadastroPage', () => {
 
       const http = TestBed.inject(HttpTestingController);
       http.expectOne('http://api.teste/api/v1/conta/cadastro').flush(
-        { code: 'validacao', message: 'Essa senha está entre as mais usadas. Junte três ou mais palavras.', motivo: 'comum' },
+        { code: 'validacao', message: 'Essa senha está entre as mais usadas.', motivo: 'comum' },
         { status: 400, statusText: 'Bad Request' },
       );
       fixture.detectChanges();
 
-      expect(fixture.nativeElement.querySelector('mat-error')?.textContent).toContain('Essa senha está entre as mais usadas. Junte três ou mais palavras.');
+      expect(fixture.nativeElement.querySelector('mat-error')?.textContent).toContain('Essa senha está entre as mais usadas.');
       expect(navegar).not.toHaveBeenCalled();
       http.verify();
     });

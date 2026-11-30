@@ -43,7 +43,7 @@ interface ItemDaLegenda {
   template: `
     <div class="flex flex-col gap-2 mt-3" [id]="id() + '-legenda'">
       <div class="flex items-center gap-3 min-h-5">
-        <div class="grid grid-cols-3 gap-1 w-24 shrink-0" aria-hidden="true">
+        <div class="grid grid-cols-3 gap-1 w-16 sm:w-24 shrink-0" aria-hidden="true">
           @for (parte of partes(); track $index) {
             <div class="h-1 rounded" [class]="parte"></div>
           }

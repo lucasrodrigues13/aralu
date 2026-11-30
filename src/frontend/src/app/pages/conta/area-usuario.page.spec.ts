@@ -71,7 +71,7 @@ describe('AreaUsuarioPage: trocar senha (SPEC-076)', () => {
   it('senha boa chama a API; se o servidor recusar, a mensagem dele aparece no campo', () => {
     const { fixture, raiz, formulario, digitar } = montar();
     trocarSenha.mockReturnValue(
-      throwError(() => new HttpErrorResponse({ status: 400, error: { code: 'validacao', message: 'Essa senha está entre as mais usadas. Junte três ou mais palavras.', motivo: 'comum' } })),
+      throwError(() => new HttpErrorResponse({ status: 400, error: { code: 'validacao', message: 'Essa senha está entre as mais usadas.', motivo: 'comum' } })),
     );
 
     digitar('Senha atual', 'SenhaAntiga-2026!');
@@ -81,6 +81,6 @@ describe('AreaUsuarioPage: trocar senha (SPEC-076)', () => {
     fixture.detectChanges();
 
     expect(trocarSenha).toHaveBeenCalledWith('SenhaAntiga-2026!', 'ceu-de-junho-42');
-    expect(texto(raiz)).toContain('Essa senha está entre as mais usadas. Junte três ou mais palavras.');
+    expect(texto(raiz)).toContain('Essa senha está entre as mais usadas.');
   });
 });
