@@ -146,14 +146,20 @@ describe('janela de impressão (SPEC-079 §5.2, critérios 4, 13 e 19)', () => {
     expect(imprimirContratoWord('Contrato - Ana', { html: '<section class="docx"></section>', pagina: '595.3pt 841.9pt' })).toBe(false);
   });
 
-  it('contrato Word: margem zero, tamanho da página, uma folha por página e sem <script>', async () => {
+  it('contrato Word: margem zero, papel da caixa de impressão, uma folha por página e sem <script>', async () => {
     const { janela, html } = janelaFalsa();
     vi.spyOn(window, 'open').mockReturnValue(janela as unknown as Window);
 
     const aberta = imprimirContratoWord('Contrato - Ana', { html: '<div class="docx-wrapper"><section class="docx">a</section></div>', pagina: '595.3pt 841.9pt' });
 
     expect(aberta).toBe(true);
-    expect(html()).toContain('@page { size: 595.3pt 841.9pt; margin: 0; }');
+    // O papel é o da caixa de impressão (card #124): size fixo em A4 encolhia a folha no papel Carta e deixava faixas brancas.
+    expect(html()).toContain('@page { size: auto; margin: 0; }');
+    expect(html()).not.toMatch(/@page\s*\{[^}]*\d+pt/);
+    expect(html()).toContain('.folha-impressao');
+    expect(html()).toContain('width: 100vw; height: 100vh');
+    // a folha só é reduzida: o fator nunca passa de 1 (papel maior que a folha, como o Ofício, não a amplia)
+    expect(html()).toContain('--k: min(1, tan(atan2(100vw, var(--w))), tan(atan2(100vh, var(--h))));');
     expect(html()).toContain('break-after: page');
     expect(html()).toContain('print-color-adjust: exact');
     expect(html()).toContain('<title>Contrato - Ana</title>');
@@ -207,6 +213,28 @@ describe('folhasWordParaImpressao (SPEC-079 §5.2)', () => {
 
     // 841.9pt = 1122.5px: a altura fixa é 1121.5px e o min-height sai
     expect(html).toMatch(/height:\s*1121\.\d+px/);
+  });
+
+  it('cada folha vai numa moldura do tamanho da página, com o fundo do cabeçalho dentro dela (card #124)', () => {
+    const raiz = document.createElement('div');
+    raiz.innerHTML = `<div class="docx-wrapper"><section class="docx" style="width: 595.3pt; min-height: 841.9pt">` +
+      `<div style="position: absolute; z-index: -1; width: 100%; height: 100%"><img src="data:image/png;base64,AAAA"></div><article><p>Primeira</p></article></section>` +
+      `<section class="docx" style="width: 595.3pt; min-height: 841.9pt"><article><p>Segunda</p></article></section></div>`;
+
+    const { html } = folhasWordParaImpressao(raiz)!;
+    const copia = document.createElement('div');
+    copia.innerHTML = html;
+
+    const molduras = Array.from(copia.querySelectorAll<HTMLElement>('.docx-wrapper > .folha-impressao'));
+    expect(molduras).toHaveLength(2);
+    // 595.3pt = 793.7px; a altura é a da página (841.9pt = 1122.5px), não a de 1 px a menos da folha
+    expect(molduras[0].style.getPropertyValue('--w')).toMatch(/^793\.7\d*px$/);
+    expect(molduras[0].style.getPropertyValue('--h')).toMatch(/^1122\.5\d*px$/);
+    // o fundo sai da folha e fica na moldura, antes da folha
+    expect(Array.from(molduras[0].children).map((c) => c.tagName)).toEqual(['DIV', 'SECTION']);
+    expect(molduras[0].querySelector(':scope > div img')).not.toBeNull();
+    expect(molduras[0].querySelector('section img')).toBeNull();
+    expect(molduras[1].children).toHaveLength(1);
   });
 
   it('tamanho de página estranho cai para A4 (nada de texto livre na regra @page)', () => {

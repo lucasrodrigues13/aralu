@@ -1,5 +1,6 @@
 import { Component, ElementRef, effect, input, output, signal, viewChild } from '@angular/core';
 import { FolhasParaImpressao, limparHtml } from './folha-contrato';
+import { numerarCamposDoDocx, numerarPaginas } from './campos-pagina-word';
 import { ajustarPaginasWord, emPx } from './paginacao-word';
 
 /** Mede só depois que as imagens carregarem, para a altura de cada bloco estar certa. */
@@ -81,6 +82,53 @@ const PAGINA_A4 = '595.3pt 841.9pt';
 const MEDIDA_CSS = /^\d+(\.\d+)?(pt|px|cm|mm|in)$/;
 
 /**
+ * Põe a folha numa moldura do tamanho da página impressa (`.folha-impressao`, ver `imprimirContratoWord`): a moldura
+ * guarda a largura e a altura da folha do Word (`--w`, `--h`) para a escala, e leva o fundo de página (a imagem do
+ * cabeçalho que o `fixarFundo` deixa como primeiro filho da folha), que assim cobre a página inteira, qualquer que seja
+ * o papel escolhido na impressão. Só mexe na cópia da impressão; a prévia da tela fica como está.
+ */
+function emMoldura(folha: HTMLElement, largura: number, altura: number): void {
+  const moldura = document.createElement('div');
+  moldura.className = 'folha-impressao';
+  moldura.style.setProperty('--w', `${largura}px`);
+  moldura.style.setProperty('--h', `${altura}px`);
+  folha.before(moldura);
+  const fundo = folha.firstElementChild as HTMLElement | null;
+  if (fundo && fundo.style.position === 'absolute' && fundo.style.zIndex === '-1' && fundo.querySelector('img, svg')) {
+    moldura.appendChild(fundo);
+  }
+  moldura.appendChild(folha);
+}
+
+/**
+ * Cor média da imagem de fundo da folha (o primeiro filho que o `fixarFundo` deixa nela), como `rgb(r, g, b)`. A
+ * impressão pinta a página com ela por baixo da moldura: o papel quase nunca tem o tamanho exato da folha em pixels, e
+ * a fresta de menos de 1 px na borda direita e embaixo sai da cor do fundo, não branca. `null` se não há fundo ou a
+ * imagem não pode ser lida.
+ */
+function corMediaDoFundo(folha: HTMLElement): string | null {
+  const imagem = (folha.firstElementChild as HTMLElement | null)?.querySelector('img');
+  if (!imagem || !imagem.complete || !imagem.naturalWidth) return null;
+  try {
+    const lado = 8;
+    const tela = document.createElement('canvas');
+    tela.width = tela.height = lado;
+    const contexto = tela.getContext('2d');
+    if (!contexto) return null;
+    contexto.drawImage(imagem, 0, 0, lado, lado);
+    const { data } = contexto.getImageData(0, 0, lado, lado);
+    const soma = [0, 0, 0];
+    for (let i = 0; i < data.length; i += 4) {
+      for (let c = 0; c < 3; c++) soma[c] += data[i + c];
+    }
+    const [r, g, b] = soma.map((total) => Math.round(total / (lado * lado)));
+    return `rgb(${r}, ${g}, ${b})`;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Folhas já desenhadas, prontas para a janela de impressão (SPEC-079 §5.2 e §5.5): copia os estilos do docx-preview e
  * as folhas, limpa o HTML mantendo os estilos e devolve o tamanho da página (o da primeira folha do Word).
  * Folha que cabe na página ganha altura fixa 1 px menor, para a quebra de página não gerar folha em branco.
@@ -93,14 +141,17 @@ export function folhasWordParaImpressao(raiz: HTMLElement): FolhasParaImpressao 
   const folhas = Array.from(copia.querySelectorAll<HTMLElement>('.docx-wrapper > section'));
   folhas.forEach((folha, i) => {
     const minimo = emPx(origem[i].style.minHeight);
-    if (minimo && origem[i].getBoundingClientRect().height <= minimo + 1) {
+    const medida = origem[i].getBoundingClientRect();
+    const cabe = !!minimo && medida.height <= minimo + 1;
+    if (cabe) {
       folha.style.height = `${minimo - 1}px`;
       folha.style.minHeight = '0';
     }
+    emMoldura(folha, emPx(origem[i].style.width) || medida.width, cabe ? minimo : Math.max(medida.height, minimo));
   });
   const { width, minHeight } = origem[0].style;
   const pagina = MEDIDA_CSS.test(width) && MEDIDA_CSS.test(minHeight) ? `${width} ${minHeight}` : PAGINA_A4;
-  return { html: limparHtml(copia.innerHTML, true), pagina };
+  return { html: limparHtml(copia.innerHTML, true), pagina, corDoFundo: corMediaDoFundo(origem[0]) };
 }
 
 /**
@@ -152,7 +203,7 @@ export class PreviaWordComponent {
     try {
       const bytes = typeof documento === 'string' ? Uint8Array.from(atob(documento), (c) => c.charCodeAt(0)).buffer : documento;
       const { renderAsync } = await import('docx-preview');
-      await renderAsync(bytes, el, undefined, {
+      await renderAsync(await numerarCamposDoDocx(bytes), el, undefined, {
         inWrapper: true,
         breakPages: true,
         renderHeaders: true,
@@ -165,6 +216,7 @@ export class PreviaWordComponent {
       sanearPrevia(el);
       await esperarImagens(el);
       ajustarPaginasWord(el);
+      numerarPaginas(el);
       this.pronto.emit();
     } catch {
       this.erro.set('Não foi possível mostrar este documento. Confira se ele abre normalmente no Word.');

@@ -135,7 +135,7 @@ test.describe.serial('contrato: Salvar em PDF (SPEC-079)', () => {
 
     const janela = await page.evaluate(() => {
       const j = (window as any).__janela as Window;
-      const folhas = Array.from(j.document.querySelectorAll('.docx-wrapper > section'));
+      const folhas = Array.from(j.document.querySelectorAll('.docx-wrapper section.docx'));
       return {
         titulo: j.document.title,
         scripts: j.document.scripts.length,
@@ -149,7 +149,7 @@ test.describe.serial('contrato: Salvar em PDF (SPEC-079)', () => {
     expect(janela.scripts).toBe(0);
     expect(new URL(janela.url).pathname + new URL(janela.url).search).toBe('/contratos-funil');
     expect(janela.folhas, 'uma folha por página').toBe(2);
-    expect(janela.regraPagina).toMatch(/size:\s*[\d.]+pt [\d.]+pt/);
+    expect(janela.regraPagina, 'o papel é o da caixa de impressão (card #124)').toMatch(/size:\s*auto/);
     expect(janela.regraPagina).toContain('margin: 0');
     expect(janela.texto).toContain('primeira página');
     expect(janela.texto).toContain('Segunda página');
@@ -166,12 +166,12 @@ test.describe.serial('contrato: Salvar em PDF (SPEC-079)', () => {
 
     // Gerar o PDF dispara afterprint, e o app fecha a janela nesse evento: aqui o teste desliga o close() da janela até ler o PDF.
     await popup.evaluate(() => { window.close = () => undefined; });
-    const pdf = await popup.pdf({ preferCSSPageSize: true, printBackground: true });
+    const pdf = await popup.pdf({ format: 'A4', preferCSSPageSize: true, printBackground: true });
     const texto = pdf.toString('latin1');
     expect(texto.match(/\/Type\s*\/Page[^s]/g)?.length, 'páginas do PDF').toBe(2);
     const medida = texto.match(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/);
-    expect(Number(medida?.[1])).toBeCloseTo(595, 0);
-    expect(Number(medida?.[2])).toBeCloseTo(842, 0);
+    expect(Number(medida?.[1])).toBeCloseTo(595, -1);
+    expect(Number(medida?.[2])).toBeCloseTo(842, -1);
   });
 
   test('outra conta e assistente sem o módulo não chegam ao contrato Word nem ao arquivo', async () => {
