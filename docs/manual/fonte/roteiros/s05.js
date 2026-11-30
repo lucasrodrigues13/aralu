@@ -3,7 +3,7 @@ module.exports = async (p, H) => {
   // Serviços da conta
   await H.go(p, '/fornecedores');
   await H.click(p, 'Serviços da conta', 'main');
-  await H.click(p, 'Adicionar serviço', 'main');
+  await H.click(p, 'Novo serviço', 'main');
   await H.click(p, 'Adicionar vários', D);
   await H.dump(p, D);
   const ta = await p.$(D + ' textarea');

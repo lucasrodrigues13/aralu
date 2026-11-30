@@ -7,6 +7,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
 import { AssistentesClient } from '../../core/assistentes.client';
 import { AuthService } from '../../core/auth.service';
@@ -30,7 +31,7 @@ import { Estado } from '../../shared/estado';
 /** Tarefas do evento dentro do Resumo (SPEC-051): lista agrupada pela distância até o evento, com todas as ações (SPEC-003 v4). */
 @Component({
   selector: 'app-evento-tarefas',
-  imports: [ExpandirTodosComponent, MatCardModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatCheckboxModule, GdDataPipe, ChecklistTarefaComponent, MatTooltipModule, Estado],
+  imports: [ExpandirTodosComponent, MatMenuModule, MatCardModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatCheckboxModule, GdDataPipe, ChecklistTarefaComponent, MatTooltipModule, Estado],
   template: `
     <mat-card class="cardWithShadow" id="tarefas-do-evento">
     <div class="p-6 flex flex-wrap items-center justify-between gap-4">
@@ -38,24 +39,37 @@ import { Estado } from '../../shared/estado';
         <mat-card-title class="mb-0">Tarefas do evento</mat-card-title>
         <mat-card-subtitle>Tudo o que falta fazer, por prazo.</mat-card-subtitle>
       </div>
-      @if (podeEditar()) {
-        <div class="flex flex-wrap gap-2">
-          <button mat-stroked-button type="button" (click)="aplicarModelo()">
-            <mat-icon>playlist_add</mat-icon>
-            Aplicar modelo
-          </button>
-          <button mat-stroked-button type="button" (click)="emMassa()">
-            <mat-icon>library_add</mat-icon>
-            Adicionar em massa
-          </button>
+    </div>
+    <mat-card-content class="border-t border-border">
+    @if (podeEditar()) {
+      <div class="barra-lista">
+        <div class="barra-lista-acoes">
+          <div class="hidden sm:flex gap-2">
+            <button mat-stroked-button type="button" (click)="aplicarModelo()">
+              <mat-icon>playlist_add</mat-icon>
+              Aplicar modelo
+            </button>
+            <button mat-stroked-button type="button" (click)="emMassa()">
+              <mat-icon>library_add</mat-icon>
+              Adicionar em massa
+            </button>
+          </div>
+          <div class="sm:hidden">
+            <button mat-icon-button type="button" aria-label="Mais ações" matTooltip="Mais ações" [matMenuTriggerFor]="maisAcoes">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #maisAcoes="matMenu" xPosition="before">
+              <button mat-menu-item type="button" (click)="aplicarModelo()"><mat-icon>playlist_add</mat-icon> Aplicar modelo</button>
+              <button mat-menu-item type="button" (click)="emMassa()"><mat-icon>library_add</mat-icon> Adicionar em massa</button>
+            </mat-menu>
+          </div>
           <button mat-flat-button type="button" (click)="nova()">
             <mat-icon>add</mat-icon>
             Nova tarefa
           </button>
         </div>
-      }
-    </div>
-    <mat-card-content class="border-t border-border">
+      </div>
+    }
     @if (somenteAtrasadas()) {
       <div class="flex items-center gap-3 rounded p-4 mb-6 bg-light-warning text-warning">
         <mat-icon>warning</mat-icon>
@@ -119,15 +133,16 @@ import { Estado } from '../../shared/estado';
             {{ secoesEvento().length }} {{ secoesEvento().length === 1 ? 'grupo' : 'grupos' }} ·
             {{ plural(visiveisEvento().length, 'tarefa', 'tarefas') }}
           </app-expandir-todos>
-          <div class="relative">
+          <!-- @container: as colunas somem pela largura do cartão, não da janela, e respondem ao menu expandido ou recolhido (SPEC-077 D6). -->
+          <div class="relative @container">
             <table class="tabela agrupada">
               <thead>
                 <tr>
                   <th class="coluna-expandir"><span class="sr-only">Checklist</span></th>
-                  <th>Tarefa</th>
-                  <th>Prazo</th>
-                  <th>Serviço</th>
-                  <th>Responsáveis</th>
+                  <th class="coluna-tarefa min-w-56">Tarefa</th>
+                  <th class="whitespace-nowrap">Prazo</th>
+                  <th class="hidden @3xl:table-cell">Serviço</th>
+                  <th class="hidden @2xl:table-cell">Responsáveis</th>
                   <th class="text-end! whitespace-nowrap">Ações</th>
                 </tr>
               </thead>
@@ -163,7 +178,7 @@ import { Estado } from '../../shared/estado';
                             </button>
                           }
                         </td>
-                        <td>
+                        <td class="coluna-tarefa min-w-56">
                           <div class="titulo-tarefa" [class.concluida]="tarefa.situacao === 'Concluida'">
                             <mat-checkbox
                               class="concluir"
@@ -191,8 +206,8 @@ import { Estado } from '../../shared/estado';
                             <span class="ml-2 inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap" [class]="badge.classe">{{ badge.rotulo }}</span>
                           }
                         </td>
-                        <td>{{ tarefa.servico ?? '—' }}</td>
-                        <td>{{ nomesResponsaveis(tarefa) }}</td>
+                        <td class="hidden @3xl:table-cell">{{ tarefa.servico ?? '—' }}</td>
+                        <td class="hidden @2xl:table-cell">{{ nomesResponsaveis(tarefa) }}</td>
                         <td class="text-end! whitespace-nowrap" (click)="$event.stopPropagation()">
                           @if (tarefa.eventoEmAndamento) {
                             <button mat-icon-button type="button" aria-label="Editar" matTooltip="Editar" (click)="editar(tarefa)"><mat-icon>edit</mat-icon></button>

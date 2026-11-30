@@ -134,7 +134,8 @@ public sealed record EventoResumo(
     int ConvidadosConfirmados,
     int Convidados,
     bool ContratoPendente,
-    string? TipoOutro = null);
+    string? TipoOutro = null,
+    int ConvidadosSemResposta = 0);
 
 public sealed class EventoServico(IDados dados, IConsultaCep cep, IEnvioEmail email)
 {
@@ -158,7 +159,8 @@ public sealed class EventoServico(IDados dados, IConsultaCep cep, IEnvioEmail em
             linha.ConvidadosConfirmados,
             linha.Convidados,
             linha.ContratoPendente,
-            linha.TipoOutro)).ToArray();
+            linha.TipoOutro,
+            linha.ConvidadosSemResposta)).ToArray();
     }
 
     public async Task<Resultado<EventoDetalhe>> ObterAsync(Guid contaId, Guid id, DateOnly hoje, CancellationToken ct)
@@ -483,7 +485,9 @@ public sealed class EventoServico(IDados dados, IConsultaCep cep, IEnvioEmail em
         var mudancas = AvisoMudancaEvento.Comparar(evento, pedido.Data, pedido.Hora, cerimonia.Valor!, recepcao.Valor!);
         var destinatarios = AvisoMudancaEvento.Destinatarios(await dados.ClientesDoEventoAsync(contaId, id, ct));
         var perfil = await dados.ObterPerfilAsync(contaId, ct);
-        var conteudo = AvisoMudancaEvento.Montar(evento, perfil?.NomeEmpresa, mudancas, null);
+        // O nome da prévia é o que a edição vai gravar (mesmo tratamento do SalvarAsync), sem tocar na entidade rastreada.
+        var nomeNovo = Domain.Comum.Texto.Limpo(pedido.Nome) ?? evento.Nome;
+        var conteudo = AvisoMudancaEvento.Montar(nomeNovo, perfil?.NomeEmpresa, mudancas, null);
         return Resultado<PreviaAvisoMudanca>.Sucesso(new PreviaAvisoMudanca(
             mudancas,
             destinatarios,
@@ -515,12 +519,26 @@ public sealed class EventoServico(IDados dados, IConsultaCep cep, IEnvioEmail em
 
         var perfil = await dados.ObterPerfilAsync(contaId, ct);
         var conteudo = AvisoMudancaEvento.Montar(evento, perfil?.NomeEmpresa, pedido.Mudancas!, pedido.Recado);
+        // Um destinatário recusado pelo SMTP não interrompe os outros. Nada é registrado aqui: a exceção pode trazer o
+        // e-mail do cliente na mensagem, e o envio já deixa no log o modelo e o tipo do erro.
+        var enviados = 0;
+        var falhas = 0;
         foreach (var destino in destinatarios)
         {
-            await email.EnviarAsync(destino.Email, conteudo, ct);
+            try
+            {
+                await email.EnviarAsync(destino.Email, conteudo, ct);
+                enviados++;
+            }
+            catch (Exception falhaDeEnvio) when (falhaDeEnvio is not OperationCanceledException)
+            {
+                falhas++;
+            }
         }
 
-        return Resultado<AvisoMudancaEnviado>.Sucesso(new AvisoMudancaEnviado(destinatarios.Count));
+        return enviados == 0
+            ? Resultado<AvisoMudancaEnviado>.Erro(Codigos.Validacao, "Não foi possível enviar o aviso.")
+            : Resultado<AvisoMudancaEnviado>.Sucesso(new AvisoMudancaEnviado(enviados, falhas));
     }
 
     public async Task<Resultado<EventoDetalhe>> EncerrarAsync(

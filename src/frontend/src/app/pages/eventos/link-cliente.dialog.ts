@@ -10,14 +10,16 @@ import { ToastService } from '../../core/toast.service';
 import { ConfirmaDialog } from '../../shared/confirma-dialog';
 import { copiarTexto } from '../../shared/copiar-texto';
 import { DIALOG_PEQUENO } from '../../shared/dialog';
+import { AJUDA_POR_MODAL } from '../../shared/ajuda/ajuda-por-tela';
+import { BotaoAjuda } from '../../shared/ajuda/botao-ajuda';
 import { FecharModal } from '../../shared/fechar-modal';
 
 /** Link do cliente do evento (SPEC-046 §6.1): gerar, copiar, liberar o financeiro e os convidados, trocar e desativar. */
 @Component({
   selector: 'app-link-cliente-dialog',
-  imports: [FecharModal, MatDialogModule, MatButtonModule, MatIconModule, MatSlideToggleModule],
+  imports: [BotaoAjuda, FecharModal, MatDialogModule, MatButtonModule, MatIconModule, MatSlideToggleModule],
   template: `
-    <h2 mat-dialog-title>Link do cliente <app-fechar-modal /></h2>
+    <h2 mat-dialog-title>Link do cliente <span class="flex items-center gap-1"><app-botao-ajuda [secao]="ajuda" origem="modal" /><app-fechar-modal /></span></h2>
     <p class="text-muted text-sm px-6 -mt-2 mb-4">Um endereço por evento. O cliente recebe um código no e-mail cadastrado para abrir o link. Trocar o link desliga o antigo.</p>
     <mat-dialog-content>
       @if (link(); as atual) {
@@ -64,6 +66,8 @@ import { FecharModal } from '../../shared/fechar-modal';
   .endereco { padding: 8px 12px; border: 1px solid var(--mat-sys-outline-variant); border-radius: 8px; background: transparent; color: inherit; font: inherit; min-width: 0; }`,
 })
 export class LinkClienteDialog implements OnInit {
+  protected readonly ajuda = AJUDA_POR_MODAL.LinkClienteDialog;
+
   private readonly cliente = inject(LinkClienteClient);
   private readonly dialog = inject(MatDialog);
   private readonly toast = inject(ToastService);

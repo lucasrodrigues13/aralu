@@ -3,7 +3,7 @@ module.exports = async (p, H) => {
   const tarefas = [['Reunião de apresentação com Beatriz e Gustavo', 'Reunião', '27/11/2026', 'Levar portfólio e exemplos de cronograma.'], ['Ligar para confirmar a reunião', 'Ligação', '26/11/2026', 'Confirmar endereço do escritório.']];
   for (const [t, tipo, prazo, obs] of tarefas) {
     await H.go(p, '/tarefas-funil');
-    await H.click(p, 'Adicionar tarefa', 'main');
+    await H.click(p, 'Nova tarefa', 'main');
     await H.wd(p);
     await H.fill(p, 'Título', t, D);
     await H.select(p, 'Oportunidade', 'Casamento Beatriz e Gustavo', D);

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -98,6 +98,13 @@ import { MatTooltipModule } from '@angular/material/tooltip';
           }
         </mat-button-toggle-group>
 
+        @if (soPendentes() && !ehEstatisticas()) {
+          <div class="flex flex-wrap items-center gap-3 rounded p-4 mt-4 bg-light-info text-info w-full" role="status">
+            <mat-icon>how_to_reg</mat-icon>
+            <strong class="flex-1 min-w-0">Mostrando {{ eventos().length }} {{ eventos().length === 1 ? 'evento' : 'eventos' }} com {{ totalSemResposta() }} {{ totalSemResposta() === 1 ? 'convidado sem resposta' : 'convidados sem resposta' }}.</strong>
+            <button mat-stroked-button type="button" (click)="verTodos()">Ver todos os eventos</button>
+          </div>
+        }
         @if (!ehEstatisticas()) {
           <form class="flex flex-wrap items-end gap-4" [formGroup]="filtro" (ngSubmit)="pagina.inicio(); carregar()">
             <div class="campo w-full sm:w-64">
@@ -217,6 +224,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
           }
         } @else if (!carregado()) {
           <app-estado titulo="Carregando…" />
+        } @else if (eventos().length === 0 && soPendentes()) {
+          <app-estado icone="how_to_reg" titulo="Nenhum convidado sem resposta" texto="Todos os convidados dos eventos em andamento já responderam." />
         } @else if (eventos().length === 0) {
           <app-estado titulo="Nenhum evento ainda" />
         } @else {
@@ -236,6 +245,12 @@ import { MatTooltipModule } from '@angular/material/tooltip';
                   @if (evento.diasRestantes !== null && evento.diasRestantes >= 0) {
                     <span class="block text-xs text-muted">Faltam {{ evento.diasRestantes }} dias</span>
                   }
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="semResposta">
+                <th mat-header-cell *matHeaderCellDef class="font-semibold text-sm text-end!">Sem resposta</th>
+                <td mat-cell *matCellDef="let evento" class="text-end! whitespace-nowrap">
+                  <a [routerLink]="['/eventos', evento.id, 'convidados']" [queryParams]="{ situacao: 'Pendente' }" [attr.aria-label]="(evento.convidadosSemResposta ?? 0) + ' convidados sem resposta'">{{ evento.convidadosSemResposta ?? 0 }}</a>
                 </td>
               </ng-container>
               <ng-container matColumnDef="situacao">
@@ -263,8 +278,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
                   <button mat-icon-button type="button" aria-label="Excluir" matTooltip="Excluir" (click)="excluir()"><mat-icon>delete</mat-icon></button>
                 </td>
               </ng-container>
-              <tr mat-header-row *matHeaderRowDef="colunas"></tr>
-              <tr mat-row *matRowDef="let row; columns: colunas"></tr>
+              <tr mat-header-row *matHeaderRowDef="colunas()"></tr>
+              <tr mat-row *matRowDef="let row; columns: colunas()"></tr>
             </table>
           </div>
           <mat-paginator showFirstLastButtons aria-label="Páginas de eventos"
@@ -289,7 +304,11 @@ export class EventosPage implements OnInit {
   protected readonly carregado = signal(false);
   protected readonly estatisticas = signal<EstatisticasEventos | null>(null);
   protected readonly abaAtual = signal(0);
-  protected readonly colunas = ['nome', 'data', 'situacao', 'tarefas', 'convidados', 'acoes'];
+  /** Com `?respostas=pendentes` (cartão da Hoje), só eventos com convidado sem resposta e a coluna "Sem resposta" (SPEC-074 §5.6). */
+  protected readonly soPendentes = signal(false);
+  protected readonly totalSemResposta = computed(() => this.eventos().reduce((soma, evento) => soma + (evento.convidadosSemResposta ?? 0), 0));
+  private readonly colunasBase = ['nome', 'data', 'situacao', 'tarefas', 'convidados', 'acoes'];
+  protected readonly colunas = computed(() => (this.soPendentes() ? ['nome', 'data', 'semResposta', 'situacao', 'tarefas', 'convidados', 'acoes'] : this.colunasBase));
   protected readonly colsOrc = ['posicao', 'servico', 'percentual'];
   protected readonly colsForn = ['posicao', 'fornecedor', 'quantidade'];
   protected readonly colsServ = ['posicao', 'servico', 'quantidade'];
@@ -311,6 +330,7 @@ export class EventosPage implements OnInit {
     this.carregarEstatisticas();
     this.rota.queryParamMap.subscribe((params) => {
       const situacao = params.get('situacao') ?? 'EmAndamento';
+      this.soPendentes.set(params.get('respostas') === 'pendentes');
       const indice = this.abas.findIndex((aba) => aba.valor === situacao);
       this.abaAtual.set(indice >= 0 ? indice : 0);
       this.pagina.inicio();
@@ -324,6 +344,11 @@ export class EventosPage implements OnInit {
 
   protected ehEstatisticas(): boolean {
     return this.abas[this.abaAtual()]?.valor === 'Estatisticas';
+  }
+
+  /** Tira o filtro de respostas e fica na aba Em andamento. */
+  protected verTodos(): void {
+    void this.router.navigate(['/eventos'], { queryParams: { situacao: 'EmAndamento' } });
   }
 
   protected trocarAba(indice: number): void {
@@ -373,6 +398,7 @@ export class EventosPage implements OnInit {
       de: deDataParaIso(valor.de) ?? '',
       ate: deDataParaIso(valor.ate) ?? '',
       tag: valor.tag ?? '',
+      respostas: this.soPendentes() ? 'pendentes' : '',
     }).subscribe({
       next: (eventos) => { this.eventos.set(eventos); this.carregado.set(true); },
       error: (erro: unknown) => { this.carregado.set(true); this.toast.erro(mensagemDeErro(erro)); },

@@ -23,7 +23,10 @@ module.exports = async (p, H) => {
   await H.click(p, 'Novo Modelo de Orçamento', 'main');
   await H.fill(p, 'Nome', 'Proposta de casamento', D);
   await H.quill(p, 0, 'Olá, {{nome_oportunidade}}! Foi um prazer conhecer vocês. Segue a nossa proposta de assessoria para o {{tipo_evento}} em {{data_evento}}, com {{convidados}} convidados, cerimônia em {{local_cerimonia}} e recepção em {{local_recepcao}}. Investimento: {{valor}}. Proposta válida até {{validade}}. Com carinho, {{nome_assessoria}}.');
-  await H.quill(p, 1, 'Por que a Flor de Lis? Há 10 anos cuidamos de cada detalhe para que o casal só se preocupe em viver o grande dia. "A Helena tirou todo o peso das nossas costas." (Ana e Pedro, 2025)');
+  // A tela de aceite agora é um campo de HTML (opcional), não mais um segundo editor.
+  const aceite = await p.$('mat-dialog-container textarea');
+  await aceite.click();
+  await p.keyboard.type('<h2>Por que a Flor de Lis?</h2><p>Há 10 anos cuidamos de cada detalhe para que o casal só se preocupe em viver o grande dia. "A Helena tirou todo o peso das nossas costas." (Ana e Pedro, 2025)</p>', { delay: 1 });
   await H.dlg(p, '06-orcamento-modelo');
   await H.click(p, 'Salvar', D);
   await H.wait(p, 1000);

@@ -143,6 +143,11 @@ export class AssistentesClient {
     return this.http.post<Assistente>(`${this.base}/api/v1/equipe/${id}/reativar`, null);
   }
 
+  /** Confere o convite sem aceitá-lo e devolve o e-mail da conta. Só vai o link, nunca a senha (SPEC-076 §7). */
+  verificarConvite(usuarioId: string, token: string) {
+    return this.http.post<{ email: string }>(`${this.base}/api/v1/conta/aceitar-convite/verificar`, { usuarioId, token });
+  }
+
   aceitarConvite(usuarioId: string, token: string, senha: string, confirmacao: string) {
     return this.http.post<{ mensagem: string }>(`${this.base}/api/v1/conta/aceitar-convite`, {
       usuarioId,

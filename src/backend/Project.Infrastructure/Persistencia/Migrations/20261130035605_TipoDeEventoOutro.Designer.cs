@@ -13,7 +13,7 @@ using Project.Infrastructure.Persistencia;
 namespace Project.Infrastructure.Persistencia.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261129041133_TipoDeEventoOutro")]
+    [Migration("20261130035605_TipoDeEventoOutro")]
     partial class TipoDeEventoOutro
     {
         /// <inheritdoc />

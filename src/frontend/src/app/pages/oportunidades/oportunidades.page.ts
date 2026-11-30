@@ -50,14 +50,16 @@ import { STATUS } from '../../shared/status';
 import { ClienteFormDialog } from '../clientes/cliente-form.dialog';
 import { NovoEventoDados, NovoEventoDialog } from '../eventos/novo-evento.dialog';
 import { EstagiosFunilDialog } from './estagios-funil.dialog';
+import { AJUDA_POR_MODAL } from '../../shared/ajuda/ajuda-por-tela';
+import { BotaoAjuda } from '../../shared/ajuda/botao-ajuda';
 import { FecharModal } from '../../shared/fechar-modal';
 import { validarTipoOutro } from '../../shared/tipo-outro';
 
 @Component({
   selector: 'app-oportunidade-dialog',
-  imports: [FecharModal, ReactiveFormsModule, MatDialogModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, CampoDataComponent, CampoHoraComponent, CampoDinheiroComponent, LocalCamposComponent, ContratanteCamposComponent, MascaraDirective],
+  imports: [BotaoAjuda, FecharModal, ReactiveFormsModule, MatDialogModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, CampoDataComponent, CampoHoraComponent, CampoDinheiroComponent, LocalCamposComponent, ContratanteCamposComponent, MascaraDirective],
   template: `
-    <h2 mat-dialog-title>{{ dados ? 'Editar oportunidade' : 'Nova oportunidade' }} <app-fechar-modal /></h2>
+    <h2 mat-dialog-title>{{ dados ? 'Editar oportunidade' : 'Nova oportunidade' }} <span class="flex items-center gap-1"><app-botao-ajuda [secao]="ajuda" origem="modal" /><app-fechar-modal /></span></h2>
     <mat-dialog-content>
       <form class="grid grid-cols-1 gap-4" [formGroup]="form">
         <h3>Contato</h3>
@@ -264,6 +266,8 @@ import { validarTipoOutro } from '../../shared/tipo-outro';
   `,
 })
 export class OportunidadeDialog implements OnInit {
+  protected readonly ajuda = AJUDA_POR_MODAL.OportunidadeDialog;
+
   private readonly fb = inject(FormBuilder);
   private readonly negocio = inject(NegocioClient);
   private readonly assistentes = inject(AssistentesClient);

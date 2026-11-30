@@ -28,6 +28,7 @@ function tarefa(parcial: Partial<Tarefa> & Pick<Tarefa, 'id' | 'titulo'>): Taref
     grupoPrazo: null,
     eventoEmAndamento: true,
     tags: [],
+    atrasada: false,
     ...parcial,
   };
 }
@@ -79,6 +80,16 @@ describe('Tarefas do evento no Resumo', () => {
     expect(linhas[1]).toContain('Depois');
   });
 
+  it('a barra de ações não é um toolbar: sem role nem aria-label (o teclado não navega por setas nela)', () => {
+    const raiz = montar('EmAndamento', [tarefa({ id: '1', titulo: 'Lista' })]).nativeElement as HTMLElement;
+    const barra = raiz.querySelector('.barra-lista') as HTMLElement;
+
+    expect(barra).not.toBeNull();
+    expect(barra.hasAttribute('role')).toBe(false);
+    expect(barra.hasAttribute('aria-label')).toBe(false);
+    expect(raiz.querySelector('[role="toolbar"]')).toBeNull();
+  });
+
   it('não mostra Nova tarefa quando o evento não está em andamento', () => {
     const raiz = montar('Concluido', []).nativeElement as HTMLElement;
 
@@ -105,7 +116,7 @@ describe('Tarefas do evento no Resumo', () => {
 
   it('mostrarAtrasadas filtra só as atrasadas', () => {
     const fixture = montar('EmAndamento', [
-      tarefa({ id: '1', titulo: 'Velha', prazo: '2020-01-01' }),
+      tarefa({ id: '1', titulo: 'Velha', prazo: '2020-01-01', atrasada: true }),
       tarefa({ id: '2', titulo: 'Concluída velha', prazo: '2020-01-01', situacao: 'Concluida' }),
       tarefa({ id: '3', titulo: 'Futura', prazo: '2099-01-01' }),
     ]);

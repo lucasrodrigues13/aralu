@@ -47,6 +47,11 @@ export class ContaClient {
     return this.http.post<MensagemResposta>(`${this.base}/api/v1/conta/esqueci-senha`, { email });
   }
 
+  /** Confere o link de redefinir sem usá-lo e devolve o e-mail da conta. Só vai o link, nunca a senha (SPEC-076 §7). */
+  verificarRedefinicao(usuarioId: string, token: string) {
+    return this.http.post<{ email: string }>(`${this.base}/api/v1/conta/redefinir-senha/verificar`, { usuarioId, token });
+  }
+
   redefinir(usuarioId: string, token: string, senha: string, confirmacao: string) {
     return this.http.post<MensagemResposta>(`${this.base}/api/v1/conta/redefinir-senha`, {
       usuarioId,

@@ -1,6 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
@@ -14,14 +14,15 @@ import { MatTableModule } from '@angular/material/table';
 import { mensagemDeErro } from '../../core/mensagem-erro';
 import { AssistentesClient } from '../../core/assistentes.client';
 import { AuthService } from '../../core/auth.service';
-import { NegocioClient, SITUACOES_TAREFA, Tarefa } from '../../core/negocio.client';
+import { NegocioClient, PagamentosFornecedoresAtrasados, PeriodoTarefa, SITUACOES_TAREFA, Tarefa } from '../../core/negocio.client';
 import { opcoesResponsavel, OpcaoResponsavel, rotuloResponsavel } from '../../shared/responsaveis';
 import { ToastService } from '../../core/toast.service';
 import { DIALOG, DIALOG_PEQUENO } from '../../shared/dialog';
 import { ConfirmaDialog } from '../../shared/confirma-dialog';
 import { CampoDataComponent } from '../../shared/campo-data';
-import { deDataParaIso } from '../../shared/data';
+import { deDataParaIso, formatarDiaCurto, hojeEmBrasilia, somarDiasIso } from '../../shared/data';
 import { GdDataPipe } from '../../shared/gd-data.pipe';
+import { GdDinheiroPipe } from '../../shared/gd-dinheiro.pipe';
 import { colunasPorDia, filtrarTarefas, FiltroTarefasLista } from './grupo-tarefa';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { TarefaFormDialog } from './tarefa-form.dialog';
@@ -33,7 +34,7 @@ import { Paginacao } from '../../shared/paginacao';
 
 @Component({
   selector: 'app-tarefas',
-  imports: [RouterLink, ReactiveFormsModule, MatCardModule, MatButtonModule, MatButtonToggleModule, MatIconModule, MatTableModule, MatPaginatorModule, MatFormFieldModule, MatInputModule, MatSelectModule, GdDataPipe, CampoDataComponent, ChecklistTarefaComponent, MatCheckboxModule, MatTooltipModule, Estado],
+  imports: [RouterLink, ReactiveFormsModule, MatCardModule, MatButtonModule, MatButtonToggleModule, MatIconModule, MatTableModule, MatPaginatorModule, MatFormFieldModule, MatInputModule, MatSelectModule, GdDataPipe, GdDinheiroPipe, CampoDataComponent, ChecklistTarefaComponent, MatCheckboxModule, MatTooltipModule, Estado],
   template: `
     <mat-card class="cardWithShadow">
     <div class="p-6 flex flex-wrap items-center justify-between gap-4">
@@ -43,12 +44,57 @@ import { Paginacao } from '../../shared/paginacao';
       </div>
     </div>
     <mat-card-content class="border-t border-border">
-    @if (somenteAtrasadas()) {
-      <div class="flex items-center gap-3 rounded p-4 mb-6 bg-light-warning text-warning">
-        <mat-icon>warning</mat-icon>
-        <strong class="flex-1 min-w-0">Mostrando só as tarefas atrasadas.</strong>
-        <button mat-stroked-button type="button" (click)="somenteAtrasadas.set(false); pagina.inicio()">Ver todas</button>
+    <div class="barra-lista">
+      <div class="barra-lista-filtros">
+        <!-- Atalhos de período (SPEC-074): a lista vem do servidor já filtrada; a tela não recalcula o período. -->
+        <mat-button-toggle-group class="periodo-atalhos" [value]="periodo()" (change)="mudarPeriodo($event.value)" aria-label="Período">
+          <mat-button-toggle value="todas">Todas</mat-button-toggle>
+          <mat-button-toggle value="atrasadas">Atrasadas</mat-button-toggle>
+          <mat-button-toggle value="hoje">Hoje</mat-button-toggle>
+          <mat-button-toggle value="7-dias" aria-label="Próximos 7 dias"><span class="max-sm:hidden">Próximos 7 dias</span><span class="sm:hidden">7 dias</span></mat-button-toggle>
+        </mat-button-toggle-group>
       </div>
+      <div class="barra-lista-acoes">
+        <button mat-flat-button type="button" (click)="nova()">
+          <mat-icon>add</mat-icon>
+          Nova tarefa
+        </button>
+      </div>
+      @if (periodo() !== 'todas') {
+        <p class="text-sm text-muted m-0 w-full">Só tarefas não concluídas de eventos em andamento.</p>
+      }
+    </div>
+    <!-- SPEC-074 D11: parcelas de fornecedor vencidas e não pagas, só em Atrasadas. Os filtros e a visão não se aplicam. -->
+    @if (periodo() === 'atrasadas' && pagamentosAtrasados(); as pagamentos) {
+      <mat-card class="border! border-border! shadow-none! mb-6" id="pagamentos-atrasados">
+        <div class="p-4 max-sm:p-3">
+          <h2 class="text-base font-semibold m-0">Pagamentos a fornecedores atrasados</h2>
+          <p class="text-sm text-muted m-0 mt-1">Parcelas vencidas e não pagas. Marque como pago no Financeiro do evento.</p>
+          <div class="relative overflow-auto mt-4">
+            <table class="tabela">
+              <thead>
+                <tr><th class="max-sm:px-1! [overflow-wrap:break-word]!">Evento</th><th class="max-sm:px-1! [overflow-wrap:break-word]!">Vencimento</th><th class="max-sm:px-1! text-end! [overflow-wrap:break-word]!">Valor</th></tr>
+              </thead>
+              <tbody>
+                @for (item of pagamentos.parcelas; track $index) {
+                  <tr>
+                    <td class="max-sm:px-1! [overflow-wrap:break-word]!">
+                      <a [routerLink]="['/eventos', item.eventoId, 'dinheiro']">{{ item.evento }}</a>
+                      <span class="block text-xs text-muted">{{ item.fornecedor }} · {{ item.servico }}</span>
+                    </td>
+                    <td class="max-sm:px-1! whitespace-nowrap">{{ diaCurto(item.vencimento) }}<span class="block text-xs text-muted">{{ item.parcela }}</span></td>
+                    <td class="max-sm:px-1! text-end!"><span class="valor">{{ item.valor | gdDinheiro }}</span></td>
+                  </tr>
+                }
+                <tr class="font-semibold">
+                  <td colspan="2" class="max-sm:px-1!">Total · {{ pagamentos.quantidade }} {{ pagamentos.quantidade === 1 ? 'parcela' : 'parcelas' }}</td>
+                  <td class="max-sm:px-1! text-end!"><span class="valor">{{ pagamentos.total | gdDinheiro }}</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </mat-card>
     }
     <form class="flex flex-wrap items-end gap-4 mb-6" [formGroup]="filtro" (ngSubmit)="aplicarFiltro()">
       <div class="campo w-full sm:w-48">
@@ -107,9 +153,10 @@ import { Paginacao } from '../../shared/paginacao';
         @if (!carregado()) {
           <app-estado titulo="Carregando…" />
         } @else if (visiveis().length === 0) {
-          <app-estado [titulo]="tarefas().length === 0 ? 'Nenhuma tarefa ainda' : 'Nada encontrado'" [texto]="tarefas().length === 0 ? undefined : 'Mude a busca ou os filtros.'" />
+          <app-estado [titulo]="vazio().titulo" [texto]="vazio().texto" />
         } @else {
-          <div class="relative">
+          <!-- @container: a coluna some pela largura do cartão, não da janela (SPEC-077 D6). -->
+          <div class="relative @container">
           <table mat-table class="min-w-full" [dataSource]="pagina.itens()" multiTemplateDataRows>
             <ng-container matColumnDef="expandir">
               <th mat-header-cell *matHeaderCellDef class="coluna-expandir"><span class="sr-only">Checklist</span></th>
@@ -138,8 +185,8 @@ import { Paginacao } from '../../shared/paginacao';
               </td>
             </ng-container>
             <ng-container matColumnDef="titulo">
-              <th mat-header-cell *matHeaderCellDef>Tarefa</th>
-              <td mat-cell *matCellDef="let tarefa">
+              <th mat-header-cell *matHeaderCellDef class="coluna-tarefa min-w-56">Tarefa</th>
+              <td mat-cell *matCellDef="let tarefa" class="coluna-tarefa min-w-56">
                 {{ tarefa.titulo }}
                 @if (tarefa.checklist.length > 0) {
                   <span class="block text-xs text-muted">
@@ -149,20 +196,20 @@ import { Paginacao } from '../../shared/paginacao';
               </td>
             </ng-container>
             <ng-container matColumnDef="evento">
-              <th mat-header-cell *matHeaderCellDef>Evento</th>
-              <td mat-cell *matCellDef="let tarefa"><a [routerLink]="['/eventos', tarefa.eventoId]" (click)="$event.stopPropagation()">{{ tarefa.evento }}</a></td>
+              <th mat-header-cell *matHeaderCellDef class="coluna-evento min-w-24">Evento</th>
+              <td mat-cell *matCellDef="let tarefa" class="coluna-evento min-w-24"><a [routerLink]="['/eventos', tarefa.eventoId]" (click)="$event.stopPropagation()">{{ tarefa.evento }}</a></td>
             </ng-container>
             <ng-container matColumnDef="prazo">
-              <th mat-header-cell *matHeaderCellDef>Prazo</th>
-              <td mat-cell *matCellDef="let tarefa">{{ tarefa.prazo | gdData }}</td>
+              <th mat-header-cell *matHeaderCellDef class="whitespace-nowrap">Prazo</th>
+              <td mat-cell *matCellDef="let tarefa" class="whitespace-nowrap">{{ tarefa.prazo | gdData }}</td>
             </ng-container>
             <ng-container matColumnDef="situacao">
-              <th mat-header-cell *matHeaderCellDef>Situação</th>
-              <td mat-cell *matCellDef="let tarefa"><span [class]="classeSituacao(tarefa.situacao)">{{ rotulo(tarefa.situacao) }}</span></td>
+              <th mat-header-cell *matHeaderCellDef class="whitespace-nowrap">Situação</th>
+              <td mat-cell *matCellDef="let tarefa" class="whitespace-nowrap"><span [class]="classeSituacao(tarefa.situacao)">{{ rotulo(tarefa.situacao) }}</span></td>
             </ng-container>
             <ng-container matColumnDef="responsavel">
-              <th mat-header-cell *matHeaderCellDef>Responsáveis</th>
-              <td mat-cell *matCellDef="let tarefa">{{ nomesResponsaveis(tarefa) }}</td>
+              <th mat-header-cell *matHeaderCellDef class="hidden @4xl:table-cell">Responsáveis</th>
+              <td mat-cell *matCellDef="let tarefa" class="hidden @4xl:table-cell">{{ nomesResponsaveis(tarefa) }}</td>
             </ng-container>
             <ng-container matColumnDef="acoes">
               <th mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
@@ -186,7 +233,7 @@ import { Paginacao } from '../../shared/paginacao';
       @if (!carregado()) {
         <app-estado titulo="Carregando…" />
       } @else if (visiveis().length === 0) {
-        <app-estado [titulo]="tarefas().length === 0 ? 'Nenhuma tarefa ainda' : 'Nada encontrado'" [texto]="tarefas().length === 0 ? undefined : 'Mude a busca ou os filtros.'" />
+        <app-estado [titulo]="vazio().titulo" [texto]="vazio().texto" />
       } @else {
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           @for (coluna of situacoes; track coluna.valor) {
@@ -203,14 +250,18 @@ import { Paginacao } from '../../shared/paginacao';
       @if (!carregado()) {
         <app-estado titulo="Carregando…" />
       } @else if (porDia().length === 0) {
-        <app-estado [titulo]="tarefas().length === 0 ? 'Nenhuma tarefa ainda' : 'Nada encontrado'" [texto]="tarefas().length === 0 ? undefined : 'Mude a busca ou os filtros.'" />
+        <app-estado [titulo]="vazio().titulo" [texto]="vazio().texto" />
       } @else {
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           @for (coluna of porDia(); track coluna.id) {
             <mat-card class="border! border-border! shadow-none mb-0!"><mat-card-content>
               <mat-card-title class="mb-2">{{ coluna.id === 'sem-prazo' ? coluna.rotulo : (coluna.rotulo | gdData) }}</mat-card-title>
               @for (tarefa of coluna.tarefas; track tarefa.id) {
-                <button type="button" class="cartao" (click)="ler(tarefa)">{{ tarefa.titulo }}</button>
+                <button type="button" class="cartao" (click)="ler(tarefa)">
+                  {{ tarefa.titulo }}
+                  <span class="block text-xs text-muted">{{ tarefa.evento }}</span>
+                  @if (tarefa.atrasada) { <span class="block mt-1"><span [class]="classeSituacao('Atrasada')">Atrasada</span></span> }
+                </button>
               }
             </mat-card-content></mat-card>
           }
@@ -221,6 +272,10 @@ import { Paginacao } from '../../shared/paginacao';
     </mat-card>
   `,
   styles: `
+    /* Abaixo de 600px os 4 atalhos de período estouravam ~11px a 360px: recuo menor no texto de cada atalho. */
+    @media (max-width: 599px) {
+      .periodo-atalhos ::ng-deep .mat-button-toggle-label-content { padding: 0 8px; }
+    }
     .quadro { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 16px; }
     .cartao { display: block; width: 100%; text-align: left; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--mat-sys-outline-variant); border-radius: var(--mat-sys-corner-small); background: transparent; color: inherit; font: inherit; cursor: pointer; }
     .cartao:hover { border-color: var(--mat-sys-primary); color: var(--mat-sys-primary); }
@@ -254,6 +309,7 @@ import { Paginacao } from '../../shared/paginacao';
 export class TarefasPage implements OnInit {
   private readonly negocio = inject(NegocioClient);
   private readonly rota = inject(ActivatedRoute);
+  private readonly roteador = inject(Router);
   private readonly dialog = inject(MatDialog);
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder);
@@ -263,8 +319,12 @@ export class TarefasPage implements OnInit {
   protected readonly papeis = signal<OpcaoResponsavel[]>(opcoesResponsavel([], this.auth.ehAssistente() ? 'Dona da conta' : 'Eu'));
   protected readonly tarefas = signal<Tarefa[]>([]);
   protected readonly carregado = signal(false);
+  /** Parcelas de fornecedor vencidas e não pagas (SPEC-074 D11); só são lidas em Atrasadas e só aparecem com pelo menos 1. */
+  protected readonly pagamentosAtrasados = signal<PagamentosFornecedoresAtrasados | null>(null);
+  protected readonly diaCurto = formatarDiaCurto;
   protected readonly visao = signal('lista');
-  protected readonly somenteAtrasadas = signal(false);
+  /** Atalho de período escolhido; vem do `?periodo=` (ou do antigo `?filtro=atrasadas`) e fica na URL (SPEC-074 §5.4). */
+  protected readonly periodo = signal<PeriodoSelecionado>(periodoDaUrl(this.rota.snapshot.queryParamMap.get('periodo'), this.rota.snapshot.queryParamMap.get('filtro')));
   protected readonly filtroAplicado = signal<FiltroTarefasLista>(filtroVazio());
   protected readonly filtro = this.fb.nonNullable.group({
     situacao: '',
@@ -276,9 +336,10 @@ export class TarefasPage implements OnInit {
     prazoAte: this.fb.control<Date | null>(null),
   });
   protected readonly visiveis = computed(() => {
-    const base = this.somenteAtrasadas() ? this.tarefas().filter(atrasada) : this.tarefas();
-    return filtrarTarefas(base, this.filtroAplicado());
+    return filtrarTarefas(this.tarefas(), this.filtroAplicado());
   });
+  /** Estado vazio: sem tarefa no período, o texto diz o período; com filtros por cima, o "Nada encontrado" de sempre. */
+  protected readonly vazio = computed(() => textoVazio(this.periodo(), this.tarefas().length === 0, formatarDiaCurto(somarDiasIso(hojeEmBrasilia(), 7))));
   protected readonly pagina = new Paginacao(this.visiveis);
   protected readonly porDia = computed(() => colunasPorDia(this.visiveis()));
   protected readonly eventos = computed(() => {
@@ -303,7 +364,21 @@ export class TarefasPage implements OnInit {
       next: (nomes) => this.papeis.set(opcoesResponsavel(nomes, this.auth.ehAssistente() ? 'Dona da conta' : 'Eu', nomes.map((item) => `Assistente:${item.id}`))),
       error: () => undefined,
     });
-    this.somenteAtrasadas.set(this.rota.snapshot.queryParamMap.get('filtro') === 'atrasadas');
+    this.carregar();
+  }
+
+  /** Troca o atalho, grava na URL (sem empilhar histórico) e pede a lista nova ao servidor. */
+  protected mudarPeriodo(valor: PeriodoSelecionado): void {
+    if (valor === this.periodo()) return;
+    this.periodo.set(valor);
+    this.pagina.inicio();
+    this.carregado.set(false);
+    void this.roteador.navigate([], {
+      relativeTo: this.rota,
+      queryParams: { periodo: valor === 'todas' ? null : valor, filtro: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
     this.carregar();
   }
 
@@ -375,6 +450,14 @@ export class TarefasPage implements OnInit {
     });
   }
 
+  /** "Nova tarefa" da lista de todos os eventos: o modal pede o Evento, já preenchido se o filtro tem um (SPEC-075 §5.4). */
+  protected nova(): void {
+    const eventoId = this.filtro.controls.eventoId.value;
+    this.dialog.open(TarefaFormDialog, { ...DIALOG, data: { eventoId, escolherEvento: true } }).afterClosed().subscribe((salvo) => {
+      if (salvo) this.carregar();
+    });
+  }
+
   protected editar(tarefa: Tarefa): void {
     this.dialog.open(TarefaFormDialog, { ...DIALOG, data: { eventoId: tarefa.eventoId, tarefa } }).afterClosed().subscribe((salvo) => {
       if (salvo) this.carregar();
@@ -393,9 +476,27 @@ export class TarefasPage implements OnInit {
   }
 
   private carregar(): void {
-    this.negocio.tarefas().subscribe({
+    const periodo = this.periodo();
+    this.negocio.tarefas(periodo === 'todas' ? undefined : periodo).subscribe({
       next: (tarefas) => { this.tarefas.set(tarefas); this.carregado.set(true); },
       error: (erro: unknown) => { this.carregado.set(true); this.toast.erro(mensagemDeErro(erro)); },
+    });
+    this.carregarPagamentosAtrasados(periodo);
+  }
+
+  /**
+   * Bloco "Pagamentos a fornecedores atrasados" (SPEC-074 D11): só em Atrasadas. Lista vazia ou `null` (quem não vê o
+   * financeiro) não mostra nada; erro na leitura também não (sem toast: a tela não é sobre pagamentos).
+   */
+  private carregarPagamentosAtrasados(periodo: PeriodoSelecionado): void {
+    this.pagamentosAtrasados.set(null);
+    if (periodo !== 'atrasadas') return;
+    this.negocio.pagamentosFornecedoresAtrasados().subscribe({
+      next: (pagamentos) => {
+        // O usuário pode ter trocado de atalho enquanto a resposta vinha.
+        if (this.periodo() === 'atrasadas') this.pagamentosAtrasados.set(pagamentos && pagamentos.parcelas.length > 0 ? pagamentos : null);
+      },
+      error: () => this.pagamentosAtrasados.set(null),
     });
   }
 }
@@ -404,11 +505,28 @@ function filtroVazio(): FiltroTarefasLista {
   return { situacao: '', eventoId: '', responsavel: '', servicoId: '', tag: '', prazoDe: null, prazoAte: null };
 }
 
-/** Mesma regra do resumo do evento: não concluída e marcada como atrasada ou com prazo vencido. */
-function atrasada(tarefa: Tarefa): boolean {
-  if (tarefa.situacao === 'Concluida') return false;
-  if (tarefa.situacao === 'Atrasada') return true;
-  const hoje = new Date();
-  const iso = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
-  return !!tarefa.prazo && tarefa.prazo.slice(0, 10) < iso;
+export type PeriodoSelecionado = 'todas' | PeriodoTarefa;
+
+const PERIODOS: PeriodoTarefa[] = ['hoje', '7-dias', 'atrasadas'];
+
+/**
+ * Atalho que a URL pede: `?periodo=` (sem diferenciar maiúsculas), ou o antigo `?filtro=atrasadas`. Valor desconhecido
+ * abre em Todas, sem erro: a tela nunca manda à API um período que ela recusaria (SPEC-074 §5.4 itens 5 e 6).
+ */
+export function periodoDaUrl(periodo: string | null, filtroAntigo: string | null): PeriodoSelecionado {
+  const alvo = (periodo ?? '').toLowerCase();
+  const valido = PERIODOS.find((item) => item === alvo);
+  if (valido) return valido;
+  return !periodo && (filtroAntigo ?? '').toLowerCase() === 'atrasadas' ? 'atrasadas' : 'todas';
+}
+
+/** Título e texto do estado vazio da lista (SPEC-074 D1). `semNenhuma`: o servidor não devolveu tarefa nenhuma. */
+export function textoVazio(periodo: PeriodoSelecionado, semNenhuma: boolean, ateSeteDias: string): { titulo: string; texto?: string } {
+  if (!semNenhuma) return { titulo: 'Nada encontrado', texto: 'Mude a busca ou os filtros.' };
+  switch (periodo) {
+    case 'atrasadas': return { titulo: 'Nenhuma tarefa neste período', texto: 'Nenhuma tarefa atrasada nos eventos em andamento.' };
+    case 'hoje': return { titulo: 'Nenhuma tarefa neste período', texto: 'Nada vence hoje nos eventos em andamento.' };
+    case '7-dias': return { titulo: 'Nenhuma tarefa neste período', texto: `Nada vence até ${ateSeteDias} nos eventos em andamento.` };
+    default: return { titulo: 'Nenhuma tarefa ainda' };
+  }
 }

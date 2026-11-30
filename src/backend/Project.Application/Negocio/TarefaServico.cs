@@ -73,7 +73,8 @@ public sealed record TarefaLeitura(
     IReadOnlyList<AnexoTarefaLeitura> Anexos,
     GrupoPrazo? GrupoPrazo,
     bool EventoEmAndamento,
-    IReadOnlyList<string> Tags);
+    IReadOnlyList<string> Tags,
+    bool Atrasada = false);
 
 public sealed record ContextoEvento(string Nome, SituacaoEvento Situacao, DateTimeOffset? CriadoEm, IReadOnlyList<string> Tags);
 
@@ -163,6 +164,21 @@ public sealed class TarefaServico(IDados dados, Arquivos.IArmazenamentoArquivo a
         return await LerListaAsync(contaId, tarefas, hoje, ct);
     }
 
+    /// <summary>
+    /// Lista de Tarefas com período (SPEC-074): só não concluídas, de eventos em andamento (e liberados), pela mesma regra
+    /// dos cartões da Hoje.
+    /// </summary>
+    public async Task<IReadOnlyList<TarefaLeitura>> DaContaNoPeriodoAsync(
+        Guid contaId,
+        PeriodoTarefa periodo,
+        DateOnly hoje,
+        IReadOnlyCollection<Guid>? eventosLiberados,
+        CancellationToken ct)
+    {
+        var tarefas = await dados.ListarTarefasDoPeriodoAsync(contaId, periodo, hoje, eventosLiberados, ct);
+        return await LerListaAsync(contaId, tarefas, hoje, ct);
+    }
+
     public async Task<Resultado<TarefaLeitura>> CriarAsync(Guid contaId, Guid eventoId, SalvarTarefa pedido, DateOnly hoje, CancellationToken ct)
     {
         var situacaoEvento = await dados.SituacaoDoEventoAsync(contaId, eventoId, ct);
@@ -207,6 +223,16 @@ public sealed class TarefaServico(IDados dados, Arquivos.IArmazenamentoArquivo a
             && ValidarChecklist(pedido.Checklist, await ReferenciasPermitidasAsync(contaId, null, ct)) is Falha checklist)
         {
             return Resultado<TarefaLeitura>.Erro(checklist.Codigo, checklist.Mensagem);
+        }
+
+        // Cliente responsável da tarefa ou de um item exige visibilidade Cliente ou Compartilhada (SPEC-075 §5.1).
+        if (VisibilidadeDaCliente.Erro(
+                pedido.Visibilidade ?? VisibilidadeTarefa.SoEu,
+                VisibilidadeDaCliente.ClienteResponsavel(
+                    (pedido.Responsaveis ?? []).Select(responsavel => responsavel.Papel),
+                    (pedido.Checklist ?? []).Select(item => item.Responsavel?.Papel))) is { } erroVisibilidade)
+        {
+            return Resultado<TarefaLeitura>.Erro(Codigos.Validacao, erroVisibilidade);
         }
 
         if (pedido.AtualizarServico && pedido.ServicoEventoId is Guid servicoId
@@ -288,6 +314,21 @@ public sealed class TarefaServico(IDados dados, Arquivos.IArmazenamentoArquivo a
             && ValidarChecklist(pedido.Checklist, await ReferenciasDosItensPermitidasAsync(contaId, tarefa, ct)) is Falha checklist)
         {
             return Resultado<TarefaLeitura>.Erro(checklist.Codigo, checklist.Mensagem);
+        }
+
+        // Estado final: o que o pedido traz ou, se vier nulo, o que a tarefa já tem. Tirar a cliente não volta a visibilidade para Só eu.
+        var visibilidadeFinal = pedido.Visibilidade ?? tarefa.Visibilidade;
+        if (visibilidadeFinal == VisibilidadeTarefa.SoEu)
+        {
+            var atuais = pedido.Responsaveis is null || pedido.Checklist is null
+                ? await dados.PapeisDaTarefaAsync(tarefa.Id, ct)
+                : (Responsaveis: [], Itens: []);
+            var responsaveisFinais = pedido.Responsaveis?.Select(responsavel => responsavel.Papel) ?? atuais.Responsaveis;
+            var itensFinais = pedido.Checklist?.Select(item => item.Responsavel?.Papel) ?? atuais.Itens.Select(papel => (PapelResponsavel?)papel);
+            if (VisibilidadeDaCliente.Erro(visibilidadeFinal, VisibilidadeDaCliente.ClienteResponsavel(responsaveisFinais, itensFinais)) is { } erroVisibilidade)
+            {
+                return Resultado<TarefaLeitura>.Erro(Codigos.Validacao, erroVisibilidade);
+            }
         }
 
         if (pedido.AtualizarServico && pedido.ServicoEventoId is Guid servicoId
@@ -530,7 +571,8 @@ public sealed class TarefaServico(IDados dados, Arquivos.IArmazenamentoArquivo a
                 .ToArray(),
             GruposDePrazo.Classificar(tarefa.Situacao, tarefa.Prazo, criadoEm, hoje),
             contexto?.Situacao == SituacaoEvento.EmAndamento,
-            contexto?.Tags ?? []);
+            contexto?.Tags ?? [],
+            RegrasPeriodoTarefa.Atrasada(tarefa.Situacao, tarefa.Prazo, hoje));
     }
 
     private static void AplicarResponsaveis(Tarefa tarefa, Guid contaId, IReadOnlyList<ResponsavelPedido>? pedidos)
