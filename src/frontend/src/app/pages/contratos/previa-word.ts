@@ -14,6 +14,44 @@ const LINK_PERMITIDO = /^(https?:|mailto:)/i;
 const IMAGEM_PERMITIDA = /^(data:image\/|blob:)/i;
 
 /**
+ * O docx-preview monta a imagem a partir de um Blob sem tipo, então o data: sai como `data:application/octet-stream`
+ * (ou `data:;base64`), que a limpeza abaixo derrubaria. Aqui o tipo vem dos primeiros bytes, só para os formatos de
+ * imagem que o navegador desenha e que não carregam script (PNG, JPEG, GIF, BMP, WEBP); SVG e o resto não entram.
+ */
+const DATA_SEM_TIPO = /^data:(?:application\/octet-stream)?;base64,/i;
+const ASSINATURAS_IMAGEM: ReadonlyArray<[string, readonly (number | null)[]]> = [
+  ['image/png', [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]],
+  ['image/jpeg', [0xff, 0xd8, 0xff]],
+  ['image/gif', [0x47, 0x49, 0x46, 0x38]],
+  ['image/bmp', [0x42, 0x4d]],
+  ['image/webp', [0x52, 0x49, 0x46, 0x46, null, null, null, null, 0x57, 0x45, 0x42, 0x50]],
+];
+
+function tipoDaImagem(base64: string): string | null {
+  let bytes: string;
+  try {
+    bytes = atob(base64.slice(0, 16)); // 16 caracteres em base64 = 12 bytes
+  } catch {
+    return null;
+  }
+  const achou = ASSINATURAS_IMAGEM.find(([, assinatura]) =>
+    assinatura.every((b, i) => b === null || bytes.charCodeAt(i) === b),
+  );
+  return achou ? achou[0] : null;
+}
+
+function corrigirTipoDasImagens(raiz: HTMLElement): void {
+  raiz.querySelectorAll('img[src]').forEach((img) => {
+    const src = (img.getAttribute('src') ?? '').trim();
+    const sem = DATA_SEM_TIPO.exec(src);
+    if (!sem) return;
+    const dados = src.slice(sem[0].length);
+    const tipo = tipoDaImagem(dados);
+    if (tipo) img.setAttribute('src', `data:${tipo};base64,${dados}`);
+  });
+}
+
+/**
  * Sanea as folhas já desenhadas na prévia (a do .docx é conteúdo de terceiros): passa pelo mesmo `limparHtml` da
  * janela de impressão (sem script, sem on*, sem iframe, só estilos seguros) e fecha o que a impressão não precisa
  * fechar: no link só http:, https: e mailto:, e imagem só data:image/ ou blob:. O valor do atributo já vem decodificado
@@ -21,6 +59,7 @@ const IMAGEM_PERMITIDA = /^(data:image\/|blob:)/i;
  * A janela de impressão não usa esta função.
  */
 export function sanearPrevia(raiz: HTMLElement): void {
+  corrigirTipoDasImagens(raiz);
   raiz.innerHTML = limparHtml(raiz.innerHTML, true);
   raiz.querySelectorAll('[href]').forEach((el) => {
     const valor = (el.getAttribute('href') ?? '').trim();
