@@ -21,21 +21,27 @@ public sealed class SenhaComumValidador : IPasswordValidator<ApplicationUser>
     private static readonly Lazy<HashSet<string>> Lista = new(Carregar);
 
     public Task<IdentityResult> ValidateAsync(UserManager<ApplicationUser> manager, ApplicationUser user, string? password)
-        => Task.FromResult(EhComum(password, user.Email ?? user.UserName)
-            ? IdentityResult.Failed(new IdentityError { Code = CodigoErro, Description = "Essa senha é muito comum." })
+        => Task.FromResult(Avaliar(password, user.Email ?? user.UserName) is { } motivo
+            ? IdentityResult.Failed(new IdentityError { Code = CodigoErro, Description = Mensagem(motivo) })
             : IdentityResult.Success);
 
-    public static bool EhComum(string? senha, string? email)
+    public static bool EhComum(string? senha, string? email) => Avaliar(senha, email) is not null;
+
+    /// <summary>
+    /// Por que a senha é recusada (SPEC-076 §5.1), na ordem em que as regras são conferidas; nulo quando passa.
+    /// <see cref="EhComum"/> é o mesmo resultado, só sem o motivo.
+    /// </summary>
+    public static MotivoSenhaComum? Avaliar(string? senha, string? email)
     {
         if (string.IsNullOrEmpty(senha))
         {
-            return false;
+            return null;
         }
 
         var normalizada = Normalizar(senha);
         if (Lista.Value.Contains(normalizada))
         {
-            return true;
+            return MotivoSenhaComum.EntreAsMaisUsadas;
         }
 
         if (!string.IsNullOrWhiteSpace(email))
@@ -45,26 +51,41 @@ public sealed class SenhaComumValidador : IPasswordValidator<ApplicationUser>
             var local = arroba > 0 ? emailNormalizado[..arroba] : emailNormalizado;
             if (normalizada == emailNormalizado || normalizada == local)
             {
-                return true;
+                return MotivoSenhaComum.IgualAoEmail;
             }
         }
 
         var letras = new string(normalizada.Where(char.IsLetter).ToArray());
         if (letras.Length == 0)
         {
-            return true;
+            return MotivoSenhaComum.SemLetras;
         }
 
         // Palavra comum ou termo do domínio só com números e símbolos em volta.
         var miolo = normalizada.Trim(SoNumeroOuSimbolo(normalizada));
         if (miolo == letras && (Lista.Value.Contains(letras) || TermosDoDominio.Contains(letras)))
         {
-            return true;
+            return MotivoSenhaComum.PalavraComumComNumeros;
         }
 
         var digitos = new string(normalizada.Where(char.IsDigit).ToArray());
-        return letras.Length <= 3 && digitos.Length >= 4 && (EhSequencia(digitos) || digitos.Distinct().Count() == 1);
+        return letras.Length <= 3 && digitos.Length >= 4 && (EhSequencia(digitos) || digitos.Distinct().Count() == 1)
+            ? MotivoSenhaComum.SequenciaDeNumeros
+            : null;
     }
+
+    /// <summary>
+    /// Texto de cada motivo. Não repete a senha nem diz qual palavra da lista bateu (SPEC-076 §5.5): a mensagem
+    /// vai para a resposta da API e a regra já é pública na legenda do formulário.
+    /// </summary>
+    public static string Mensagem(MotivoSenhaComum motivo) => motivo switch
+    {
+        MotivoSenhaComum.EntreAsMaisUsadas => "Essa senha está entre as mais usadas.",
+        MotivoSenhaComum.IgualAoEmail => "A senha não pode ser igual ao seu e-mail.",
+        MotivoSenhaComum.SemLetras => "Use letras, não só números e símbolos.",
+        MotivoSenhaComum.PalavraComumComNumeros => "Palavras comuns ou de casamento com números em volta são fáceis de adivinhar.",
+        _ => "Sequência de números com poucas letras é fácil de adivinhar.",
+    };
 
     private static char[] SoNumeroOuSimbolo(string texto) => texto.Where(c => !char.IsLetter(c)).Distinct().ToArray();
 
@@ -109,7 +130,17 @@ public sealed class SenhaComumValidador : IPasswordValidator<ApplicationUser>
     }
 }
 
-/// <summary>Motivo devolvido ao front quando a senha nova é recusada: <c>curta</c> ou <c>comum</c>.</summary>
+/// <summary>Regra de senha comum que recusou (SPEC-076 §5.1, R3a a R3e).</summary>
+public enum MotivoSenhaComum
+{
+    EntreAsMaisUsadas,
+    IgualAoEmail,
+    SemLetras,
+    PalavraComumComNumeros,
+    SequenciaDeNumeros,
+}
+
+/// <summary>Motivo devolvido ao front quando a senha nova é recusada: <c>curta</c>, <c>comum</c> ou <c>regras</c>.</summary>
 public static class MotivoSenha
 {
     public const string Curta = "curta";
@@ -126,10 +157,25 @@ public static class MotivoSenha
             : Regras;
     }
 
-    public static string Mensagem(string motivo) => motivo switch
+    /// <summary>
+    /// Mensagem da recusa, a mesma nos quatro fluxos (cadastro, redefinir, convite e trocar senha). Ordem R1, R3, R2.
+    /// Só o texto próprio da regra sai: nunca a senha, o e-mail nem a palavra da lista.
+    /// </summary>
+    public static string Mensagem(IEnumerable<IdentityError> erros)
     {
-        Curta => "Use pelo menos 10 caracteres.",
-        Comum => "Essa senha é muito comum.",
-        _ => "A senha não atende às regras.",
-    };
+        var lista = erros.ToList();
+        if (lista.Any(erro => erro.Code == nameof(IdentityErrorDescriber.PasswordTooShort)))
+        {
+            return "Use pelo menos 10 caracteres.";
+        }
+
+        if (lista.FirstOrDefault(erro => erro.Code == SenhaComumValidador.CodigoErro) is { } comum)
+        {
+            return comum.Description;
+        }
+
+        return lista.Any(erro => erro.Code == nameof(IdentityErrorDescriber.PasswordRequiresLower))
+            ? "Use pelo menos uma letra minúscula."
+            : "A senha não atende às regras.";
+    }
 }

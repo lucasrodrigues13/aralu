@@ -61,6 +61,7 @@ public class NegocioFluxoTests
 
         var editado = await Ler(await dono.PutAsJsonAsync($"/api/v1/eventos/{eventoId}", new
         {
+            nome = "Ana & Bruno",
             primeiroNome = "Ana",
             segundoNome = "Bruno",
             data = "2027-07-01",
@@ -80,6 +81,7 @@ public class NegocioFluxoTests
         await dono.PutAsJsonAsync($"/api/v1/tarefas/{tarefaId}", new { titulo = "Prova do menu", prazo = "2027-05-01", situacao = "Concluida" });
         await dono.PutAsJsonAsync($"/api/v1/eventos/{eventoId}", new
         {
+            nome = "Ana & Bruno",
             primeiroNome = "Ana",
             segundoNome = "Bruno",
             data = "2028-01-01",
@@ -216,6 +218,7 @@ public class NegocioFluxoTests
             titulo = "Ligar para o buffet",
             situacao = "Concluida",
             prioridade = "Alta",
+            visibilidade = "Cliente",
             responsaveis = new[] { new { papel = "Organizer" }, new { papel = "Cliente" } },
         }));
         Assert.Equal("Feitas", atualizada.GetProperty("grupoPrazo").GetString());
@@ -311,6 +314,7 @@ public class NegocioFluxoTests
         var tarefa = await Ler(await dono.PostAsJsonAsync($"/api/v1/eventos/{eventoId}/tarefas", new
         {
             titulo = "Montar lista",
+            visibilidade = "Cliente",
             checklist = new object[]
             {
                 new { texto = "Padrinhos", feito = false, prazo = "2027-05-01", responsavel = new { papel = "Cliente" } },
@@ -371,6 +375,7 @@ public class NegocioFluxoTests
 
         Assert.True((await dono.PutAsJsonAsync($"/api/v1/eventos/{eventoId}", new
         {
+            nome = "Teo & Bia",
             primeiroNome = "Teo",
             segundoNome = "Bia",
             data = "2027-06-30",

@@ -14,6 +14,12 @@ using Project.Infrastructure.Conta;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// O ExceptionHandlerMiddleware do ASP.NET grava a exceção inteira (mensagem e stack trace). A mensagem de uma
+// exceção pode repetir dado pessoal (ex.: "550 <cliente@exemplo.com>: Recipient address rejected" do SMTP).
+// Quem registra a falha interna é o handler de UseExceptionHandler abaixo, só com o tipo e o id de correlação.
+// No código, e não em appsettings, para uma variável de ambiente não religar o log por engano.
+builder.Logging.AddFilter("Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware", LogLevel.None);
+
 var segredoJwt = builder.Configuration["Jwt:Secret"];
 if (string.IsNullOrWhiteSpace(segredoJwt) || segredoJwt.Length < 32)
 {
@@ -195,10 +201,11 @@ app.UseExceptionHandler(handler =>
 
         var logger = contexto.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("aralu");
         logger.LogError(
-            "Falha interna {Tipo} ao processar {Metodo} {Caminho}.",
+            "Falha interna {Tipo} ao processar {Metodo} {Caminho} (correlação {IdCorrelacao}).",
             falha?.Error.GetType().Name,
             contexto.Request.Method,
-            contexto.Request.Path);
+            contexto.Request.Path,
+            contexto.TraceIdentifier);
         contexto.Response.StatusCode = StatusCodes.Status500InternalServerError;
         await contexto.Response.WriteAsJsonAsync(new ErroResposta("erro", "Não foi possível concluir a ação."));
     });

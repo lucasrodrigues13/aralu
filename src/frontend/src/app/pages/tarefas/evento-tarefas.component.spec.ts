@@ -79,6 +79,16 @@ describe('Tarefas do evento no Resumo', () => {
     expect(linhas[1]).toContain('Depois');
   });
 
+  it('a barra de ações não é um toolbar: sem role nem aria-label (o teclado não navega por setas nela)', () => {
+    const raiz = montar('EmAndamento', [tarefa({ id: '1', titulo: 'Lista' })]).nativeElement as HTMLElement;
+    const barra = raiz.querySelector('.barra-lista') as HTMLElement;
+
+    expect(barra).not.toBeNull();
+    expect(barra.hasAttribute('role')).toBe(false);
+    expect(barra.hasAttribute('aria-label')).toBe(false);
+    expect(raiz.querySelector('[role="toolbar"]')).toBeNull();
+  });
+
   it('não mostra Nova tarefa quando o evento não está em andamento', () => {
     const raiz = montar('Concluido', []).nativeElement as HTMLElement;
 

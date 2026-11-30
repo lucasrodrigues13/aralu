@@ -72,6 +72,7 @@ public class AvisoMudancaEventoTests
 
         var enviado = await Ler(await dono.PostAsJsonAsync(avisoUrl, new { mudancas = previa.GetProperty("mudancas"), recado = "O buffet já está avisado." }));
         Assert.Equal(2, enviado.GetProperty("enviados").GetInt32());
+        Assert.Equal(0, enviado.GetProperty("falhas").GetInt32());
         foreach (var destino in new[] { noiva, noivo })
         {
             var mensagem = Assert.Single(_banco.Fabrica.Email.Mensagens, item => item.Email == destino);
@@ -80,6 +81,48 @@ public class AvisoMudancaEventoTests
             Assert.Contains("Horário: 17:30 (antes: 16:00).", mensagem.Corpo);
             Assert.Contains("O buffet já está avisado.", mensagem.Corpo);
         }
+    }
+
+    [Fact]
+    public async Task Renomear_e_mudar_a_data_na_mesma_edicao_a_previa_e_o_email_saem_com_o_mesmo_assunto()
+    {
+        var dono = await Entrar();
+        var evento = await Ler(await dono.PostAsJsonAsync("/api/v1/eventos", new
+        {
+            tipo = "Casamento",
+            primeiroNome = "Ana",
+            segundoNome = "Bruno",
+            data = "2027-06-20",
+            hora = "16:00:00",
+            cerimonia = new { nome = "Igreja Matriz" },
+            recepcao = new { nome = "Espaço Jardim" },
+        }));
+        var eventoId = evento.GetProperty("id").GetGuid();
+        var email = $"noiva-{Guid.NewGuid():N}@exemplo.com";
+        await Vincular(dono, eventoId, "Ana", email);
+        var previaUrl = $"/api/v1/eventos/{eventoId}/aviso-mudanca/previa";
+
+        // Nome com espaços nas pontas: a prévia usa o mesmo tratamento da gravação.
+        var edicao = PedidoComNome("  Casamento Ana e Bruno 2027  ", "2027-07-04");
+        var previa = await Ler(await dono.PostAsJsonAsync(previaUrl, edicao));
+        Assert.Equal("Mudança no evento Casamento Ana e Bruno 2027", previa.GetProperty("assunto").GetString());
+        Assert.Contains("Casamento Ana e Bruno 2027", previa.GetProperty("paragrafos")[0].GetString());
+        Assert.DoesNotContain("Ana & Bruno", previa.GetProperty("titulo").GetString() + previa.GetProperty("paragrafos")[0].GetString());
+
+        // A prévia não grava o nome: o evento continua com o antigo até salvar.
+        Assert.Equal("Ana & Bruno", (await Ler(await dono.GetAsync($"/api/v1/eventos/{eventoId}"))).GetProperty("nome").GetString());
+
+        // Sem nome no pedido, a prévia mantém o nome gravado.
+        var semNome = await Ler(await dono.PostAsJsonAsync(previaUrl, PedidoComNome(null, "2027-07-04")));
+        Assert.Equal("Mudança no evento Ana & Bruno", semNome.GetProperty("assunto").GetString());
+
+        // Salva a edição e envia o aviso confirmado: o e-mail sai com o assunto da prévia.
+        await Ler(await dono.PutAsJsonAsync($"/api/v1/eventos/{eventoId}", edicao));
+        var enviado = await Ler(await dono.PostAsJsonAsync($"/api/v1/eventos/{eventoId}/aviso-mudanca", new { mudancas = previa.GetProperty("mudancas") }));
+        Assert.Equal(1, enviado.GetProperty("enviados").GetInt32());
+        var mensagem = Assert.Single(_banco.Fabrica.Email.Mensagens, item => item.Email == email && item.Assunto.StartsWith("Mudança no evento", StringComparison.Ordinal));
+        Assert.Equal(previa.GetProperty("assunto").GetString(), mensagem.Assunto);
+        Assert.Contains("Casamento Ana e Bruno 2027", mensagem.Corpo);
     }
 
     [Fact]
@@ -111,14 +154,125 @@ public class AvisoMudancaEventoTests
         Assert.Equal(HttpStatusCode.BadRequest, envio.StatusCode);
     }
 
+    [Fact]
+    public async Task Destinatario_recusado_nao_interrompe_o_envio_aos_outros()
+    {
+        var dono = await Entrar();
+        var evento = await Ler(await dono.PostAsJsonAsync("/api/v1/eventos", new
+        {
+            tipo = "Casamento",
+            primeiroNome = "Lia",
+            segundoNome = "Caio",
+            data = "2027-06-20",
+            hora = "16:00:00",
+            cerimonia = new { nome = "Igreja Matriz" },
+            recepcao = new { nome = "Espaço Jardim" },
+        }));
+        var eventoId = evento.GetProperty("id").GetGuid();
+        var recusado = $"recusado-{Guid.NewGuid():N}@exemplo.com";
+        var aceito = $"aceito-{Guid.NewGuid():N}@exemplo.com";
+        // O recusado vem primeiro: antes, a exceção dele interrompia o foreach e o aceito ficava sem o aviso.
+        await Vincular(dono, eventoId, "Lia", recusado);
+        await Vincular(dono, eventoId, "Caio", aceito);
+        var previa = await Ler(await dono.PostAsJsonAsync($"/api/v1/eventos/{eventoId}/aviso-mudanca/previa", Pedido("2027-07-04", "16:00:00", "Espaço Jardim", "Lia", "Caio")));
+        var avisoUrl = $"/api/v1/eventos/{eventoId}/aviso-mudanca";
+
+        _banco.Fabrica.Email.Recusados.Add(recusado);
+        try
+        {
+            var resposta = await dono.PostAsJsonAsync(avisoUrl, new { mudancas = previa.GetProperty("mudancas") });
+            var texto = await resposta.Content.ReadAsStringAsync();
+
+            Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+            using var corpo = JsonDocument.Parse(texto);
+            Assert.Equal(1, corpo.RootElement.GetProperty("enviados").GetInt32());
+            Assert.Equal(1, corpo.RootElement.GetProperty("falhas").GetInt32());
+            // Só números: nem o e-mail recusado nem o aceito voltam na resposta.
+            Assert.DoesNotContain("exemplo.com", texto, StringComparison.Ordinal);
+            Assert.Single(_banco.Fabrica.Email.Mensagens, item => item.Email == aceito);
+            Assert.DoesNotContain(_banco.Fabrica.Email.Mensagens, item => item.Email == recusado);
+            Assert.DoesNotContain(_banco.Fabrica.Logs.Linhas, linha => linha.Contains(recusado, StringComparison.Ordinal) || linha.Contains(aceito, StringComparison.Ordinal));
+        }
+        finally
+        {
+            _banco.Fabrica.Email.Recusados.Remove(recusado);
+        }
+    }
+
+    [Fact]
+    public async Task Quando_todos_os_destinatarios_falham_responde_400_sem_dado_pessoal()
+    {
+        var dono = await Entrar();
+        var outra = await Entrar();
+        var evento = await Ler(await dono.PostAsJsonAsync("/api/v1/eventos", new
+        {
+            tipo = "Casamento",
+            primeiroNome = "Duda",
+            segundoNome = "Enzo",
+            data = "2027-06-20",
+            cerimonia = new { nome = "Igreja Matriz" },
+            recepcao = new { nome = "Espaço Jardim" },
+        }));
+        var eventoId = evento.GetProperty("id").GetGuid();
+        var primeiro = $"recusado1-{Guid.NewGuid():N}@exemplo.com";
+        var segundo = $"recusado2-{Guid.NewGuid():N}@exemplo.com";
+        await Vincular(dono, eventoId, "Duda", primeiro);
+        await Vincular(dono, eventoId, "Enzo", segundo);
+        var previa = await Ler(await dono.PostAsJsonAsync($"/api/v1/eventos/{eventoId}/aviso-mudanca/previa", Pedido("2027-07-04", "16:00:00", "Espaço Jardim", "Duda", "Enzo")));
+        var avisoUrl = $"/api/v1/eventos/{eventoId}/aviso-mudanca";
+
+        _banco.Fabrica.Email.Recusados.Add(primeiro);
+        _banco.Fabrica.Email.Recusados.Add(segundo);
+        try
+        {
+            var resposta = await dono.PostAsJsonAsync(avisoUrl, new { mudancas = previa.GetProperty("mudancas") });
+            var texto = await resposta.Content.ReadAsStringAsync();
+
+            Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
+            Assert.Contains("Não foi possível enviar o aviso.", texto, StringComparison.Ordinal);
+            Assert.DoesNotContain("exemplo.com", texto, StringComparison.Ordinal);
+            Assert.DoesNotContain(_banco.Fabrica.Logs.Linhas, linha => linha.Contains(primeiro, StringComparison.Ordinal) || linha.Contains(segundo, StringComparison.Ordinal));
+
+            // Outra conta continua recebendo 404, também com os envios recusados.
+            Assert.Equal(HttpStatusCode.NotFound, (await outra.PostAsJsonAsync(avisoUrl, new { mudancas = previa.GetProperty("mudancas") })).StatusCode);
+        }
+        finally
+        {
+            _banco.Fabrica.Email.Recusados.Remove(primeiro);
+            _banco.Fabrica.Email.Recusados.Remove(segundo);
+        }
+    }
+
+    private static object Pedido(string data, string hora, string recepcao, string primeiroNome, string segundoNome) => new
+    {
+        primeiroNome,
+        segundoNome,
+        data,
+        hora,
+        cerimonia = new { nome = "Igreja Matriz" },
+        recepcao = new { nome = recepcao },
+    };
+
     private static object Pedido(string data, string hora, string recepcao) => new
     {
+        nome = "Ana & Bruno",
         primeiroNome = "Ana",
         segundoNome = "Bruno",
         data,
         hora,
         cerimonia = new { nome = "Igreja Matriz" },
         recepcao = new { nome = recepcao },
+    };
+
+    private static object PedidoComNome(string? nome, string data) => new
+    {
+        nome,
+        primeiroNome = "Ana",
+        segundoNome = "Bruno",
+        data,
+        hora = "16:00:00",
+        cerimonia = new { nome = "Igreja Matriz" },
+        recepcao = new { nome = "Espaço Jardim" },
     };
 
     private static async Task Vincular(HttpClient dono, Guid eventoId, string nome, string email)

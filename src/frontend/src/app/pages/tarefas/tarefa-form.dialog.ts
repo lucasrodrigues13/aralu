@@ -1,5 +1,7 @@
-import { Component, ElementRef, inject, OnInit, signal } from '@angular/core';
-import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, computed, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
+import { AbstractControl, FormArray, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatChipListbox, MatChipsModule } from '@angular/material/chips';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -11,6 +13,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Observable, map, of, switchMap } from 'rxjs';
 import { mensagemDeErro } from '../../core/mensagem-erro';
 import {
+  EventoResumo,
   EventoServico,
   NegocioClient,
   PAPEIS_RESPONSAVEL_MODELO,
@@ -23,9 +26,12 @@ import {
 import { AssistentesClient } from '../../core/assistentes.client';
 import { AuthService } from '../../core/auth.service';
 import { ToastService } from '../../core/toast.service';
-import { chaveResponsavel, opcoesResponsavel, OpcaoResponsavel, pedidoResponsavel } from '../../shared/responsaveis';
+import { BotaoResponsavel, botaoDasChaves, chaveResponsavel, chavesDoBotao, opcoesResponsavel, OpcaoResponsavel, pedidoResponsavel } from '../../shared/responsaveis';
+import { ATALHOS_PRAZO, AtalhoPrazo, atalhoDoPrazo, dataDoAtalho, tipoDoAtalho } from '../../shared/prazo-atalho';
+import { DICA_VISIBILIDADE_TRAVA, DICA_VISIBILIDADE_TROCOU, ajustarVisibilidade, clienteResponsavel } from '../../shared/visibilidade-tarefa';
+import { Estado } from '../../shared/estado';
 import { CampoDataComponent } from '../../shared/campo-data';
-import { deDataParaIso, deIsoParaData, formatarDataBr } from '../../shared/data';
+import { deDataParaIso, deIsoParaData, formatarDataBr, hojeEmBrasilia } from '../../shared/data';
 import {
   LIMITE_RELATIVO,
   SENTIDOS_PRAZO,
@@ -54,7 +60,10 @@ export interface TarefaModeloEdicao {
 }
 
 export interface TarefaFormDados {
+  /** Vazio = escolher o evento no modal ("Nova tarefa" de /tarefas). Com `escolherEvento`, vira o evento já escolhido. */
   eventoId: string;
+  /** Mostra o campo Evento (SPEC-075 D6): só eventos em andamento. */
+  escolherEvento?: boolean;
   tarefa?: Tarefa;
   /**
    * Modo modelo (SPEC-012 v3 §8.2): sem data exata, sem situação e responsáveis só por papel. Não grava: fecha
@@ -66,43 +75,64 @@ export interface TarefaFormDados {
 /** Formulário da tarefa: o mesmo no evento e no modelo (SPEC-003 v5 §6.1, SPEC-012 v3 §6.3). */
 @Component({
   selector: 'app-tarefa-form',
-  imports: [FecharModal, ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatCheckboxModule, MatIconModule, CampoDataComponent, MatTooltipModule, SeletorServicoComponent],
+  imports: [FecharModal, ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatCheckboxModule, MatIconModule, MatChipsModule, MatAutocompleteModule, CampoDataComponent, MatTooltipModule, SeletorServicoComponent, Estado],
   template: `
     <h2 mat-dialog-title>{{ editando ? 'Editar tarefa' : 'Nova tarefa' }} <app-fechar-modal [manual]="true" (fechar)="ref.close(false)" /></h2>
     <p class="text-muted text-sm px-6 -mt-2 mb-4">
       @if (emModelo) { Tarefa do modelo: o prazo conta a partir da data de cada evento. } @else { Título, prazo, responsáveis e os detalhes da tarefa. }
     </p>
     <mat-dialog-content>
+      @if (semEventos()) {
+        <app-estado icone="event" titulo="Nenhum evento em andamento" texto="Crie um evento antes de criar tarefas." />
+      } @else {
       <form id="tarefa-form" class="grid grid-cols-1 gap-4" [formGroup]="formulario" (ngSubmit)="salvar()">
+        @if (escolherEvento) {
+          <div class="campo">
+            <mat-label class="font-semibold mb-2 block">Evento <span class="text-error" aria-hidden="true">*</span></mat-label>
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-icon matIconPrefix>search</mat-icon>
+              <input [attr.aria-label]="'Evento'" matInput required formControlName="evento" placeholder="Busque pelo nome do evento" [matAutocomplete]="autoEvento" [attr.cdkFocusInitial]="focoNoEvento ? '' : null" />
+              <mat-autocomplete #autoEvento="matAutocomplete" [displayWith]="nomeDoEvento">
+                @if (!eventosCarregados()) {
+                  <mat-option disabled>Carregando…</mat-option>
+                } @else {
+                  @for (evento of eventosFiltrados(); track evento.id) {
+                    <mat-option [value]="evento">{{ evento.nome }} <span class="block text-xs text-muted">{{ dataDoEvento(evento) }}</span></mat-option>
+                  } @empty {
+                    <mat-option disabled>Nenhum evento encontrado</mat-option>
+                  }
+                }
+              </mat-autocomplete>
+              @if (formulario.controls.evento.invalid) { <mat-error>Escolha o evento.</mat-error> }
+            </mat-form-field>
+          </div>
+        }
         <div class="campo">
           <mat-label class="font-semibold mb-2 block">Título</mat-label>
           <mat-form-field appearance="outline" class="w-full">
-            <input [attr.aria-label]="'Título'" matInput formControlName="titulo" maxlength="200" required />
+            <input [attr.aria-label]="'Título'" matInput formControlName="titulo" maxlength="200" required [attr.cdkFocusInitial]="focoNoEvento ? null : ''" />
             @if (formulario.controls.titulo.invalid) { <mat-error>Informe o título.</mat-error> }
           </mat-form-field>
-        </div>
-        <div class="campo">
-          <mat-label class="font-semibold mb-2 block">Descrição</mat-label>
-          <mat-form-field appearance="outline" class="w-full"><textarea [attr.aria-label]="'Descrição'" matInput rows="2" formControlName="descricao"></textarea></mat-form-field>
-        </div>
-        <div class="campo">
-          <mat-label class="font-semibold mb-2 block">Serviço</mat-label>
-          <app-seletor-servico formControlName="servicoContaId" [destaque]="destaque()" [rotuloDestaque]="emModelo ? 'Neste modelo' : 'Neste evento'" (criado)="aoCriarServico($event)" />
         </div>
 
         <div class="campo">
           <mat-label class="font-semibold mb-2 block">Prazo</mat-label>
-          <div class="prazo">
-            <mat-form-field appearance="outline" class="tipo">
-              <mat-select aria-label="Tipo de prazo" formControlName="tipoPrazo">
-                @for (tipo of tiposPrazo; track tipo.valor) { <mat-option [value]="tipo.valor">{{ tipo.rotulo }}</mat-option> }
-              </mat-select>
-            </mat-form-field>
-            @switch (formulario.controls.tipoPrazo.value) {
-              @case ('dataExata') {
-                <app-campo-data rotulo="" ariaLabel="Data do prazo" formControlName="prazoData" class="data" />
-              }
-              @case ('relativo') {
+          <mat-chip-listbox #listaPrazo aria-label="Prazo" [value]="atalho()" (change)="aoEscolherAtalho($event.value)">
+            @for (opcao of atalhos(); track opcao.valor) {
+              <mat-chip-option class="text-sm" [value]="opcao.valor" [disabled]="opcao.valor === 'relativo' && semEventoEscolhido()">{{ opcao.rotulo }}</mat-chip-option>
+            }
+          </mat-chip-listbox>
+          @if (escolherEvento && semEventoEscolhido()) {
+            <p class="text-xs text-muted mt-2 mb-0">Escolha o evento para usar o prazo relativo.</p>
+          }
+          @switch (atalho()) {
+            @case ('hoje') { <p class="text-xs text-muted mt-2 mb-0">{{ textoDoAtalho() }}</p> }
+            @case ('amanha') { <p class="text-xs text-muted mt-2 mb-0">{{ textoDoAtalho() }}</p> }
+            @case ('outraData') {
+              <div class="prazo mt-2"><app-campo-data #campoOutraData rotulo="" ariaLabel="Data do prazo" formControlName="prazoData" class="data" /></div>
+            }
+            @case ('relativo') {
+              <div class="prazo mt-2">
                 @if (formulario.controls.unidade.value !== 'noDia') {
                   <mat-form-field appearance="outline" class="qtd">
                     <input aria-label="Quantidade" matInput type="number" min="0" [max]="limite" formControlName="quantidade" />
@@ -120,11 +150,29 @@ export interface TarefaFormDados {
                     </mat-select>
                   </mat-form-field>
                 }
+              </div>
+              @if (!emModelo) {
+                <p class="text-xs text-muted mt-0 mb-0">{{ textoDataCalculada() }}</p>
               }
             }
-          </div>
-          @if (formulario.controls.tipoPrazo.value === 'relativo' && !emModelo) {
-            <p class="text-xs text-muted -mt-3 mb-0">{{ textoDataCalculada() }}</p>
+          }
+        </div>
+
+        <div class="campo">
+          <mat-label class="font-semibold mb-2 block">Responsável</mat-label>
+          <mat-chip-listbox #listaResponsavel aria-label="Responsável" [value]="botaoResponsavel()" (change)="aoEscolherResponsavel($event.value)">
+            @for (botao of botoesResponsavel(); track botao.valor) {
+              <mat-chip-option class="text-sm" [value]="botao.valor">{{ botao.rotulo }}</mat-chip-option>
+            }
+          </mat-chip-listbox>
+          @if (botaoResponsavel() === 'escolher') {
+            <mat-form-field appearance="outline" class="w-full mt-3">
+              <mat-label>Pessoas</mat-label>
+              <mat-select [attr.aria-label]="'Pessoas'" formControlName="responsaveis" multiple required>
+                @for (papel of papeis(); track papel.valor) { <mat-option [value]="papel.valor">{{ papel.rotulo }}</mat-option> }
+              </mat-select>
+              @if (formulario.controls.responsaveis.invalid) { <mat-error>Escolha ao menos uma pessoa.</mat-error> }
+            </mat-form-field>
           }
         </div>
 
@@ -140,12 +188,12 @@ export interface TarefaFormDados {
             </div>
           }
           <div class="campo">
-            <mat-label class="font-semibold mb-2 block">Responsáveis</mat-label>
+            <mat-label class="font-semibold mb-2 block">Visibilidade</mat-label>
             <mat-form-field appearance="outline" class="w-full">
-              <mat-select [attr.aria-label]="'Responsáveis'" formControlName="responsaveis" multiple required>
-                @for (papel of papeis(); track papel.valor) { <mat-option [value]="papel.valor">{{ papel.rotulo }}</mat-option> }
+              <mat-select [attr.aria-label]="'Visibilidade'" formControlName="visibilidade" (selectionChange)="visibilidadeTrocada.set(false)">
+                @for (item of visibilidades; track item.valor) { <mat-option [value]="item.valor" [disabled]="item.valor === 'SoEu' && clienteResponsavel()">{{ item.rotulo }}</mat-option> }
               </mat-select>
-              @if (formulario.controls.responsaveis.hasError('required')) { <mat-error>Informe ao menos um responsável.</mat-error> }
+              <mat-hint aria-live="polite">{{ dicaVisibilidade() }}</mat-hint>
             </mat-form-field>
           </div>
           <div class="campo">
@@ -156,14 +204,19 @@ export interface TarefaFormDados {
               </mat-select>
             </mat-form-field>
           </div>
-          <div class="campo">
-            <mat-label class="font-semibold mb-2 block">Visibilidade</mat-label>
-            <mat-form-field appearance="outline" class="w-full">
-              <mat-select [attr.aria-label]="'Visibilidade'" formControlName="visibilidade">
-                @for (item of visibilidades; track item.valor) { <mat-option [value]="item.valor">{{ item.rotulo }}</mat-option> }
-              </mat-select>
-            </mat-form-field>
-          </div>
+        </div>
+
+        <div class="campo">
+          <mat-label class="font-semibold mb-2 block">Serviço</mat-label>
+          @if (escolherEvento && semEventoEscolhido()) {
+            <p class="text-xs text-muted mt-0 mb-0">Escolha o evento para ver os serviços dele.</p>
+          } @else {
+            <app-seletor-servico formControlName="servicoContaId" [destaque]="destaque()" [rotuloDestaque]="emModelo ? 'Neste modelo' : 'Neste evento'" (criado)="aoCriarServico($event)" />
+          }
+        </div>
+        <div class="campo">
+          <mat-label class="font-semibold mb-2 block">Descrição</mat-label>
+          <mat-form-field appearance="outline" class="w-full"><textarea [attr.aria-label]="'Descrição'" matInput rows="2" formControlName="descricao"></textarea></mat-form-field>
         </div>
 
         <div class="flex flex-col gap-2" formArrayName="checklist">
@@ -221,10 +274,15 @@ export interface TarefaFormDados {
           </div>
         </div>
       </form>
+      }
     </mat-dialog-content>
     <mat-dialog-actions align="end">
-      <button mat-stroked-button type="button" (click)="ref.close(false)">Cancelar</button>
-      <button mat-flat-button type="submit" form="tarefa-form" [disabled]="salvando()">{{ emModelo ? 'Aplicar' : 'Salvar' }}</button>
+      @if (semEventos()) {
+        <button mat-stroked-button type="button" (click)="ref.close(false)">Fechar</button>
+      } @else {
+        <button mat-stroked-button type="button" (click)="ref.close(false)">Cancelar</button>
+        <button mat-flat-button type="submit" form="tarefa-form" [disabled]="salvando()">{{ emModelo ? 'Aplicar' : editando ? 'Salvar tarefa' : 'Criar tarefa' }}</button>
+      }
     </mat-dialog-actions>
   `,
   styles: `
@@ -248,6 +306,9 @@ export class TarefaFormDialog implements OnInit {
   private readonly auth = inject(AuthService);
 
   protected readonly emModelo = !!this.dados.modelo;
+  protected readonly escolherEvento = !!this.dados.escolherEvento && !this.dados.modelo && !this.dados.tarefa;
+  /** O foco inicial vai para o Evento só quando ele aparece vazio; senão vai para o Título. */
+  protected readonly focoNoEvento = this.escolherEvento && !this.dados.eventoId;
   protected readonly editando = this.emModelo ? !!this.dados.modelo?.tarefa : !!this.dados.tarefa;
   protected readonly situacoes = SITUACOES_TAREFA;
   protected readonly prioridades = PRIORIDADES_TAREFA;
@@ -260,31 +321,89 @@ export class TarefaFormDialog implements OnInit {
     this.emModelo ? PAPEIS_RESPONSAVEL_MODELO : opcoesResponsavel([], this.auth.ehAssistente() ? 'Dona da conta' : 'Eu'),
   );
   protected readonly destaque = signal<string[]>(this.dados.modelo?.servicosDoModelo ?? []);
+  protected readonly eventosEmAndamento = signal<EventoResumo[]>([]);
+  protected readonly eventosCarregados = signal(false);
+  private readonly textoBusca = signal('');
+  private readonly eventoAtualId = signal(this.dados.eventoId || this.dados.tarefa?.eventoId || '');
+  protected readonly semEventoEscolhido = computed(() => !this.eventoAtualId());
+  /** "Nova tarefa" de /tarefas numa conta sem evento em andamento: só o aviso, sem formulário (SPEC-075 D6). */
+  protected readonly semEventos = computed(() => this.escolherEvento && this.eventosCarregados() && this.eventosEmAndamento().length === 0 && !this.dados.eventoId);
+  protected readonly eventosFiltrados = computed(() => {
+    const busca = normalizar(this.textoBusca());
+    return this.eventosEmAndamento().filter((evento) => !busca || normalizar(evento.nome).includes(busca));
+  });
+  protected readonly visibilidadeTrocada = signal(false);
+  private readonly responsaveisAtuais = signal<string[]>([]);
+  private readonly responsaveisDosItens = signal<string[]>([]);
+  protected readonly clienteResponsavel = computed(() => clienteResponsavel(this.responsaveisAtuais(), this.responsaveisDosItens()));
+  protected readonly dicaVisibilidade = computed(() => {
+    if (!this.clienteResponsavel()) return '';
+    return this.visibilidadeTrocada() ? DICA_VISIBILIDADE_TROCOU : DICA_VISIBILIDADE_TRAVA;
+  });
+  private readonly assistentesAtivas = signal(0);
+  private readonly hoje = hojeEmBrasilia();
+  protected readonly listaPrazo = viewChild<MatChipListbox>('listaPrazo');
+  protected readonly listaResponsavel = viewChild<MatChipListbox>('listaResponsavel');
+  private readonly campoOutraData = viewChild<CampoDataComponent>('campoOutraData');
+  protected readonly nomeDoEvento = (evento: EventoResumo | string | null): string => (typeof evento === 'string' ? evento : evento?.nome ?? '');
   protected readonly salvando = signal(false);
   private readonly dataEvento = signal<string | null>(null);
   private servicosDoEvento: EventoServico[] = [];
   private readonly nomesCriados = new Map<string, string>();
 
   protected readonly formulario = this.montarFormulario();
+  private readonly contexto = { assistente: this.auth.ehAssistente(), membroId: this.auth.permissoes()?.membroId ?? null, modelo: this.emModelo };
+  protected readonly atalho = signal<AtalhoPrazo>(this.atalhoInicial());
+  protected readonly botaoResponsavel = signal<BotaoResponsavel>(botaoDasChaves(this.formulario.controls.responsaveis.value, this.contexto));
+  protected readonly atalhos = computed(() => (this.emModelo ? ATALHOS_PRAZO.filter((opcao) => opcao.valor === 'semPrazo' || opcao.valor === 'relativo') : ATALHOS_PRAZO));
+  protected readonly textoDoAtalho = computed(() => {
+    const iso = dataDoAtalho(this.atalho(), this.hoje);
+    const data = deIsoParaData(iso);
+    if (!iso || !data) return '';
+    const dia = new Intl.DateTimeFormat('pt-BR', { weekday: 'short' }).format(data);
+    return `Vence ${this.atalho() === 'hoje' ? 'hoje' : 'amanhã'}, ${dia}, ${formatarDataBr(data).slice(0, 5)}`;
+  });
+  protected readonly botoesResponsavel = computed(() => {
+    const rotulos: Record<BotaoResponsavel, string> = this.emModelo
+      ? { eu: 'Organizador', dona: 'Organizador', cliente: 'Cliente', euECliente: 'Organizador e cliente', assistentes: 'Assistentes', escolher: 'Escolher' }
+      : { eu: 'Eu', dona: 'Dona da conta', cliente: 'Cliente', euECliente: 'Eu e cliente', assistentes: 'Assistentes', escolher: 'Escolher' };
+    const lista: BotaoResponsavel[] = ['eu'];
+    if (!this.emModelo && this.contexto.assistente) lista.push('dona');
+    lista.push('cliente', 'euECliente');
+    if (this.emModelo || this.assistentesAtivas() > 0) lista.push('assistentes');
+    // No modelo não há pessoa para escolher; só abre "Escolher" quando a combinação já gravada não bate com um botão.
+    if (!this.emModelo || this.botaoResponsavel() === 'escolher') lista.push('escolher');
+    return lista.map((valor) => ({ valor, rotulo: rotulos[valor] }));
+  });
 
   protected get checklist(): FormArray {
     return this.formulario.controls.checklist;
   }
 
   ngOnInit(): void {
+    this.acompanharVisibilidade();
     if (this.emModelo) return;
+    if (this.escolherEvento) this.carregarEventosEmAndamento();
     const atuais = [
       ...(this.dados.tarefa?.responsaveis ?? []).map((item) => chaveResponsavel(item)),
       ...(this.dados.tarefa?.checklist ?? []).flatMap((item) => (item.responsavel ? [chaveResponsavel(item.responsavel)] : [])),
     ];
     this.assistentes.nomes().subscribe({
-      next: (nomes) => this.papeis.set(opcoesResponsavel(nomes, this.auth.ehAssistente() ? 'Dona da conta' : 'Eu', atuais)),
+      next: (nomes) => {
+        this.assistentesAtivas.set(nomes.filter((item) => !item.removida).length);
+        this.papeis.set(opcoesResponsavel(nomes, this.auth.ehAssistente() ? 'Dona da conta' : 'Eu', atuais));
+      },
       error: () => undefined,
     });
-    const eventoId = this.eventoId();
+    this.carregarEvento(this.eventoId());
+  }
+
+  private carregarEvento(eventoId: string): void {
     if (!eventoId) return;
     this.negocio.evento(eventoId).subscribe({
       next: (evento) => {
+        // Pode ter trocado o evento enquanto este carregava.
+        if (this.eventoId() !== eventoId) return;
         this.dataEvento.set(evento.data ?? null);
         this.servicosDoEvento = evento.servicos;
         this.destaque.set(evento.servicos.map((servico) => servico.servicoContaId).filter((id): id is string => !!id));
@@ -295,6 +414,101 @@ export class TarefaFormDialog implements OnInit {
       },
       error: () => undefined,
     });
+  }
+
+  /** Eventos em andamento para o campo Evento; a API já limita à conta (e aos eventos liberados para a assistente). */
+  private carregarEventosEmAndamento(): void {
+    this.negocio.eventos({ situacao: 'EmAndamento' }).subscribe({
+      next: (eventos) => {
+        this.eventosEmAndamento.set(eventos);
+        this.eventosCarregados.set(true);
+        const inicial = eventos.find((evento) => evento.id === this.dados.eventoId);
+        if (inicial) this.formulario.controls.evento.setValue(inicial);
+      },
+      error: (erro: unknown) => {
+        this.eventosCarregados.set(true);
+        this.toast.erro(mensagemDeErro(erro));
+      },
+    });
+  }
+
+  /** Cliente responsável (da tarefa ou de um item) troca "Só eu" por "Cliente" à vista e trava "Só eu" (SPEC-075 D5). */
+  private acompanharVisibilidade(): void {
+    const sincronizar = () => {
+      const valor = this.formulario.getRawValue();
+      this.responsaveisAtuais.set(valor.responsaveis);
+      this.responsaveisDosItens.set(valor.checklist.map((item) => item.responsavel));
+      const ajuste = ajustarVisibilidade(valor.visibilidade, clienteResponsavel(valor.responsaveis, valor.checklist.map((item) => item.responsavel)));
+      if (ajuste.trocou) {
+        this.formulario.controls.visibilidade.setValue(ajuste.visibilidade, { emitEvent: false });
+        this.visibilidadeTrocada.set(true);
+      } else if (!this.clienteResponsavel()) {
+        this.visibilidadeTrocada.set(false);
+      }
+    };
+    sincronizar();
+    this.formulario.valueChanges.subscribe(sincronizar);
+    this.formulario.controls.evento.valueChanges.subscribe((valor) => {
+      if (typeof valor === 'string') {
+        this.textoBusca.set(valor);
+        if (this.eventoAtualId() && this.escolherEvento) this.trocarEvento('');
+        return;
+      }
+      this.trocarEvento(valor.id);
+    });
+  }
+
+  private trocarEvento(id: string): void {
+    if (id === this.eventoAtualId()) return;
+    this.eventoAtualId.set(id);
+    this.servicosDoEvento = [];
+    this.dataEvento.set(null);
+    this.destaque.set([]);
+    this.formulario.controls.servicoContaId.setValue('');
+    if (!id && this.atalho() === 'relativo') this.aoEscolherAtalho('semPrazo');
+    this.carregarEvento(id);
+  }
+
+  protected dataDoEvento(evento: EventoResumo): string {
+    return evento.data ? formatarDataBr(evento.data) : 'Sem data';
+  }
+
+  protected aoEscolherAtalho(valor: AtalhoPrazo | undefined): void {
+    if (!valor) {
+      // Clicar no chip marcado desmarca; o prazo sempre tem um atalho escolhido.
+      const lista = this.listaPrazo();
+      if (lista) lista.value = this.atalho();
+      return;
+    }
+    this.atalho.set(valor);
+    const controles = this.formulario.controls;
+    controles.tipoPrazo.setValue(tipoDoAtalho(valor));
+    const data = dataDoAtalho(valor, this.hoje);
+    if (data) {
+      controles.prazoData.setValue(deIsoParaData(data));
+    } else if (valor === 'outraData') {
+      controles.prazoData.setValue(null);
+      // O calendário abre na hora (Design D3); espera o campo aparecer.
+      setTimeout(() => this.campoOutraData()?.abrirCalendario());
+    }
+  }
+
+  protected aoEscolherResponsavel(valor: BotaoResponsavel | undefined): void {
+    if (!valor) {
+      const lista = this.listaResponsavel();
+      if (lista) lista.value = this.botaoResponsavel();
+      return;
+    }
+    this.botaoResponsavel.set(valor);
+    if (valor !== 'escolher') this.formulario.controls.responsaveis.setValue(chavesDoBotao(valor, this.contexto));
+  }
+
+  protected atalhoInicial(): AtalhoPrazo {
+    const tarefa = this.dados.tarefa;
+    const modelo = this.dados.modelo?.tarefa;
+    const relativo = modelo ? modelo.prazoRelativo : tarefa?.prazoRelativo ?? null;
+    if (relativo != null) return 'relativo';
+    return atalhoDoPrazo(this.formulario.controls.tipoPrazo.value, modelo ? null : tarefa?.prazo ?? null, hojeEmBrasilia());
   }
 
   protected textoDataCalculada(): string {
@@ -330,6 +544,10 @@ export class TarefaFormDialog implements OnInit {
     }
     const valor = this.formulario.getRawValue();
     const prazoRelativo = valor.tipoPrazo === 'relativo' ? relativoParaDias(valor.quantidade, valor.unidade, valor.sentido) : null;
+    if (valor.tipoPrazo === 'dataExata' && !valor.prazoData) {
+      this.toast.erro('Informe a data do prazo.');
+      return;
+    }
     if (valor.tipoPrazo === 'relativo' && prazoRelativo == null) {
       this.toast.erro('Informe o prazo: quantidade e unidade.');
       return;
@@ -382,7 +600,7 @@ export class TarefaFormDialog implements OnInit {
         };
         const destino = this.dados.tarefa
           ? this.negocio.atualizarTarefa(this.dados.tarefa.id, pedido)
-          : this.negocio.criarTarefa(this.dados.eventoId, pedido);
+          : this.negocio.criarTarefa(this.eventoId(), pedido);
         destino.subscribe({
           next: () => {
             this.toast.sucesso(this.dados.tarefa ? 'Tarefa atualizada.' : 'Tarefa criada.');
@@ -402,7 +620,7 @@ export class TarefaFormDialog implements OnInit {
   }
 
   private eventoId(): string {
-    return this.dados.eventoId || this.dados.tarefa?.eventoId || '';
+    return this.eventoAtualId();
   }
 
   /** Serviço do evento para o serviço do cadastro escolhido; se o evento ainda não tem, inclui (SPEC-012 v3 §8.4). */
@@ -449,6 +667,7 @@ export class TarefaFormDialog implements OnInit {
         item.responsavel ? chaveResponsavel(item.responsavel) : '',
       ));
     return this.fb.nonNullable.group({
+      evento: this.fb.control<EventoResumo | string>({ value: '', disabled: !this.escolherEvento }, { nonNullable: true, validators: [eventoEscolhido] }),
       titulo: [modelo?.titulo ?? tarefa?.titulo ?? '', [Validators.required, Validators.pattern(/\S/)]],
       descricao: modelo?.descricao ?? tarefa?.descricao ?? '',
       servicoContaId: modelo?.servicoContaId ?? this.dados.modelo?.servicoContaId ?? '',
@@ -484,6 +703,12 @@ export class TarefaFormDialog implements OnInit {
       responsavel,
     });
   }
+}
+
+/** Evento do campo com busca: só vale quando uma opção foi escolhida (texto solto não vale). */
+function eventoEscolhido(controle: AbstractControl): ValidationErrors | null {
+  const valor = controle.value as EventoResumo | string | null;
+  return typeof valor === 'object' && valor?.id ? null : { required: true };
 }
 
 function normalizar(texto: string): string {

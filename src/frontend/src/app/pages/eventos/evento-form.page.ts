@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -21,8 +21,10 @@ import { DIALOG, DIALOG_PEQUENO } from '../../shared/dialog';
 import { grupoLocal, localPedido, LocalCamposComponent } from '../../shared/local-campos';
 import { aplicarMascara, horaParaApi } from '../../shared/mascaras';
 import { AvisoMudancaDados, AvisoMudancaDialog, AvisoMudancaEscolha } from './aviso-mudanca.dialog';
+import { DESFECHO_SALVO, DesfechoDoEvento, desfechoDoEnvio, desfechoDoErroDeEnvio } from './desfecho-aviso-mudanca';
 import { MoverPrazosDialog } from './mover-prazos.dialog';
-import { nomesDosNoivos } from './noivos-do-evento';
+import { NOME_DO_CASAL_MAXIMO, NOME_DO_EVENTO_MAXIMO, nomeObrigatorio, nomesDoPedido } from './nome-do-evento';
+import { nomesDoCasal } from './noivos-do-evento';
 import { FecharModal } from '../../shared/fechar-modal';
 
 type AvisoConfirmado = { mudancas: MudancaEvento[]; recado: string | null };
@@ -41,27 +43,35 @@ export interface EventoFormDados {
     <p class="text-muted text-sm px-6 -mt-2 mb-4">Informações, detalhes e locais do evento.</p>
     <mat-dialog-content>
       <form id="evento-form" [formGroup]="formulario" (ngSubmit)="salvar()">
-          <mat-tab-group>
+          <mat-tab-group [(selectedIndex)]="abaAtiva">
             <mat-tab label="Informações gerais">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+                <div class="campo sm:col-span-2">
+                  <mat-label class="font-semibold mb-2 block">{{ campos().rotuloNome }} <span class="text-error" aria-hidden="true">*</span></mat-label>
+                  <mat-form-field appearance="outline" class="w-full">
+                    <input #campoNome [attr.aria-label]="campos().rotuloNome" matInput required [attr.maxlength]="nomeMaximo" formControlName="nome"
+                      [placeholder]="tipo() === 'Casamento' ? 'Ex.: Casamento Ana e Bia' : ''" />
+                    <mat-hint>Aparece na lista, na agenda e nos links dos clientes.</mat-hint>
+                    <mat-error>Informe o nome do evento.</mat-error>
+                  </mat-form-field>
+                </div>
+                @if (tipo() === 'Casamento') {
+                  <fieldset class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 border-0 p-0 m-0 min-w-0">
+                    <legend class="font-semibold sm:col-span-2">Nomes do casal</legend>
+                    <p class="text-sm text-muted sm:col-span-2 m-0">{{ nomesDeClientes() ? 'Preenchidos com os clientes do evento. Confira antes de salvar.' : 'Opcional. Não mudam o nome do evento.' }}</p>
+                    <div class="campo">
+                      <mat-label class="font-semibold mb-2 block">Nome 1</mat-label>
+                      <mat-form-field appearance="outline" class="w-full"><input [attr.aria-label]="'Nome 1'" matInput [attr.maxlength]="casalMaximo" placeholder="Nome e sobrenome" formControlName="primeiroNome" /></mat-form-field>
+                    </div>
+                    <div class="campo">
+                      <mat-label class="font-semibold mb-2 block">Nome 2</mat-label>
+                      <mat-form-field appearance="outline" class="w-full"><input [attr.aria-label]="'Nome 2'" matInput [attr.maxlength]="casalMaximo" placeholder="Nome e sobrenome" formControlName="segundoNome" /></mat-form-field>
+                    </div>
+                  </fieldset>
+                }
                 <label class="arquivo flex flex-col gap-2 font-semibold sm:col-span-2">Foto
                   <input type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" (change)="escolherFoto($event)" />
                 </label>
-                @if (tipo() === 'Casamento') {
-                  <div class="campo">
-                    <mat-label class="font-semibold mb-2 block">Nome da noiva</mat-label>
-                    <mat-form-field appearance="outline" class="w-full"><input [attr.aria-label]="'Nome da noiva'" matInput formControlName="primeiroNome" /></mat-form-field>
-                  </div>
-                  <div class="campo">
-                    <mat-label class="font-semibold mb-2 block">Nome do noivo</mat-label>
-                    <mat-form-field appearance="outline" class="w-full"><input [attr.aria-label]="'Nome do noivo'" matInput formControlName="segundoNome" /></mat-form-field>
-                  </div>
-                } @else {
-                  <div class="campo sm:col-span-2">
-                    <mat-label class="font-semibold mb-2 block">{{ campos().rotuloNome }}</mat-label>
-                    <mat-form-field appearance="outline" class="w-full"><input [attr.aria-label]="campos().rotuloNome" matInput formControlName="primeiroNome" /></mat-form-field>
-                  </div>
-                }
                 <app-campo-data rotulo="Data" formControlName="data" />
                 <app-campo-hora rotulo="Horário do convite" formControlName="hora" />
                 <app-campo-dinheiro rotulo="Orçamento" formControlName="orcamentoEstimado" />
@@ -147,8 +157,14 @@ export class EventoFormPage implements OnInit {
   private foto: File | null = null;
   protected id = '';
   private dataOriginal: string | null = null;
+  protected readonly nomeMaximo = NOME_DO_EVENTO_MAXIMO;
+  protected readonly casalMaximo = NOME_DO_CASAL_MAXIMO;
+  protected readonly abaAtiva = signal(0);
+  protected readonly nomesDeClientes = signal(false);
+  private readonly campoNome = viewChild<ElementRef<HTMLInputElement>>('campoNome');
 
   protected readonly formulario = this.fb.group({
+    nome: this.fb.nonNullable.control('', nomeObrigatorio),
     primeiroNome: '',
     segundoNome: '',
     data: this.fb.control<Date | null>(null),
@@ -178,9 +194,14 @@ export class EventoFormPage implements OnInit {
           this.tipo.set(evento.tipo);
           this.urlSite.set(evento.urlSite ?? '');
           this.dataOriginal = evento.data ? evento.data.slice(0, 10) : null;
+          // Nome 1 e Nome 2 só mostram o que está gravado quando não é a cópia do nome do evento (SPEC-073 §5.1.4).
+          const gravados = evento.tipo === 'Casamento'
+            ? nomesDoCasal([], { primeiroNome: evento.primeiroNome, segundoNome: evento.segundoNome, nomeDoEvento: evento.nome })
+            : null;
           this.formulario.patchValue({
-            primeiroNome: evento.primeiroNome ?? '',
-            segundoNome: evento.segundoNome ?? '',
+            nome: evento.nome ?? '',
+            primeiroNome: gravados?.nome1 ?? '',
+            segundoNome: gravados?.nome2 ?? '',
             data: deIsoParaData(evento.data),
             hora: (evento.hora ?? '').slice(0, 5),
             orcamentoEstimado: evento.orcamentoEstimado,
@@ -210,6 +231,13 @@ export class EventoFormPage implements OnInit {
 
   /** Pergunta, nesta ordem, se move os prazos (data mudou) e se avisa o cliente (card #83); depois grava. */
   protected salvar(): void {
+    if (this.formulario.controls.nome.invalid) {
+      // O nome mora na primeira aba: sem voltar para ela, quem está em outra aba toca em Salvar e nada parece acontecer.
+      this.formulario.controls.nome.markAsTouched();
+      this.abaAtiva.set(0);
+      setTimeout(() => this.campoNome()?.nativeElement.focus());
+      return;
+    }
     const pedido = this.pedido();
     this.decidirPrazos((moverPrazos) =>
       this.negocio.previaAvisoMudanca(this.id, pedido).subscribe({
@@ -270,9 +298,23 @@ export class EventoFormPage implements OnInit {
     const pedido = { ...pedidoBase, moverPrazos };
     this.negocio.atualizarEvento(this.id, pedido).subscribe({
       next: (evento) => {
-        let mensagem = 'Evento atualizado.';
+        // Um único aviso ao final: abrir outro snackbar derruba o anterior, e o erro sumia em ms (card #83).
+        let desfecho: DesfechoDoEvento = DESFECHO_SALVO;
+        const problema = (mensagem: string) => {
+          if (desfecho.tipo === 'erro') {
+            return;
+          }
+          // Se parte dos e-mails já tinha falhado, esse aviso continua na mensagem.
+          desfecho = { tipo: 'erro', mensagem: desfecho.tipo === 'aviso' ? `${mensagem} ${desfecho.mensagem}` : mensagem };
+        };
         const fechar = () => {
-          this.toast.sucesso(mensagem);
+          if (desfecho.tipo === 'erro') {
+            this.toast.erro(desfecho.mensagem);
+          } else if (desfecho.tipo === 'aviso') {
+            this.toast.aviso(desfecho.mensagem);
+          } else {
+            this.toast.sucesso(desfecho.mensagem);
+          }
           this.dialogRef.close(evento.id);
         };
         // SPEC-032 §6.4: só a dona escolhe as assistentes do evento.
@@ -285,7 +327,7 @@ export class EventoFormPage implements OnInit {
           this.assistentes.definirDoEvento(evento.id, escolhidas).subscribe({
             next: fechar,
             error: (erro: unknown) => {
-              this.toast.erro(mensagemDeErro(erro));
+              problema(mensagemDeErro(erro));
               fechar();
             },
           });
@@ -298,7 +340,7 @@ export class EventoFormPage implements OnInit {
           this.negocio.imagemEvento(evento.id, this.foto).subscribe({
             next: seguir,
             error: (erro: unknown) => {
-              this.toast.erro(mensagemDeErro(erro));
+              problema(mensagemDeErro(erro));
               seguir();
             },
           });
@@ -310,12 +352,11 @@ export class EventoFormPage implements OnInit {
         // O evento já está salvo: falha no envio só avisa, não desfaz a edição.
         this.negocio.enviarAvisoMudanca(evento.id, aviso.mudancas, aviso.recado).subscribe({
           next: (r) => {
-            mensagem = r.enviados === 1 ? 'Evento atualizado e aviso enviado.' : `Evento atualizado e aviso enviado para ${r.enviados} clientes.`;
+            desfecho = desfechoDoEnvio(r);
             foto();
           },
           error: (erro: unknown) => {
-            this.toast.erro(`Evento atualizado, mas o aviso não foi enviado. ${mensagemDeErro(erro)}`);
-            mensagem = 'Evento atualizado.';
+            problema(desfechoDoErroDeEnvio(erro).mensagem);
             foto();
           },
         });
@@ -328,8 +369,17 @@ export class EventoFormPage implements OnInit {
   private preencherNoivos(primeiroNome: string | null, segundoNome: string | null, nomeDoEvento: string): void {
     this.negocio.clientesDoEvento(this.id).subscribe({
       next: (clientes) => {
-        const nomes = nomesDosNoivos(clientes, { primeiroNome, segundoNome, nomeDoEvento });
-        this.formulario.patchValue({ primeiroNome: nomes.noiva, segundoNome: nomes.noivo });
+        const nomes = nomesDoCasal(clientes, { primeiroNome, segundoNome, nomeDoEvento });
+        // Só completa o campo vazio e sem toque: nunca apaga o que a organizadora já começou a digitar.
+        const { primeiroNome: nome1, segundoNome: nome2 } = this.formulario.controls;
+        let preencheu = false;
+        for (const [controle, valor] of [[nome1, nomes.nome1], [nome2, nomes.nome2]] as const) {
+          if (valor && !controle.value && controle.pristine) {
+            controle.setValue(valor);
+            preencheu = true;
+          }
+        }
+        this.nomesDeClientes.set(preencheu && nomes.deClientes);
       },
       error: () => undefined,
     });
@@ -338,8 +388,7 @@ export class EventoFormPage implements OnInit {
   private pedido() {
     const valor = this.formulario.getRawValue();
     return {
-      primeiroNome: valor.primeiroNome ?? '',
-      segundoNome: valor.segundoNome ?? '',
+      ...nomesDoPedido(this.tipo(), valor),
       data: deDataParaIso(valor.data),
       hora: horaParaApi(valor.hora),
       orcamentoEstimado: valor.orcamentoEstimado,

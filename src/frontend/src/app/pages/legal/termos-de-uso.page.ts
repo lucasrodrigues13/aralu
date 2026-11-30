@@ -83,7 +83,7 @@ import { ESTILOS_LEGAL } from './legal.estilos';
         <ul>
           <li>A Aralu trabalha para manter o serviço no ar todos os dias, mas podem ocorrer paradas para manutenção ou por falha de terceiros. Manutenções programadas são avisadas com antecedência quando possível.</li>
           <li>São feitas cópias de segurança periódicas. Ainda assim, recomendamos que você guarde cópia dos documentos essenciais do seu negócio.</li>
-          <li>O suporte é feito por e-mail, em <a [href]="'mailto:' + empresa.contato">{{ empresa.contato }}</a>.</li>
+          <li>O suporte é feito por e-mail, em <a [href]="'mailto:' + empresa.suporte">{{ empresa.suporte }}</a>.</li>
         </ul>
 
         <h2>10. Propriedade intelectual</h2>
@@ -110,7 +110,7 @@ import { ESTILOS_LEGAL } from './legal.estilos';
 
         <h2>14. Contato</h2>
         <p>
-          Dúvidas sobre estes termos: <a [href]="'mailto:' + empresa.contato">{{ empresa.contato }}</a>.
+          Dúvidas sobre estes termos: <a [href]="'mailto:' + empresa.suporte">{{ empresa.suporte }}</a>.
         </p>
       </article>
     </app-pagina-publica>

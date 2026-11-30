@@ -74,7 +74,7 @@ public class ContaFluxoTests
 
         Assert.Equal(HttpStatusCode.BadRequest, fraca.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, divergente.StatusCode);
-        Assert.Contains("não atende", await fraca.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Contains("Use pelo menos uma letra minúscula.", await fraca.Content.ReadAsStringAsync(), StringComparison.Ordinal);
         Assert.Contains("não confere", await divergente.Content.ReadAsStringAsync(), StringComparison.Ordinal);
     }
 

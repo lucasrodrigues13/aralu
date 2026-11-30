@@ -20,6 +20,7 @@ public static class EquipeEndpoints
     public static void Mapear(WebApplication app)
     {
         app.MapPost("/api/v1/conta/aceitar-convite", AceitarConvite).RequireRateLimiting("publico-ip");
+        app.MapPost("/api/v1/conta/aceitar-convite/verificar", VerificarConvite).RequireRateLimiting("publico-ip");
 
         var equipe = app.MapGroup("/api/v1/equipe").RequireAuthorization(policy => policy.RequireRole(SoDono));
         equipe.MapGet("", Listar);
@@ -203,6 +204,12 @@ public static class EquipeEndpoints
 
     private static IResult Resposta<T>(Resultado<T> r, int status = StatusCodes.Status200OK) =>
         r.Ok ? Results.Json(r.Valor, statusCode: status) : Falha(r.Falha!);
+
+    private static async Task<IResult> VerificarConvite(VerificacaoPedido pedido, EquipeServico servico, CancellationToken ct)
+    {
+        var resultado = await servico.VerificarConviteAsync(pedido.UsuarioId, pedido.Token, ct);
+        return resultado.Ok ? Results.Ok(new { email = resultado.Valor }) : Falha(resultado.Falha!);
+    }
 
     private static async Task<IResult> AceitarConvite(AceitarConvitePedido pedido, EquipeServico servico, CancellationToken ct)
     {
