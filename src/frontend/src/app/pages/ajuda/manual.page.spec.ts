@@ -28,7 +28,7 @@ describe('ManualPage (SPEC-081 §5.7)', () => {
     expect(quadro.getAttribute('src')).toBe('/manual/index.html');
     expect(quadro.getAttribute('sandbox')).toBe('allow-same-origin');
     expect(quadro.contentWindow!.location.hash).toBe('');
-    const nova = raiz.querySelector('a')!;
+    const nova = raiz.querySelector('a[target="_blank"]')!;
     expect(nova.getAttribute('href')).toBe('/manual/index.html');
     expect(nova.getAttribute('rel')).toBe('noopener noreferrer');
   });
@@ -39,7 +39,7 @@ describe('ManualPage (SPEC-081 §5.7)', () => {
 
     expect(quadro.getAttribute('src')).toBe('/manual/index.html');
     expect(quadro.contentWindow!.location.hash).toBe('#tela-eventos');
-    expect(raiz.querySelector('a')!.getAttribute('href')).toBe('/manual/index.html#tela-eventos');
+    expect(raiz.querySelector('a[target="_blank"]')!.getAttribute('href')).toBe('/manual/index.html#tela-eventos');
   });
 
   it.each([
@@ -55,7 +55,7 @@ describe('ManualPage (SPEC-081 §5.7)', () => {
 
     expect(quadro.getAttribute('src')).toBe('/manual/index.html');
     expect(quadro.contentWindow!.location.hash).toBe('');
-    expect(raiz.querySelector('a')!.getAttribute('href')).toBe('/manual/index.html');
+    expect(raiz.querySelector('a[target="_blank"]')!.getAttribute('href')).toBe('/manual/index.html');
     expect(raiz.innerHTML).not.toContain('<img src=x');
     expect(raiz.textContent).not.toContain('alert(1)');
     expect(raiz.querySelector('img')).toBeNull();
