@@ -106,6 +106,14 @@ public sealed class DadosEf(AppDbContext banco) : IDados
             consulta = consulta.Where(evento => evento.Tags.Any(item => item.Nome.ToLower() == tag));
         }
 
+        if (filtro.SoComRespostasPendentes)
+        {
+            // Mesmo critério do cartão da Hoje: convidado com situação Pendente (SPEC-074 §5.6).
+            consulta = consulta.Where(evento => banco.Convidados.Any(convidado =>
+                convidado.Situacao == SituacaoConvidado.Pendente
+                && banco.Convites.Any(convite => convite.Id == convidado.ConviteId && convite.EventoId == evento.Id)));
+        }
+
         var linhas = await consulta
             .OrderBy(evento => evento.Nome)
             .Select(evento => new EventoLinha(
@@ -125,7 +133,10 @@ public sealed class DadosEf(AppDbContext banco) : IDados
                 banco.Oportunidades.Any(oportunidade =>
                     oportunidade.EventoId == evento.Id
                     && banco.ContratosFunil.Any(contrato => contrato.OportunidadeId == oportunidade.Id && contrato.Situacao != SituacaoContratoFunil.Cancelado)
-                    && !banco.ContratosFunil.Any(contrato => contrato.OportunidadeId == oportunidade.Id && contrato.Situacao == SituacaoContratoFunil.Assinado))))
+                    && !banco.ContratosFunil.Any(contrato => contrato.OportunidadeId == oportunidade.Id && contrato.Situacao == SituacaoContratoFunil.Assinado)),
+                banco.Convidados.Count(convidado =>
+                    convidado.Situacao == SituacaoConvidado.Pendente
+                    && banco.Convites.Any(convite => convite.Id == convidado.ConviteId && convite.EventoId == evento.Id))))
             .ToListAsync(ct);
         return linhas;
     }
@@ -416,6 +427,29 @@ public sealed class DadosEf(AppDbContext banco) : IDados
         if (eventoId is Guid id)
         {
             consulta = consulta.Where(tarefa => tarefa.EventoId == id);
+        }
+
+        return await consulta.OrderBy(tarefa => tarefa.Prazo).ThenBy(tarefa => tarefa.Titulo).ToListAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<Tarefa>> ListarTarefasDoPeriodoAsync(
+        Guid contaId,
+        PeriodoTarefa periodo,
+        DateOnly hoje,
+        IReadOnlyCollection<Guid>? eventosLiberados,
+        CancellationToken ct)
+    {
+        var consulta = banco.Tarefas.AsNoTracking().AsSplitQuery()
+            .Include(tarefa => tarefa.Responsaveis)
+            .Include(tarefa => tarefa.Checklist)
+            .Include(tarefa => tarefa.Comentarios)
+            .Include(tarefa => tarefa.Anexos)
+            .Where(tarefa => tarefa.ContaId == contaId)
+            .Where(RegrasPeriodoTarefa.Filtro(periodo, hoje))
+            .Where(tarefa => banco.Eventos.Any(evento => evento.Id == tarefa.EventoId && evento.Situacao == SituacaoEvento.EmAndamento));
+        if (eventosLiberados is not null)
+        {
+            consulta = consulta.Where(tarefa => eventosLiberados.Contains(tarefa.EventoId));
         }
 
         return await consulta.OrderBy(tarefa => tarefa.Prazo).ThenBy(tarefa => tarefa.Titulo).ToListAsync(ct);

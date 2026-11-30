@@ -677,13 +677,20 @@ public static class NegocioEndpoints
         DateOnly? de,
         DateOnly? ate,
         string? tag,
+        string? respostas,
         AppDbContext banco,
         CancellationToken ct) =>
         ComConta(usuario, async conta =>
         {
+            // Valor errado dá 400 (SPEC-074 §7.4).
+            if (respostas is not null && !string.Equals(respostas.Trim(), "pendentes", StringComparison.OrdinalIgnoreCase))
+            {
+                return Validacao("Filtro de respostas inválido. Use pendentes.");
+            }
+
             var lista = await servico.ListarAsync(
                 conta,
-                new FiltroEventos(EnumOuNulo<SituacaoEvento>(situacao), nome, EnumOuNulo<TipoEvento>(tipo), de, ate, tag),
+                new FiltroEventos(EnumOuNulo<SituacaoEvento>(situacao), nome, EnumOuNulo<TipoEvento>(tipo), de, ate, tag, SoComRespostasPendentes: respostas is not null),
                 Hoje(),
                 ct);
             if (await EscopoAssistente.LiberadosAsync(usuario, banco, ct) is { } liberados)
@@ -880,11 +887,28 @@ public static class NegocioEndpoints
             return Results.Ok(new { assistentes = validas });
         });
 
-    private static Task<IResult> Tarefas(ClaimsPrincipal usuario, TarefaServico servico, IDados dados, AppDbContext banco, CancellationToken ct) =>
+    private static Task<IResult> Tarefas(ClaimsPrincipal usuario, TarefaServico servico, IDados dados, AppDbContext banco, string? periodo, CancellationToken ct) =>
         ComConta(usuario, async conta =>
         {
+            // Valor errado dá 400 (não é ignorado em silêncio como EnumOuNulo): SPEC-074 §7.2.
+            PeriodoTarefa? periodoLido = null;
+            if (periodo is not null)
+            {
+                periodoLido = RegrasPeriodoTarefa.Ler(periodo);
+                if (periodoLido is null)
+                {
+                    return Validacao("Período inválido. Use hoje, 7-dias ou atrasadas.");
+                }
+            }
+
+            var liberados = await EscopoAssistente.LiberadosAsync(usuario, banco, ct);
+            if (periodoLido is PeriodoTarefa escolhido)
+            {
+                return Results.Ok(await servico.DaContaNoPeriodoAsync(conta, escolhido, Hoje(), liberados, ct));
+            }
+
             var lista = await servico.DaContaAsync(conta, Hoje(), ct);
-            if (await EscopoAssistente.LiberadosAsync(usuario, banco, ct) is { } liberados)
+            if (liberados is not null)
             {
                 lista = lista.Where(tarefa => liberados.Contains(tarefa.EventoId)).ToArray();
             }
