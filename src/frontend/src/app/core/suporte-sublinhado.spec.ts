@@ -20,7 +20,7 @@ describe('link de suporte sublinhado', () => {
   const links = (raiz: HTMLElement) => Array.from(raiz.querySelectorAll<HTMLAnchorElement>('a[href="mailto:suporte@aralu.com.br"]'));
 
   it('Manual de uso', () => {
-    TestBed.configureTestingModule({ imports: [ManualPage], providers: [provideNoopAnimations()] });
+    TestBed.configureTestingModule({ imports: [ManualPage], providers: [provideRouter([]), provideNoopAnimations()] });
     const fixture = TestBed.createComponent(ManualPage);
     fixture.detectChanges();
 
