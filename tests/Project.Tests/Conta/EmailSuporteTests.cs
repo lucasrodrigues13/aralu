@@ -34,6 +34,7 @@ public class EmailSuporteTests
         EmailsAssinatura.UpgradeConfirmado("Pro", 10m, 20m, null, Link),
         EmailsAssinatura.DowngradeAgendado("Básico", new DateOnly(2027, 1, 1), 10m, Link),
         EmailsAssinatura.DowngradeAplicado("Básico", 10m, Link),
+        EmailsAssinatura.EstornoSolicitado(149m, Project.Domain.Assinaturas.FormaPagamento.Pix, Link),
     ];
 
     private static EmailConteudo DaAssessoria() =>

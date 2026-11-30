@@ -35,6 +35,18 @@ export interface Alteracao {
   feitoEm: string;
 }
 
+/** Estorno de uma cobrança, só para o Admin (SPEC-070 §7.5 e A5). `NaoConcluido`: 10 tentativas sem sucesso. */
+export interface EstornoAdmin {
+  origem: 'Mensal' | 'Upgrade';
+  valor: number;
+  situacao: 'Concluido' | 'EmAndamento' | 'Pendente' | 'NaoConcluido';
+  solicitadoEm: string;
+  concluidoEm: string | null;
+  tentativas: number;
+  erro: string | null;
+  cobrancaAsaasId: string;
+}
+
 export interface ContaAssinatura {
   contaId: string;
   situacao: string;
@@ -49,6 +61,7 @@ export interface ContaAssinatura {
   proximoVencimento: string | null;
   assinada: boolean;
   historico: Alteracao[];
+  estornos?: EstornoAdmin[] | null;
 }
 
 /** Recursos que um plano pode liberar (SPEC-062 §9). A lista é a do servidor. */

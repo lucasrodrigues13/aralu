@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import JSZip from 'jszip';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PreviaWordComponent, sanearPrevia } from './previa-word';
 
 /** Desenha o HTML na raiz como a prévia faz (o parser decodifica entidades), sanea e devolve a raiz. */
@@ -156,5 +156,104 @@ describe('PreviaWordComponent com um .docx hostil', () => {
     });
     // O HTML digitado como texto continua sendo só texto.
     expect(raiz.textContent).toContain('<img src=x onerror=alert(5)><script>alert(6)</script>');
+  });
+});
+
+const PNG_1X1 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+/** .docx mínimo com uma imagem legítima (word/media/p.png, relação rIdImg), como o logo de um contrato. */
+async function docxComLogo(midia: Uint8Array = Uint8Array.from(atob(PNG_1X1), (c) => c.charCodeAt(0)), nome = 'p.png'): Promise<ArrayBuffer> {
+  const zip = new JSZip();
+  const rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  zip.file(
+    '[Content_Types].xml',
+    '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>' +
+      '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+  );
+  zip.file(
+    '_rels/.rels',
+    `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="word/document.xml"/></Relationships>`,
+  );
+  zip.file(
+    'word/_rels/document.xml.rels',
+    `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdImg" Type="${rel}/image" Target="media/${nome}"/></Relationships>`,
+  );
+  zip.file(`word/media/${nome}`, midia);
+  const imagem =
+    '<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="914400" cy="914400"/><wp:docPr id="1" name="Logo"/>' +
+    '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+    `<pic:nvPicPr><pic:cNvPr id="0" name="${nome}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
+    '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+  zip.file(
+    'word/document.xml',
+    `<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="${rel}"><w:body>` +
+      `<w:p><w:r><w:t>Contrato com logo</w:t></w:r></w:p>${imagem}` +
+      '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>',
+  );
+  return zip.generateAsync({ type: 'arraybuffer' });
+}
+
+describe('PreviaWordComponent com imagem legítima no .docx', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    TestBed.resetTestingModule();
+  });
+
+  async function desenhar(documento: ArrayBuffer) {
+    const f = TestBed.createComponent(PreviaWordComponent);
+    f.componentRef.setInput('documento', documento);
+    const pronto = new Promise<void>((ok, falha) => {
+      f.componentInstance.pronto.subscribe(() => ok());
+      f.componentInstance.falhou.subscribe(() => falha(new Error('a prévia falhou ao desenhar')));
+    });
+    f.detectChanges();
+    await pronto;
+    return f;
+  }
+
+  it('a imagem do Word continua com src data:image/png depois da limpeza', async () => {
+    // O ambiente de teste não carrega imagem (complete fica falso e a prévia esperaria o onload); no navegador carrega.
+    vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
+    const f = await desenhar(await docxComLogo());
+    const imgs = Array.from((f.nativeElement as HTMLElement).querySelectorAll('img'));
+    expect(imgs.length).toBe(1);
+    expect(imgs[0].getAttribute('src')).toBe(`data:image/png;base64,${PNG_1X1}`);
+    // A janela de impressão e o PDF recebem a mesma imagem.
+    expect(f.componentInstance.folhasParaImpressao()!.html).toMatch(new RegExp(`<img[^>]*src="data:image/png;base64,${PNG_1X1}"`));
+  });
+});
+
+describe('prévia do Word: imagem do docx-preview chega como application/octet-stream', () => {
+  const base64 = (bytes: number[]) => btoa(String.fromCharCode(...bytes));
+  const src = (html: string) => sanear(html).querySelector('img')!.getAttribute('src');
+
+  it.each([
+    ['image/png', [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]],
+    ['image/jpeg', [0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 0x4a, 0x46, 0x49, 0x46, 0, 1]],
+    ['image/gif', [0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 1, 0, 1, 0, 0, 0]],
+    ['image/bmp', [0x42, 0x4d, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]],
+    ['image/webp', [0x52, 0x49, 0x46, 0x46, 1, 2, 3, 4, 0x57, 0x45, 0x42, 0x50]],
+  ])('reconhece %s pelos bytes e mantém o src', (tipo, bytes) => {
+    const dados = base64(bytes);
+    expect(src(`<img src="data:application/octet-stream;base64,${dados}">`)).toBe(`data:${tipo};base64,${dados}`);
+    expect(src(`<img src="data:;base64,${dados}">`)).toBe(`data:${tipo};base64,${dados}`);
+  });
+
+  it.each([
+    ['HTML', btoa('<html><script>alert(1)</script></html>')],
+    ['SVG', btoa('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"></svg>')],
+    ['texto', btoa('qualquer coisa')],
+    ['vazio', ''],
+    ['base64 inválido', '!!!'],
+  ])('octet-stream com %s não é imagem: perde o src', (_nome, dados) => {
+    expect(src(`<img src="data:application/octet-stream;base64,${dados}">`)).toBeNull();
+  });
+
+  it('não reidentifica outros tipos: data:text/html com bytes de PNG continua sem src', () => {
+    const png = base64([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+    expect(src(`<img src="data:text/html;base64,${png}">`)).toBeNull();
+    expect(src(`<img src="javascript:alert(1)">`)).toBeNull();
   });
 });
