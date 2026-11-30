@@ -44,7 +44,7 @@ import { Paginacao } from '../../shared/paginacao';
       </div>
     </div>
     <mat-card-content class="border-t border-border">
-    <div class="barra-lista" role="toolbar" aria-label="Ações das tarefas">
+    <div class="barra-lista">
       <div class="barra-lista-filtros">
         <!-- Atalhos de período (SPEC-074): a lista vem do servidor já filtrada; a tela não recalcula o período. -->
         <mat-button-toggle-group class="periodo-atalhos" [value]="periodo()" (change)="mudarPeriodo($event.value)" aria-label="Período">
@@ -155,7 +155,8 @@ import { Paginacao } from '../../shared/paginacao';
         } @else if (visiveis().length === 0) {
           <app-estado [titulo]="vazio().titulo" [texto]="vazio().texto" />
         } @else {
-          <div class="relative">
+          <!-- @container: a coluna some pela largura do cartão, não da janela (SPEC-077 D6). -->
+          <div class="relative @container">
           <table mat-table class="min-w-full" [dataSource]="pagina.itens()" multiTemplateDataRows>
             <ng-container matColumnDef="expandir">
               <th mat-header-cell *matHeaderCellDef class="coluna-expandir"><span class="sr-only">Checklist</span></th>
@@ -184,8 +185,8 @@ import { Paginacao } from '../../shared/paginacao';
               </td>
             </ng-container>
             <ng-container matColumnDef="titulo">
-              <th mat-header-cell *matHeaderCellDef>Tarefa</th>
-              <td mat-cell *matCellDef="let tarefa">
+              <th mat-header-cell *matHeaderCellDef class="coluna-tarefa min-w-56">Tarefa</th>
+              <td mat-cell *matCellDef="let tarefa" class="coluna-tarefa min-w-56">
                 {{ tarefa.titulo }}
                 @if (tarefa.checklist.length > 0) {
                   <span class="block text-xs text-muted">
@@ -195,20 +196,20 @@ import { Paginacao } from '../../shared/paginacao';
               </td>
             </ng-container>
             <ng-container matColumnDef="evento">
-              <th mat-header-cell *matHeaderCellDef>Evento</th>
-              <td mat-cell *matCellDef="let tarefa"><a [routerLink]="['/eventos', tarefa.eventoId]" (click)="$event.stopPropagation()">{{ tarefa.evento }}</a></td>
+              <th mat-header-cell *matHeaderCellDef class="coluna-evento min-w-24">Evento</th>
+              <td mat-cell *matCellDef="let tarefa" class="coluna-evento min-w-24"><a [routerLink]="['/eventos', tarefa.eventoId]" (click)="$event.stopPropagation()">{{ tarefa.evento }}</a></td>
             </ng-container>
             <ng-container matColumnDef="prazo">
-              <th mat-header-cell *matHeaderCellDef>Prazo</th>
-              <td mat-cell *matCellDef="let tarefa">{{ tarefa.prazo | gdData }}</td>
+              <th mat-header-cell *matHeaderCellDef class="whitespace-nowrap">Prazo</th>
+              <td mat-cell *matCellDef="let tarefa" class="whitespace-nowrap">{{ tarefa.prazo | gdData }}</td>
             </ng-container>
             <ng-container matColumnDef="situacao">
-              <th mat-header-cell *matHeaderCellDef>Situação</th>
-              <td mat-cell *matCellDef="let tarefa"><span [class]="classeSituacao(tarefa.situacao)">{{ rotulo(tarefa.situacao) }}</span></td>
+              <th mat-header-cell *matHeaderCellDef class="whitespace-nowrap">Situação</th>
+              <td mat-cell *matCellDef="let tarefa" class="whitespace-nowrap"><span [class]="classeSituacao(tarefa.situacao)">{{ rotulo(tarefa.situacao) }}</span></td>
             </ng-container>
             <ng-container matColumnDef="responsavel">
-              <th mat-header-cell *matHeaderCellDef>Responsáveis</th>
-              <td mat-cell *matCellDef="let tarefa">{{ nomesResponsaveis(tarefa) }}</td>
+              <th mat-header-cell *matHeaderCellDef class="hidden @4xl:table-cell">Responsáveis</th>
+              <td mat-cell *matCellDef="let tarefa" class="hidden @4xl:table-cell">{{ nomesResponsaveis(tarefa) }}</td>
             </ng-container>
             <ng-container matColumnDef="acoes">
               <th mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>

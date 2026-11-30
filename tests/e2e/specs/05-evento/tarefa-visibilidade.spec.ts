@@ -194,6 +194,9 @@ test.describe('tarefas: visibilidade com Cliente responsável e criação rápid
     const erros = vigiarErros(page);
     await entrarPelaTela(page, donoEmail, SENHA_PADRAO);
     await page.goto('/tarefas');
+    // A barra de ações não é um toolbar (o teclado não navega por setas nela): sem role nem aria-label.
+    await expect(page.locator('.barra-lista')).toHaveCount(1);
+    await expect(page.locator('.barra-lista[role], .barra-lista[aria-label], [role="toolbar"]')).toHaveCount(0);
     await page.getByRole('button', { name: 'Nova tarefa' }).click();
     const dialogo = modal(page);
     await expect(dialogo.getByLabel('Evento', { exact: true })).toBeFocused();
@@ -242,6 +245,7 @@ test.describe('tarefas: visibilidade com Cliente responsável e criação rápid
     await entrarPelaTela(page, donoEmail, SENHA_PADRAO);
     await page.goto(`/eventos/${eventoId}`);
     const botao = page.getByRole('button', { name: 'Nova tarefa' });
+    await expect(page.locator('.barra-lista[role], .barra-lista[aria-label], [role="toolbar"]')).toHaveCount(0);
     // O cartão de tarefas fica abaixo do resumo: rola até ele e depois pela lista.
     await page.getByText('Tarefa em lote 24').scrollIntoViewIfNeeded();
     await page.mouse.wheel(0, 600);

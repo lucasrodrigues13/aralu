@@ -42,7 +42,7 @@ import { Estado } from '../../shared/estado';
     </div>
     <mat-card-content class="border-t border-border">
     @if (podeEditar()) {
-      <div class="barra-lista" role="toolbar" aria-label="Ações das tarefas">
+      <div class="barra-lista">
         <div class="barra-lista-acoes">
           <div class="hidden sm:flex gap-2">
             <button mat-stroked-button type="button" (click)="aplicarModelo()">
@@ -133,15 +133,16 @@ import { Estado } from '../../shared/estado';
             {{ secoesEvento().length }} {{ secoesEvento().length === 1 ? 'grupo' : 'grupos' }} ·
             {{ plural(visiveisEvento().length, 'tarefa', 'tarefas') }}
           </app-expandir-todos>
-          <div class="relative">
+          <!-- @container: as colunas somem pela largura do cartão, não da janela, e respondem ao menu expandido ou recolhido (SPEC-077 D6). -->
+          <div class="relative @container">
             <table class="tabela agrupada">
               <thead>
                 <tr>
                   <th class="coluna-expandir"><span class="sr-only">Checklist</span></th>
-                  <th>Tarefa</th>
-                  <th>Prazo</th>
-                  <th>Serviço</th>
-                  <th>Responsáveis</th>
+                  <th class="coluna-tarefa min-w-56">Tarefa</th>
+                  <th class="whitespace-nowrap">Prazo</th>
+                  <th class="hidden @3xl:table-cell">Serviço</th>
+                  <th class="hidden @2xl:table-cell">Responsáveis</th>
                   <th class="text-end! whitespace-nowrap">Ações</th>
                 </tr>
               </thead>
@@ -177,7 +178,7 @@ import { Estado } from '../../shared/estado';
                             </button>
                           }
                         </td>
-                        <td>
+                        <td class="coluna-tarefa min-w-56">
                           <div class="titulo-tarefa" [class.concluida]="tarefa.situacao === 'Concluida'">
                             <mat-checkbox
                               class="concluir"
@@ -205,8 +206,8 @@ import { Estado } from '../../shared/estado';
                             <span class="ml-2 inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap" [class]="badge.classe">{{ badge.rotulo }}</span>
                           }
                         </td>
-                        <td>{{ tarefa.servico ?? '—' }}</td>
-                        <td>{{ nomesResponsaveis(tarefa) }}</td>
+                        <td class="hidden @3xl:table-cell">{{ tarefa.servico ?? '—' }}</td>
+                        <td class="hidden @2xl:table-cell">{{ nomesResponsaveis(tarefa) }}</td>
                         <td class="text-end! whitespace-nowrap" (click)="$event.stopPropagation()">
                           @if (tarefa.eventoEmAndamento) {
                             <button mat-icon-button type="button" aria-label="Editar" matTooltip="Editar" (click)="editar(tarefa)"><mat-icon>edit</mat-icon></button>
@@ -489,9 +490,11 @@ export class EventoTarefasComponent implements OnInit {
   }
 }
 
-/** Atrasada vem da API (regra única do servidor, com a data de Brasília), não do relógio do navegador (SPEC-074 §5.5). */
+/** Mesma regra do resumo do evento: não concluída e marcada como atrasada ou com prazo vencido. */
 function atrasada(tarefa: Tarefa): boolean {
-  return tarefa.atrasada === true;
+  if (tarefa.situacao === 'Concluida') return false;
+  if (tarefa.situacao === 'Atrasada') return true;
+  return !!tarefa.prazo && tarefa.prazo.slice(0, 10) < hojeIso();
 }
 
 function hojeIso(): string {

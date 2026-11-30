@@ -61,6 +61,7 @@ public class NegocioFluxoTests
 
         var editado = await Ler(await dono.PutAsJsonAsync($"/api/v1/eventos/{eventoId}", new
         {
+            nome = "Ana & Bruno",
             primeiroNome = "Ana",
             segundoNome = "Bruno",
             data = "2027-07-01",
@@ -80,6 +81,7 @@ public class NegocioFluxoTests
         await dono.PutAsJsonAsync($"/api/v1/tarefas/{tarefaId}", new { titulo = "Prova do menu", prazo = "2027-05-01", situacao = "Concluida" });
         await dono.PutAsJsonAsync($"/api/v1/eventos/{eventoId}", new
         {
+            nome = "Ana & Bruno",
             primeiroNome = "Ana",
             segundoNome = "Bruno",
             data = "2028-01-01",
@@ -373,6 +375,7 @@ public class NegocioFluxoTests
 
         Assert.True((await dono.PutAsJsonAsync($"/api/v1/eventos/{eventoId}", new
         {
+            nome = "Teo & Bia",
             primeiroNome = "Teo",
             segundoNome = "Bia",
             data = "2027-06-30",

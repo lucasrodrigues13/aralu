@@ -18,6 +18,29 @@ public class RegrasNegocioTests
     }
 
     [Fact]
+    public void Nome_do_evento_na_edicao_recusa_vazio_linha_quebrada_e_acima_de_200()
+    {
+        Assert.Null(NomeDoEvento.ErroDoNome("Casamento Ana e Bia"));
+        Assert.Null(NomeDoEvento.ErroDoNome(new string('a', NomeDoEvento.NomeMaximo)));
+        Assert.Equal("Informe o nome do evento.", NomeDoEvento.ErroDoNome(null));
+        Assert.Equal("Informe o nome do evento.", NomeDoEvento.ErroDoNome("   "));
+        Assert.Equal("O nome do evento deve ter uma linha só.", NomeDoEvento.ErroDoNome("Ana\nBia"));
+        Assert.Equal("O nome do evento deve ter uma linha só.", NomeDoEvento.ErroDoNome("Ana\r\nBia"));
+        Assert.Equal("O nome do evento deve ter uma linha só.", NomeDoEvento.ErroDoNome("Ana\tBia"));
+        Assert.Equal("O nome do evento pode ter até 200 caracteres.", NomeDoEvento.ErroDoNome(new string('a', NomeDoEvento.NomeMaximo + 1)));
+        Assert.Null(NomeDoEvento.ErroDoNome(" " + new string('a', NomeDoEvento.NomeMaximo) + " "));
+    }
+
+    [Fact]
+    public void Nomes_do_casal_aceitam_ate_120_caracteres_cada()
+    {
+        Assert.Null(NomeDoEvento.ErroDosNomesDoCasal(null, null));
+        Assert.Null(NomeDoEvento.ErroDosNomesDoCasal(new string('a', 120), new string('b', 120)));
+        Assert.Equal("Cada nome pode ter até 120 caracteres.", NomeDoEvento.ErroDosNomesDoCasal(new string('a', 121), "Bia"));
+        Assert.Equal("Cada nome pode ter até 120 caracteres.", NomeDoEvento.ErroDosNomesDoCasal("Ana", new string('b', 121)));
+    }
+
+    [Fact]
     public void Assessoria_separa_entrada_e_parcelas()
     {
         var parcelas = ParcelasDaAssessoria.Calcular(
