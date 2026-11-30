@@ -80,11 +80,11 @@ public sealed class SenhaComumValidador : IPasswordValidator<ApplicationUser>
     /// </summary>
     public static string Mensagem(MotivoSenhaComum motivo) => motivo switch
     {
-        MotivoSenhaComum.EntreAsMaisUsadas => "Essa senha está entre as mais usadas. Junte três ou mais palavras.",
+        MotivoSenhaComum.EntreAsMaisUsadas => "Essa senha está entre as mais usadas.",
         MotivoSenhaComum.IgualAoEmail => "A senha não pode ser igual ao seu e-mail.",
         MotivoSenhaComum.SemLetras => "Use letras, não só números e símbolos.",
-        MotivoSenhaComum.PalavraComumComNumeros => "Palavras comuns ou de casamento com números em volta são fáceis de adivinhar. Junte outras palavras.",
-        _ => "Evite sequência de números com poucas letras, como 12345678ab.",
+        MotivoSenhaComum.PalavraComumComNumeros => "Palavras comuns ou de casamento com números em volta são fáceis de adivinhar.",
+        _ => "Sequência de números com poucas letras é fácil de adivinhar.",
     };
 
     private static char[] SoNumeroOuSimbolo(string texto) => texto.Where(c => !char.IsLetter(c)).Distinct().ToArray();

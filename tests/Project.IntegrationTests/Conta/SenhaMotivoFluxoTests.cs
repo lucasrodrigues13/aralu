@@ -15,8 +15,8 @@ namespace Project.IntegrationTests.Conta;
 public class SenhaMotivoFluxoTests
 {
     private const string Senha = "ceu-de-junho-42";
-    private const string MensagemR3d = "Palavras comuns ou de casamento com números em volta são fáceis de adivinhar. Junte outras palavras.";
-    private const string MensagemR3e = "Evite sequência de números com poucas letras, como 12345678ab.";
+    private const string MensagemR3d = "Palavras comuns ou de casamento com números em volta são fáceis de adivinhar.";
+    private const string MensagemR3e = "Sequência de números com poucas letras é fácil de adivinhar.";
     private const string MensagemR2 = "Use pelo menos uma letra minúscula.";
     private static readonly string[] Modulos = ["Clientes", "Eventos", "Convidados", "Tarefas", "Agenda", "Funil", "OrcamentosContratos", "Financeiro", "Fornecedores", "Modelos"];
     private readonly BancoFixture _banco;
@@ -34,7 +34,7 @@ public class SenhaMotivoFluxoTests
             ("12345678ab", "comum", MensagemR3e),
             ("ABCDEFGHIJK1", "regras", MensagemR2),
             ("abc123x", "curta", "Use pelo menos 10 caracteres."),
-            ("1234567890", "comum", "Essa senha está entre as mais usadas. Junte três ou mais palavras."),
+            ("1234567890", "comum", "Essa senha está entre as mais usadas."),
             ("8429173650", "comum", "Use letras, não só números e símbolos."),
             (email, "comum", "A senha não pode ser igual ao seu e-mail."),
             ("ARALU2026!", "comum", MensagemR3d),

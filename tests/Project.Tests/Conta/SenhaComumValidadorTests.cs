@@ -67,11 +67,11 @@ public class SenhaComumValidadorTests
     [Fact]
     public void Mensagens_do_servidor_seguem_o_contrato_e_nao_repetem_a_senha_nem_a_palavra()
     {
-        Assert.Equal("Essa senha está entre as mais usadas. Junte três ou mais palavras.", SenhaComumValidador.Mensagem(MotivoSenhaComum.EntreAsMaisUsadas));
+        Assert.Equal("Essa senha está entre as mais usadas.", SenhaComumValidador.Mensagem(MotivoSenhaComum.EntreAsMaisUsadas));
         Assert.Equal("A senha não pode ser igual ao seu e-mail.", SenhaComumValidador.Mensagem(MotivoSenhaComum.IgualAoEmail));
         Assert.Equal("Use letras, não só números e símbolos.", SenhaComumValidador.Mensagem(MotivoSenhaComum.SemLetras));
-        Assert.Equal("Palavras comuns ou de casamento com números em volta são fáceis de adivinhar. Junte outras palavras.", SenhaComumValidador.Mensagem(MotivoSenhaComum.PalavraComumComNumeros));
-        Assert.Equal("Evite sequência de números com poucas letras, como 12345678ab.", SenhaComumValidador.Mensagem(MotivoSenhaComum.SequenciaDeNumeros));
+        Assert.Equal("Palavras comuns ou de casamento com números em volta são fáceis de adivinhar.", SenhaComumValidador.Mensagem(MotivoSenhaComum.PalavraComumComNumeros));
+        Assert.Equal("Sequência de números com poucas letras é fácil de adivinhar.", SenhaComumValidador.Mensagem(MotivoSenhaComum.SequenciaDeNumeros));
 
         foreach (var motivo in Enum.GetValues<MotivoSenhaComum>())
         {

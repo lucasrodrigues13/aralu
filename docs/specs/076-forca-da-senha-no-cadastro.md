@@ -4,7 +4,7 @@
 
 > **Contrato fechado pelo staff em 29/11/2026**, depois da seção Design. Vale o contrato desta spec com os ajustes abaixo. Propostas da seção Design marcadas "precisa de ok do humano" não entram.
 >
-> - Textos do servidor: R3d "Palavras comuns ou de casamento com números em volta são fáceis de adivinhar. Junte outras palavras." e R3a "Essa senha está entre as mais usadas. Junte três ou mais palavras."
+> - Textos do servidor (sem dica nem exemplo, decisão do dono de 30/11): R3a "Essa senha está entre as mais usadas.", R3d "Palavras comuns ou de casamento com números em volta são fáceis de adivinhar." e R3e "Sequência de números com poucas letras é fácil de adivinhar."
 > - Legenda com 5 itens (seção Design); a regra do servidor não muda.
 > - Decisão do dono (30/11/2026): **sem dica e sem exemplo de senha** (sai o "ceu-de-junho-42" e qualquer frase de sugestão). A tela mostra só:
 >   - um medidor visual com 3 níveis: Fraca, Média e Forte;
@@ -86,7 +86,7 @@ Fica embaixo do campo de senha nova, no lugar do `mat-hint` atual ("Pelo menos 1
 6. Não ser sequência de números com poucas letras, como `12345678ab` (R3e).
 7. Ser diferente do seu e-mail (R3b).
 
-Dica fixa: "Junte três ou mais palavras, como ceu-de-junho-42."
+~~Dica fixa: "Junte três ou mais palavras, como ceu-de-junho-42."~~ Removida por decisão do dono (30/11): sem dica e sem exemplo de senha.
 
 ### 5.4. Onde a regra roda no navegador
 
@@ -104,11 +104,11 @@ O servidor continua sendo quem decide. Quando recusa, a mensagem diz o motivo, s
 |---|---|
 | R1 | "Use pelo menos 10 caracteres." (igual a hoje) |
 | R2 | "Use pelo menos uma letra minúscula." (hoje: "A senha não atende às regras.") |
-| R3a | "Essa senha está entre as mais usadas. Escolha outra." |
+| R3a | "Essa senha está entre as mais usadas." |
 | R3b | "A senha não pode ser igual ao seu e-mail." |
 | R3c | "Use letras, não só números e símbolos." |
-| R3d | "Nome da Aralu, palavra de casamento ou palavra comum só com números e símbolos em volta é fácil de adivinhar. Junte outras palavras." |
-| R3e | "Evite sequência de números com poucas letras, como 12345678ab." |
+| R3d | "Palavras comuns ou de casamento com números em volta são fáceis de adivinhar." |
+| R3e | "Sequência de números com poucas letras é fácil de adivinhar." |
 
 - Com mais de um motivo, vale a ordem R1, R3, R2 (a mesma de `MotivoSenha.De` hoje).
 - O mesmo texto sai nos quatro fluxos. Hoje convite e troca usam `MotivoSenha.Mensagem(MotivoSenha.De(...))` e cadastro passa por `ResultadoCadastro`, que perde o detalhe.
@@ -263,8 +263,8 @@ O campo de confirmação não leva o bloco. O e-mail no subtítulo confirma para
 
 ### D8. Ajustes pedidos ao contrato
 
-- **A1. Mensagem do R3d mais curta.** A da §5.5 tem 25 palavras (a regra da interface é até 20). Proposta: **"Palavras comuns ou de casamento com números em volta são fáceis de adivinhar. Junte outras palavras."**
-- **A2. R3a** sem o "Escolha outra." repetido no fim, que não diz o que fazer: **"Essa senha está entre as mais usadas. Junte três ou mais palavras."**
+- **A1. Mensagem do R3d mais curta.** A da §5.5 tem 25 palavras (a regra da interface é até 20). Texto final, sem a dica (decisão do dono de 30/11): **"Palavras comuns ou de casamento com números em volta são fáceis de adivinhar."**
+- **A2. R3a** sem o "Escolha outra." repetido no fim, que não diz o que fazer. Texto final, sem a dica (decisão do dono de 30/11): **"Essa senha está entre as mais usadas."**
 - Fora isso, o contrato atende as telas.
 
 ### D9. Propostas (precisam de ok do humano; não entram neste card sem aprovação)
