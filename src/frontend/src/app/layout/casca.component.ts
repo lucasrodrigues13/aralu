@@ -19,6 +19,7 @@ import { TemaService } from '../core/tema.service';
 import { NovoEventoDialog } from '../pages/eventos/novo-evento.dialog';
 import { DIALOG_LARGO } from '../shared/dialog';
 import { Marca } from '../shared/marca';
+import { gravarPreferenciaMenu, lerPreferenciaMenu, menuRecolhido, PreferenciaMenu } from './menu-recolhido';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 interface ItemMenu {
@@ -64,36 +65,62 @@ function telaEstreita(): boolean {
     <mat-sidenav-container class="mainWrapper" autosize>
       <mat-sidenav
         class="sidebarNav"
+        [class.recolhido]="recolhido()"
         [mode]="estreito() ? 'over' : 'side'"
         [opened]="!estreito() || menuAberto()"
         (closedStart)="menuAberto.set(false)"
       >
         <div class="flex flex-col h-full">
-          <div class="flex items-center justify-between">
+          <div class="cabecalho-menu flex items-center justify-between" [class.cabecalho-recolhido]="recolhido()">
             <div class="branding">
               <a routerLink="/hoje" (click)="fecharMenu()" aria-label="aralu, ir para Hoje" class="inline-flex">
-                <app-marca [altura]="36" />
+                <!-- Recolhido, o símbolo (a "a" com brilho, no próprio quadrado creme) no lugar da assinatura (SPEC-077 D3). -->
+                @if (recolhido()) {
+                  <app-marca [icone]="true" [altura]="32" />
+                } @else {
+                  <app-marca [altura]="36" />
+                }
               </a>
             </div>
             @if (estreito()) {
               <button mat-icon-button type="button" class="mr-3" (click)="fecharMenu()" aria-label="Fechar menu" matTooltip="Fechar menu">
                 <mat-icon>close</mat-icon>
               </button>
+            } @else {
+              <!-- O mesmo botão nos dois modos: o foco fica nele depois do clique (SPEC-077 D2). -->
+              <button
+                mat-icon-button
+                type="button"
+                class="botao-recolher mr-3"
+                aria-controls="menu-principal"
+                [attr.aria-expanded]="!recolhido()"
+                [attr.aria-label]="recolhido() ? 'Expandir menu' : 'Recolher menu'"
+                [matTooltip]="recolhido() ? 'Expandir menu' : 'Recolher menu'"
+                matTooltipPosition="right"
+                (click)="alternarRecolhido()"
+              >
+                <mat-icon>{{ recolhido() ? 'left_panel_open' : 'left_panel_close' }}</mat-icon>
+              </button>
             }
           </div>
           <div class="flex-1 overflow-y-auto">
-            <mat-nav-list class="sidebar-list" aria-label="Menu principal">
+            <mat-nav-list id="menu-principal" class="sidebar-list" aria-label="Menu principal">
               @for (grupo of grupos(); track grupo.rotulo) {
-                <button
-                  type="button"
-                  class="nav-caption flex w-full items-center justify-between border-0 cursor-pointer text-left"
-                  [attr.aria-expanded]="!grupoFechado(grupo.rotulo)"
-                  (click)="alternarGrupo(grupo.rotulo)"
-                >
-                  <span class="rotulo-grupo">{{ grupo.rotulo }}</span>
-                  <mat-icon class="seta-grupo shrink-0" [class.fechado]="grupoFechado(grupo.rotulo)">expand_less</mat-icon>
-                </button>
-                @for (item of grupoFechado(grupo.rotulo) ? [] : grupo.itens; track item.rotulo) {
+                <!-- Recolhido, o título do grupo vira um divisor e todos os itens aparecem, mesmo de grupo fechado (o estado dos grupos volta ao expandir). -->
+                @if (recolhido()) {
+                  <div class="divisor-grupo" role="separator"></div>
+                } @else {
+                  <button
+                    type="button"
+                    class="nav-caption flex w-full items-center justify-between border-0 cursor-pointer text-left"
+                    [attr.aria-expanded]="!grupoFechado(grupo.rotulo)"
+                    (click)="alternarGrupo(grupo.rotulo)"
+                  >
+                    <span class="rotulo-grupo">{{ grupo.rotulo }}</span>
+                    <mat-icon class="seta-grupo shrink-0" [class.fechado]="grupoFechado(grupo.rotulo)">expand_less</mat-icon>
+                  </button>
+                }
+                @for (item of grupoFechado(grupo.rotulo) && !recolhido() ? [] : grupo.itens; track item.rotulo) {
                   @if (item.rota && !item.emBreve) {
                     <a
                       mat-list-item
@@ -102,21 +129,45 @@ function telaEstreita(): boolean {
                       animate.leave="item-grupo-sai"
                       [routerLink]="item.rota"
                       routerLinkActive="activeMenu"
+                      [attr.title]="recolhido() ? null : item.rotulo"
+                      [matTooltip]="recolhido() ? item.rotulo : ''"
+                      matTooltipPosition="right"
                       (click)="fecharMenu()"
                     >
                       <mat-icon matListItemIcon>{{ item.icone }}</mat-icon>
-                      <span class="hide-menu">{{ item.rotulo }}</span>
+                      <!-- Recolhido, o rótulo fica só para o leitor de tela (nome acessível do item). -->
+                      <span class="hide-menu" [class.sr-only]="recolhido()">{{ item.rotulo }}</span>
                     </a>
                   } @else {
-                    <mat-list-item class="menu-list-item disabled" animate.enter="item-grupo-entra" animate.leave="item-grupo-sai" title="Em breve" aria-disabled="true">
+                    <mat-list-item
+                      class="menu-list-item disabled"
+                      animate.enter="item-grupo-entra"
+                      animate.leave="item-grupo-sai"
+                      [attr.title]="recolhido() ? null : 'Em breve'"
+                      [matTooltip]="recolhido() ? item.rotulo + ' · em breve' : ''"
+                      matTooltipPosition="right"
+                      aria-disabled="true"
+                    >
                       <mat-icon matListItemIcon>{{ item.icone }}</mat-icon>
-                      <span class="hide-menu">{{ item.rotulo }}</span>
+                      <span class="hide-menu" [class.sr-only]="recolhido()">{{ item.rotulo }}</span>
                     </mat-list-item>
                   }
                 }
               }
             </mat-nav-list>
           </div>
+          @if (recolhido()) {
+            <!-- Recolhido, só as iniciais ou a foto; o nome vai no tooltip e Sair fica no menu da conta da barra de topo. -->
+            <div class="flex justify-center py-4" aria-hidden="true">
+              @if (fotoUrl()) {
+                <img [src]="fotoUrl()" alt="" class="rounded-full size-10 shrink-0 object-cover" [matTooltip]="nomeDisplay() || auth.email()" matTooltipPosition="right" />
+              } @else {
+                <span class="rounded-full bg-primary text-white size-10 shrink-0 flex items-center justify-center text-sm font-semibold" [matTooltip]="nomeDisplay() || auth.email()" matTooltipPosition="right">
+                  {{ iniciais() }}
+                </span>
+              }
+            </div>
+          } @else {
           <div class="p-6">
             <div class="bg-light-primary flex items-center gap-3 rounded p-4">
               @if (fotoUrl()) {
@@ -135,6 +186,7 @@ function telaEstreita(): boolean {
               </button>
             </div>
           </div>
+          }
         </div>
       </mat-sidenav>
 
@@ -225,6 +277,11 @@ export class CascaComponent implements OnDestroy {
   private readonly dialog = inject(MatDialog);
   private readonly breakpoints = inject(BreakpointObserver);
   protected readonly estreito = signal(telaEstreita());
+  /** De 960 a 1279 px o menu começa recolhido; de 1280 px em diante, expandido (SPEC-077 §5.3). */
+  private readonly abaixoDe1280 = signal(typeof matchMedia === 'function' && matchMedia('(max-width: 1279px)').matches);
+  /** Escolha da pessoa (Recolher/Expandir), lembrada só neste navegador. Vale mais que a largura da janela. */
+  private readonly preferencia = signal<PreferenciaMenu>(lerPreferenciaMenu());
+  protected readonly recolhido = computed(() => menuRecolhido({ estreito: this.estreito(), abaixoDe1280: this.abaixoDe1280(), preferencia: this.preferencia() }));
   protected readonly menuAberto = signal(false);
 
   protected readonly empresa = signal('');
@@ -388,6 +445,11 @@ export class CascaComponent implements OnDestroy {
     }
 
     this.breakpoints
+      .observe('(max-width: 1279px)')
+      .pipe(takeUntilDestroyed(destroyRef))
+      .subscribe((estado) => this.abaixoDe1280.set(estado.matches));
+
+    this.breakpoints
       .observe('(max-width: 959px)')
       .pipe(takeUntilDestroyed(destroyRef))
       .subscribe((estado) => {
@@ -402,6 +464,13 @@ export class CascaComponent implements OnDestroy {
     if (this.fotoLocal) {
       URL.revokeObjectURL(this.fotoLocal);
     }
+  }
+
+  /** Recolher ou expandir: grava a escolha (sem armazenamento, ela vale até recarregar). */
+  protected alternarRecolhido(): void {
+    const proximo = !this.recolhido();
+    this.preferencia.set(proximo ? 'sim' : 'nao');
+    gravarPreferenciaMenu(proximo);
   }
 
   protected fecharMenu(): void {
