@@ -1,45 +1,9 @@
 # Lista de senhas comuns (Lote 6 OWASP, A07-002). Origem: montada localmente em 2026-11 a partir de
 # senhas mais frequentes em vazamentos públicos (top conhecidos, em inglês e português) e nomes,
 # times e palavras comuns no Brasil. Sem download de terceiros. Uma por linha, minúsculas, sem acento.
-# O SenhaComumValidador também recusa essas palavras com sufixo de números ou símbolos (ex.: senha123!).
-"!",
-"#",
-"#123",
-"00",
-"007",
-"01",
-"0123456789":
-"1!",
-"1",
-"10",
-"11",
-"12",
-"123!",
-"123",
-"1234",
-"12345",
-"123456",
-"1234567890"
-"123@",
-"13",
-"21",
-"22",
-"321",
-"69",
-"99",
-"@",
-"@"]:
-"@123",
-"\n")
-"a",
-"ab"]
-"abc",
-"aralu
-"q",
-"qw",
+# O SenhaComumValidador também recusa essas palavras com números ou símbolos antes ou depois (ex.: senha123!, 2026aralu).
 0000
 000000
-11):
 1111
 11111
 111111
@@ -60,13 +24,11 @@
 1234qwer
 123654
 123qwe
-13):
 131313
 159753
 1q2w3e4r
 1qaz2wsx
 2000
-2031)]
 222222
 232323
 333333
@@ -83,10 +45,6 @@
 987654
 987654321
 999999
-["",
-["@"
-["ab",
-[str(a)
 aaaaaa
 abc123
 abcd1234
@@ -107,9 +65,6 @@ andrea
 andrew
 angel
 anos
-anos:
-anos]
-anos]:
 anthony
 arsenal
 arthur
@@ -190,10 +145,8 @@ deus
 deusefiel
 diablo
 diamond
-dig[:n])
 docinho
 dominio
-dominio:
 dragon
 eagles
 eduardo
@@ -216,14 +169,13 @@ fernanda
 ferrari
 festa
 festas
-file=sys.stderr)
 fishing
 flamengo
 flower
 fluminense
 football
 forever
-fotografia""".split()
+fotografia
 freedom
 gabriel
 gabriela
@@ -279,7 +231,6 @@ klaster
 knight
 lakers
 larissa
-len(s)
 leonardo
 leticia
 letmein
@@ -330,7 +281,7 @@ ncc1701
 nicole
 nikita
 noiva
-noivado".split()
+noivado
 noivo
 noivos
 oliver
@@ -357,7 +308,6 @@ porsche
 prince
 princesa
 princess
-print(len(saida),
 purple
 q1w2e3r4
 q1w2e3r4t5
@@ -372,9 +322,6 @@ rachel
 rafael
 rafaela
 raiders
-range(1,
-range(1950,
-range(4,
 ranger
 rangers
 redsox
@@ -384,14 +331,6 @@ robert
 rodrigo
 root
 saida
-saida.add(a);
-saida.add(a+a)
-saida.add(d
-saida.add(dig[:i])
-saida.add(dig[:n]
-saida.add(tail
-saida.add(w
-saida.add(w.capitalize())
 samantha
 samsung
 samuel
@@ -406,7 +345,6 @@ senha123
 senhaforte
 senhasegura
 senhasenha
-set(base)
 shadow
 silver
 sistema
@@ -415,8 +353,6 @@ smokey
 snoopy
 soccer
 sophia
-sorted(s.lower()
-sorted(set(saida))
 sparky
 spider
 starwars
@@ -425,9 +361,7 @@ steven
 summer
 sunshine
 superman
-sys.stdout.write("\n".join(saida)
 tail
-tail)
 taylor
 teamo
 tennis
