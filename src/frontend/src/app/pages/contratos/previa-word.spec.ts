@@ -257,3 +257,55 @@ describe('prévia do Word: imagem do docx-preview chega como application/octet-s
     expect(src(`<img src="javascript:alert(1)">`)).toBeNull();
   });
 });
+
+/** .docx de duas páginas (quebra explícita) com "Página {PAGE} de {NUMPAGES}" no rodapé, o campo no mesmo run, sem valor gravado. */
+async function docxComNumeroDePagina(): Promise<ArrayBuffer> {
+  const zip = new JSZip();
+  const ns = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  const rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  zip.file(
+    '[Content_Types].xml',
+    '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+      '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>',
+  );
+  zip.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="word/document.xml"/></Relationships>`);
+  zip.file('word/_rels/document.xml.rels', `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdF" Type="${rel}/footer" Target="footer1.xml"/></Relationships>`);
+  const campo = (instr: string) =>
+    `<w:r><w:fldChar w:fldCharType="begin"/><w:instrText xml:space="preserve">${instr}</w:instrText><w:fldChar w:fldCharType="separate"/><w:fldChar w:fldCharType="end"/></w:r>`;
+  zip.file(
+    'word/footer1.xml',
+    `<?xml version="1.0" encoding="UTF-8"?><w:ftr ${ns}><w:p><w:r><w:t xml:space="preserve">Página </w:t></w:r>${campo('PAGE')}<w:r><w:t xml:space="preserve"> de </w:t></w:r>${campo('NUMPAGES')}</w:p></w:ftr>`,
+  );
+  zip.file(
+    'word/document.xml',
+    `<?xml version="1.0" encoding="UTF-8"?><w:document ${ns}><w:body>` +
+      '<w:p><w:r><w:t>Primeira página.</w:t></w:r></w:p><w:p><w:r><w:br w:type="page"/></w:r></w:p><w:p><w:r><w:t>Segunda página.</w:t></w:r></w:p>' +
+      '<w:sectPr><w:footerReference w:type="default" r:id="rIdF"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>',
+  );
+  return zip.generateAsync({ type: 'arraybuffer' });
+}
+
+describe('PreviaWordComponent: número de página no rodapé (card #124)', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('"Página {PAGE} de {NUMPAGES}" mostra o número de cada folha e o total, na prévia e na cópia da impressão', async () => {
+    const f = TestBed.createComponent(PreviaWordComponent);
+    f.componentRef.setInput('documento', await docxComNumeroDePagina());
+    const pronto = new Promise<void>((ok, falha) => {
+      f.componentInstance.pronto.subscribe(() => ok());
+      f.componentInstance.falhou.subscribe(() => falha(new Error('a prévia falhou ao desenhar')));
+    });
+    f.detectChanges();
+    await pronto;
+
+    const rodapes = Array.from((f.nativeElement as HTMLElement).querySelectorAll('footer')).map((r) => r.textContent?.trim());
+    expect(rodapes).toEqual(['Página 1 de 2', 'Página 2 de 2']);
+
+    const impressao = f.componentInstance.folhasParaImpressao()!;
+    const copia = document.createElement('div');
+    copia.innerHTML = impressao.html;
+    expect(Array.from(copia.querySelectorAll('footer')).map((r) => r.textContent?.trim())).toEqual(['Página 1 de 2', 'Página 2 de 2']);
+    expect(impressao.html).not.toMatch(/\uE000/);
+  });
+});

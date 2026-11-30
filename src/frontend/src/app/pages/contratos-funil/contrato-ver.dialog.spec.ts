@@ -131,7 +131,7 @@ describe('ContratoFunilVerDialog: Salvar em PDF (SPEC-079)', () => {
 
     expect(abrirJanela).toHaveBeenCalledTimes(1);
     expect(html()).toContain('<title>Contrato - Ana e Bia</title>');
-    expect(html()).toContain('@page { size: 595.3pt 841.9pt; margin: 0; }');
+    expect(html()).toContain('@page { size: auto; margin: 0; }');
     expect(html()).toContain('Folha');
     expect(html()).not.toMatch(/<script/i);
   });
