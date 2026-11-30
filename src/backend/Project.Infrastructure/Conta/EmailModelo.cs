@@ -88,6 +88,12 @@ public static class EmailModelo
             html.Append($"""<p style="margin:0;font-family:{Fonte};font-size:12px;line-height:16px;color:{Neutro600};">{E(conteudo.Motivo)}</p>""").Append('\n');
         }
 
+        if (conteudo.DaAralu)
+        {
+            // Só os e-mails da própria Aralu levam o suporte; os enviados em nome da assessoria não (SPEC-078 §5.3).
+            html.Append($"""<p style="margin:8px 0 0 0;font-family:{Fonte};font-size:12px;line-height:16px;color:{Neutro600};">Dúvidas? Responda a este e-mail ou escreva para <a href="mailto:{SuporteAralu.Email}" style="color:{Petroleo};text-decoration:underline;">{SuporteAralu.Email}</a>.</p>""").Append('\n');
+        }
+
         html.Append("""
             </td></tr>
             </table>
@@ -124,6 +130,11 @@ public static class EmailModelo
         if (!string.IsNullOrWhiteSpace(conteudo.Motivo))
         {
             texto.Append(conteudo.Motivo).Append('\n');
+        }
+
+        if (conteudo.DaAralu)
+        {
+            texto.Append(SuporteAralu.LinhaDoRodape).Append('\n');
         }
 
         return texto.ToString();

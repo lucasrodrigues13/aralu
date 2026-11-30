@@ -1,17 +1,31 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router, Routes } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
 import { of } from 'rxjs';
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { AssistentesClient } from '../core/assistentes.client';
 import { AuthService } from '../core/auth.service';
 import { ContaClient } from '../core/conta.client';
 import { CascaComponent } from './casca.component';
 
+@Component({ template: '' })
+class Vazio {}
+
+/** Rotas de teste com os mesmos padrões de `app.routes.ts` (a casca lê o padrão, não a URL). */
+const ROTAS_DE_TESTE: Routes = [
+  { path: 'eventos', component: Vazio },
+  { path: 'eventos/:id/convidados', component: Vazio },
+  { path: 'eventos/:id/fornecedores', component: Vazio },
+  { path: 'sem-acesso', component: Vazio },
+  { path: 'ajuda', component: Vazio },
+  { path: 'admin/contas/:contaId', component: Vazio },
+];
+
 function montar(estreita: boolean, assistente = false, financeiro = true): ComponentFixture<CascaComponent> {
   TestBed.configureTestingModule({
     providers: [
-      provideRouter([]),
+      provideRouter(ROTAS_DE_TESTE),
       {
         provide: AuthService,
         useValue: {
@@ -127,6 +141,82 @@ describe('CascaComponent', () => {
     expect(novo.textContent).toContain('Hoje');
 
     localStorage.removeItem('aralu.menu.gruposFechados');
+  });
+
+  describe('botão de ajuda (?) na topbar (SPEC-081)', () => {
+    const botaoAjuda = (fixture: ComponentFixture<CascaComponent>) =>
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.topbar [aria-label="Ajuda desta tela"]');
+    const irPara = async (fixture: ComponentFixture<CascaComponent>, url: string) => {
+      await TestBed.inject(Router).navigateByUrl(url);
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+
+    afterEach(() => TestBed.inject(MatDialog).closeAll());
+
+    it('em /eventos mostra o (?) à esquerda do botão de tema e abre a seção Eventos', async () => {
+      const fixture = montar(false);
+      await irPara(fixture, '/eventos');
+
+      const ajuda = botaoAjuda(fixture)!;
+      expect(ajuda).toBeTruthy();
+      const topo = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.topbar button')).map((b) => b.getAttribute('aria-label'));
+      expect(topo.indexOf('Ajuda desta tela')).toBeLessThan(topo.indexOf('Usar modo escuro'));
+
+      ajuda.click();
+      fixture.detectChanges();
+      expect(document.querySelector('.painel-ajuda h2')?.textContent).toContain('Eventos');
+    });
+
+    it('em /eventos/123/convidados abre tela-evento-convidados e o link não contém o id da URL', async () => {
+      const fixture = montar(false);
+      await irPara(fixture, '/eventos/123/convidados');
+
+      botaoAjuda(fixture)!.click();
+      fixture.detectChanges();
+
+      const painel = document.querySelector('.painel-ajuda')!;
+      expect(painel.querySelector('h2')?.textContent).toContain('Convidados do evento');
+      const href = painel.querySelector('mat-dialog-actions a')!.getAttribute('href')!;
+      expect(href).toBe('/manual/index.html#tela-evento-convidados');
+      expect(href).not.toContain('123');
+      expect(painel.querySelector('iframe')!.getAttribute('src')).not.toContain('123');
+    });
+
+    it('em /eventos/<id>/fornecedores o link não leva o id do evento (critério 10)', async () => {
+      const fixture = montar(false);
+      await irPara(fixture, '/eventos/9f1c2a7e-aaaa-bbbb-cccc-1234567890ab/fornecedores');
+
+      botaoAjuda(fixture)!.click();
+      fixture.detectChanges();
+
+      const href = document.querySelector('.painel-ajuda mat-dialog-actions a')!.getAttribute('href')!;
+      expect(href).toBe('/manual/index.html#tela-evento-fornecedores');
+      expect(href).not.toContain('9f1c2a7e');
+    });
+
+    it.each(['/sem-acesso', '/ajuda', '/admin/contas/abc'])('em %s não mostra o (?)', async (url) => {
+      const fixture = montar(false);
+      await irPara(fixture, url);
+      expect(botaoAjuda(fixture)).toBeNull();
+    });
+
+    it('troca ou tira o (?) ao navegar de uma tela para outra', async () => {
+      const fixture = montar(false);
+      await irPara(fixture, '/eventos');
+      expect(botaoAjuda(fixture)).toBeTruthy();
+      await irPara(fixture, '/sem-acesso');
+      expect(botaoAjuda(fixture)).toBeNull();
+      await irPara(fixture, '/eventos');
+      expect(botaoAjuda(fixture)).toBeTruthy();
+    });
+
+    it('no celular a topbar mantém o menu, o (?), o tema e a conta', async () => {
+      const fixture = montar(true);
+      await irPara(fixture, '/eventos');
+      const rotulos = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.topbar button')).map((b) => b.getAttribute('aria-label'));
+      expect(rotulos).toEqual(['Abrir menu', 'Ajuda desta tela', 'Usar modo escuro', 'Menu da conta']);
+    });
   });
 
   it('em tela larga não mostra Novo evento na barra superior', () => {

@@ -21,7 +21,7 @@ export function ajustarPaginasWord(raiz: HTMLElement): void {
 
 const PT_PARA_PX = 96 / 72;
 
-function emPx(valor: string): number {
+export function emPx(valor: string): number {
   const numero = parseFloat(valor);
   if (Number.isNaN(numero)) return 0;
   return valor.endsWith('pt') ? numero * PT_PARA_PX : numero;

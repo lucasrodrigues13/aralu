@@ -125,7 +125,8 @@ public sealed class BriefingAcessoServico(AppDbContext banco, IEnvioEmail email,
                     codigo,
                     $"O código vale {minutos} minutos.",
                 ],
-                Nota: "Se você não pediu este código, ignore este e-mail."),
+                Nota: "Se você não pediu este código, ignore este e-mail.",
+                Modelo: "codigo-acesso-briefing"),
             ct);
 
         return Resultado<AcessoBriefingLeitura>.Sucesso(new AcessoBriefingLeitura(

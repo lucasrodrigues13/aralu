@@ -16,7 +16,8 @@ public sealed record FiltroEventos(
     TipoEvento? Tipo,
     DateOnly? De,
     DateOnly? Ate,
-    string? Tag);
+    string? Tag,
+    bool SoComRespostasPendentes = false);
 
 public sealed record FiltroConvites(
     string? Nome,
@@ -36,7 +37,8 @@ public sealed record EventoLinha(
     int Tarefas,
     int ConvidadosConfirmados,
     int Convidados,
-    bool ContratoPendente = false);
+    bool ContratoPendente = false,
+    int ConvidadosSemResposta = 0);
 
 public sealed record ContagemSituacao(SituacaoEvento Situacao, int Quantidade);
 
@@ -124,6 +126,12 @@ public interface IDados
 
     Task<IReadOnlyList<Tarefa>> ListarTarefasAsync(Guid contaId, Guid? eventoId, CancellationToken ct);
 
+    /// <summary>
+    /// Tarefas de um período (SPEC-074): não concluídas, de eventos em andamento e, se vier a lista, só dos eventos liberados.
+    /// O filtro vai para a consulta; a regra é a de <see cref="RegrasPeriodoTarefa.Filtro"/>.
+    /// </summary>
+    Task<IReadOnlyList<Tarefa>> ListarTarefasDoPeriodoAsync(Guid contaId, PeriodoTarefa periodo, DateOnly hoje, IReadOnlyCollection<Guid>? eventosLiberados, CancellationToken ct);
+
     Task<Tarefa?> ObterTarefaAsync(Guid contaId, Guid id, CancellationToken ct);
 
     Task<IReadOnlyDictionary<Guid, ContextoEvento>> ContextosEventoAsync(Guid contaId, IReadOnlyCollection<Guid> eventoIds, CancellationToken ct);
@@ -145,6 +153,9 @@ public interface IDados
 
     /// <summary>Referências (assistentes) já gravadas nos itens da checklist da tarefa.</summary>
     Task<IReadOnlyList<string>> ReferenciasDosItensAsync(Guid tarefaId, CancellationToken ct);
+
+    /// <summary>Papéis responsáveis da tarefa e dos itens da checklist já gravados (regra da visibilidade da cliente, SPEC-075).</summary>
+    Task<(IReadOnlyList<PapelResponsavel> Responsaveis, IReadOnlyList<PapelResponsavel> Itens)> PapeisDaTarefaAsync(Guid tarefaId, CancellationToken ct);
 
     /// <summary>Move o prazo dos itens abertos das tarefas não concluídas do evento (SPEC-012 §6.6).</summary>
     Task MoverPrazosDosItensAsync(Guid contaId, Guid eventoId, int dias, CancellationToken ct);

@@ -15,7 +15,7 @@ module.exports = async (p, H) => {
   await H.dlg(p, '22b-parcelas-geradas');
   await H.dump(p);
   await H.esc(p);
-  const link = require('fs').readFileSync('link-proposta.txt', 'utf8').replace('http://localhost:8080', '');
+  const link = require('fs').readFileSync('link-proposta.txt', 'utf8').replace(/^https?:\/\/[^/]+/, '');
   const ctx = await p.browser().createBrowserContext();
   const a = await ctx.newPage();
   await a.setViewport({ width: 1366, height: 850 });

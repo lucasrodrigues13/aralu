@@ -40,7 +40,9 @@ public sealed record SalvarEvento(
     /// <summary>Na edição: true move prazos das tarefas não concluídas; false mantém (SPEC-012 §6.6).</summary>
     bool? MoverPrazos = null,
     /// <summary>Na criação: lead contratado de onde o evento vem (card #66). Completa o que faltar com os dados dele.</summary>
-    Guid? OportunidadeId = null);
+    Guid? OportunidadeId = null,
+    /// <summary>Na edição: nome do evento, obrigatório (SPEC-073). Não é lido na criação, que usa PrimeiroNome e SegundoNome.</summary>
+    string? Nome = null);
 
 /// <summary>Cliente criado junto com o evento: só nome e WhatsApp (SPEC-008 v2).</summary>
 public sealed record ClienteRapido(string? Nome, string? WhatsApp);
@@ -128,7 +130,8 @@ public sealed record EventoResumo(
     int Tarefas,
     int ConvidadosConfirmados,
     int Convidados,
-    bool ContratoPendente);
+    bool ContratoPendente,
+    int ConvidadosSemResposta = 0);
 
 public sealed class EventoServico(IDados dados, IConsultaCep cep, IEnvioEmail email)
 {
@@ -151,7 +154,8 @@ public sealed class EventoServico(IDados dados, IConsultaCep cep, IEnvioEmail em
             linha.Tarefas,
             linha.ConvidadosConfirmados,
             linha.Convidados,
-            linha.ContratoPendente)).ToArray();
+            linha.ContratoPendente,
+            linha.ConvidadosSemResposta)).ToArray();
     }
 
     public async Task<Resultado<EventoDetalhe>> ObterAsync(Guid contaId, Guid id, DateOnly hoje, CancellationToken ct)
@@ -177,6 +181,16 @@ public sealed class EventoServico(IDados dados, IConsultaCep cep, IEnvioEmail em
         if (nome is null)
         {
             return Resultado<EventoDetalhe>.Erro(Codigos.Validacao, "Informe o nome.");
+        }
+
+        if (NomeDoEvento.ErroDosNomesDoCasal(pedido.PrimeiroNome, pedido.SegundoNome) is { } erroNomes)
+        {
+            return Resultado<EventoDetalhe>.Erro(Codigos.Validacao, erroNomes);
+        }
+
+        if (nome.Length > NomeDoEvento.NomeMaximo)
+        {
+            return Resultado<EventoDetalhe>.Erro(Codigos.Validacao, "O nome do evento pode ter até 200 caracteres.");
         }
 
         var numeros = ValidarNumeros(pedido);
@@ -321,11 +335,18 @@ public sealed class EventoServico(IDados dados, IConsultaCep cep, IEnvioEmail em
             return Resultado<EventoDetalhe>.Erro(Codigos.Validacao, "O evento não está em andamento.");
         }
 
-        var nome = NomeDoEvento.Montar(evento.Tipo, pedido.PrimeiroNome, pedido.SegundoNome);
-        if (nome is null)
+        // O nome do evento é obrigatório na edição (SPEC-073, decisão do dono de 29/11): Nome 1 e Nome 2 não o mudam.
+        if (NomeDoEvento.ErroDoNome(pedido.Nome) is { } erroNome)
         {
-            return Resultado<EventoDetalhe>.Erro(Codigos.Validacao, "Informe o nome.");
+            return Resultado<EventoDetalhe>.Erro(Codigos.Validacao, erroNome);
         }
+
+        if (NomeDoEvento.ErroDosNomesDoCasal(pedido.PrimeiroNome, pedido.SegundoNome) is { } erroNomes)
+        {
+            return Resultado<EventoDetalhe>.Erro(Codigos.Validacao, erroNomes);
+        }
+
+        var nome = Domain.Comum.Texto.Limpo(pedido.Nome)!;
 
         var numeros = ValidarNumeros(pedido);
         if (numeros is not null)
@@ -373,8 +394,18 @@ public sealed class EventoServico(IDados dados, IConsultaCep cep, IEnvioEmail em
         }
 
         evento.Nome = nome;
-        evento.PrimeiroNome = Domain.Comum.Texto.Limpo(pedido.PrimeiroNome);
-        evento.SegundoNome = Domain.Comum.Texto.Limpo(pedido.SegundoNome);
+        if (evento.Tipo != TipoEvento.Casamento)
+        {
+            // Outros tipos têm um nome só: PrimeiroNome acompanha o nome do evento (SPEC-073 §5.3.1).
+            evento.PrimeiroNome = nome;
+            evento.SegundoNome = null;
+        }
+        else
+        {
+            evento.PrimeiroNome = Domain.Comum.Texto.Limpo(pedido.PrimeiroNome);
+            evento.SegundoNome = Domain.Comum.Texto.Limpo(pedido.SegundoNome);
+        }
+
         evento.Data = pedido.Data;
         evento.Hora = pedido.Hora;
         evento.OrcamentoEstimado = pedido.OrcamentoEstimado;
@@ -427,7 +458,9 @@ public sealed class EventoServico(IDados dados, IConsultaCep cep, IEnvioEmail em
         var mudancas = AvisoMudancaEvento.Comparar(evento, pedido.Data, pedido.Hora, cerimonia.Valor!, recepcao.Valor!);
         var destinatarios = AvisoMudancaEvento.Destinatarios(await dados.ClientesDoEventoAsync(contaId, id, ct));
         var perfil = await dados.ObterPerfilAsync(contaId, ct);
-        var conteudo = AvisoMudancaEvento.Montar(evento, perfil?.NomeEmpresa, mudancas, null);
+        // O nome da prévia é o que a edição vai gravar (mesmo tratamento do SalvarAsync), sem tocar na entidade rastreada.
+        var nomeNovo = Domain.Comum.Texto.Limpo(pedido.Nome) ?? evento.Nome;
+        var conteudo = AvisoMudancaEvento.Montar(nomeNovo, perfil?.NomeEmpresa, mudancas, null);
         return Resultado<PreviaAvisoMudanca>.Sucesso(new PreviaAvisoMudanca(
             mudancas,
             destinatarios,
@@ -459,12 +492,26 @@ public sealed class EventoServico(IDados dados, IConsultaCep cep, IEnvioEmail em
 
         var perfil = await dados.ObterPerfilAsync(contaId, ct);
         var conteudo = AvisoMudancaEvento.Montar(evento, perfil?.NomeEmpresa, pedido.Mudancas!, pedido.Recado);
+        // Um destinatário recusado pelo SMTP não interrompe os outros. Nada é registrado aqui: a exceção pode trazer o
+        // e-mail do cliente na mensagem, e o envio já deixa no log o modelo e o tipo do erro.
+        var enviados = 0;
+        var falhas = 0;
         foreach (var destino in destinatarios)
         {
-            await email.EnviarAsync(destino.Email, conteudo, ct);
+            try
+            {
+                await email.EnviarAsync(destino.Email, conteudo, ct);
+                enviados++;
+            }
+            catch (Exception falhaDeEnvio) when (falhaDeEnvio is not OperationCanceledException)
+            {
+                falhas++;
+            }
         }
 
-        return Resultado<AvisoMudancaEnviado>.Sucesso(new AvisoMudancaEnviado(destinatarios.Count));
+        return enviados == 0
+            ? Resultado<AvisoMudancaEnviado>.Erro(Codigos.Validacao, "Não foi possível enviar o aviso.")
+            : Resultado<AvisoMudancaEnviado>.Sucesso(new AvisoMudancaEnviado(enviados, falhas));
     }
 
     public async Task<Resultado<EventoDetalhe>> EncerrarAsync(

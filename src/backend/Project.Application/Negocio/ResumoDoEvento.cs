@@ -131,8 +131,7 @@ public static class ResumoDoEvento
             : contrato.Pago ? servico.ValorDoContrato(contrato) : 0m);
 
     public static bool EstaAtrasada(Tarefa tarefa, DateOnly hoje) =>
-        tarefa.Situacao != SituacaoTarefa.Concluida
-        && (tarefa.Situacao == SituacaoTarefa.Atrasada || tarefa.Prazo is DateOnly prazo && prazo < hoje);
+        RegrasPeriodoTarefa.Atrasada(tarefa.Situacao, tarefa.Prazo, hoje);
 
     private static decimal? SomaOuNulo(IEnumerable<decimal?> valores)
     {
