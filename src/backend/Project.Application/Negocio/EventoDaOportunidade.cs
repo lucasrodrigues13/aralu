@@ -11,7 +11,7 @@ public static class EventoDaOportunidade
 {
     /// <summary>Tipos que acontecem num lugar só: o local fica na recepção (card #67).</summary>
     public static bool UmLocal(TipoEvento tipo) =>
-        tipo is TipoEvento.QuinzeAnos or TipoEvento.Aniversario or TipoEvento.Corporativo;
+        tipo is TipoEvento.QuinzeAnos or TipoEvento.Aniversario or TipoEvento.Corporativo or TipoEvento.Outro;
 
     public static void Completar(Evento evento, Oportunidade origem)
     {

@@ -17,6 +17,7 @@ import {
   EventoResumo,
   MESES,
   NegocioClient,
+  textoDoTipo,
   TIPOS,
 } from '../../core/negocio.client';
 import { ToastService } from '../../core/toast.service';
@@ -234,7 +235,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
                 <th mat-header-cell *matHeaderCellDef class="font-semibold text-sm pl-0!">Evento</th>
                 <td mat-cell *matCellDef="let evento" class="pl-0! whitespace-nowrap">
                   <a class="link-nome" [routerLink]="['/eventos', evento.id]">{{ evento.nome }}</a>
-                  <span class="block text-xs text-muted">{{ rotuloTipo(evento.tipo) }}</span>
+                  <span class="block text-xs text-muted whitespace-normal">{{ textoDoTipo(evento.tipo, evento.tipoOutro) }}</span>
                 </td>
               </ng-container>
               <ng-container matColumnDef="data">
@@ -416,9 +417,8 @@ export class EventosPage implements OnInit {
     return Math.max(4, (quantidade / max) * 100);
   }
 
-  protected rotuloTipo(tipo: string): string {
-    return this.tipos.find((item) => item.valor === tipo)?.rotulo ?? tipo;
-  }
+  /** Texto do tipo: o rótulo, ou o nome livre no "Outro" (SPEC-072 §5.1.3). */
+  protected readonly textoDoTipo = textoDoTipo;
 
   protected rotuloSituacao(situacao: string): string {
     return this.abas.find((aba) => aba.valor === situacao)?.rotulo ?? situacao;

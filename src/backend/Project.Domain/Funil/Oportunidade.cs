@@ -39,6 +39,9 @@ public sealed class Oportunidade : ITemConta
 
     public TipoEvento? TipoEvento { get; set; }
 
+    /// <summary>Nome livre do tipo quando <see cref="TipoEvento"/> é Outro (SPEC-072), como <see cref="FonteOutro"/>.</summary>
+    public string? TipoEventoOutro { get; set; }
+
     public int? QuantidadeConvidados { get; set; }
 
     public DateOnly? DataPrevista { get; set; }

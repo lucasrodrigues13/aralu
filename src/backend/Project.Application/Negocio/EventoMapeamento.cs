@@ -96,7 +96,8 @@ public static class EventoMapeamento
             convidados.Count(item => item.Situacao == Domain.Convidados.SituacaoConvidado.Confirmado),
             convidados.Count(item => item.Situacao == Domain.Convidados.SituacaoConvidado.Pendente),
             convidados.Count(item => item.Situacao == Domain.Convidados.SituacaoConvidado.NaoComparecera),
-            convidados.Length);
+            convidados.Length,
+            evento.TipoOutro);
     }
 
     public static LocalLeitura LerLocal(LocalEvento local) => new(

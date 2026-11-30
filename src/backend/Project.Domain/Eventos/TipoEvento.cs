@@ -7,4 +7,5 @@ public enum TipoEvento
     Aniversario,
     Corporativo,
     Formatura,
+    Outro,
 }

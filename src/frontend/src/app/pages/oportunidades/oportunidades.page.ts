@@ -25,6 +25,8 @@ import {
   ModeloServicoFunil,
   NegocioClient,
   Oportunidade,
+  TIPO_OUTRO_MAXIMO,
+  textoDoTipo,
   TIPOS,
 } from '../../core/negocio.client';
 import { ToastService } from '../../core/toast.service';
@@ -51,6 +53,7 @@ import { EstagiosFunilDialog } from './estagios-funil.dialog';
 import { AJUDA_POR_MODAL } from '../../shared/ajuda/ajuda-por-tela';
 import { BotaoAjuda } from '../../shared/ajuda/botao-ajuda';
 import { FecharModal } from '../../shared/fechar-modal';
+import { validarTipoOutro } from '../../shared/tipo-outro';
 
 @Component({
   selector: 'app-oportunidade-dialog',
@@ -116,6 +119,16 @@ import { FecharModal } from '../../shared/fechar-modal';
           </mat-select>
         </mat-form-field>
         </div>
+        @if (tipoEscolhido() === 'Outro') {
+          <div class="campo">
+            <mat-label class="font-semibold mb-2 block">Qual tipo de evento?</mat-label>
+            <mat-form-field appearance="outline" class="w-full">
+              <input aria-label="Qual tipo de evento?" matInput [attr.maxlength]="tipoOutroMaximo" formControlName="tipoEventoOutro" placeholder="Ex.: Bodas de prata, chá revelação" />
+              <mat-hint align="end">{{ form.controls.tipoEventoOutro.value.length }}/{{ tipoOutroMaximo }}</mat-hint>
+              @if (form.controls.tipoEventoOutro.touched && erroTipoOutro()) { <mat-error>{{ erroTipoOutro() }}</mat-error> }
+            </mat-form-field>
+          </div>
+        }
         <div class="meia">
           <app-campo-data formControlName="dataPrevista" rotulo="Data prevista" />
           @if (dataOcupada()) {
@@ -287,6 +300,7 @@ export class OportunidadeDialog implements OnInit {
     servicoProduto: [this.dados?.servicoProduto ?? ''],
     motivoDescarte: [this.dados?.motivoDescarte ?? ''],
     tipoEvento: [this.dados?.tipoEvento ?? null as string | null],
+    tipoEventoOutro: [this.dados?.tipoEventoOutro ?? ''],
     dataPrevista: this.fb.control<Date | null>(deIsoParaData(this.dados?.dataPrevista)),
     quantidadeConvidados: [this.dados?.quantidadeConvidados ?? null as number | null],
     horaConvite: [(this.dados?.horaConvite ?? '').slice(0, 5)],
@@ -326,7 +340,10 @@ export class OportunidadeDialog implements OnInit {
     ),
   });
   /** Campos de horário e locais conforme o tipo do evento (card #67). */
-  private readonly tipoEscolhido = toSignal(this.form.controls.tipoEvento.valueChanges, { initialValue: this.form.controls.tipoEvento.value });
+  protected readonly tipoEscolhido = toSignal(this.form.controls.tipoEvento.valueChanges, { initialValue: this.form.controls.tipoEvento.value });
+  protected readonly tipoOutroMaximo = TIPO_OUTRO_MAXIMO;
+  private readonly textoTipoOutro = toSignal(this.form.controls.tipoEventoOutro.valueChanges, { initialValue: this.form.controls.tipoEventoOutro.value });
+  protected readonly erroTipoOutro = computed(() => validarTipoOutro(this.textoTipoOutro()));
   protected readonly campos = computed(() => camposDoTipo(this.tipoEscolhido()));
 
   protected get contatos(): FormArray {
@@ -453,6 +470,12 @@ export class OportunidadeDialog implements OnInit {
       this.toast.erro('Conte de onde veio o contato.');
       return;
     }
+    // Na oportunidade o tipo é opcional, mas com "Outro" o nome do tipo é obrigatório (como o "De onde veio?").
+    if (this.form.controls.tipoEvento.value === 'Outro' && validarTipoOutro(this.form.controls.tipoEventoOutro.value)) {
+      this.form.controls.tipoEventoOutro.markAsTouched();
+      this.toast.erro(validarTipoOutro(this.form.controls.tipoEventoOutro.value)!);
+      return;
+    }
     const v = this.form.getRawValue();
     const dataIso = deDataParaIso(v.dataPrevista);
     const cerimonia = localPedido(v.cerimonia);
@@ -471,6 +494,7 @@ export class OportunidadeDialog implements OnInit {
         servicoProduto: v.servicoProduto,
         motivoDescarte: v.motivoDescarte,
         tipoEvento: v.tipoEvento,
+        tipoEventoOutro: v.tipoEvento === 'Outro' ? v.tipoEventoOutro.trim() : null,
         dataPrevista: dataIso,
         quantidadeConvidados: v.quantidadeConvidados,
         horarios: null,
@@ -682,7 +706,6 @@ export function acaoRapida(
   return proximo ? { tipo: 'avancar', destino: proximo } : { tipo: 'cliente' };
 }
 
-const ROTULO_TIPO: Record<string, string> = Object.fromEntries(TIPOS.map((t) => [t.valor, t.rotulo]));
 
 /** Dias inteiros desde a data ISO até agora (nunca negativo). */
 export function diasDesde(iso: string, agora: Date = new Date()): number {
@@ -844,7 +867,7 @@ matTooltip="Ações do lead"
                 @if (item.tipoEvento || item.dataPrevista) {
                   <li>
                     <mat-icon>celebration</mat-icon>
-                    <span>{{ tipo(item.tipoEvento) }}{{ item.tipoEvento && item.dataPrevista ? ' · ' : '' }}{{ item.dataPrevista ? (item.dataPrevista | gdData) : '' }}</span>
+                    <span>{{ tipo(item) }}{{ item.tipoEvento && item.dataPrevista ? ' · ' : '' }}{{ item.dataPrevista ? (item.dataPrevista | gdData) : '' }}</span>
                   </li>
                 }
                 @if (item.quantidadeConvidados) {
@@ -1076,8 +1099,9 @@ export class OportunidadesPage implements OnInit {
     return 'estagio-' + estagio.id;
   }
 
-  protected tipo(valor: string | null): string {
-    return valor ? (ROTULO_TIPO[valor] ?? valor) : '';
+  /** Tipo do lead: o rótulo, ou o nome livre no "Outro" (SPEC-072 §5.1.3). */
+  protected tipo(item: Oportunidade): string {
+    return textoDoTipo(item.tipoEvento, item.tipoEventoOutro);
   }
 
   protected diasNoEstagio(item: Oportunidade): string {
@@ -1203,6 +1227,8 @@ export class OportunidadesPage implements OnInit {
     const dados: NovoEventoDados = {
       oportunidadeId: item.id,
       tipo: item.tipoEvento,
+      // O nome livre do "Outro" vai junto para o evento novo (SPEC-072 §5.4, card #66).
+      tipoOutro: item.tipoEventoOutro ?? null,
       nome: item.nome,
       data: item.dataPrevista,
       hora: item.horaConvite ?? null,

@@ -77,7 +77,7 @@ public static partial class ParametrosOrcamento
         {
             ["nome_oportunidade"] = oportunidade.Nome,
             ["nome_contratante"] = oportunidade.ContratanteNome ?? "",
-            ["tipo_evento"] = RotuloTipo(oportunidade.TipoEvento),
+            ["tipo_evento"] = TipoEventoTexto.Rotulo(oportunidade.TipoEvento, oportunidade.TipoEventoOutro),
             ["data_evento"] = oportunidade.DataPrevista?.ToString("dd/MM/yyyy", pt) ?? "",
             ["hora_evento"] = hora?.ToString("HH:mm", pt) ?? "",
             ["convidados"] = oportunidade.QuantidadeConvidados?.ToString(pt) ?? "",
@@ -140,16 +140,6 @@ public static partial class ParametrosOrcamento
 
     private static string Endereco(params string?[] partes) =>
         string.Join(", ", partes.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
-
-    private static string RotuloTipo(TipoEvento? tipo) => tipo switch
-    {
-        TipoEvento.Casamento => "Casamento",
-        TipoEvento.QuinzeAnos => "15 anos",
-        TipoEvento.Aniversario => "Aniversário",
-        TipoEvento.Corporativo => "Corporativo",
-        TipoEvento.Formatura => "Formatura",
-        _ => "",
-    };
 
     [GeneratedRegex(@"\{\{\s*([A-Za-z0-9_]+)\s*\}\}")]
     private static partial Regex Tag();

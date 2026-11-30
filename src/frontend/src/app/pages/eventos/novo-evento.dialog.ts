@@ -1,4 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
@@ -9,7 +10,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
 import { mensagemDeErro } from '../../core/mensagem-erro';
-import { Cliente, NegocioClient, TIPOS } from '../../core/negocio.client';
+import { Cliente, NegocioClient, TIPO_OUTRO_MAXIMO, TIPOS } from '../../core/negocio.client';
 import { ToastService } from '../../core/toast.service';
 import { CampoDataComponent } from '../../shared/campo-data';
 import { CampoHoraComponent } from '../../shared/campo-hora';
@@ -21,6 +22,7 @@ import { horaParaApi, soDigitos } from '../../shared/mascaras';
 import { AJUDA_POR_MODAL } from '../../shared/ajuda/ajuda-por-tela';
 import { BotaoAjuda } from '../../shared/ajuda/botao-ajuda';
 import { FecharModal } from '../../shared/fechar-modal';
+import { validarTipoOutro } from '../../shared/tipo-outro';
 
 const ICONES: Record<string, string> = {
   Casamento: 'favorite',
@@ -28,12 +30,16 @@ const ICONES: Record<string, string> = {
   Aniversario: 'cake',
   Corporativo: 'business_center',
   Formatura: 'school',
+  // Evento genérico, sem supor festa, homenageado ou casal (SPEC-072 D2).
+  Outro: 'event',
 };
 
 /** Pré-preenchimento vindo de uma oportunidade contratada (card #66). */
 export interface NovoEventoDados {
   oportunidadeId: string;
   tipo: string | null;
+  /** Nome livre do tipo "Outro" da oportunidade (SPEC-072); vem preenchido no campo. */
+  tipoOutro?: string | null;
   nome: string | null;
   data: string | null;
   hora: string | null;
@@ -72,6 +78,17 @@ const NOVO_CLIENTE = '__novo__';
             }
           </mat-chip-listbox>
         </div>
+
+        @if (tipo() === 'Outro') {
+          <div class="campo sm:col-span-2">
+            <mat-label class="font-semibold mb-2 block">Qual tipo de evento? <span class="text-error" aria-hidden="true">*</span></mat-label>
+            <mat-form-field appearance="outline" class="w-full">
+              <input [attr.aria-label]="'Qual tipo de evento?'" matInput required [attr.maxlength]="tipoOutroMaximo" formControlName="tipoOutro" placeholder="Ex.: Bodas de prata, chá revelação" />
+              <mat-hint align="end">{{ form.controls.tipoOutro.value.length }}/{{ tipoOutroMaximo }}</mat-hint>
+              @if (form.controls.tipoOutro.touched && erroTipoOutro()) { <mat-error>{{ erroTipoOutro() }}</mat-error> }
+            </mat-form-field>
+          </div>
+        }
 
         @if (tipo()) {
           <div class="campo sm:col-span-2">
@@ -153,6 +170,7 @@ export class NovoEventoDialog implements OnInit {
   private readonly ref = inject(MatDialogRef<NovoEventoDialog, string>);
   protected readonly dados = inject<NovoEventoDados | null>(MAT_DIALOG_DATA, { optional: true });
   protected readonly tipos = TIPOS;
+  protected readonly tipoOutroMaximo = TIPO_OUTRO_MAXIMO;
   protected readonly novoCliente = NOVO_CLIENTE;
   protected readonly tipo = signal(this.dados?.tipo ?? '');
   protected readonly campos = computed(() => camposDoTipo(this.tipo()));
@@ -165,6 +183,7 @@ export class NovoEventoDialog implements OnInit {
   protected readonly rotuloNome = computed(() => this.campos().rotuloNome);
 
   protected readonly form = this.fb.nonNullable.group({
+    tipoOutro: this.dados?.tipoOutro ?? '',
     primeiroNome: this.dados?.nome ?? '',
     data: this.fb.control<Date | null>(deIsoParaData(this.dados?.data ?? null)),
     hora: (this.dados?.hora ?? '').slice(0, 5),
@@ -175,6 +194,9 @@ export class NovoEventoDialog implements OnInit {
     clienteNome: '',
     clienteWhatsApp: '',
   });
+
+  private readonly textoTipoOutro = toSignal(this.form.controls.tipoOutro.valueChanges, { initialValue: this.form.controls.tipoOutro.value });
+  protected readonly erroTipoOutro = computed(() => validarTipoOutro(this.textoTipoOutro()));
 
   ngOnInit(): void {
     this.negocio.clientes().subscribe({
@@ -227,6 +249,12 @@ export class NovoEventoDialog implements OnInit {
       this.toast.erro('Escolha o tipo do evento.');
       return;
     }
+    // "Outro" pede o nome do tipo; o erro aparece no campo e no aviso (o botão continua habilitado).
+    if (this.tipo() === 'Outro' && validarTipoOutro(valor.tipoOutro)) {
+      this.form.markAllAsTouched();
+      this.toast.erro(validarTipoOutro(valor.tipoOutro)!);
+      return;
+    }
     if (!valor.primeiroNome.trim()) {
       this.form.markAllAsTouched();
       this.toast.erro('Informe o nome.');
@@ -242,6 +270,8 @@ export class NovoEventoDialog implements OnInit {
     const pedido = {
       oportunidadeId: this.dados?.oportunidadeId ?? null,
       tipo: this.tipo(),
+      // Só o "Outro" leva o nome livre; trocar de chip depois não o envia (o texto fica na tela).
+      tipoOutro: this.tipo() === 'Outro' ? valor.tipoOutro.trim() : null,
       primeiroNome: valor.primeiroNome,
       segundoNome: null,
       data: deDataParaIso(valor.data),

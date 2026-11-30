@@ -42,7 +42,9 @@ public sealed record SalvarEvento(
     /// <summary>Na criação: lead contratado de onde o evento vem (card #66). Completa o que faltar com os dados dele.</summary>
     Guid? OportunidadeId = null,
     /// <summary>Na edição: nome do evento, obrigatório (SPEC-073). Não é lido na criação, que usa PrimeiroNome e SegundoNome.</summary>
-    string? Nome = null);
+    string? Nome = null,
+    /// <summary>Nome livre do tipo "Outro" (SPEC-072). Na edição só vale se o evento já é "Outro"; nos outros tipos é ignorado.</summary>
+    string? TipoOutro = null);
 
 /// <summary>Cliente criado junto com o evento: só nome e WhatsApp (SPEC-008 v2).</summary>
 public sealed record ClienteRapido(string? Nome, string? WhatsApp);
@@ -116,7 +118,8 @@ public sealed record EventoDetalhe(
     int ConvidadosConfirmados,
     int ConvidadosPendentes,
     int ConvidadosRecusados,
-    int Convidados);
+    int Convidados,
+    string? TipoOutro = null);
 
 public sealed record EventoResumo(
     Guid Id,
@@ -131,6 +134,7 @@ public sealed record EventoResumo(
     int ConvidadosConfirmados,
     int Convidados,
     bool ContratoPendente,
+    string? TipoOutro = null,
     int ConvidadosSemResposta = 0);
 
 public sealed class EventoServico(IDados dados, IConsultaCep cep, IEnvioEmail email)
@@ -155,6 +159,7 @@ public sealed class EventoServico(IDados dados, IConsultaCep cep, IEnvioEmail em
             linha.ConvidadosConfirmados,
             linha.Convidados,
             linha.ContratoPendente,
+            linha.TipoOutro,
             linha.ConvidadosSemResposta)).ToArray();
     }
 
@@ -259,6 +264,19 @@ public sealed class EventoServico(IDados dados, IConsultaCep cep, IEnvioEmail em
             }
         }
 
+        // "Outro": o nome livre é obrigatório. Lead contratado "Outro" sem o campo no pedido traz o dele (card #66).
+        var nomeLivre = pedido.TipoOutro;
+        if (tipoEvento == TipoEvento.Outro && Domain.Comum.Texto.Limpo(nomeLivre) is null && oportunidade?.TipoEvento == TipoEvento.Outro)
+        {
+            nomeLivre = oportunidade.TipoEventoOutro;
+        }
+
+        var (tipoOutro, erroTipoOutro) = TipoEventoTexto.Ler(tipoEvento, nomeLivre);
+        if (erroTipoOutro is not null)
+        {
+            return Resultado<EventoDetalhe>.Erro(Codigos.Validacao, erroTipoOutro);
+        }
+
         var evento = new Evento
         {
             Id = Guid.NewGuid(),
@@ -267,6 +285,7 @@ public sealed class EventoServico(IDados dados, IConsultaCep cep, IEnvioEmail em
             PrimeiroNome = Domain.Comum.Texto.Limpo(pedido.PrimeiroNome),
             SegundoNome = Domain.Comum.Texto.Limpo(pedido.SegundoNome),
             Tipo = tipoEvento,
+            TipoOutro = tipoOutro,
             Situacao = SituacaoEvento.EmAndamento,
             CriadoEm = Relogio.Agora,
             Data = pedido.Data,
@@ -348,6 +367,13 @@ public sealed class EventoServico(IDados dados, IConsultaCep cep, IEnvioEmail em
 
         var nome = Domain.Comum.Texto.Limpo(pedido.Nome)!;
 
+        // Só o nome livre do "Outro" muda na edição; o tipo continua o mesmo (SPEC-072 §3). Nos outros tipos o que vier é ignorado.
+        var (tipoOutro, erroTipoOutro) = TipoEventoTexto.Ler(evento.Tipo, pedido.TipoOutro);
+        if (erroTipoOutro is not null)
+        {
+            return Resultado<EventoDetalhe>.Erro(Codigos.Validacao, erroTipoOutro);
+        }
+
         var numeros = ValidarNumeros(pedido);
         if (numeros is not null)
         {
@@ -394,6 +420,7 @@ public sealed class EventoServico(IDados dados, IConsultaCep cep, IEnvioEmail em
         }
 
         evento.Nome = nome;
+        evento.TipoOutro = tipoOutro;
         if (evento.Tipo != TipoEvento.Casamento)
         {
             // Outros tipos têm um nome só: PrimeiroNome acompanha o nome do evento (SPEC-073 §5.3.1).

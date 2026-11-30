@@ -134,6 +134,7 @@ public sealed class DadosEf(AppDbContext banco) : IDados
                     oportunidade.EventoId == evento.Id
                     && banco.ContratosFunil.Any(contrato => contrato.OportunidadeId == oportunidade.Id && contrato.Situacao != SituacaoContratoFunil.Cancelado)
                     && !banco.ContratosFunil.Any(contrato => contrato.OportunidadeId == oportunidade.Id && contrato.Situacao == SituacaoContratoFunil.Assinado)),
+                evento.TipoOutro,
                 banco.Convidados.Count(convidado =>
                     convidado.Situacao == SituacaoConvidado.Pendente
                     && banco.Convites.Any(convite => convite.Id == convidado.ConviteId && convite.EventoId == evento.Id))))

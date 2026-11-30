@@ -311,6 +311,8 @@ export interface EventoResumo {
   nome: string;
   situacao: string;
   tipo: string;
+  /** Nome livre do tipo "Outro" (até 40 caracteres); nulo nos outros tipos. */
+  tipoOutro?: string | null;
   data: string | null;
   diasRestantes: number | null;
   tags: string[];
@@ -573,7 +575,21 @@ export const TIPOS = [
   { valor: 'Aniversario', rotulo: 'Aniversário' },
   { valor: 'Corporativo', rotulo: 'Corporativo' },
   { valor: 'Formatura', rotulo: 'Formatura' },
+  { valor: 'Outro', rotulo: 'Outro' },
 ];
+
+/** Tamanho máximo do nome livre do tipo "Outro" (SPEC-072 §5.2). */
+export const TIPO_OUTRO_MAXIMO = 40;
+
+/**
+ * Texto do tipo do evento ou da oportunidade (SPEC-072 §5.1.3), uma regra só para todas as telas: tipo comum usa o
+ * rótulo ("15 anos"); "Outro" usa o nome livre; "Outro" sem nome livre (dado antigo) mostra "Outro". Sem tipo, vazio.
+ */
+export function textoDoTipo(tipo: string | null | undefined, outro?: string | null): string {
+  if (!tipo) return '';
+  if (tipo === 'Outro') return outro?.trim() || 'Outro';
+  return TIPOS.find((item) => item.valor === tipo)?.rotulo ?? tipo;
+}
 
 /** Períodos de tarefa da API: de hoje até hoje + 7, os dois dias incluídos; atrasadas à parte (SPEC-074 §5.1). */
 export type PeriodoTarefa = 'hoje' | '7-dias' | 'atrasadas';
@@ -1305,6 +1321,7 @@ export class NegocioClient {
       email?: string | null;
       fonte?: string | null;
       tipoEvento?: string | null;
+      tipoEventoOutro?: string | null;
       dataPrevista?: string | null;
       quantidadeConvidados?: number | null;
       cidade?: string | null;
@@ -1701,6 +1718,8 @@ export interface Oportunidade {
   servicoProduto: string | null;
   modeloServicoFunilId: string | null;
   tipoEvento: string | null;
+  /** Nome livre do tipo "Outro" (SPEC-072); nulo nos outros tipos. */
+  tipoEventoOutro?: string | null;
   quantidadeConvidados: number | null;
   dataPrevista: string | null;
   /** Texto livre antigo; os quatro horários abaixo o substituem (SPEC-031 §6.7). */

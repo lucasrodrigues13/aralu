@@ -129,6 +129,7 @@ public static class Mapa
 
         var evento = modelBuilder.Entity<Evento>();
         evento.Property(item => item.Tipo).HasConversion<string>();
+        evento.Property(item => item.TipoOutro).HasMaxLength(TipoEventoTexto.NomeMaximo);
         evento.Property(item => item.Situacao).HasConversion<string>();
         evento.Property(item => item.OrcamentoEstimado).HasPrecision(12, 2);
         evento.OwnsOne(item => item.Cerimonia, local => local.Property<bool>("Persistido").HasDefaultValue(true));
@@ -309,6 +310,7 @@ public static class Mapa
         // Um Contratado e um Descartado por conta, mesmo se duas requisições criarem os padrões juntas.
         estagio.HasIndex(item => new { item.ContaId, item.Tipo }).IsUnique().HasFilter("\"Tipo\" <> 'Aberto'");
         oportunidade.Property(item => item.TipoEvento).HasConversion<string>();
+        oportunidade.Property(item => item.TipoEventoOutro).HasMaxLength(TipoEventoTexto.NomeMaximo);
         oportunidade.Property(item => item.ValorProposta).HasPrecision(12, 2);
         oportunidade.HasMany(item => item.Contatos).WithOne().HasForeignKey(c => c.OportunidadeId).OnDelete(DeleteBehavior.Cascade);
 

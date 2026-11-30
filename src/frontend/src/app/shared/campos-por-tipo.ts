@@ -39,6 +39,8 @@ const CAMPOS: Record<string, CamposDoTipo> = {
   QuinzeAnos: { ...UM_LOCAL, rotuloNome: 'Nome da debutante' },
   Aniversario: { ...UM_LOCAL, rotuloNome: 'Nome do aniversariante' },
   Corporativo: { ...UM_LOCAL, rotuloNome: 'Nome da empresa', rotuloInicio: 'Início do evento' },
+  // Um local só, sem padrinhos e damas e sem rótulo que suponha festa ou homenageado (SPEC-072 §5.3).
+  Outro: { ...UM_LOCAL, rotuloNome: 'Nome do evento', rotuloInicio: 'Início do evento' },
   Formatura: {
     rotuloNome: 'Turma ou formando',
     doisLocais: true,

@@ -9,7 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
 import { mensagemDeErro } from '../../core/mensagem-erro';
-import { CompromissoAgenda, EventoDetalhe, Local, NegocioClient } from '../../core/negocio.client';
+import { CompromissoAgenda, EventoDetalhe, Local, NegocioClient, textoDoTipo } from '../../core/negocio.client';
 import { ToastService } from '../../core/toast.service';
 import { CampoDataComponent } from '../../shared/campo-data';
 import { CampoHoraComponent } from '../../shared/campo-hora';
@@ -101,7 +101,7 @@ export type AcaoResumo = 'editar' | 'excluir' | undefined;
   template: `
     @if (item.deEvento) {
       <h2 mat-dialog-title>{{ evento()?.nome ?? item.descricao }} <app-fechar-modal /></h2>
-      <p class="text-muted text-sm px-6 -mt-2 mb-4">Evento{{ evento()?.tipo ? ' · ' + evento()!.tipo : '' }}</p>
+      <p class="text-muted text-sm px-6 -mt-2 mb-4">Evento{{ tipoDoEvento() ? ' · ' + tipoDoEvento() : '' }}</p>
       <mat-dialog-content>
         @if (carregando()) {
           <p class="text-muted">Carregando…</p>
@@ -147,6 +147,8 @@ export class ResumoAgendaDialog implements OnInit {
   protected readonly item = inject<CompromissoAgenda>(MAT_DIALOG_DATA);
   protected readonly ref = inject(MatDialogRef<ResumoAgendaDialog, AcaoResumo>);
   protected readonly evento = signal<EventoDetalhe | null>(null);
+  /** Rótulo do tipo ("15 anos") ou o nome livre do "Outro"; antes saía o valor cru ("QuinzeAnos"). */
+  protected readonly tipoDoEvento = computed(() => textoDoTipo(this.evento()?.tipo, this.evento()?.tipoOutro));
   protected readonly carregando = signal(false);
 
   ngOnInit(): void {

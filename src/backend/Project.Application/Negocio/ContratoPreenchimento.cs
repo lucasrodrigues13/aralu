@@ -64,7 +64,7 @@ public static class ContratoPreenchimento
             ["contratante_profissao"] = contratante.Profissao,
             ["contratante_estado_civil"] = contratante.EstadoCivil,
             ["contratante_nacionalidade"] = contratante.Nacionalidade,
-            ["evento_tipo"] = oportunidade.TipoEvento is TipoEvento tipo ? RotuloTipo(tipo) : null,
+            ["evento_tipo"] = oportunidade.TipoEvento is TipoEvento tipo ? TipoEventoTexto.Rotulo(tipo, oportunidade.TipoEventoOutro) : null,
             ["evento_data"] = oportunidade.DataPrevista is DateOnly data ? Mesclagem.DataExtenso(data) : null,
             ["evento_local_cerimonia"] = Local(
                 oportunidade.LocalCerimonia, oportunidade.EnderecoCerimonia, oportunidade.NumeroCerimonia,
@@ -106,14 +106,4 @@ public static class ContratoPreenchimento
         var cidadeEstado = string.Join("/", new[] { cidade, uf }.Where(parte => !string.IsNullOrWhiteSpace(parte)));
         return string.Join(" - ", new[] { nome, rua, bairro, cidadeEstado }.Where(parte => !string.IsNullOrWhiteSpace(parte)));
     }
-
-    private static string RotuloTipo(TipoEvento tipo) => tipo switch
-    {
-        TipoEvento.Casamento => "Casamento",
-        TipoEvento.QuinzeAnos => "15 anos",
-        TipoEvento.Aniversario => "Aniversário",
-        TipoEvento.Corporativo => "Corporativo",
-        TipoEvento.Formatura => "Formatura",
-        _ => tipo.ToString(),
-    };
 }
