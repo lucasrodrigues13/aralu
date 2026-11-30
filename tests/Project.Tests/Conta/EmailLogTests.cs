@@ -115,6 +115,7 @@ public class EmailLogTests
             EmailsAssinatura.UpgradeConfirmado("Pro", 10m, 20m, null, link),
             EmailsAssinatura.DowngradeAgendado("Básico", new DateOnly(2027, 1, 1), 10m, link),
             EmailsAssinatura.DowngradeAplicado("Básico", 10m, link),
+            EmailsAssinatura.EstornoSolicitado(149m, Project.Domain.Assinaturas.FormaPagamento.Pix, link),
             AvisoMudancaEvento.Montar(new Evento { Nome = Casal }, null, [new MudancaEvento("Data", "a", "b")], null),
         ];
 

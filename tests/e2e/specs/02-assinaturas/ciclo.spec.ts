@@ -25,6 +25,21 @@ async function assinar(dono: Api, planoId: string, forma: 'Cartao' | 'Pix') {
   return assinaturas.at(-1);
 }
 
+/**
+ * Cancela como a tela faz (SPEC-070): pede a prévia e confirma o caso que ela mostrou. `esperado` confere o caso da prévia.
+ * Cancelar logo depois de pagar cai no prazo de arrependimento (estorno); por isso os testes do ciclo avançam o relógio.
+ */
+async function cancelar(dono: Api, esperado?: string) {
+  const previa = await dono.ok('GET', '/api/v1/assinatura/cancelamento');
+  if (esperado) expect(previa.caso, 'caso da prévia').toBe(esperado);
+  return dono.ok('POST', '/api/v1/assinatura/cancelar', { caso: previa.caso });
+}
+
+/** Passa o prazo de arrependimento: assinou no teste, a cobrança vence no 14º dia e o prazo vai até o 21º (SPEC-070 §5.2). */
+async function passarPrazoDeArrependimento() {
+  await relogio.avancar({ dias: 22 });
+}
+
 async function pagar(assinaturaAsaasId: string) {
   const cobranca = await cobrancaDe(assinaturaAsaasId);
   const r = await webhookAsaas('PAYMENT_CONFIRMED', { ...cobranca, status: 'CONFIRMED' });
@@ -61,14 +76,16 @@ test.describe.serial('assinaturas: 3 planos, ciclo completo', () => {
       expect(s.liberada).toBe(true);
       await expect.poll(() => mailpit.contar(conta, /pagamento/i)).toBe(1);
 
+      // Cancelar agora (pago há instantes) seria estorno; o ciclo de cancelar e reativar é o de depois do prazo.
+      await passarPrazoDeArrependimento();
       for (const rodada of [1, 2]) {
-        await dono.ok('POST', '/api/v1/assinatura/cancelar');
+        await cancelar(dono, 'SemEstorno');
         s = await situacao(dono);
         expect(s.situacao, `cancelada (rodada ${rodada})`).toBe('Cancelada');
         expect(s.liberada, 'cancelada continua liberada até o fim do período pago').toBe(true);
 
         // Cancelar duas vezes não quebra nem duplica.
-        expect((await dono.post('/api/v1/assinatura/cancelar')).status).toBe(400);
+        expect((await dono.post('/api/v1/assinatura/cancelar', { caso: 'SemEstorno' })).status).toBe(400);
 
         await dono.ok('POST', '/api/v1/assinatura/reativar');
         s = await situacao(dono);
@@ -81,6 +98,7 @@ test.describe.serial('assinaturas: 3 planos, ciclo completo', () => {
       // A reativação não pode gerar cobrança imediata em duplicidade.
       const pendentes = (await estadoAsaas()).cobrancas.filter((c) => c.customer === assinatura.customer && c.status === 'PENDING');
       expect(pendentes.length).toBeLessThanOrEqual(1);
+      await relogio.zerar();
     });
   }
 
@@ -160,7 +178,8 @@ test.describe.serial('assinaturas: 3 planos, ciclo completo', () => {
     const dono = await Api.novoDono(email('expirou'));
     const assinatura = await assinar(dono, planos[0].id, 'Pix');
     await pagar(assinatura.id);
-    await dono.ok('POST', '/api/v1/assinatura/cancelar');
+    await passarPrazoDeArrependimento();
+    await cancelar(dono, 'SemEstorno');
     const { pagoAte } = await situacao(dono);
     expect(pagoAte).not.toBeNull();
 

@@ -1,4 +1,5 @@
 using System.Globalization;
+using Project.Domain.Assinaturas;
 using Project.Application.Negocio;
 
 namespace Project.Infrastructure.Assinaturas;
@@ -82,6 +83,20 @@ public static class EmailsAssinatura
             proximoVencimento is DateOnly proximo
                 ? $"A próxima mensalidade vence em {Data(proximo)}, no valor de {Dinheiro(mensalidade)}."
                 : $"As próximas mensalidades serão de {Dinheiro(mensalidade)}.",
+        ],
+        Botao: new EmailBotao("Ver assinatura", link),
+        Motivo: Motivo);
+
+    public static EmailConteudo EstornoSolicitado(decimal valor, FormaPagamento? forma, string link) => new(
+        Assunto: "Pedimos o estorno da sua assinatura",
+        DaAralu: true,
+        Modelo: "assinatura-estorno-solicitado",
+        Previa: $"Sua assinatura foi cancelada e pedimos o estorno de {Dinheiro(valor)}.",
+        Titulo: "Assinatura cancelada",
+        Paragrafos:
+        [
+            $"Sua assinatura foi cancelada e pedimos o estorno de {Dinheiro(valor)}{(forma == FormaPagamento.Pix ? " no Pix" : forma == FormaPagamento.Cartao ? " no cartão" : "")}. O prazo para o valor voltar depende do banco ou da operadora do cartão.",
+            "Seus dados continuam guardados. Para voltar a usar, assine de novo em Configurações → Assinatura.",
         ],
         Botao: new EmailBotao("Ver assinatura", link),
         Motivo: Motivo);

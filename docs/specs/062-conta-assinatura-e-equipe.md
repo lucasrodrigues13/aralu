@@ -83,8 +83,8 @@ SPEC-062. Conta, assinatura e equipe: do primeiro cadastro do cerimonialista à 
 - **Trial acaba sem assinatura:** no 15º dia, a conta fica **bloqueada**. Todos (Donos e Membros) só veem a tela "Seu teste acabou". O Dono vê o botão "Assinar"; o Membro vê "Fale com o responsável pela conta". Nenhum dado é apagado.
 - **Documento que já usou trial:** se o CPF/CNPJ informado na assinatura já esteve em outra conta que assinou, a cobrança vence no dia, mesmo que esta conta ainda esteja em trial.
 - **Pagamento em atraso:** a conta segue liberada por **5 dias** depois do vencimento, e o Dono recebe e-mail no 1º e no 4º dia. No 6º dia, a conta é bloqueada até o pagamento ser confirmado.
-- **Cancelamento:** a conta segue liberada até o fim do período já pago e depois é bloqueada. O Dono pode assinar de novo, sem trial.
-- **Estorno ou contestação do pagamento:** a conta é bloqueada.
+- **Cancelamento:** a conta segue liberada até o fim do período já pago e depois é bloqueada. O Dono pode assinar de novo, sem trial. Exceção: dentro de 7 dias depois do pagamento da primeira compra, o cancelamento estorna o valor e bloqueia na hora (SPEC-070, RF-129).
+- **Estorno ou contestação do pagamento:** a conta é bloqueada. O estorno pedido pelo próprio cancelamento no prazo de arrependimento não bloqueia por esse aviso: a conta já foi tratada no cancelamento (SPEC-070 §5.5).
 - **Bloqueio e link do cliente:** com a conta bloqueada, os links dos clientes dos eventos **continuam funcionando**.
 - **Desbloqueio:** ao confirmar um pagamento, a conta volta a ficar ativa com todos os dados.
 - **Último Dono:** a conta sempre tem pelo menos um Dono. O último Dono não pode sair, ser removido nem virar Membro.

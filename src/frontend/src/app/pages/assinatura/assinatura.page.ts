@@ -6,7 +6,9 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
+import { Router } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { interval } from 'rxjs';
@@ -17,6 +19,8 @@ import { Plano, PlanosClient } from '../../core/planos.client';
 import { ToastService } from '../../core/toast.service';
 import { ConfirmaDialog } from '../../shared/confirma-dialog';
 import { DIALOG_PEQUENO } from '../../shared/dialog';
+import { CancelarAssinaturaDialog, DESCRICAO_CANCELAR } from './cancelar-assinatura.dialog';
+import { situacaoDaFatura } from './cancelamento-textos';
 
 const SITUACOES: Record<string, string> = {
   Trial: 'Em teste',
@@ -30,7 +34,7 @@ const SITUACOES: Record<string, string> = {
 /** Configurações → Assinatura (só o Dono, SPEC-062 §13): situação, assinar pelo Asaas, faturas e cancelar. */
 @Component({
   selector: 'app-assinatura',
-  imports: [FormsModule, MatCardModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, CurrencyPipe, DatePipe],
+  imports: [FormsModule, MatCardModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, CurrencyPipe, DatePipe],
   template: `
     <mat-card class="cardWithShadow">
       <div class="p-6">
@@ -39,6 +43,12 @@ const SITUACOES: Record<string, string> = {
       </div>
       <mat-card-content class="border-t border-border pt-6">
         @if (situacao(); as s) {
+          @if (s.canceladaComEstorno) {
+            <div class="flex items-center gap-3 rounded p-4 mb-6 bg-light-info text-info" role="status">
+              <mat-icon aria-hidden="true">info</mat-icon>
+              <span>{{ avisoDoEstorno(s) }}</span>
+            </div>
+          }
           <div class="grid gap-2 mb-6">
             <p><span class="font-semibold">Situação:</span> {{ rotulo(s.situacao) }}</p>
             <p><span class="font-semibold">Plano:</span> {{ s.plano }} · {{ s.valor | currency: 'BRL' }}/mês</p>
@@ -118,7 +128,7 @@ const SITUACOES: Record<string, string> = {
                 <a mat-flat-button [href]="linkAberto()" target="_blank" rel="noopener">Pagar fatura em aberto</a>
               }
               @if (s.situacao !== 'Cancelada') {
-                <button mat-stroked-button type="button" (click)="cancelar()">Cancelar assinatura</button>
+                <button mat-stroked-button type="button" [disabled]="enviando()" (click)="cancelar()">Cancelar assinatura</button>
               }
             </div>
           }
@@ -169,22 +179,23 @@ const SITUACOES: Record<string, string> = {
 
         @if (faturas().length > 0) {
           <h3 class="font-semibold mt-8 mb-2">Faturas</h3>
+          <div class="relative overflow-auto">
           <table class="tabela">
             <thead>
               <tr>
-                <th>Vencimento</th>
-                <th>Valor</th>
-                <th>Situação</th>
+                <th class="whitespace-nowrap!">Vencimento</th>
+                <th class="whitespace-nowrap!">Valor</th>
+                <th class="[overflow-wrap:break-word]!">Situação</th>
                 <th><span class="sr-only">Link</span></th>
               </tr>
             </thead>
             <tbody>
               @for (f of faturas(); track f.vencimento + f.status) {
                 <tr>
-                  <td>{{ f.vencimento | date: 'dd/MM/yyyy' }}</td>
-                  <td>{{ f.valor | currency: 'BRL' }}</td>
-                  <td>{{ statusFatura(f.status) }}</td>
-                  <td>
+                  <td class="whitespace-nowrap">{{ f.vencimento | date: 'dd/MM/yyyy' }}</td>
+                  <td class="whitespace-nowrap">{{ f.valor | currency: 'BRL' }}</td>
+                  <td class="[overflow-wrap:break-word]!">{{ situacaoDaFatura(f) }}</td>
+                  <td class="whitespace-nowrap">
                     @if (f.link) {
                       <a [href]="f.link" target="_blank" rel="noopener">Abrir fatura</a>
                     }
@@ -193,6 +204,10 @@ const SITUACOES: Record<string, string> = {
               }
             </tbody>
           </table>
+          </div>
+          @if (comEstornoEmAndamento()) {
+            <p class="text-sm text-muted mt-2">O prazo para o estorno chegar depende do banco ou da operadora do cartão.</p>
+          }
         }
         <p class="text-muted text-sm mt-6 mb-0">Dúvidas sobre a cobrança? Escreva para <a class="text-primary underline" [href]="mailtoSuporte">{{ emailSuporte }}</a>.</p>
       </mat-card-content>
@@ -206,6 +221,8 @@ export class AssinaturaPage implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
+  protected readonly situacaoDaFatura = situacaoDaFatura;
   protected readonly situacao = signal<SituacaoAssinatura | null>(null);
   protected readonly faturas = signal<Fatura[]>([]);
   protected readonly trocas = signal<TrocaPrevia[]>([]);
@@ -222,6 +239,7 @@ export class AssinaturaPage implements OnInit {
     );
   });
   protected readonly enviando = signal(false);
+  protected readonly comEstornoEmAndamento = computed(() => this.faturas().some((f) => situacaoDaFatura(f) === 'Estorno em andamento'));
   protected documento = '';
   protected nome = '';
   protected forma: 'pix' | 'cartao' = 'pix';
@@ -245,10 +263,11 @@ export class AssinaturaPage implements OnInit {
     return SITUACOES[situacao] ?? situacao;
   }
 
-  protected statusFatura(status: string): string {
-    return (
-      { PENDING: 'Aguardando pagamento', CONFIRMED: 'Paga', RECEIVED: 'Paga', OVERDUE: 'Vencida', REFUNDED: 'Estornada', DELETED: 'Cancelada' } as Record<string, string>
-    )[status] ?? status;
+  /** D2: depois de cancelar com estorno a conta não tem assinatura; no teste, ela segue até o fim dele. */
+  protected avisoDoEstorno(s: SituacaoAssinatura): string {
+    return s.situacao === 'Trial' && s.liberada
+      ? `Você cancelou a assinatura e pedimos o estorno. O teste segue até ${new Date(s.trialTerminaEm).toLocaleDateString('pt-BR')}.`
+      : 'Você cancelou a assinatura e pedimos o estorno. Seus dados estão guardados. Assine de novo para voltar a usar a plataforma.';
   }
 
   protected assinar(): void {
@@ -294,29 +313,40 @@ export class AssinaturaPage implements OnInit {
     });
   }
 
+  /**
+   * SPEC-070 D1: pede a prévia ao servidor (o botão fica desabilitado enquanto ela carrega) e só então abre o diálogo,
+   * que diz se haverá estorno, de quanto e o que acontece com o acesso. Quem decide o caso é o servidor.
+   */
   protected cancelar(): void {
-
-    this.dialog
-      .open(ConfirmaDialog, {
-        ...DIALOG_PEQUENO,
-        data: {
-          titulo: 'Cancelar assinatura',
-          texto: 'A conta segue liberada até o fim do período já pago e depois é bloqueada. Nenhum dado é apagado.',
-          confirmar: 'Cancelar assinatura', destrutivo: true,
-        },
-      })
-      .afterClosed()
-      .subscribe((confirmou) => {
-        if (!confirmou) return;
-        this.cliente.cancelar().subscribe({
-          next: (resposta) => {
+    this.enviando.set(true);
+    this.cliente.cancelamento().subscribe({
+      next: (previa) => {
+        this.enviando.set(false);
+        this.dialog
+          .open(CancelarAssinaturaDialog, { ...DIALOG_PEQUENO, ariaDescribedBy: DESCRICAO_CANCELAR, data: previa })
+          .afterClosed()
+          .subscribe((resposta) => {
+            if (!resposta) {
+              this.carregar(false);
+              return;
+            }
             registrarNoConsole('Cancelar', resposta.diagnostico);
             this.toast.sucesso(resposta.mensagem);
-            this.carregar(false);
-          },
-          error: (erro: unknown) => this.toast.erro(mensagemDeErro(erro)),
-        });
-      });
+            // Estorno e fatura vencida bloqueiam na hora: vai direto para a tela de conta bloqueada, sem esperar um 402.
+            if (resposta.caso === 'Estorno' || resposta.caso === 'EmAtraso') {
+              void this.router.navigate(['/conta-bloqueada']);
+            } else {
+              this.carregar(false);
+            }
+          });
+      },
+      error: (erro: unknown) => {
+        this.enviando.set(false);
+        this.toast.erro(mensagemDeErro(erro));
+        // "Não há assinatura ativa para cancelar": a tela estava velha.
+        if (erro instanceof HttpErrorResponse && erro.status === 400) this.carregar(false);
+      },
+    });
   }
 
   /** SPEC-065 §5: troca na assinatura ativa, ou no teste depois de assinar (antes disso, o plano é escolhido no Assinar). */

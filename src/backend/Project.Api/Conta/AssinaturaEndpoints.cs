@@ -9,6 +9,8 @@ using Project.Infrastructure.Assinaturas;
 namespace Project.Api.Conta;
 
 /// <summary>Assinatura da conta (SPEC-062 parte B): situação, assinar pelo Asaas, faturas, cancelar e avisos do Asaas.</summary>
+public sealed record CancelarPedido(string? Caso);
+
 public static class AssinaturaEndpoints
 {
     public const string CabecalhoTokenAsaas = "asaas-access-token";
@@ -31,13 +33,36 @@ public static class AssinaturaEndpoints
                 var r = await s.ReativarAsync(conta, Relogio.Agora, ct);
                 return r.Ok ? Results.Ok(r.Valor) : Erro(r.Falha!, s.UltimoDiagnostico);
             }));
-        dono.MapPost("/cancelar", (ClaimsPrincipal u, AssinaturaServico s, CancellationToken ct) =>
+        // SPEC-070: prévia do cancelamento (caso, valor do estorno e datas) antes de o Dono confirmar. Não muda nada.
+        dono.MapGet("/cancelamento", (ClaimsPrincipal u, AssinaturaServico s, CancellationToken ct) =>
+            ComConta(u, async conta => Resposta(await s.CancelamentoAsync(conta, Relogio.Agora, ct))));
+        dono.MapPost("/cancelar", (CancelarPedido? pedido, ClaimsPrincipal u, AssinaturaServico s, CancellationToken ct) =>
             ComConta(u, async conta =>
             {
-                var r = await s.CancelarAsync(conta, Relogio.Agora, ct);
-                return r.Ok
-                    ? Results.Ok(new { mensagem = "Assinatura cancelada. A conta segue liberada até o fim do período pago.", diagnostico = r.Valor })
-                    : Erro(r.Falha!, null);
+                var r = await s.CancelarAsync(conta, pedido?.Caso, u.FindFirstValue(ClaimTypes.NameIdentifier) ?? "", Relogio.Agora, ct);
+                if (r.Ok)
+                {
+                    return Results.Ok(r.Valor);
+                }
+
+                // O caso mudou entre a prévia e a confirmação: devolve a prévia nova, sem ter feito nada.
+                return r.Falha!.Codigo == AssinaturaServico.CancelamentoMudouCodigo && s.PreviaNova is { } nova
+                    ? Results.Json(
+                        new
+                        {
+                            code = r.Falha.Codigo,
+                            message = r.Falha.Mensagem,
+                            nova.Caso,
+                            nova.ValorEstorno,
+                            nova.FormaPagamento,
+                            nova.PrazoEstornoAte,
+                            nova.AcessoAte,
+                            nova.TrialTerminaEm,
+                            nova.CobrancasEstorno,
+                            nova.VencidaEm,
+                        },
+                        statusCode: StatusCodes.Status409Conflict)
+                    : Erro(r.Falha, s.UltimoDiagnostico);
             }));
         // SPEC-065: troca de plano pelo Dono. Prévia calculada aqui; upgrade cobra a diferença, downgrade agenda.
         dono.MapGet("/trocas", (ClaimsPrincipal u, AssinaturaServico s, CancellationToken ct) =>
@@ -169,6 +194,7 @@ public static class AssinaturaEndpoints
             statusCode: falha.Codigo switch
             {
                 Codigos.Indisponivel => StatusCodes.Status404NotFound,
+                AssinaturaServico.CancelamentoMudouCodigo => StatusCodes.Status409Conflict,
                 AssinaturaServico.ErroAsaasCodigo => StatusCodes.Status502BadGateway,
                 _ => StatusCodes.Status400BadRequest,
             });
