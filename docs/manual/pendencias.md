@@ -18,7 +18,6 @@ O texto do Guia e dos capítulos já usa os nomes dos cards abaixo, que ainda es
 | #87 Nova cobrança | `29a-gestao-financeira` (botão "Nova cobrança"), `38d-entrada-paga` (frase da aba Financeiro e link "Lançar cobrança do cliente") | `tela-gestao-financeira`, `tela-evento-financeiro` |
 | #90 Tarefas | `32b-evento-resumo-final` (barra fixa), `35a-nova-tarefa-checklist` (formulário novo), `47a-tarefas-geral`, `13c-modelo-evento-tarefas` e `13d-colar-tarefas` ("Responsável") | `tela-tarefas`, `tela-tarefa-cadastro`, `tela-evento-resumo` |
 | #91 Menu recolhível | todo print de página inteira (botão "Recolher menu" ao lado do logo): `02-hoje-vazio`, `29a`, `32b`, `39a`, `40c`, `45`, `47a`, `19b` e os demais | `tela-minha-conta` |
-| #93 Contrato em PDF | `27a-ver-contrato` (rodapé "Salvar em PDF" no lugar de "Imprimir") | `tela-contratos-funil` |
 | #94 Estorno | nenhum print hoje; capturar o diálogo "Cancelar assinatura" se o capítulo D ganhar print | `tela-assinatura` |
 | #95 Ajuda | todo print de página inteira (botão (?) no topo) | Textos fora das seções |
 
@@ -30,6 +29,7 @@ Os roteiros `s03.js` a `s08.js` falham contra a tela atual: a "Tela de aceite" d
 
 ## Aplicadas
 
+- **Contrato em PDF** (30/11/2026, card #93, já na staging): print `27a-ver-contrato` refeito com o rodapé "Salvar em PDF" (sem "Imprimir"), com os dados fictícios da história.
 - **Guia das telas e âncoras** (29/11/2026, card #80). `index.html` com o Guia depois do capítulo 23 (8 grupos, 47 seções, ids da SPEC-080 §5.4), ids nos capítulos e links no Sumário; capítulos complementares B e C viraram uma linha; leitura em 360 px; destaque `:target`; `loading="lazy"` nas imagens; rótulo "Parte · Capítulo" em petróleo; CPF fictício `123.456.789-09`; CNPJ da assessoria marcado como fictício. PDF gerado de novo (105 páginas, 46 prints). Teste de âncoras em `secoes-manual.spec.ts`.
 - **Padronização de interface** (texto, 27/11/2026): "Criar conta", "Enviar link", "Reenviar e-mail", "Voltar para entrar", "Novo serviço", "Nova tarefa" no funil, "Importar planilha", "Vou" / "Não vou", "Enviar resposta" e os modais com X no topo e "Fechar". Prints de modal refeitos em 29/11/2026.
 - **Texto do modelo de evento e das tarefas** (24/11/2026). Atualizados os capítulos 5, 15.2, 15.3, 16.1, 16.2 e 23.2: aba Serviços e tarefas, prazo relativo/data exata, sem Grupo, Adicionar em massa e as prévias de aplicar e de salvar como modelo.
