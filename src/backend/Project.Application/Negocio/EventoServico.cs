@@ -456,7 +456,9 @@ public sealed class EventoServico(IDados dados, IConsultaCep cep, IEnvioEmail em
         var mudancas = AvisoMudancaEvento.Comparar(evento, pedido.Data, pedido.Hora, cerimonia.Valor!, recepcao.Valor!);
         var destinatarios = AvisoMudancaEvento.Destinatarios(await dados.ClientesDoEventoAsync(contaId, id, ct));
         var perfil = await dados.ObterPerfilAsync(contaId, ct);
-        var conteudo = AvisoMudancaEvento.Montar(evento, perfil?.NomeEmpresa, mudancas, null);
+        // O nome da prévia é o que a edição vai gravar (mesmo tratamento do SalvarAsync), sem tocar na entidade rastreada.
+        var nomeNovo = Domain.Comum.Texto.Limpo(pedido.Nome) ?? evento.Nome;
+        var conteudo = AvisoMudancaEvento.Montar(nomeNovo, perfil?.NomeEmpresa, mudancas, null);
         return Resultado<PreviaAvisoMudanca>.Sucesso(new PreviaAvisoMudanca(
             mudancas,
             destinatarios,

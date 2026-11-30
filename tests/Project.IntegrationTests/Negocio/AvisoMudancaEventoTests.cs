@@ -84,6 +84,48 @@ public class AvisoMudancaEventoTests
     }
 
     [Fact]
+    public async Task Renomear_e_mudar_a_data_na_mesma_edicao_a_previa_e_o_email_saem_com_o_mesmo_assunto()
+    {
+        var dono = await Entrar();
+        var evento = await Ler(await dono.PostAsJsonAsync("/api/v1/eventos", new
+        {
+            tipo = "Casamento",
+            primeiroNome = "Ana",
+            segundoNome = "Bruno",
+            data = "2027-06-20",
+            hora = "16:00:00",
+            cerimonia = new { nome = "Igreja Matriz" },
+            recepcao = new { nome = "Espaço Jardim" },
+        }));
+        var eventoId = evento.GetProperty("id").GetGuid();
+        var email = $"noiva-{Guid.NewGuid():N}@exemplo.com";
+        await Vincular(dono, eventoId, "Ana", email);
+        var previaUrl = $"/api/v1/eventos/{eventoId}/aviso-mudanca/previa";
+
+        // Nome com espaços nas pontas: a prévia usa o mesmo tratamento da gravação.
+        var edicao = PedidoComNome("  Casamento Ana e Bruno 2027  ", "2027-07-04");
+        var previa = await Ler(await dono.PostAsJsonAsync(previaUrl, edicao));
+        Assert.Equal("Mudança no evento Casamento Ana e Bruno 2027", previa.GetProperty("assunto").GetString());
+        Assert.Contains("Casamento Ana e Bruno 2027", previa.GetProperty("paragrafos")[0].GetString());
+        Assert.DoesNotContain("Ana & Bruno", previa.GetProperty("titulo").GetString() + previa.GetProperty("paragrafos")[0].GetString());
+
+        // A prévia não grava o nome: o evento continua com o antigo até salvar.
+        Assert.Equal("Ana & Bruno", (await Ler(await dono.GetAsync($"/api/v1/eventos/{eventoId}"))).GetProperty("nome").GetString());
+
+        // Sem nome no pedido, a prévia mantém o nome gravado.
+        var semNome = await Ler(await dono.PostAsJsonAsync(previaUrl, PedidoComNome(null, "2027-07-04")));
+        Assert.Equal("Mudança no evento Ana & Bruno", semNome.GetProperty("assunto").GetString());
+
+        // Salva a edição e envia o aviso confirmado: o e-mail sai com o assunto da prévia.
+        await Ler(await dono.PutAsJsonAsync($"/api/v1/eventos/{eventoId}", edicao));
+        var enviado = await Ler(await dono.PostAsJsonAsync($"/api/v1/eventos/{eventoId}/aviso-mudanca", new { mudancas = previa.GetProperty("mudancas") }));
+        Assert.Equal(1, enviado.GetProperty("enviados").GetInt32());
+        var mensagem = Assert.Single(_banco.Fabrica.Email.Mensagens, item => item.Email == email && item.Assunto.StartsWith("Mudança no evento", StringComparison.Ordinal));
+        Assert.Equal(previa.GetProperty("assunto").GetString(), mensagem.Assunto);
+        Assert.Contains("Casamento Ana e Bruno 2027", mensagem.Corpo);
+    }
+
+    [Fact]
     public async Task Tipo_com_um_local_compara_o_local_principal_e_sem_cliente_com_email_nao_envia()
     {
         var dono = await Entrar();
@@ -220,6 +262,17 @@ public class AvisoMudancaEventoTests
         hora,
         cerimonia = new { nome = "Igreja Matriz" },
         recepcao = new { nome = recepcao },
+    };
+
+    private static object PedidoComNome(string? nome, string data) => new
+    {
+        nome,
+        primeiroNome = "Ana",
+        segundoNome = "Bruno",
+        data,
+        hora = "16:00:00",
+        cerimonia = new { nome = "Igreja Matriz" },
+        recepcao = new { nome = "Espaço Jardim" },
     };
 
     private static async Task Vincular(HttpClient dono, Guid eventoId, string nome, string email)

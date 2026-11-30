@@ -75,14 +75,18 @@ public static class AvisoMudancaEvento
             .DistinctBy(destino => destino.Email, StringComparer.OrdinalIgnoreCase)
             .ToArray();
 
-    public static EmailConteudo Montar(Evento evento, string? empresa, IReadOnlyList<MudancaEvento> mudancas, string? recado)
+    public static EmailConteudo Montar(Evento evento, string? empresa, IReadOnlyList<MudancaEvento> mudancas, string? recado) =>
+        Montar(evento.Nome, empresa, mudancas, recado);
+
+    /// <summary>Com o nome dado: a prévia usa o nome que vai ser gravado, o mesmo do e-mail enviado depois da gravação.</summary>
+    public static EmailConteudo Montar(string nomeDoEvento, string? empresa, IReadOnlyList<MudancaEvento> mudancas, string? recado)
     {
         var quem = Texto.Limpo(empresa);
         var paragrafos = new List<string>
         {
             quem is null
-                ? $"Os dados do evento {evento.Nome} foram atualizados:"
-                : $"{quem} atualizou os dados do evento {evento.Nome}:",
+                ? $"Os dados do evento {nomeDoEvento} foram atualizados:"
+                : $"{quem} atualizou os dados do evento {nomeDoEvento}:",
         };
         paragrafos.AddRange(mudancas.Select(Linha));
         if (Texto.Limpo(recado) is { } texto)
@@ -91,12 +95,12 @@ public static class AvisoMudancaEvento
         }
 
         return new EmailConteudo(
-            $"Mudança no evento {evento.Nome}",
-            mudancas.Count > 0 ? Linha(mudancas[0]) : $"Os dados do evento {evento.Nome} foram atualizados.",
+            $"Mudança no evento {nomeDoEvento}",
+            mudancas.Count > 0 ? Linha(mudancas[0]) : $"Os dados do evento {nomeDoEvento} foram atualizados.",
             "Mudança no evento",
             paragrafos,
             Nota: quem is null ? "Qualquer dúvida, fale com a organização do evento." : $"Qualquer dúvida, fale com {quem}.",
-            Motivo: $"Você recebeu este e-mail porque é cliente do evento {evento.Nome}.",
+            Motivo: $"Você recebeu este e-mail porque é cliente do evento {nomeDoEvento}.",
             Modelo: "aviso-mudanca-evento");
     }
 
