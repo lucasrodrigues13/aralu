@@ -43,6 +43,15 @@ import { Paginacao } from '../../shared/paginacao';
       </div>
     </div>
     <mat-card-content class="border-t border-border">
+    <div class="barra-lista">
+      <div class="barra-lista-filtros"></div>
+      <div class="barra-lista-acoes">
+        <button mat-flat-button type="button" (click)="nova()">
+          <mat-icon>add</mat-icon>
+          Nova tarefa
+        </button>
+      </div>
+    </div>
     @if (somenteAtrasadas()) {
       <div class="flex items-center gap-3 rounded p-4 mb-6 bg-light-warning text-warning">
         <mat-icon>warning</mat-icon>
@@ -372,6 +381,14 @@ export class TarefasPage implements OnInit {
     this.dialog.open(TarefaLeituraDialog, { ...DIALOG, data: tarefa }).afterClosed().subscribe((acao) => {
       if (acao === 'editar') this.editar(tarefa);
       if (acao === 'mudou') this.carregar();
+    });
+  }
+
+  /** "Nova tarefa" da lista de todos os eventos: o modal pede o Evento, já preenchido se o filtro tem um (SPEC-075 §5.4). */
+  protected nova(): void {
+    const eventoId = this.filtro.controls.eventoId.value;
+    this.dialog.open(TarefaFormDialog, { ...DIALOG, data: { eventoId, escolherEvento: true } }).afterClosed().subscribe((salvo) => {
+      if (salvo) this.carregar();
     });
   }
 

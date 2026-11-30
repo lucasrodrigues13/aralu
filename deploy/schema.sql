@@ -3455,3 +3455,29 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261129042106_VisibilidadeDaClienteResponsavel') THEN
+    UPDATE "Tarefas" t SET "Visibilidade" = 'Cliente'
+    WHERE t."Visibilidade" = 'SoEu'
+      AND (EXISTS (SELECT 1 FROM "ResponsaveisTarefa" r WHERE r."TarefaId" = t."Id" AND r."Papel" = 'Cliente')
+           OR EXISTS (SELECT 1 FROM "ItensChecklistTarefa" i WHERE i."TarefaId" = t."Id" AND i."ResponsavelPapel" = 'Cliente'));
+
+    UPDATE "TarefaModelo" m SET "Visibilidade" = 'Cliente'
+    WHERE m."Visibilidade" = 'SoEu'
+      AND (',' || m."Responsaveis" || ',' LIKE '%,Cliente,%'
+           OR EXISTS (SELECT 1 FROM "ItensChecklistTarefaModelo" i WHERE i."TarefaModeloId" = m."Id" AND i."ResponsavelPapel" = 'Cliente'));
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261129042106_VisibilidadeDaClienteResponsavel') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261129042106_VisibilidadeDaClienteResponsavel', '10.0.4');
+    END IF;
+END $EF$;
+COMMIT;
+

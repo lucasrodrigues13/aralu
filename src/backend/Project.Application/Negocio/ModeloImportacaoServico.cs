@@ -199,10 +199,13 @@ public sealed class ModeloImportacaoServico(IDados dados, IPlanilhaTarefasModelo
                 Situacao = SituacaoTarefa.Pendente,
                 ResponsavelContaId = contaId.ToString(),
                 Prioridade = linha.Prioridade ?? PrioridadeTarefa.Media,
-                Visibilidade = VisibilidadeTarefa.SoEu,
                 ServicoEventoId = servicoEventoId,
             };
             var responsaveis = linha.Responsaveis is { Count: > 0 } lista ? lista : [new ResponsavelPedido(PapelResponsavel.Organizer)];
+            // Aqui ninguém escolhe a visibilidade tarefa por tarefa: com Cliente responsável, vale Cliente (SPEC-075 §5.1).
+            tarefa.Visibilidade = VisibilidadeDaCliente.Ajustar(
+                VisibilidadeTarefa.SoEu,
+                VisibilidadeDaCliente.ClienteResponsavel(responsaveis.Select(responsavel => responsavel.Papel), []));
             foreach (var responsavel in responsaveis.DistinctBy(item => (item.Papel, item.ReferenciaId)))
             {
                 tarefa.Responsaveis.Add(Responsavel(tarefaId, contaId, responsavel.Papel, responsavel.ReferenciaId));
@@ -309,7 +312,11 @@ public sealed class ModeloImportacaoServico(IDados dados, IPlanilhaTarefasModelo
             Situacao = SituacaoTarefa.Pendente,
             ResponsavelContaId = contaId.ToString(),
             Prioridade = origem.Prioridade,
-            Visibilidade = origem.Visibilidade,
+            Visibilidade = VisibilidadeDaCliente.Ajustar(
+                origem.Visibilidade,
+                VisibilidadeDaCliente.ClienteResponsavel(
+                    ModeloServico.PapeisOuOrganizador(origem.Papeis()),
+                    origem.Checklist.Select(item => item.ResponsavelPapel))),
             ServicoEventoId = servicoEventoId,
         };
         foreach (var papel in ModeloServico.PapeisOuOrganizador(origem.Papeis()))

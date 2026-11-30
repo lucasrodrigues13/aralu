@@ -300,6 +300,8 @@ public static class ContaEndpoints
             podeVerFinanceiro = EquipeEndpoints.PodeVerFinanceiro(usuario),
             somenteDela = EscopoAssistente.Restrito(usuario),
             tipo = usuario.IsInRole(Papeis.Organizer) ? "Dono" : assistente ? "Membro" : null,
+            // Id interno do membro, só para a assistente (SPEC-075): o formulário de tarefa grava "Assistente:<id>" no botão "Eu".
+            membroId = assistente ? EscopoAssistente.MembroId(usuario) : null,
             permissoes = usuario.FindAll(EquipeEndpoints.ClaimPermissao).Select(claim => claim.Value).ToArray(),
         });
     }

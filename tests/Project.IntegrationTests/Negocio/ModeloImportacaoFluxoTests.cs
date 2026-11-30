@@ -45,7 +45,7 @@ public class ModeloImportacaoFluxoTests
             servicos = new[] { new { chave = "s1", nome = "Buffet", valorEstimado = 25000m } },
             tarefas = new object[]
             {
-                new { servicoChave = "s1", titulo = "Pedir orçamentos", prazoRelativo = -42, responsaveis = new[] { "Organizer", "Cliente" }, checklist = new[] { new { texto = "Comparar cardápios", prazoRelativo = -35, responsavelPapel = "Assistente" } } },
+                new { servicoChave = "s1", titulo = "Pedir orçamentos", prazoRelativo = -42, visibilidade = "Cliente", responsaveis = new[] { "Organizer", "Cliente" }, checklist = new[] { new { texto = "Comparar cardápios", prazoRelativo = -35, responsavelPapel = "Assistente" } } },
                 new { servicoChave = "s1", titulo = "Pedir depoimento", prazoRelativo = 14, responsaveis = new[] { "Assistente" } },
                 new { servicoChave = (string?)null, titulo = "Enviar save the date", prazoRelativo = (int?)null, responsaveis = Array.Empty<string>() },
             },

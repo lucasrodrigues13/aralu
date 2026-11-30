@@ -76,3 +76,29 @@ export function parseDataBr(texto: string): Date | null {
 
   return data;
 }
+
+/**
+ * Hoje no fuso de Brasília, como `yyyy-MM-dd` (SPEC-075 §5.2): "Hoje" e "Amanhã" do prazo não dependem do relógio
+ * do computador. Sem suporte a fuso no `Intl` (navegador muito antigo), cai na data local.
+ */
+export function hojeEmBrasilia(agora: Date = new Date()): string {
+  try {
+    const partes = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Sao_Paulo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(agora);
+    const valor = (tipo: string) => partes.find((parte) => parte.type === tipo)?.value ?? '';
+    return `${valor('year')}-${valor('month')}-${valor('day')}`;
+  } catch {
+    return deDataParaIso(agora) ?? '';
+  }
+}
+
+/** Soma dias a uma data `yyyy-MM-dd`, sem passar por fuso (usa UTC só para a conta de calendário). */
+export function somarDiasIso(iso: string, dias: number): string {
+  const [ano, mes, dia] = iso.slice(0, 10).split('-').map(Number);
+  const data = new Date(Date.UTC(ano, mes - 1, dia + dias));
+  return `${data.getUTCFullYear()}-${String(data.getUTCMonth() + 1).padStart(2, '0')}-${String(data.getUTCDate()).padStart(2, '0')}`;
+}
