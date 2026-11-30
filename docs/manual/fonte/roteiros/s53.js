@@ -27,7 +27,7 @@ module.exports = async (p, H) => {
   await H.dlg(p, '44a-link-portaria');
   await H.esc(p);
   if (link) {
-    await H.go(a, link.replace('http://localhost:8080', ''));
+    await H.go(a, link.replace(/^https?:\/\/[^/]+/, ''));
     await H.shot(a, '44b-portaria', true);
     await H.dump(a, 'body');
     await H.click(a, 'Família Monteiro').catch((e) => console.log(e.message));

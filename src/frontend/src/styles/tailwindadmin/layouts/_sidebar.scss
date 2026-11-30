@@ -1,24 +1,76 @@
 @use "../variables" as *;
 
+// Largura fixa de 288px (SPEC-077 §5.1), no lugar do max-content, que alargava o menu até 380px com um e-mail longo.
+// Recolhido, o trilho de 80px só com ícones. A troca anima em 200ms com a curva da marca (nada passa de 300ms).
+$sidenav-expandido: 288px;
+
 .mat-drawer.sidebarNav {
-  width: max-content;
-  min-width: $sidenav-desktop;
-  max-width: min(380px, 90vw);
+  width: $sidenav-expandido;
+  max-width: 90vw;
   flex-shrink: 0;
-  transition: swift-ease-out(width);
+  transition: width 200ms cubic-bezier(0.2, 0, 0, 1);
   position: absolute;
   overflow-x: hidden;
   border-right: 1px solid $borderColor;
   border-radius: 0px !important;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .mat-drawer.sidebarNav {
+    transition: none;
+  }
+}
+
+.mat-drawer.sidebarNav.recolhido {
+  width: $sidenav-mini;
+}
+
 .branding {
-  padding: 20px;
+  padding: 20px 16px;
+}
+
+// Trilho (SPEC-077 D3): símbolo no topo, botão Expandir logo abaixo, tudo centrado.
+.mat-drawer.sidebarNav.recolhido {
+  .cabecalho-menu {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0;
+  }
+
+  .branding {
+    padding: 16px 0 4px;
+  }
+
+  .botao-recolher {
+    margin: 0 0 4px;
+  }
+
+  .divisor-grupo {
+    margin: 8px 0;
+  }
+
+  .sidebar-list.mdc-list {
+    padding: 0 16px;
+
+    .menu-list-item {
+      width: 48px;
+      height: 48px;
+      gap: 0;
+      padding: 0 !important;
+      justify-content: center;
+    }
+  }
+}
+
+// Divisor no lugar do título do grupo: decorativo, sem texto e sem clique.
+.divisor-grupo {
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  margin: 8px 16px;
 }
 
 .sidebar-list {
   &.mdc-list {
-    padding: 0 24px;
+    padding: 0 16px;
 
     .mdc-list-group__subheader {
       margin: 4px 0;
@@ -91,9 +143,21 @@
         fill: transparent !important;
       }
 
+      // Rótulo que não cabe corta com reticências (o texto inteiro vai no title) e nunca quebra linha.
+      .mdc-list-item__content {
+        min-width: 0;
+        overflow: hidden;
+      }
+
+      .hide-menu {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
       .mdc-list-item__primary-text {
         font-size: 15px;
         white-space: nowrap;
+        min-width: 0;
         display: flex;
         align-items: center;
         justify-content: space-between;

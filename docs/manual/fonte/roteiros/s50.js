@@ -15,7 +15,7 @@ module.exports = async (p, H) => {
   const a = await ctx.newPage();
   await a.setViewport({ width: 1366, height: 850 });
   await a.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
-  await H.go(a, link.replace('http://localhost:8080', ''));
+  await H.go(a, link.replace(/^https?:\/\/[^/]+/, ''));
   await H.shot(a, '42a-area-cliente', true);
   await H.dump(a, 'body');
   await H.click(a, 'Novo convite').catch((e) => console.log(e.message));

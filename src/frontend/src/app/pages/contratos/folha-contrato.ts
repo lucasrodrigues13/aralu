@@ -100,17 +100,30 @@ export class FolhaContrato {
   }
 }
 
-/** A janela de impressão não passa pelo sanitizador do Angular: tira scripts, eventos e URLs perigosas antes. */
-export function limparHtml(html: string): string {
+/**
+ * A janela de impressão não passa pelo sanitizador do Angular: tira scripts, eventos e URLs perigosas antes.
+ * `manterEstilos` é da impressão do contrato Word (SPEC-079 §5.5): o layout do .docx vive em <style> e no atributo
+ * style, então eles ficam, mas sem @import e sem url() que não seja data:, blob: ou âncora.
+ */
+export function limparHtml(html: string, manterEstilos = false): string {
   const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
-  doc.querySelectorAll('script, style, iframe, object, embed, link, meta, form').forEach((el) => el.remove());
+  const removidos = 'script, iframe, object, embed, link, meta, form, base, foreignObject' + (manterEstilos ? '' : ', style');
+  doc.querySelectorAll(removidos).forEach((el) => el.remove());
+  if (manterEstilos) {
+    doc.querySelectorAll('style').forEach((el) => {
+      el.textContent = limparCss(el.textContent ?? '');
+    });
+  }
   doc.querySelectorAll('*').forEach((el) => {
-    const ehImg = el.tagName.toLowerCase() === 'img';
+    const etiqueta = el.tagName.toLowerCase();
+    const ehImagem = etiqueta === 'img' || etiqueta === 'image';
     for (const atributo of Array.from(el.attributes)) {
       const nome = atributo.name.toLowerCase();
       const valor = atributo.value.trim().toLowerCase();
-      const urlPermitida = /^(https?:|mailto:|blob:|#)/.test(valor) || (ehImg && nome === 'src' && /^data:image\//.test(valor));
-      if (
+      const urlPermitida = /^(https?:|mailto:|blob:|#)/.test(valor) || (ehImagem && /^data:image\//.test(valor));
+      if (nome === 'style' && manterEstilos) {
+        el.setAttribute(atributo.name, limparCss(atributo.value));
+      } else if (
         nome.startsWith('on') ||
         nome === 'style' ||
         nome === 'srcdoc' ||
@@ -125,21 +138,81 @@ export function limparHtml(html: string): string {
   return doc.body.innerHTML;
 }
 
+/** CSS do .docx: sem @import, sem url() de fora (só data:, blob: e âncora) e sem construções antigas de script em CSS. */
+export function limparCss(css: string): string {
+  return css
+    .replace(/@import[^;]*;?/gi, '')
+    .replace(/url\(\s*(?!['"]?\s*(?:data:|blob:|#))[^)]*\)/gi, 'none')
+    .replace(/expression\s*\(|behavior\s*:|-moz-binding\s*:/gi, '');
+}
+
 function escaparAtributo(valor: string): string {
   return valor.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+/** O que a impressão do contrato Word recebe: as folhas já limpas e o tamanho da página (valor da regra `@page size`). */
+export interface FolhasParaImpressao {
+  html: string;
+  pagina: string;
+}
+
+/** Espera as imagens da janela de impressão (no máximo 5 s), para o contrato não sair sem logo ou fundo. */
+function imagensCarregadas(doc: Document): Promise<void> {
+  const pendentes = Array.from(doc.images).filter((img) => !img.complete);
+  const todas = Promise.all(
+    pendentes.map(
+      (img) =>
+        new Promise<void>((ok) => {
+          img.onload = img.onerror = () => ok();
+        }),
+    ),
+  ).then(() => undefined);
+  return Promise.race([todas, new Promise<void>((ok) => setTimeout(ok, 5000))]);
+}
+
 /**
- * Impressão do contrato (SPEC-056 §17): abre uma janela só com a folha (logo, texto e fundo) e chama a impressão.
- * O fundo sai impresso (print-color-adjust). As URLs são blob: do próprio app; `html` já vem escapado.
+ * Abre a janela de impressão (SPEC-079 §5.2). Tem de ser chamada direto do clique, sem rede antes, para o bloqueador
+ * de pop-up não barrar. Não há `<script>` na janela: o código do app chama `print()` depois que as imagens carregam,
+ * e fecha a janela quando a impressão termina ou é cancelada. Devolve `false` se o navegador bloqueou a janela.
  */
-export function imprimirContrato(titulo: string, html: string, logoUrl: string | null, fundoUrl: string | null): void {
+function abrirJanelaDeImpressao(titulo: string, estilos: string, corpo: string, aoFechar?: () => void): boolean {
   const janela = window.open('', '_blank');
   if (!janela) {
-    return;
+    return false;
   }
+  janela.document.open();
   janela.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${escaparAtributo(titulo)}</title>
-<style>
+${estilos}</head><body>
+${corpo}
+</body></html>`);
+  janela.document.close();
+  janela.addEventListener('afterprint', () => {
+    janela.close();
+    window.focus();
+    aoFechar?.();
+  });
+  void imagensCarregadas(janela.document).then(() => {
+    if (janela.closed) return;
+    janela.focus();
+    janela.print();
+  });
+  return true;
+}
+
+/**
+ * Impressão do contrato escrito no editor (SPEC-056 §17 e SPEC-079): abre uma janela só com a folha (logo, texto e
+ * fundo) e abre a impressão do navegador, onde a pessoa escolhe "Salvar como PDF". O fundo sai impresso
+ * (print-color-adjust). As URLs são blob: do próprio app; `html` já vem escapado. `nomeArquivo` vira o título da
+ * janela, que o navegador usa como nome sugerido do PDF.
+ */
+export function imprimirContrato(
+  titulo: string,
+  html: string,
+  logoUrl: string | null,
+  fundoUrl: string | null,
+  opcoes: { nomeArquivo?: string; aoFechar?: () => void } = {},
+): boolean {
+  const estilos = `<style>
   @page { margin: 18mm; }
   html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 12pt; line-height: 1.6; color: #1a1a1a; }
@@ -148,14 +221,29 @@ export function imprimirContrato(titulo: string, html: string, logoUrl: string |
   h1 { text-align: center; font-size: 14pt; margin: 0 0 16px; }
   p, h2, h3, ol, ul { margin: 0; }
   .ql-align-center { text-align: center; } .ql-align-right { text-align: right; } .ql-align-justify { text-align: justify; }
-</style></head><body>
-${fundoUrl ? `<img class="fundo" src="${escaparAtributo(fundoUrl)}" alt="">` : ''}
+</style>`;
+  const corpo = `${fundoUrl ? `<img class="fundo" src="${escaparAtributo(fundoUrl)}" alt="">` : ''}
 ${logoUrl ? `<img class="logo" src="${escaparAtributo(logoUrl)}" alt="Logo">` : ''}
 <h1>${escaparAtributo(titulo)}</h1>
-<div>${limparHtml(html)}</div>
-<script>window.addEventListener('load', function () { window.print(); });</script>
-</body></html>`);
-  janela.document.close();
+<div>${limparHtml(html)}</div>`;
+  return abrirJanelaDeImpressao(opcoes.nomeArquivo ?? titulo, estilos, corpo, opcoes.aoFechar);
+}
+
+/**
+ * Impressão do contrato de modelo Word (SPEC-079 §5.2): uma folha por página, no tamanho da seção do Word, com
+ * margem de página zero (as margens são as do próprio documento) e cores impressas. Os estilos do .docx vêm no
+ * HTML das folhas (já limpo por `limparHtml(..., true)`); as regras abaixo vencem as da tela com !important.
+ */
+export function imprimirContratoWord(nomeArquivo: string, folhas: FolhasParaImpressao, aoFechar?: () => void): boolean {
+  const estilos = `<style>
+  @page { size: ${folhas.pagina}; margin: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  body .docx-wrapper { display: block !important; margin: 0 !important; padding: 0 !important; background: transparent !important; }
+  body .docx-wrapper > section.docx { margin: 0 !important; box-shadow: none !important; break-after: page; page-break-after: always; }
+  body .docx-wrapper > section.docx:last-child { break-after: auto; page-break-after: auto; }
+</style>`;
+  return abrirJanelaDeImpressao(nomeArquivo, estilos, folhas.html, aoFechar);
 }
 
 /**

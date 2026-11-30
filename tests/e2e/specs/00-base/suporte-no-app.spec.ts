@@ -42,10 +42,13 @@ test.describe('app: suporte por e-mail à mão', () => {
     const linhaCobranca = page.getByText('Dúvidas sobre a cobrança? Escreva para');
     await expect(linhaCobranca).toBeVisible();
     await expect(page.getByRole('link', { name: SUPORTE })).toHaveAttribute('href', `mailto:${SUPORTE}`);
+    // O link é sublinhado: só a cor não basta para quem enxerga pouco (contraste abaixo de 3:1).
+    await expect(page.getByRole('link', { name: SUPORTE })).toHaveCSS('text-decoration-line', 'underline');
 
     await page.goto('/ajuda');
     await expect(page.getByText('Dúvidas? Escreva para')).toBeVisible();
     await expect(page.getByRole('link', { name: SUPORTE })).toHaveAttribute('href', `mailto:${SUPORTE}`);
+    await expect(page.getByRole('link', { name: SUPORTE })).toHaveCSS('text-decoration-line', 'underline');
     await erros.conferir();
   });
 });

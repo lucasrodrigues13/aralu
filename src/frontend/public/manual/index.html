@@ -11,7 +11,7 @@
 body { font-family: 'Red Hat Text', 'Segoe UI', sans-serif; color: var(--tinta); font-size: 10.5pt; line-height: 1.5; margin: 0; }
 h1, h2, h3 { font-family: 'Playfair Display', Georgia, serif; color: var(--petroleo); font-weight: 600; }
 h1 { font-size: 22pt; margin: 0 0 4mm; page-break-before: always; border-bottom: 2px solid var(--areia); padding-bottom: 3mm; }
-h1 .num { display:block; font-family:'Red Hat Text',sans-serif; font-size:9pt; letter-spacing:2px; color: var(--dourado); text-transform: uppercase; font-weight:700; }
+h1 .num { display:block; font-family:'Red Hat Text',sans-serif; font-size:9pt; letter-spacing:2px; color: var(--petroleo); text-transform: uppercase; font-weight:700; }
 h2 { font-size: 13.5pt; margin: 6mm 0 2mm; }
 h3 { font-size: 11.5pt; margin: 4mm 0 1.5mm; }
 p { margin: 0 0 2.5mm; }
@@ -49,7 +49,35 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 .persona { display:flex; gap: 4mm; margin-bottom: 2.5mm; }
 .persona b { color: var(--petroleo); min-width: 42mm; }
 .estrela { color: var(--dourado); }
+a { color: var(--petroleo); }
+.sumario a { text-decoration: none; }
+.sumario a:hover { text-decoration: underline; }
+/* Guia das telas (SPEC-080): uma seção por tela, com endereço próprio (#tela-...) */
+section.tela { margin-top: 6mm; padding-top: 4mm; border-top: 1px solid #DDD8D0; scroll-margin-top: 16px; }
+section.tela h2, section.tela h3 { break-after: avoid; }
+section.tela h2 { margin-top: 0; }
+section.tela h3:not(.sub) { margin-top: 0; }
+h3.sub, h4.sub { font-family: 'Red Hat Text', 'Segoe UI', sans-serif; font-size: 10pt; font-weight: 700; color: var(--petroleo); margin: 3mm 0 1mm; break-after: avoid; }
+p.onde { font-size: 9.5pt; color: #38464B; margin: 1.5mm 0 2mm; }
+ul.funcoes { padding-left: 5mm; margin: 1.5mm 0 3mm; }
+ul.funcoes li { margin-bottom: 1mm; }
+p.passo { font-size: 9.5pt; }
+p.passo a { color: var(--petroleo); text-decoration: underline; }
 @media screen { html { background: var(--creme); } body { max-width: 210mm; margin: 0 auto; padding: 8mm 12mm 16mm; background: #fff; } h1 { margin-top: 12mm; } .capa { width: auto; height: auto; min-height: 150mm; margin: -8mm -12mm 0; gap: 20mm; } }
+@media screen {
+  section.tela:target { background: #EEF9FC; box-shadow: inset 3px 0 0 var(--petroleo); border-radius: 3mm; padding: 4mm 4mm 2mm 6mm; }
+}
+@media screen and (max-width: 640px) {
+  body { padding: 4mm; font-size: 12pt; }
+  h1 { font-size: 18pt; }
+  .capa { min-height: auto; padding: 12mm 6mm; margin: -4mm -4mm 0; }
+  .sumario { columns: 1; }
+  .persona { flex-direction: column; gap: 1mm; }
+  .persona b { min-width: 0; }
+  .tabela-rolagem { overflow-x: auto; }
+  td, th { overflow-wrap: anywhere; }
+  .check, .bloco { overflow-wrap: anywhere; }
+}
 </style>
 </head>
 <body>
@@ -63,50 +91,59 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
   <div class="rodape">Tudo em dia <span class="estrela">✦</span> · Versão de novembro de 2026</div>
 </section>
 
-<h1 style="page-break-before:avoid"><span class="num">Antes de começar</span>Sumário</h1>
+<h1 id="sumario" style="page-break-before:avoid"><span class="num">Antes de começar</span>Sumário</h1>
 <div class="sumario">
-<div>Apresentação da Aralu</div>
-<div>Personagens e cenário</div>
-<div>Como usar este manual</div>
+<div><a href="#antes-apresentacao">Apresentação da Aralu</a></div>
+<div><a href="#antes-personagens">Personagens e cenário</a></div>
+<div><a href="#antes-como-usar">Como usar este manual</a></div>
 <div><b>Parte 1 · Preparando a casa</b></div>
-<div>1. Primeiro acesso</div>
-<div>2. O perfil da assessoria</div>
-<div>3. O catálogo comercial</div>
-<div>4. Serviços, fornecedores e modelos de trabalho</div>
-<div>5. O modelo de evento</div>
-<div>6. Os estágios do funil</div>
+<div><a href="#cap-01">1. Primeiro acesso</a></div>
+<div><a href="#cap-02">2. O perfil da assessoria</a></div>
+<div><a href="#cap-03">3. O catálogo comercial</a></div>
+<div><a href="#cap-04">4. Serviços, fornecedores e modelos de trabalho</a></div>
+<div><a href="#cap-05">5. O modelo de evento</a></div>
+<div><a href="#cap-06">6. Os estágios do funil</a></div>
 <div><b>Parte 2 · Do primeiro contato ao contrato</b></div>
-<div>7. Beatriz entra em contato</div>
-<div>8. A primeira conversa</div>
-<div>9. Acompanhando a negociação</div>
-<div>10. Orçamento e proposta por link</div>
-<div>11. Uma negociação que não segue</div>
-<div>12. O contrato</div>
-<div>13. Beatriz vira cliente</div>
-<div>14. Gestão Financeira: recebendo da cliente</div>
+<div><a href="#cap-07">7. Beatriz entra em contato</a></div>
+<div><a href="#cap-08">8. A primeira conversa</a></div>
+<div><a href="#cap-09">9. Acompanhando a negociação</a></div>
+<div><a href="#cap-10">10. Orçamento e proposta por link</a></div>
+<div><a href="#cap-11">11. Uma negociação que não segue</a></div>
+<div><a href="#cap-12">12. O contrato</a></div>
+<div><a href="#cap-13">13. Beatriz vira cliente</a></div>
+<div><a href="#cap-14">14. Gestão Financeira: recebendo da cliente</a></div>
 <div><b>Parte 3 · Planejando o casamento</b></div>
-<div>15. Nasce o evento</div>
-<div>16. As tarefas do dia a dia</div>
-<div>17. Fornecedores do evento</div>
-<div>18. Pagando fornecedores</div>
-<div>19. Os contratos do evento</div>
-<div>20. O link do cliente</div>
-<div>21. Convidados e confirmação de presença</div>
+<div><a href="#cap-15">15. Nasce o evento</a></div>
+<div><a href="#cap-16">16. As tarefas do dia a dia</a></div>
+<div><a href="#cap-17">17. Fornecedores do evento</a></div>
+<div><a href="#cap-18">18. Pagando fornecedores</a></div>
+<div><a href="#cap-19">19. Os contratos do evento</a></div>
+<div><a href="#cap-20">20. O link do cliente</a></div>
+<div><a href="#cap-21">21. Convidados e confirmação de presença</a></div>
 <div><b>Parte 4 · O grande dia e depois</b></div>
-<div>22. A portaria no dia do casamento</div>
-<div>23. Depois da festa</div>
+<div><a href="#cap-22">22. A portaria no dia do casamento</a></div>
+<div><a href="#cap-23">23. Depois da festa</a></div>
+<div><b>Guia das telas</b></div>
+<div><a href="#guia-principal">Principal</a></div>
+<div><a href="#guia-gestao-eventos">Gestão de Eventos</a></div>
+<div><a href="#guia-evento">O evento por dentro</a></div>
+<div><a href="#guia-agenda">Agenda</a></div>
+<div><a href="#guia-funil">Funil de Vendas</a></div>
+<div><a href="#guia-modelos">Modelos</a></div>
+<div><a href="#guia-configuracoes">Configurações e conta</a></div>
+<div><a href="#guia-publicas">O que o cliente, o convidado e a equipe veem</a></div>
 <div><b>Capítulos complementares</b></div>
-<div>A. Equipe e grupos de acesso</div>
-<div>B. Minha conta, senha e aparência</div>
-<div>C. Outras ações úteis</div>
-<div>D. Plano e assinatura</div>
-<div>Checklist final da jornada</div>
+<div><a href="#comp-a">A. Equipe e grupos de acesso</a></div>
+<div><a href="#comp-b">B. Minha conta, senha e aparência</a></div>
+<div><a href="#comp-c">C. Outras ações úteis</a></div>
+<div><a href="#comp-d">D. Plano e assinatura</a></div>
+<div><a href="#checklist-final">Checklist final da jornada</a></div>
 </div>
 
-<h1><span class="num">Antes de começar</span>Apresentação da Aralu</h1>
+<h1 id="antes-apresentacao"><span class="num">Antes de começar</span>Apresentação da Aralu</h1>
 <p>A Aralu é um sistema feito para assessorias de cerimonial. Ele reúne, num só lugar, tudo o que acontece desde o primeiro contato de um casal até o dia do evento: o funil de vendas, os orçamentos e contratos, o cadastro de clientes, o planejamento do evento com tarefas, fornecedores, pagamentos, convidados e a portaria no grande dia.</p>
 <p>A promessa da Aralu é simples: <b>tudo em dia</b>. Cada tela mostra o que precisa de atenção, e o que você cadastra uma vez é aproveitado nas etapas seguintes. Um exemplo: o serviço que você vende entra no orçamento, o orçamento aceito alimenta o contrato, o contrato vira parcelas para receber e a oportunidade vira o evento, já com data, local e cliente.</p>
-<h2>Como a tela é organizada</h2>
+<h2 id="antes-organizacao">Como a tela é organizada</h2>
 <p>À esquerda fica o <b>menu lateral</b>, dividido em grupos que você pode abrir e fechar clicando no nome do grupo:</p>
 <table>
 <tr><th>Grupo</th><th>Itens</th><th>Para que serve</th></tr>
@@ -117,26 +154,27 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <tr><td>Modelos</td><td>Modelos de Evento, de Contrato, de Briefing, de Roteiro, de Cronograma, de Inspirações, de Mensagens, de Serviços e Modelo de Orçamento</td><td>Textos e estruturas que você prepara uma vez e reaproveita sempre.</td></tr>
 <tr><td>Configurações</td><td>Perfil, Assinatura, Propostas, Assistentes, Grupos de acesso</td><td>Os dados da empresa, o plano e as faturas, a validade padrão das propostas e quem acessa a conta. Só o Dono da conta vê este grupo.</td></tr>
 </table>
-<p>O menu mostra só o que você pode usar: um membro da equipe vê apenas os módulos que o grupo dele libera (capítulo complementar A).</p>
-<p>No canto superior direito ficam o botão de <b>modo escuro/claro</b> e o <b>menu da conta</b> (Perfil da assessoria, Minha conta e Sair). No celular, uma barra no rodapé dá acesso rápido a Hoje, Eventos, Novo evento (botão <span class="ui">+</span>), Financeiro e Mais.</p>
+<p>O menu mostra só o que você pode usar: um membro da equipe vê apenas os módulos que o grupo dele libera (<a href="#comp-a">capítulo complementar A</a>).</p>
+<p>No canto superior direito ficam o botão <span class="ui">(?)</span>, que abre a parte deste manual sobre a tela em que você está, o botão de <b>modo escuro/claro</b> e o <b>menu da conta</b> (Perfil da assessoria, Minha conta, Falar com o suporte e Sair de todos os dispositivos). No celular, uma barra no rodapé dá acesso rápido a Hoje, Eventos, Novo evento (botão <span class="ui">+</span>), Financeiro e Mais.</p>
+<p>Para ganhar espaço na tela, use <span class="ui">Recolher menu</span>, ao lado do logo: o menu fica só com os ícones, e o nome de cada item aparece ao passar o mouse. <span class="ui">Expandir menu</span> volta ao normal. Em telas de computador menores, o menu já abre recolhido.</p>
 
-<h1><span class="num">Antes de começar</span>Personagens e cenário</h1>
+<h1 id="antes-personagens"><span class="num">Antes de começar</span>Personagens e cenário</h1>
 <p>Este manual conta uma história. Você vai acompanhar uma cerimonialista do primeiro dia de uso da Aralu até o casamento de um casal de clientes. Todos os nomes, documentos, endereços e valores são fictícios.</p>
 <h2>A assessoria</h2>
 <div class="persona"><b>Helena Duarte</b><span>Cerimonialista, dona do <b>Ateliê Flor de Lis Cerimonial</b>, em São Paulo. Trabalha há 10 anos com casamentos e acaba de contratar a Aralu para organizar a operação.</span></div>
-<div class="persona"><b>Bianca Souza</b><span>Assistente da Helena. Entra na equipe no capítulo complementar A.</span></div>
+<div class="persona"><b>Bianca Souza</b><span>Assistente da Helena. Entra na equipe no <a href="#comp-a">capítulo complementar A</a>.</span></div>
 <h2>O casal</h2>
 <div class="persona"><b>Beatriz Monteiro</b><span>Noiva, arquiteta, 32 anos. É quem entra em contato e quem assina o contrato.</span></div>
 <div class="persona"><b>Gustavo Ramos</b><span>Noivo. Participa das decisões e, ao longo do planejamento, pede algumas mudanças.</span></div>
 <div class="persona"><b>Larissa Prado</b><span>Outra noiva interessada, que chega pelo Instagram, mas acaba não fechando.</span></div>
 <h2>Os fornecedores</h2>
-<table>
+<div class="tabela-rolagem" role="region" aria-label="Tabela: Fornecedor, Serviço, Responsável, Faixa de preço" tabindex="0"><table>
 <tr><th>Fornecedor</th><th>Serviço</th><th>Responsável</th><th>Faixa de preço</th></tr>
 <tr><td>Buffet Sabor &amp; Arte</td><td>Buffet</td><td>Carlos Menezes</td><td>R$ 35.000 a R$ 60.000</td></tr>
 <tr><td>Foto Luz Fotografia</td><td>Fotografia</td><td>Marcos Tavares</td><td>R$ 8.000 a R$ 15.000</td></tr>
 <tr><td>Jardim Secreto Decorações</td><td>Decoração</td><td>Patrícia Lima</td><td>R$ 15.000 a R$ 30.000</td></tr>
 <tr><td>DJ Leo Batista</td><td>Música e DJ</td><td>Leonardo Batista</td><td>R$ 4.000 a R$ 7.000</td></tr>
-</table>
+</table></div>
 <h2>Linha do tempo da história</h2>
 <table>
 <tr><th>Quando</th><th>O que acontece</th></tr>
@@ -148,7 +186,7 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 </table>
 <div class="bloco dica"><b class="rot">Sobre as datas</b>A história usa datas a partir de novembro de 2026. Se você estiver seguindo o manual em outra época, mantenha a mesma distância entre as datas (por exemplo, o casamento cerca de seis meses depois de hoje). Alguns avisos, como “tarefa atrasada”, dependem da data de hoje.</div>
 
-<h1><span class="num">Antes de começar</span>Como usar este manual</h1>
+<h1 id="antes-como-usar"><span class="num">Antes de começar</span>Como usar este manual</h1>
 <p>Siga os capítulos na ordem: cada etapa usa informações cadastradas nas anteriores. Todo capítulo tem a mesma estrutura:</p>
 <div class="bloco contexto"><b class="rot">Contexto</b>O que está acontecendo na história e por que a funcionalidade é necessária.</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>O que você vai fazer no sistema.</div>
@@ -156,30 +194,31 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <div class="bloco resultado"><b class="rot">Resultado esperado</b>O que você deve ver depois de concluir.</div>
 <div class="check"><b>Checklist</b> ao final de cada capítulo, para conferir se tudo deu certo.</div>
 <div class="bloco dica"><b class="rot">Dica</b>Quadros como este trazem atalhos, cuidados e explicações extras.</div>
+<p>Você também pode ir direto ao <b>Guia das telas</b>: uma seção curta para cada tela, com para que ela serve, o que dá para fazer e um exemplo da história. Em cada tela da Aralu, o botão <span class="ui">(?)</span> no topo abre a seção dela numa janela por cima da tela, sem perder o que você estava preenchendo.</p>
 
 <!-- ===================== PARTE 1 ===================== -->
-<h1><span class="num">Parte 1 · Capítulo 1</span>Primeiro acesso</h1>
+<h1 id="cap-01"><span class="num">Parte 1 · Capítulo 1</span>Primeiro acesso</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>Segunda-feira, 24 de novembro de 2026. Helena decidiu testar a Aralu e vai abrir o sistema pela primeira vez. A conta ainda está vazia: nenhum cliente, nenhum evento.</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Criar a conta, entrar no sistema e conhecer a tela <span class="ui">Hoje</span>.</div>
 <h2>Criar a conta</h2>
 <ol class="passos">
 <li>Acesse o endereço da Aralu e clique em <span class="ui">Criar conta</span> (ou acesse a tela de cadastro).</li>
-<li>Preencha <span class="ui">E-mail</span>, <span class="ui">Senha</span> e <span class="ui">Confirme a senha</span>, marque <span class="ui">Li e aceito os termos de uso e a política de privacidade da Aralu</span> e clique em <span class="ui">Cadastrar</span>.</li>
-<li>Abra o e-mail de confirmação que a Aralu envia e clique no link. Se não chegou, use <span class="ui">Reenviar confirmação</span> na tela de entrada.</li>
+<li>Preencha <span class="ui">E-mail</span>, <span class="ui">Senha</span> e <span class="ui">Confirme a senha</span>, marque <span class="ui">Li e aceito os termos de uso e a política de privacidade da Aralu</span> e clique em <span class="ui">Criar conta</span>. Enquanto você digita a senha, a Aralu mostra se ela está <b>fraca</b>, <b>média</b> ou <b>forte</b> e marca, na lista logo abaixo do campo, o que já foi cumprido e o que falta. Senha fraca ainda não pode ser usada.</li>
+<li>Abra o e-mail de confirmação que a Aralu envia e clique no link. Se não chegou, use <span class="ui">Reenviar confirmação</span> na tela de entrada e depois <span class="ui">Reenviar e-mail</span>.</li>
 </ol>
 <table><tr><th>Campo</th><th>Valor</th></tr>
 <tr><td>E-mail</td><td>helena@atelieflordelis.test (use o seu e-mail real)</td></tr>
-<tr><td>Senha</td><td>Uma senha forte, só sua</td></tr></table>
+<tr><td>Senha</td><td>Uma senha forte, só sua. Dica da tela: junte três ou mais palavras, como ceu-de-junho-42</td></tr></table>
 <div class="bloco dica"><b class="rot">Teste grátis</b>O cadastro abre um teste grátis de 14 dias, sem cartão. Quem cria a conta é o <b>Dono</b>: tem acesso total, inclusive ao grupo Configurações. Durante o teste, uma barra no topo mostra quantos dias faltam, com o botão <span class="ui">Assinar</span>. Como assinar está no capítulo complementar D.</div>
 <h2>Entrar</h2>
 <ol class="passos">
 <li>Na tela <span class="ui">Entrar</span>, informe <span class="ui">E-mail</span> e <span class="ui">Senha</span> e confirme.</li>
-<li>Esqueceu a senha? Use <span class="ui">Esqueci a senha</span>: a Aralu envia um link para criar uma nova.</li>
+<li>Esqueceu a senha? Use <span class="ui">Esqueci a senha</span> e <span class="ui">Enviar link</span>: a Aralu envia um link para criar uma nova. <span class="ui">Voltar para entrar</span> leva de volta à tela de entrada.</li>
 </ol>
-<figure class="peq"><img src="shots/01-entrar.png"><figcaption>Tela de entrada.</figcaption></figure>
+<figure class="peq"><img loading="lazy" src="shots/01-entrar.png"><figcaption>Tela de entrada.</figcaption></figure>
 <h2>A tela Hoje</h2>
-<p>Depois de entrar, você cai na tela <span class="ui">Hoje</span>. Ela é o seu ponto de partida diário: mostra tarefas para hoje, atrasadas e da semana, cobranças a fazer, respostas de convidados, pagamentos a fornecedores, o próximo evento e os números do funil. Numa conta nova, quase tudo está zerado e aparece o quadro <span class="ui">Configure sua conta</span>.</p>
-<figure><img src="shots/02-hoje-vazio.png"><figcaption>Hoje, numa conta recém-criada, com o quadro “Configure sua conta”.</figcaption></figure>
+<p>Depois de entrar, você cai na tela <span class="ui">Hoje</span>. Ela é o seu ponto de partida diário: mostra tarefas para hoje, atrasadas e dos próximos 7 dias, cobranças a fazer, respostas de convidados, pagamentos a fornecedores, o próximo evento e os números do funil. Numa conta nova, quase tudo está zerado e aparece o quadro <span class="ui">Configure sua conta</span>.</p>
+<figure><img loading="lazy" src="shots/02-hoje-vazio.png"><figcaption>Hoje, numa conta recém-criada, com o quadro “Configure sua conta”.</figcaption></figure>
 <ol class="passos">
 <li>Observe os três itens do quadro: <span class="ui">Preencher o perfil da empresa</span>, <span class="ui">Cadastrar a chave Pix</span> e <span class="ui">Cadastrar um contrato</span>. Cada um leva à tela certa.</li>
 <li>Se quiser deixar algum para depois, clique em <span class="ui">Pular</span> ao lado dele, ou em <span class="ui">Pular tudo</span>. Neste manual, vamos fazer os três nos próximos capítulos.</li>
@@ -187,7 +226,7 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <div class="bloco resultado"><b class="rot">Resultado esperado</b>Você está dentro da Aralu, vê o menu lateral completo e a tela Hoje com o quadro de configuração.</div>
 <div class="check"><b>Checklist do capítulo 1</b><ul><li>Conta criada e e-mail confirmado</li><li>Entrei e vi a tela Hoje</li><li>Encontrei os grupos do menu lateral</li></ul></div>
 
-<h1><span class="num">Parte 1 · Capítulo 2</span>O perfil da assessoria</h1>
+<h1 id="cap-02"><span class="num">Parte 1 · Capítulo 2</span>O perfil da assessoria</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>Antes de atender qualquer casal, Helena quer que o nome e a logo do Ateliê apareçam nas propostas, contratos e cobranças. Esses dados ficam no Perfil e são puxados automaticamente pelos documentos (por exemplo, o contrato preenche sozinho o nome, o CNPJ e o endereço da contratada).</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Preencher os dados da empresa, o endereço, a chave Pix e enviar a logo.</div>
 <ol class="passos">
@@ -201,7 +240,7 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <table><tr><th>Campo</th><th>Valor</th></tr>
 <tr><td>Nome da empresa</td><td>Ateliê Flor de Lis Cerimonial</td></tr>
 <tr><td>Responsável</td><td>Helena Duarte</td></tr>
-<tr><td>CPF ou CNPJ</td><td>11.222.333/0001-81 (digite só os números)</td></tr>
+<tr><td>CPF ou CNPJ</td><td>11.222.333/0001-81 (fictício; digite só os números)</td></tr>
 <tr><td>Celular</td><td>(11) 98765-4321</td></tr>
 <tr><td>Nascimento</td><td>12/03/1988</td></tr>
 <tr><td>CEP</td><td>01310-100 → Avenida Paulista, Bela Vista, São Paulo/SP</td></tr>
@@ -209,15 +248,15 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <tr><td>Chave Pix</td><td>contato@atelieflordelis.test</td></tr>
 <tr><td>Foto</td><td>A logo da empresa (imagem)</td></tr>
 </table>
-<figure><img src="shots/04b-perfil-salvo.png"><figcaption>Perfil preenchido: o CEP completou o endereço.</figcaption></figure>
+<figure><img loading="lazy" src="shots/04b-perfil-salvo.png"><figcaption>Perfil preenchido: o CEP completou o endereço.</figcaption></figure>
 <div class="bloco dica"><b class="rot">Dica</b>O campo E-mail mostra o e-mail de acesso da conta. O CPF ou CNPJ é um campo único: digite só os números, a formatação é automática.</div>
 <div class="bloco resultado"><b class="rot">Resultado esperado</b>O nome “Helena Duarte” e a logo aparecem no rodapé do menu lateral. Na tela Hoje, os itens de perfil e Pix ficam concluídos.</div>
 <div class="check"><b>Checklist do capítulo 2</b><ul><li>Dados da empresa salvos</li><li>CEP completou o endereço</li><li>Chave Pix cadastrada</li><li>Logo enviada</li></ul></div>
 
-<h1><span class="num">Parte 1 · Capítulo 3</span>O catálogo comercial</h1>
+<h1 id="cap-03"><span class="num">Parte 1 · Capítulo 3</span>O catálogo comercial</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>Helena vende dois pacotes. Ela quer cadastrá-los para escolher na hora de registrar um interessado, e quer deixar pronto o texto padrão das propostas e o contrato. Assim, quando o primeiro casal aparecer, basta escolher.</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Cadastrar os Modelos de Serviços, o Modelo de Orçamento e o Modelo de Contrato.</div>
-<h2>3.1 Modelos de Serviços</h2>
+<h2 id="cap-03-1">3.1 Modelos de Serviços</h2>
 <ol class="passos">
 <li>Abra <span class="ui">Modelos › Modelos de Serviços</span>.</li>
 <li>Clique em <span class="ui">Novo Modelo de Serviço/Produto</span>.</li>
@@ -227,8 +266,8 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <table><tr><th>Nome</th><th>Descrição</th><th>Valor</th></tr>
 <tr><td>Assessoria completa</td><td>Planejamento do casamento do início ao fim: fornecedores, cronograma, convidados e coordenação no dia.</td><td>R$ 18.000,00</td></tr>
 <tr><td>Assessoria do dia</td><td>Coordenação do casamento no dia, com reuniões de alinhamento nos 60 dias anteriores.</td><td>R$ 6.500,00</td></tr></table>
-<figure class="peq"><img src="shots/05-servico-form.png"><figcaption>Cadastro de um serviço.</figcaption></figure>
-<h2>3.2 Modelo de Orçamento</h2>
+<figure class="peq"><img loading="lazy" src="shots/05-servico-form.png"><figcaption>Cadastro de um serviço.</figcaption></figure>
+<h2 id="cap-03-2">3.2 Modelo de Orçamento</h2>
 <p>É o texto que o casal lê ao abrir a proposta. Ele usa <b>tags</b> entre chaves duplas, como <code>{{data_evento}}</code>, que a Aralu troca pelos dados reais da oportunidade.</p>
 <ol class="passos">
 <li>Abra <span class="ui">Modelos › Modelo de Orçamento</span> e clique em <span class="ui">Novo Modelo de Orçamento</span>.</li>
@@ -241,9 +280,9 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <table><tr><th>Campo</th><th>Conteúdo</th></tr>
 <tr><td>Texto</td><td>Olá, {{nome_oportunidade}}! Foi um prazer conhecer vocês. Segue a nossa proposta de assessoria para o {{tipo_evento}} em {{data_evento}}, com {{convidados}} convidados, cerimônia em {{local_cerimonia}} e recepção em {{local_recepcao}}. Investimento: {{valor}}. Proposta válida até {{validade}}. Com carinho, {{nome_assessoria}}.</td></tr>
 <tr><td>Tela de aceite</td><td>Por que a Flor de Lis? Há 10 anos cuidamos de cada detalhe para que o casal só se preocupe em viver o grande dia. “A Helena tirou todo o peso das nossas costas.” (Ana e Pedro, 2025)</td></tr></table>
-<figure><img src="shots/06-orcamento-modelo.png"><figcaption>Modelo de orçamento com tags e texto da tela de aceite.</figcaption></figure>
+<figure><img loading="lazy" src="shots/06-orcamento-modelo.png"><figcaption>Modelo de orçamento com tags e texto da tela de aceite.</figcaption></figure>
 <div class="bloco dica"><b class="rot">Dica</b>A tag {{nome_oportunidade}} traz o nome dado à oportunidade (no nosso caso, “Casamento Beatriz e Gustavo”). Escolha o nome da oportunidade pensando em como ele vai aparecer no texto.</div>
-<h2>3.3 Modelo de Contrato</h2>
+<h2 id="cap-03-3">3.3 Modelo de Contrato</h2>
 <ol class="passos">
 <li>Abra <span class="ui">Modelos › Modelos de Contrato</span> e clique em <span class="ui">Novo modelo</span>.</li>
 <li>Em <span class="ui">Nome</span>, digite “Contrato de assessoria de casamento”.</li>
@@ -254,23 +293,23 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <li>Clique em <span class="ui">Live Preview</span> para ver, ao lado, “Como chega ao cliente”. Use <span class="ui">Tela cheia</span> para ler com mais espaço.</li>
 <li>Clique em <span class="ui">Salvar</span>.</li>
 </ol>
-<figure><img src="shots/07d-contrato-preview.png"><figcaption>Modelo de contrato com logo, fundo e Live Preview.</figcaption></figure>
-<figure class="peq"><img src="shots/07c-contrato-tags.png"><figcaption>Ajuda sobre as tags: o que cada uma representa e de onde puxa o valor.</figcaption></figure>
+<figure><img loading="lazy" src="shots/07d-contrato-preview.png"><figcaption>Modelo de contrato com logo, fundo e Live Preview.</figcaption></figure>
+<figure class="peq"><img loading="lazy" src="shots/07c-contrato-tags.png"><figcaption>Ajuda sobre as tags: o que cada uma representa e de onde puxa o valor.</figcaption></figure>
 <div class="bloco resultado"><b class="rot">Resultado esperado</b>Dois serviços, um modelo de orçamento e um modelo de contrato cadastrados. Na tela Hoje, “Cadastrar um contrato” fica concluído. Esses três itens serão usados nos capítulos 7, 10 e 12.</div>
 <div class="check"><b>Checklist do capítulo 3</b><ul><li>“Assessoria completa” e “Assessoria do dia” cadastrados</li><li>“Proposta de casamento” salva, com tags</li><li>Contrato com logo e fundo salvo</li><li>Vi o Live Preview</li></ul></div>
 
-<h1><span class="num">Parte 1 · Capítulo 4</span>Serviços, fornecedores e modelos de trabalho</h1>
+<h1 id="cap-04"><span class="num">Parte 1 · Capítulo 4</span>Serviços, fornecedores e modelos de trabalho</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>Em todo casamento a Helena contrata os mesmos tipos de serviço, trabalha com fornecedores de confiança e usa os mesmos questionários, roteiros e mensagens. Cadastrar tudo isso agora vai poupar trabalho em cada novo evento.</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Cadastrar os serviços da conta, os fornecedores e os modelos de briefing, roteiro, cronograma, inspirações e mensagens.</div>
-<h2>4.1 Serviços da conta</h2>
+<h2 id="cap-04-1">4.1 Serviços da conta</h2>
 <p>São os tipos de serviço que um evento contrata (buffet, fotografia etc.). Não confunda com os Modelos de Serviços do capítulo 3, que são os pacotes que a Helena vende.</p>
 <ol class="passos">
 <li>Abra <span class="ui">Gestão de Eventos › Serviços e Fornecedores</span> e clique na aba <span class="ui">Serviços da conta</span>.</li>
-<li>Clique em <span class="ui">Adicionar serviço</span> e digite um serviço ou vários, separados por vírgula. Também dá para importar um arquivo <span class="ui">.txt</span> (separado por vírgula) ou <span class="ui">.csv</span>/<span class="ui">.xlsx</span> (um serviço por linha, sem cabeçalho); os nomes vão para o campo para você revisar antes de criar.</li>
+<li>Clique em <span class="ui">Novo serviço</span> e digite um serviço ou vários, separados por vírgula. Também dá para importar um arquivo <span class="ui">.txt</span> (separado por vírgula) ou <span class="ui">.csv</span>/<span class="ui">.xlsx</span> (um serviço por linha, sem cabeçalho); os nomes vão para o campo para você revisar antes de criar.</li>
 <li>Clique em <span class="ui">Criar</span>.</li>
 </ol>
 <table><tr><th>Nomes</th></tr><tr><td>Buffet, Fotografia, Decoração, Música e DJ, Bolo e doces, Vestido da noiva</td></tr></table>
-<h2>4.2 Fornecedores</h2>
+<h2 id="cap-04-2">4.2 Fornecedores</h2>
 <ol class="passos">
 <li>Volte para a aba <span class="ui">Fornecedores</span> e clique em <span class="ui">Novo fornecedor</span>.</li>
 <li>Para cadastrar vários de uma vez, clique em <span class="ui">Importar planilha</span>, baixe o modelo, preencha a aba <span class="ui">Fornecedores</span> (nome e serviços obrigatórios) e, se quiser, a aba <span class="ui">Dados bancários</span>. Apague as linhas de exemplo e envie o arquivo: se houver erro, nada é importado e a tela lista cada linha a corrigir.</li>
@@ -279,14 +318,14 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <li>As outras abas são opcionais: <span class="ui">Redes sociais</span> (site, Instagram…), <span class="ui">Endereço</span>, <span class="ui">Dados bancários</span> (banco, agência, conta, Pix), <span class="ui">Orçamentos</span>, <span class="ui">Diferencial</span>, <span class="ui">Inf. gerais</span> e <span class="ui">Portfólio</span>.</li>
 <li>Clique em <span class="ui">Salvar</span>. Repita para os quatro fornecedores.</li>
 </ol>
-<table><tr><th>Nome</th><th>Serviço</th><th>Responsável</th><th>Preço de / até</th><th>Telefone</th><th>Instagram</th></tr>
+<div class="tabela-rolagem" role="region" aria-label="Tabela: Nome, Serviço, Responsável, Preço de / até, Telefone, Instagram" tabindex="0"><table><tr><th>Nome</th><th>Serviço</th><th>Responsável</th><th>Preço de / até</th><th>Telefone</th><th>Instagram</th></tr>
 <tr><td>Buffet Sabor &amp; Arte</td><td>Buffet</td><td>Carlos Menezes</td><td>35.000 / 60.000</td><td>(11) 93333-4444</td><td>@saborearte.buffet</td></tr>
 <tr><td>Foto Luz Fotografia</td><td>Fotografia</td><td>Marcos Tavares</td><td>8.000 / 15.000</td><td>(11) 94444-5555</td><td>@fotoluz</td></tr>
 <tr><td>Jardim Secreto Decorações</td><td>Decoração</td><td>Patrícia Lima</td><td>15.000 / 30.000</td><td>(11) 95555-6666</td><td>@jardimsecretodecor</td></tr>
-<tr><td>DJ Leo Batista</td><td>Música e DJ</td><td>Leonardo Batista</td><td>4.000 / 7.000</td><td>(11) 96666-7777</td><td>@djleobatista</td></tr></table>
-<figure class="peq"><img src="shots/12a-fornecedor-form.png"><figcaption>Cadastro de fornecedor, aba Dados.</figcaption></figure>
+<tr><td>DJ Leo Batista</td><td>Música e DJ</td><td>Leonardo Batista</td><td>4.000 / 7.000</td><td>(11) 96666-7777</td><td>@djleobatista</td></tr></table></div>
+<figure class="peq"><img loading="lazy" src="shots/12a-fornecedor-form.png"><figcaption>Cadastro de fornecedor, aba Dados.</figcaption></figure>
 <div class="bloco dica"><b class="rot">Dica</b>Fornecedor com cadastro parcial aparece na lista com o selo <b>Incompleto</b>. Você pode completar depois pelo ícone de editar.</div>
-<h2>4.3 Modelo de Briefing</h2>
+<h2 id="cap-04-3">4.3 Modelo de Briefing</h2>
 <p>O briefing é o questionário da primeira conversa. Será usado com a Beatriz no capítulo 8.</p>
 <ol class="passos">
 <li>Abra <span class="ui">Modelos › Modelos de Briefing</span> e clique em <span class="ui">Novo Modelo de Briefing</span>.</li>
@@ -299,53 +338,53 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <tr><td>Nome</td><td>Primeira conversa</td></tr>
 <tr><td>Seção / Descrição</td><td>Sobre o casamento / Perguntas para conhecer o casal e o sonho deles.</td></tr>
 <tr><td>Perguntas</td><td>Qual a data desejada? · Quantos convidados vocês imaginam? · Qual o estilo da festa? · Qual o orçamento total previsto? · O que não pode faltar de jeito nenhum?</td></tr></table>
-<figure class="peq"><img src="shots/09-briefing-modelo.png"><figcaption>Modelo de briefing com cinco perguntas.</figcaption></figure>
-<h2>4.4 Modelo de Roteiro</h2>
+<figure class="peq"><img loading="lazy" src="shots/09-briefing-modelo.png"><figcaption>Modelo de briefing com cinco perguntas.</figcaption></figure>
+<h2 id="cap-04-4">4.4 Modelo de Roteiro</h2>
 <ol class="passos">
 <li>Abra <span class="ui">Modelos › Modelos de Roteiro</span> e clique em <span class="ui">Novo Modelo de Roteiro</span>.</li>
 <li>Preencha <span class="ui">Nome</span>. Os momentos ficam na coluna da esquerda: clique em <span class="ui">+ Momento</span> e, à direita, preencha o título, <span class="ui">Horário</span> e <span class="ui">Música</span>. Escreva os itens do momento na lista <span class="ui">Itens</span> (Enter cria o próximo; a alça arrasta para reordenar).</li>
 <li>Clique em <span class="ui">Salvar</span>.</li>
 <li>Para trazer um roteiro pronto, clique em <span class="ui">Importar planilha</span>, baixe o modelo e preencha a aba <span class="ui">Roteiro</span> com um item por linha e o momento ao lado (<span class="ui">Horário</span> no formato 15:30 e <span class="ui">Música</span> basta preencher em uma linha do momento). Apague as linhas de exemplo, dê um nome ao modelo e envie o arquivo: se houver erro, nada é importado e a tela lista cada linha a corrigir.</li>
 </ol>
-<table><tr><th>Nome</th><th>Seção</th><th>Horário</th><th>Música</th></tr>
+<div class="tabela-rolagem" role="region" aria-label="Tabela: Nome, Seção, Horário, Música" tabindex="0"><table><tr><th>Nome</th><th>Seção</th><th>Horário</th><th>Música</th></tr>
 <tr><td rowspan="2">Roteiro da cerimônia</td><td>Entrada do cortejo</td><td>16:30</td><td>Canon em Ré - Pachelbel</td></tr>
-<tr><td>Entrada da noiva</td><td>16:40</td><td>A Thousand Years - versão instrumental</td></tr></table>
-<h2>4.5 Modelo de Cronograma</h2>
+<tr><td>Entrada da noiva</td><td>16:40</td><td>A Thousand Years - versão instrumental</td></tr></table></div>
+<h2 id="cap-04-5">4.5 Modelo de Cronograma</h2>
 <ol class="passos">
 <li>Abra <span class="ui">Modelos › Modelos de Cronograma</span> e clique em <span class="ui">Novo Modelo de Cronograma</span>.</li>
 <li>Preencha <span class="ui">Título</span> e <span class="ui">Descrição</span>. Para cada horário, clique em <span class="ui">+ Item</span> na coluna da esquerda e, à direita, preencha o rótulo, a <span class="ui">Descrição</span> (o que preencher ou checar naquele item), <span class="ui">Hora</span>, <span class="ui">Responsável</span> (Organizador, Assistente ou Cliente) e <span class="ui">Recado aos fornecedores</span> (a <span class="ui">Data</span> é opcional).</li>
 <li>Clique em <span class="ui">Salvar</span>.</li>
 <li>Para trazer um cronograma pronto, clique em <span class="ui">Importar planilha</span>, baixe o modelo e preencha a aba <span class="ui">Cronograma</span> com um item por linha, na ordem. Apague as linhas de exemplo, dê um título ao modelo e envie o arquivo: se houver erro, nada é importado e a tela lista cada linha a corrigir.</li>
 </ol>
-<table><tr><th>Rótulo</th><th>Hora</th><th>Responsável</th><th>Recado fornecedores</th></tr>
+<div class="tabela-rolagem" role="region" aria-label="Tabela: Rótulo, Hora, Responsável, Recado fornecedores" tabindex="0"><table><tr><th>Rótulo</th><th>Hora</th><th>Responsável</th><th>Recado fornecedores</th></tr>
 <tr><td>Chegada da decoração</td><td>09:00</td><td>Assistente</td><td>Montagem liberada a partir das 9h</td></tr>
 <tr><td>Making of da noiva</td><td>13:00</td><td>Cliente</td><td>Hotel Jardins, suíte 1203</td></tr>
-<tr><td>Cerimônia</td><td>16:30</td><td>Organizador</td><td>Celebrante chega às 16h</td></tr></table>
+<tr><td>Cerimônia</td><td>16:30</td><td>Organizador</td><td>Celebrante chega às 16h</td></tr></table></div>
 <p>Título: <b>Cronograma do grande dia</b>. Descrição: <i>Horários de montagem e do evento para equipe e fornecedores.</i></p>
-<h2>4.6 Modelo de Inspirações</h2>
+<h2 id="cap-04-6">4.6 Modelo de Inspirações</h2>
 <ol class="passos">
 <li>Abra <span class="ui">Modelos › Modelos de Inspirações</span> e clique em <span class="ui">Novo Modelo de Inspirações</span>.</li>
 <li>Preencha <span class="ui">Nome</span> e escreva cada link na lista <span class="ui">Imagens (URL)</span>: Enter cria o próximo, e <span class="ui">+ Adicionar URL</span> também. Clique em <span class="ui">Salvar</span>.</li>
 </ol>
 <table><tr><th>Nome</th><th>URLs</th></tr><tr><td>Casamento clássico no jardim</td><td>https://br.pinterest.com/atelieflordelis/casamento-jardim<br>https://www.instagram.com/atelieflordelis</td></tr></table>
-<h2>4.7 Modelo de Mensagens</h2>
+<h2 id="cap-04-7">4.7 Modelo de Mensagens</h2>
 <ol class="passos">
 <li>Abra <span class="ui">Modelos › Modelos de Mensagens</span> e clique em <span class="ui">Novo Modelo de Mensagem</span>.</li>
 <li>Preencha <span class="ui">Nome</span> e <span class="ui">Texto</span>. Clique no texto onde o dado deve entrar, abra <span class="ui">Inserir tags no cursor</span>, marque uma ou mais tags (como {{nome_convidados}} e {{link_convite}}) e feche a lista. O ícone <span class="ui">?</span> ao lado explica cada tag. Clique em <span class="ui">Salvar</span>.</li>
 </ol>
 <table><tr><th>Nome</th><th>Texto</th></tr><tr><td>Convite para confirmar presença</td><td>Olá, {{nome_convidados}}! Com muita alegria convidamos você para o {{nome_evento}}, em {{data_evento}} às {{hora_evento}}, no {{local_cerimonia}}. Confirme sua presença até {{prazo_rsvp}} pelo link: {{link_convite}}</td></tr></table>
-<figure class="peq"><img src="shots/10d-mensagem-modelo.png"><figcaption>Modelo de mensagem com parâmetros.</figcaption></figure>
+<figure class="peq"><img loading="lazy" src="shots/10d-mensagem-modelo.png"><figcaption>Modelo de mensagem com parâmetros.</figcaption></figure>
 <div class="bloco resultado"><b class="rot">Resultado esperado</b>Seis serviços da conta, quatro fornecedores e um modelo de cada tipo (briefing, roteiro, cronograma, inspirações e mensagens). Todos aparecem nas listas das telas correspondentes, com ícones para editar, clonar e excluir.</div>
 <div class="check"><b>Checklist do capítulo 4</b><ul><li>Serviços da conta criados de uma vez</li><li>Quatro fornecedores cadastrados</li><li>Briefing “Primeira conversa”</li><li>Roteiro, cronograma, inspirações e mensagem criados</li></ul></div>
 
-<h1><span class="num">Parte 1 · Capítulo 5</span>O modelo de evento</h1>
+<h1 id="cap-05"><span class="num">Parte 1 · Capítulo 5</span>O modelo de evento</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>Todo casamento da Helena tem as mesmas tarefas (fechar buffet, degustação, enviar convites…) com prazos parecidos, contados a partir da data do casamento. Com um modelo de evento, ela cria tudo isso num clique quando fechar um novo casamento (capítulo 15).</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Criar o modelo “Casamento completo” com serviços, valores estimados, tarefas com prazo e os modelos do capítulo 4 vinculados.</div>
 <ol class="passos">
 <li>Abra <span class="ui">Modelos › Modelos de Evento</span> e clique em <span class="ui">Novo Modelo de Evento</span>.</li>
 <li>Preencha <span class="ui">Nome</span> = “Casamento completo”, <span class="ui">Tipo</span> = Casamento, e clique em <span class="ui">Criar</span>. O editor do modelo abre na aba <span class="ui">Serviços e tarefas</span>.</li>
 <li>Na aba <span class="ui">Serviços e tarefas</span>, clique em <span class="ui">Adicionar serviços</span>, marque os serviços da tabela e confirme. Cada serviço vira um bloco que abre e fecha. No menu do bloco (<span class="ui">⋮</span>), use <span class="ui">Valor estimado</span> para informar quanto o serviço costuma custar.</li>
-<li>Para cada tarefa, clique em <span class="ui">Adicionar tarefa</span> dentro do bloco do serviço (ou em <span class="ui">Nova tarefa</span>, no topo, para uma tarefa sem serviço). O formulário é o mesmo da tarefa do evento: preencha <span class="ui">Título</span>, <span class="ui">Responsáveis</span> e <span class="ui">Prioridade</span>. Em <span class="ui">Prazo</span>, escolha <span class="ui">Relativo ao evento</span> e informe a quantidade, a unidade (dias, semanas, meses ou No dia do evento) e se é <span class="ui">antes</span> ou <span class="ui">depois</span>.</li>
+<li>Para cada tarefa, clique em <span class="ui">Adicionar tarefa</span> dentro do bloco do serviço (ou em <span class="ui">Nova tarefa</span>, no topo, para uma tarefa sem serviço). O formulário é o mesmo da tarefa do evento: preencha <span class="ui">Título</span>, escolha o <span class="ui">Responsável</span> (<span class="ui">Organizador</span>, <span class="ui">Cliente</span>, <span class="ui">Organizador e cliente</span> ou <span class="ui">Assistentes</span>) e a <span class="ui">Prioridade</span>. Em <span class="ui">Prazo</span>, escolha <span class="ui">Relativo ao evento</span> e informe a quantidade, a unidade (dias, semanas, meses ou No dia do evento) e se é <span class="ui">antes</span> ou <span class="ui">depois</span>.</li>
 <li>Clique em <span class="ui">Salvar</span> no cabeçalho. Enquanto não salvar, o cabeçalho avisa “Alterações não salvas”.</li>
 <li>Para incluir várias tarefas de uma vez, clique em <span class="ui">Adicionar em massa</span>. A janela mostra uma grade (Tarefa, Serviço, Prazo, Responsáveis, Prioridade, Descrição) que pode ser preenchida com <span class="ui">+ Linha</span>, com <span class="ui">Colar lista</span> (uma tarefa por linha) ou com <span class="ui">Enviar planilha</span> (.xlsx ou .csv; use <span class="ui">Baixar planilha modelo</span> para ver o formato e o <span class="ui">?</span> para a ajuda). A grade já é a prévia: confira e clique em <span class="ui">Adicionar N tarefas</span>. Serviço que ainda não existe aparece como “Serviço novo, será cadastrado”.</li>
 <li>Nas abas <span class="ui">Briefings</span>, <span class="ui">Roteiros</span>, <span class="ui">Inspirações</span> e <span class="ui">RSVP e Mensagens</span>, clique em <span class="ui">Adicionar…</span>, marque o modelo correspondente e confirme.</li>
@@ -360,12 +399,12 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <tr><td>Prova final do vestido</td><td>Sem serviço</td><td>2 semanas antes</td></tr>
 <tr><td>Reunião de alinhamento final</td><td>Sem serviço</td><td>7 dias antes (a Aralu mostra “1 semana antes”)</td></tr>
 <tr><td colspan="3"><b>Adicionar em massa › Colar lista</b> (sem prazo, sem serviço): Confirmar horários com fornecedores · Montar mapa de mesas</td></tr></table>
-<figure><img src="shots/13c-modelo-evento-tarefas.png"><figcaption>Aba Serviços e tarefas do modelo: cada serviço com suas tarefas e prazos relativos à data do evento.</figcaption></figure>
-<figure class="peq"><img src="shots/13d-colar-tarefas.png"><figcaption>Adicionar tarefas em massa: a grade é a prévia do que será incluído.</figcaption></figure>
+<figure><img loading="lazy" src="shots/13c-modelo-evento-tarefas.png"><figcaption>Aba Serviços e tarefas do modelo: cada serviço com suas tarefas e prazos relativos à data do evento.</figcaption></figure>
+<figure class="peq"><img loading="lazy" src="shots/13d-colar-tarefas.png"><figcaption>Adicionar tarefas em massa: a grade é a prévia do que será incluído.</figcaption></figure>
 <div class="bloco resultado"><b class="rot">Resultado esperado</b>Na lista de Modelos de evento aparece “Casamento completo · 7 tarefas · 5 serviços”.</div>
 <div class="check"><b>Checklist do capítulo 5</b><ul><li>Modelo criado com 5 serviços e valores estimados</li><li>5 tarefas com prazo relativo + 2 em massa</li><li>Briefing, roteiro, inspiração e mensagem vinculados</li></ul></div>
 
-<h1><span class="num">Parte 1 · Capítulo 6</span>Os estágios do funil</h1>
+<h1 id="cap-06"><span class="num">Parte 1 · Capítulo 6</span>Os estágios do funil</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>O funil de vendas mostra cada interessado como um cartão num quadro, em colunas (estágios). A conta já vem com Contato inicial, Orçamento enviado, Contratado e Descartado. Helena sempre faz uma reunião antes de mandar orçamento, então quer uma coluna para isso.</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Criar o estágio “Reunião marcada” entre Contato inicial e Orçamento enviado.</div>
 <ol class="passos">
@@ -374,16 +413,16 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <li>Arraste o novo estágio pela alça (<span class="ui">⋮⋮</span>) até ficar entre Contato inicial e Orçamento enviado.</li>
 <li>Clique em <span class="ui">Salvar</span>.</li>
 </ol>
-<figure class="peq"><img src="shots/14c-gerenciar-estagios-ordem.png"><figcaption>Gerenciar estágios: Contratado e Descartado são fixos e ficam sempre no fim.</figcaption></figure>
+<figure class="peq"><img loading="lazy" src="shots/14c-gerenciar-estagios-ordem.png"><figcaption>Gerenciar estágios: Contratado e Descartado são fixos e ficam sempre no fim.</figcaption></figure>
 <div class="bloco dica"><b class="rot">Regras dos estágios</b>Contratado e Descartado não podem ser renomeados nem excluídos. Não é possível ter dois estágios com o mesmo nome. Para excluir um estágio que tem cartões, a Aralu pede para onde movê-los.</div>
 <div class="bloco resultado"><b class="rot">Resultado esperado</b>O quadro de Oportunidades mostra cinco colunas: Contato inicial, Reunião marcada, Orçamento enviado, Contratado e Descartado. A casa está pronta para receber clientes.</div>
 <div class="check"><b>Checklist do capítulo 6</b><ul><li>“Reunião marcada” criada</li><li>Na ordem certa no quadro</li></ul></div>
 
 <!-- ===================== PARTE 2 ===================== -->
-<h1><span class="num">Parte 2 · Capítulo 7</span>Beatriz entra em contato</h1>
+<h1 id="cap-07"><span class="num">Parte 2 · Capítulo 7</span>Beatriz entra em contato</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>Helena coloca o link do formulário de contato na bio do Instagram. No mesmo dia, Beatriz Monteiro preenche: vai casar com Gustavo e espera cerca de 180 convidados. Logo depois, Larissa Prado manda uma mensagem pelo direct e Helena cadastra o contato à mão.</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Receber um lead pelo formulário público e cadastrar outro manualmente.</div>
-<h2>7.1 O formulário público (Link do lead)</h2>
+<h2 id="cap-07-1">7.1 O formulário público (Link do lead)</h2>
 <ol class="passos">
 <li>Em <span class="ui">Oportunidades</span>, clique em <span class="ui">Link do lead</span>. O endereço do formulário é copiado; cole-o no Instagram, no site ou no WhatsApp.</li>
 <li>Para simular a Beatriz, abra o link numa janela anônima do navegador (sem estar conectada à Aralu).</li>
@@ -391,24 +430,24 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 </ol>
 <table><tr><th>Campo</th><th>Valor</th></tr>
 <tr><td>Seu nome</td><td>Beatriz Monteiro</td></tr><tr><td>Telefone</td><td>(11) 91234-5678</td></tr><tr><td>E-mail</td><td>beatriz.monteiro@email.test</td></tr><tr><td>Tipo de evento</td><td>Casamento</td></tr><tr><td>Convidados</td><td>180</td></tr><tr><td>Cidade / UF</td><td>São Paulo / SP</td></tr></table>
-<figure class="peq"><img src="shots/15b-lead-publico-preenchido.png"><figcaption>Formulário público preenchido pela Beatriz.</figcaption></figure>
+<figure class="peq"><img loading="lazy" src="shots/15b-lead-publico-preenchido.png"><figcaption>Formulário público preenchido pela Beatriz.</figcaption></figure>
 <p>Ao enviar, a Beatriz vê a mensagem “Recebemos o seu contato. Em breve a assessoria retorna.”</p>
-<h2>7.2 Nova oportunidade manual</h2>
+<h2 id="cap-07-2">7.2 Nova oportunidade manual</h2>
 <ol class="passos">
 <li>Em <span class="ui">Oportunidades</span>, clique em <span class="ui">Nova oportunidade</span>.</li>
 <li>Preencha os dados da tabela e clique em <span class="ui">Salvar</span>. Sem nome ou sem contato, a oportunidade não é gravada.</li>
 </ol>
 <table><tr><th>Campo</th><th>Valor</th></tr>
 <tr><td>Nome da oportunidade</td><td>Casamento Larissa e Felipe</td></tr><tr><td>Contato › Nome / Telefone</td><td>Larissa Prado / (11) 97777-8888</td></tr><tr><td>Evento › Tipo / Convidados</td><td>Casamento / 120</td></tr><tr><td>Comercial › Origem</td><td>Instagram</td></tr></table>
-<figure><img src="shots/16b-quadro-dois-leads.png"><figcaption>Os dois leads em Contato inicial. O da Beatriz traz a origem “Formulário do site”.</figcaption></figure>
+<figure><img loading="lazy" src="shots/16b-quadro-dois-leads.png"><figcaption>Os dois leads em Contato inicial. O da Beatriz traz a origem “Formulário do site”.</figcaption></figure>
 <div class="bloco dica"><b class="rot">Contato repetido</b>Se você cadastrar alguém cujo telefone ou e-mail já está no funil, a Aralu avisa “Esse contato já está no funil”, sem bloquear. Pelo formulário público, o cartão ganha o selo “Contato repetido”.</div>
 <div class="bloco resultado"><b class="rot">Resultado esperado</b>Dois cartões na coluna Contato inicial: “Casamento Beatriz Monteiro” (Formulário do site) e “Casamento Larissa e Felipe” (Instagram).</div>
 <div class="check"><b>Checklist do capítulo 7</b><ul><li>Link do lead copiado e testado</li><li>Lead da Beatriz chegou sozinho</li><li>Lead da Larissa cadastrado à mão</li></ul></div>
 
-<h1><span class="num">Parte 2 · Capítulo 8</span>A primeira conversa</h1>
+<h1 id="cap-08"><span class="num">Parte 2 · Capítulo 8</span>A primeira conversa</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>Helena liga para a Beatriz. Descobre a data (15/05/2027), os locais e que o Gustavo também participa das decisões. Ela registra tudo na oportunidade, aplica o briefing durante a conversa e agenda os próximos contatos.</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Completar a oportunidade, aplicar o briefing, marcar o retorno e criar tarefas do funil.</div>
-<h2>8.1 Completar a oportunidade</h2>
+<h2 id="cap-08-1">8.1 Completar a oportunidade</h2>
 <ol class="passos">
 <li>No cartão da Beatriz, clique no menu <span class="ui">⋮</span> e em <span class="ui">Editar</span>. A janela tem os blocos <b>Contato</b>, <b>Evento</b>, <b>Locais</b>, <b>Comercial</b> e <b>Dados para contrato</b>.</li>
 <li>Troque o <span class="ui">Nome da oportunidade</span> e marque <span class="ui">É o contratante (quem assina o contrato)</span> na Beatriz: nome, e-mail e celular dela passam para “Dados para contrato”. Só um contato pode ser o contratante.</li>
@@ -425,9 +464,9 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <tr><td>Comercial</td><td>Serviço/produto</td><td>Assessoria completa</td></tr>
 <tr><td>Comercial</td><td>Valor da proposta</td><td>R$ 18.000,00</td></tr>
 <tr><td>Comercial</td><td>Retornar em / Hora</td><td>25/11/2026 / 10:00</td></tr></table>
-<figure><img src="shots/17b-lead-beatriz-edicao.png"><figcaption>Editando a oportunidade: contatos, evento e horários.</figcaption></figure>
+<figure><img loading="lazy" src="shots/17b-lead-beatriz-edicao.png"><figcaption>Editando a oportunidade: contatos, evento e horários.</figcaption></figure>
 <div class="bloco dica"><b class="rot">Aviso de agenda</b>Se a data prevista coincidir com um compromisso da Minha Agenda, aparece “Já há compromisso…”. É só um aviso: não impede salvar.</div>
-<h2>8.2 Aplicar o briefing</h2>
+<h2 id="cap-08-2">8.2 Aplicar o briefing</h2>
 <ol class="passos">
 <li>No cartão, clique em <span class="ui">⋮ › Briefing</span>.</li>
 <li>Em <span class="ui">Modelo de briefing</span>, escolha “Primeira conversa” e clique em <span class="ui">Aplicar</span>.</li>
@@ -439,24 +478,24 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <tr><td>Qual o estilo da festa?</td><td>Clássico, ao ar livre, tons de verde e branco</td></tr>
 <tr><td>Qual o orçamento total previsto?</td><td>Até R$ 150.000 no total</td></tr>
 <tr><td>O que não pode faltar de jeito nenhum?</td><td>Pista de dança animada e doces finos</td></tr></table>
-<figure class="peq"><img src="shots/18b-briefing-respondido.png"><figcaption>Briefing aplicado à oportunidade.</figcaption></figure>
+<figure class="peq"><img loading="lazy" src="shots/18b-briefing-respondido.png"><figcaption>Briefing aplicado à oportunidade.</figcaption></figure>
 <div class="bloco dica"><b class="rot">Dica</b>Editar o modelo depois não muda o briefing já aplicado. Para trocar, use <span class="ui">Trocar o modelo</span>; para apagar, <span class="ui">Remover briefing</span>.</div>
-<h2>8.3 Tarefas do funil</h2>
+<h2 id="cap-08-3">8.3 Tarefas do funil</h2>
 <ol class="passos">
-<li>Abra <span class="ui">Funil de Vendas › Tarefas do Funil</span> e clique em <span class="ui">Adicionar tarefa</span>.</li>
+<li>Abra <span class="ui">Funil de Vendas › Tarefas do Funil</span> e clique em <span class="ui">Nova tarefa</span>.</li>
 <li>Preencha <span class="ui">Título</span>, <span class="ui">Oportunidade</span>, <span class="ui">Tipo</span> (Reunião, Ligação, E-mail ou Tarefa), <span class="ui">Responsáveis</span>, <span class="ui">Prazo</span> e <span class="ui">Observação</span>, e clique em <span class="ui">Salvar</span>.</li>
 </ol>
-<table><tr><th>Título</th><th>Tipo</th><th>Prazo</th><th>Observação</th></tr>
+<div class="tabela-rolagem" role="region" aria-label="Tabela: Título, Tipo, Prazo, Observação" tabindex="0"><table><tr><th>Título</th><th>Tipo</th><th>Prazo</th><th>Observação</th></tr>
 <tr><td>Ligar para confirmar a reunião</td><td>Ligação</td><td>26/11/2026</td><td>Confirmar endereço do escritório.</td></tr>
-<tr><td>Reunião de apresentação com Beatriz e Gustavo</td><td>Reunião</td><td>27/11/2026</td><td>Levar portfólio e exemplos de cronograma.</td></tr></table>
-<figure><img src="shots/19b-tarefas-funil-lista.png"><figcaption>Tarefas do funil em Incompletas. O ícone ✓ conclui; concluídas vão para Completas.</figcaption></figure>
+<tr><td>Reunião de apresentação com Beatriz e Gustavo</td><td>Reunião</td><td>27/11/2026</td><td>Levar portfólio e exemplos de cronograma.</td></tr></table></div>
+<figure><img loading="lazy" src="shots/19b-tarefas-funil-lista.png"><figcaption>Tarefas do funil em Incompletas. O ícone ✓ conclui; concluídas vão para Completas.</figcaption></figure>
 <p>As tarefas aparecem também na <span class="ui">Minha Agenda</span> e, no dia, na tela <span class="ui">Hoje</span>. Os filtros <span class="ui">Tipo</span>, <span class="ui">Responsável</span> e <span class="ui">Prazo de/até</span> ajudam a encontrar o que importa.</p>
-<h2>8.4 O retorno na tela Hoje</h2>
+<h2 id="cap-08-4">8.4 O retorno na tela Hoje</h2>
 <p>No dia marcado em <span class="ui">Retornar em</span>, a oportunidade aparece em <b>Retornos do funil</b> na tela Hoje. A data fica vermelha quando atrasada, amarela quando é hoje e neutra quando é futura. Depois de falar com a cliente, clique em <span class="ui">Retornei</span>: a Aralu pede a próxima data de retorno (ou “sem próximo retorno”). O mesmo pode ser feito pelo cartão, em <span class="ui">⋮ › Marcar retorno</span>.</p>
 <div class="bloco resultado"><b class="rot">Resultado esperado</b>O cartão mostra “Casamento Beatriz e Gustavo”, R$ 18.000,00, data do casamento e “retornar qua, 25/11 às 10:00”. O topo do quadro passa a mostrar 18.000,00 em negociação.</div>
 <div class="check"><b>Checklist do capítulo 8</b><ul><li>Gustavo adicionado e Beatriz marcada como contratante</li><li>Data, horários e locais preenchidos</li><li>Briefing respondido</li><li>Duas tarefas do funil criadas</li></ul></div>
 
-<h1><span class="num">Parte 2 · Capítulo 9</span>Acompanhando a negociação</h1>
+<h1 id="cap-09"><span class="num">Parte 2 · Capítulo 9</span>Acompanhando a negociação</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>A reunião foi marcada. Helena move o cartão da Beatriz para a coluna certa e aproveita para conhecer as ferramentas de busca do quadro.</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Mover a oportunidade de estágio e usar busca, filtros e exportação.</div>
 <ol class="passos">
@@ -465,21 +504,21 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <li>Teste a busca: digite “Beatriz” em <span class="ui">Buscar</span>. Use também os filtros <span class="ui">Tipo de evento</span>, <span class="ui">Evento de</span>/<span class="ui">Evento até</span> e <span class="ui">Responsável</span>, e clique em <span class="ui">Filtrar</span>.</li>
 <li>Clique em <span class="ui">Exportar</span>: a Aralu baixa uma planilha só com as oportunidades filtradas.</li>
 </ol>
-<figure><img src="shots/20-quadro-reuniao.png"><figcaption>Beatriz em “Reunião marcada”.</figcaption></figure>
+<figure><img loading="lazy" src="shots/20-quadro-reuniao.png"><figcaption>Beatriz em “Reunião marcada”.</figcaption></figure>
 <div class="bloco dica"><b class="rot">Menu do cartão</b>O <span class="ui">⋮</span> reúne: Editar, Briefing, Mover para (cada estágio), Marcar retorno, Virar cliente e Excluir.</div>
 <div class="check"><b>Checklist do capítulo 9</b><ul><li>Cartão movido para Reunião marcada</li><li>Busca e filtros testados</li><li>Exportação baixada</li></ul></div>
 
-<h1><span class="num">Parte 2 · Capítulo 10</span>Orçamento e proposta por link</h1>
+<h1 id="cap-10"><span class="num">Parte 2 · Capítulo 10</span>Orçamento e proposta por link</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>A reunião foi ótima. Beatriz e Gustavo querem a Assessoria completa e pedem para pagar com entrada e o restante parcelado. Helena monta o orçamento e manda o link pelo WhatsApp. O casal abre a proposta no celular e aceita.</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Criar o orçamento, definir as parcelas, enviar a proposta e registrar o aceite com os dados do contrato.</div>
-<h2>10.1 Criar o orçamento</h2>
+<h2 id="cap-10-1">10.1 Criar o orçamento</h2>
 <ol class="passos">
 <li>Abra <span class="ui">Funil de Vendas › Orçamentos</span> e clique em <span class="ui">Novo orçamento</span>.</li>
 <li>Em <span class="ui">Oportunidade</span>, escolha “Casamento Beatriz e Gustavo”; em <span class="ui">Modelo</span>, “Proposta de casamento”. O <span class="ui">Conteúdo</span> é preenchido com as tags já trocadas pelos dados da oportunidade.</li>
 <li>Confira o <span class="ui">Valor</span> (R$ 18.000,00) e clique em <span class="ui">Salvar</span>.</li>
 </ol>
-<figure class="peq"><img src="shots/21a-orcamento-novo.png"><figcaption>Novo orçamento a partir do modelo.</figcaption></figure>
-<h2>10.2 Parcelas</h2>
+<figure class="peq"><img loading="lazy" src="shots/21a-orcamento-novo.png"><figcaption>Novo orçamento a partir do modelo.</figcaption></figure>
+<h2 id="cap-10-2">10.2 Parcelas</h2>
 <ol class="passos">
 <li>Na linha do orçamento, clique no ícone <span class="ui">Parcelas</span>.</li>
 <li>Preencha conforme a tabela, marque <span class="ui">Tem entrada</span> e clique em <span class="ui">Gerar parcelas</span>. A Aralu divide o restante igualmente.</li>
@@ -487,28 +526,28 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <table><tr><th>Campo</th><th>Valor</th></tr>
 <tr><td>Número de parcelas</td><td>5</td></tr><tr><td>Vencimento da 1ª parcela</td><td>10/01/2027</td></tr><tr><td>Tem entrada</td><td>Marcado</td></tr><tr><td>Valor da entrada / Data da entrada</td><td>R$ 5.400,00 / 10/12/2026</td></tr>
 <tr><td colspan="2"><b>Resultado:</b> entrada de R$ 5.400,00 + 5 parcelas de R$ 2.520,00 (de jan a mai/2027)</td></tr></table>
-<h2>10.3 Enviar a proposta</h2>
+<h2 id="cap-10-3">10.3 Enviar a proposta</h2>
 <ol class="passos">
 <li>Clique no ícone <span class="ui">Enviar proposta</span>. A janela pede a <span class="ui">Validade em dias</span>, já preenchida com o padrão da conta, e mostra até que dia a proposta vale. Deixe 30 e confirme.</li>
 <li>A janela seguinte mostra o <span class="ui">Link da proposta</span>.</li>
 <li>Use <span class="ui">Copiar link</span> ou <span class="ui">Enviar pelo WhatsApp</span>.</li>
 </ol>
 <div class="bloco dica"><b class="rot">Validade da proposta</b>A validade vai de 1 a 180 dias corridos e vale até o fim do último dia. O padrão da conta fica em <span class="ui">Configurações › Propostas</span> (<span class="ui">Validade padrão</span>); o campo <span class="ui">Validade da proposta</span> do orçamento já vem com esse padrão e pode ser mudado ao criar ou editar, só para aquela proposta. O envio não pergunta: o prazo conta a partir de cada envio do link. O parâmetro <span class="ui">{{validade}}</span> do modelo e a tela de aceite mostram a data. Depois de vencida, a proposta não aceita mais resposta e a página mostra o contato da assessoria.</div>
-<figure class="peq"><img src="shots/23a-enviar-proposta.png"><figcaption>Enviar proposta: link, cópia e WhatsApp.</figcaption></figure>
+<figure class="peq"><img loading="lazy" src="shots/23a-enviar-proposta.png"><figcaption>Enviar proposta: link, cópia e WhatsApp.</figcaption></figure>
 <p>A oportunidade vai sozinha para <b>Orçamento enviado</b>, e o cartão diz “Proposta ainda não foi aberta”. Se você mesma abrir o link estando conectada, a página avisa que você está vendo como assessoria, e isso não conta como abertura.</p>
-<h2>10.4 O casal abre e aceita</h2>
+<h2 id="cap-10-4">10.4 O casal abre e aceita</h2>
 <ol class="passos">
 <li>Abra o link numa janela anônima (simulando a Beatriz). A página mostra a logo e o nome do Ateliê, o texto da proposta, a apresentação da tela de aceite, o valor e a <b>Forma de pagamento</b>.</li>
 <li>Clique em <span class="ui">Aceitar</span>. Aparece “Para fechar, preencha mais dados para gerar o contrato”. Os campos com * são obrigatórios.</li>
 <li>Preencha a tabela abaixo e clique em <span class="ui">Confirmar</span>.</li>
 </ol>
-<figure><img src="shots/24a-proposta-publica.png"><figcaption>A proposta como o casal vê.</figcaption></figure>
+<figure><img loading="lazy" src="shots/24a-proposta-publica.png"><figcaption>A proposta como o casal vê.</figcaption></figure>
 <table><tr><th>Campo</th><th>Valor</th></tr>
 <tr><td>Nome completo / E-mail / Celular</td><td>Já vêm preenchidos da oportunidade</td></tr>
-<tr><td>CPF/CNPJ</td><td>529.982.247-25</td></tr><tr><td>Nascimento</td><td>22/08/1994</td></tr><tr><td>Estado civil</td><td>Solteiro(a)</td></tr><tr><td>Nacionalidade / Profissão</td><td>Brasileira / Arquiteta</td></tr>
+<tr><td>CPF/CNPJ</td><td>123.456.789-09 (fictício)</td></tr><tr><td>Nascimento</td><td>22/08/1994</td></tr><tr><td>Estado civil</td><td>Solteiro(a)</td></tr><tr><td>Nacionalidade / Profissão</td><td>Brasileira / Arquiteta</td></tr>
 <tr><td>CEP</td><td>05415-030</td></tr><tr><td>Endereço / Número / Complemento</td><td>Rua Fradique Coutinho / 310 / Apto 82</td></tr><tr><td>Bairro / Cidade / Estado</td><td>Pinheiros / São Paulo / SP</td></tr></table>
 <div class="bloco dica"><b class="rot">Atenção</b>Na tela de aceite o CEP não completa o endereço: digite todos os campos. Se faltar algo, a página diz exatamente o que falta (por exemplo, “Falta: endereço, bairro, cidade, estado”).</div>
-<figure class="peq"><img src="shots/24d-aceite-ok.png"><figcaption>“Proposta aceita”: a assessoria já foi avisada.</figcaption></figure>
+<figure class="peq"><img loading="lazy" src="shots/24d-aceite-ok.png"><figcaption>“Proposta aceita”: a assessoria já foi avisada.</figcaption></figure>
 <div class="bloco resultado"><b class="rot">Resultado esperado</b>No quadro, o cartão da Beatriz mostra o selo <b>Aceitou</b>. O orçamento passa para a aba <b>Respondidos</b> em Orçamentos. A oportunidade <b>não</b> vai sozinha para Contratado: isso acontece no capítulo 13. Orçamento aceito não pode mais ser editado.</div>
 <div class="bloco dica"><b class="rot">Outros caminhos da proposta</b>
 • <b>Tenho dúvidas</b>: o casal escreve a dúvida; ela aparece no cartão e o retorno da oportunidade vai para hoje.<br>
@@ -518,7 +557,7 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 • <b>Cancelar</b> um orçamento faz o link mostrar “Esta proposta não está mais disponível”.</div>
 <div class="check"><b>Checklist do capítulo 10</b><ul><li>Orçamento criado do modelo</li><li>Entrada + 5 parcelas geradas</li><li>Link enviado</li><li>Proposta aceita com dados do contrato</li><li>Selo “Aceitou” no cartão</li></ul></div>
 
-<h1><span class="num">Parte 2 · Capítulo 11</span>Uma negociação que não segue</h1>
+<h1 id="cap-11"><span class="num">Parte 2 · Capítulo 11</span>Uma negociação que não segue</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>Larissa responde que achou o valor acima do que pode pagar e decidiu não contratar assessoria.</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Descartar a oportunidade registrando o motivo.</div>
 <ol class="passos">
@@ -526,26 +565,26 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <li>A janela <span class="ui">Descartar oportunidade</span> avisa que CPF/CNPJ, nascimento e endereço do contratante serão apagados.</li>
 <li>Em <span class="ui">Motivo do descarte</span>, escolha <b>Preço</b> e clique em <span class="ui">Descartar</span>. Sem motivo, não é possível descartar.</li>
 </ol>
-<figure class="peq"><img src="shots/28a-descartar.png"><figcaption>Descartar oportunidade.</figcaption></figure>
+<figure class="peq"><img loading="lazy" src="shots/28a-descartar.png"><figcaption>Descartar oportunidade.</figcaption></figure>
 <div class="bloco resultado"><b class="rot">Resultado esperado</b>Larissa está na coluna Descartado. O motivo entra no relatório de descartes (capítulo 23). Se ela voltar a procurar a Helena, basta mover o cartão para um estágio aberto: o motivo é limpo.</div>
 <div class="check"><b>Checklist do capítulo 11</b><ul><li>Larissa em Descartado com motivo “Preço”</li></ul></div>
 
-<h1><span class="num">Parte 2 · Capítulo 12</span>O contrato</h1>
+<h1 id="cap-12"><span class="num">Parte 2 · Capítulo 12</span>O contrato</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>Com a proposta aceita e os dados da Beatriz completos, Helena gera o contrato a partir do modelo do capítulo 3, sem digitar nada.</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Gerar, conferir, registrar o envio e marcar o contrato como assinado.</div>
 <ol class="passos">
 <li>Abra <span class="ui">Funil de Vendas › Contratos</span> e clique em <span class="ui">Novo contrato</span>.</li>
 <li>Escolha a <span class="ui">Oportunidade</span> “Casamento Beatriz e Gustavo” e o <span class="ui">Modelo</span> “Contrato de assessoria de casamento”. O <span class="ui">Conteúdo</span> aparece com as tags. Clique em <span class="ui">Salvar</span>.</li>
-<li>Na lista (aba <b>Em andamento</b>), clique em <span class="ui">Ver contrato</span>: a folha mostra logo, fundo e todos os dados preenchidos (contratada, contratante, evento, valor e parcelas). Use <span class="ui">Imprimir</span> para gerar o papel ou PDF.</li>
+<li>Na lista (aba <b>Em andamento</b>), clique em <span class="ui">Ver contrato</span>: a folha mostra logo, fundo e todos os dados preenchidos (contratada, contratante, evento, valor e parcelas). Use <span class="ui">Salvar em PDF</span>: a impressão do navegador abre e, em <span class="ui">Destino</span>, você escolhe <span class="ui">Salvar como PDF</span> (ou imprime no papel). Se o modelo for um documento Word, o <span class="ui">Baixar Word</span> continua ali, para quem precisa do arquivo editável.</li>
 <li>Envie o contrato à Beatriz pelo canal de sua preferência e clique em <span class="ui">Enviar contrato</span> para registrar o envio. A Aralu não envia nada sozinha: ela apenas registra a data.</li>
 <li>Quando o contrato voltar assinado, clique em <span class="ui">Marcar como assinado</span>.</li>
 </ol>
-<figure><img src="shots/27a-ver-contrato.png"><figcaption>Contrato gerado, com os dados reais no lugar das tags.</figcaption></figure>
+<figure><img loading="lazy" src="shots/27a-ver-contrato.png"><figcaption>Contrato gerado, com os dados reais no lugar das tags.</figcaption></figure>
 <div class="bloco dica"><b class="rot">Quando o contrato não é gerado</b>Sem orçamento aprovado, a Aralu avisa “Esta oportunidade ainda não tem orçamento aprovado…”. Sem dados do contratante (CPF/CNPJ, estado civil etc.), ela lista o que falta. Tag sem dado vira “________” para preencher à mão. Trocar a logo do modelo depois não altera contratos já gerados.</div>
 <div class="bloco resultado"><b class="rot">Resultado esperado</b>O contrato está na aba <b>Assinados</b>. Ele também passa a aparecer na Gestão Financeira (capítulo 14).</div>
 <div class="check"><b>Checklist do capítulo 12</b><ul><li>Contrato gerado com dados completos</li><li>Envio registrado</li><li>Marcado como assinado</li></ul></div>
 
-<h1><span class="num">Parte 2 · Capítulo 13</span>Beatriz vira cliente</h1>
+<h1 id="cap-13"><span class="num">Parte 2 · Capítulo 13</span>Beatriz vira cliente</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>Contrato assinado: é hora de transformar a oportunidade em cliente do Ateliê. O cadastro aproveita tudo o que já foi informado.</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Converter a oportunidade em cliente e conhecer a tela Clientes.</div>
 <ol class="passos">
@@ -553,12 +592,12 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <li>A janela <span class="ui">Novo cliente</span> abre preenchida com nome, CPF, nascimento, estado civil, nacionalidade, e-mail, celular e, na aba <span class="ui">Endereço</span>, o endereço.</li>
 <li>Em <span class="ui">Papel</span>, escolha <b>Noiva</b>. Confira e clique em <span class="ui">Salvar</span>.</li>
 </ol>
-<figure class="peq"><img src="shots/30a-virar-cliente.png"><figcaption>Cadastro de cliente já preenchido a partir da oportunidade.</figcaption></figure>
+<figure class="peq"><img loading="lazy" src="shots/30a-virar-cliente.png"><figcaption>Cadastro de cliente já preenchido a partir da oportunidade.</figcaption></figure>
 <div class="bloco resultado"><b class="rot">Resultado esperado</b>A Aralu avisa que a Beatriz agora é cliente e que o lead foi para <b>Contratado</b>. No cartão aparecem o selo Cliente e o botão <span class="ui">Criar evento</span>. Em <span class="ui">Gestão de Eventos › Clientes</span>, Beatriz aparece com papel Noiva, e-mail e celular.</div>
 <div class="bloco dica"><b class="rot">Dica</b>Depois de virar cliente, editar a oportunidade não altera o cadastro do cliente. Para mudar dados da Beatriz, use <span class="ui">Clientes › Editar</span>. Os clientes não têm login: eles acompanham o evento pelo Link do cliente (capítulo 20).</div>
 <div class="check"><b>Checklist do capítulo 13</b><ul><li>Beatriz cadastrada como cliente (Noiva)</li><li>Oportunidade em Contratado</li></ul></div>
 
-<h1><span class="num">Parte 2 · Capítulo 14</span>Gestão Financeira: recebendo da cliente</h1>
+<h1 id="cap-14"><span class="num">Parte 2 · Capítulo 14</span>Gestão Financeira: recebendo da cliente</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>Em 10/12/2026 vence a entrada da Beatriz. Helena manda a cobrança com a chave Pix e, quando o dinheiro cai, registra o recebimento.</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Acompanhar o contrato na Gestão Financeira, cobrar e registrar o recebimento.</div>
 <ol class="passos">
@@ -568,83 +607,88 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <li>Quando o pagamento chegar, clique em <span class="ui">Recebi</span>, preencha e clique em <span class="ui">Registrar</span>.</li>
 </ol>
 <table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Valor recebido</td><td>R$ 5.400,00</td></tr><tr><td>Forma de pagamento</td><td>Pix</td></tr><tr><td>Data do recebimento</td><td>10/12/2026</td></tr></table>
-<figure><img src="shots/29a-gestao-financeira.png"><figcaption>Gestão Financeira com o contrato da Beatriz.</figcaption></figure>
+<figure><img loading="lazy" src="shots/29a-gestao-financeira.png"><figcaption>Gestão Financeira com o contrato da Beatriz.</figcaption></figure>
 <div class="bloco dica"><b class="rot">Recursos extras</b>
 • É possível receber uma parcela em partes; receber mais do que o saldo não é permitido.<br>
 • <span class="ui">Desfazer último recebimento</span> corrige um registro errado.<br>
 • <span class="ui">Refazer parcelamento</span> substitui as parcelas, desde que ainda não haja recebimento (1 parcela = à vista).<br>
+• Fechou um cliente fora do funil? <span class="ui">Nova cobrança</span> lança o valor e as parcelas direto aqui: escolha o evento (opcional), o cliente ou <span class="ui">Criar novo cliente</span>, o <span class="ui">Valor total</span> e o parcelamento, confira a prévia das parcelas e clique em <span class="ui">Lançar cobrança</span>. A linha mostra “Lançado aqui em” e a data.<br>
+• A Gestão Financeira é o que os clientes pagam à assessoria. Os pagamentos a fornecedores ficam na aba <span class="ui">Financeiro</span> de cada evento (capítulo 18).<br>
 • Parcelas vencidas aparecem em <b>Atrasadas</b>, e a tela Hoje mostra em <b>Cobranças a fazer</b> as parcelas atrasadas ou que vencem nos próximos 7 dias.<br>
 • O filtro <span class="ui">Situação</span> e a busca não alteram os cartões do topo.</div>
 <div class="bloco resultado"><b class="rot">Resultado esperado</b>Recebido R$ 5.400,00 e saldo de R$ 12.600,00 no contrato da Beatriz.</div>
 <div class="check"><b>Checklist do capítulo 14</b><ul><li>Contrato visível na Gestão Financeira</li><li>Cobrança aberta no WhatsApp</li><li>Entrada registrada</li></ul></div>
 
 <!-- ===================== PARTE 3 ===================== -->
-<h1><span class="num">Parte 3 · Capítulo 15</span>Nasce o evento</h1>
+<h1 id="cap-15"><span class="num">Parte 3 · Capítulo 15</span>Nasce o evento</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>Agora começa o trabalho de produção. Helena cria o evento a partir da oportunidade, para não redigitar data, horário, locais e cliente, e aplica o modelo “Casamento completo”.</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Criar o evento, aplicar o modelo e completar as informações.</div>
-<h2>15.1 Criar o evento</h2>
+<h2 id="cap-15-1">15.1 Criar o evento</h2>
 <ol class="passos">
 <li>Em <span class="ui">Oportunidades</span>, no cartão da Beatriz (coluna Contratado), clique em <span class="ui">Criar evento</span>.</li>
 <li>A janela <span class="ui">Novo evento</span> vem com “Dados trazidos da oportunidade”: tipo Casamento, nome, data, horário, convidados, locais e a cliente vinculada. Confira e clique em <span class="ui">Criar evento</span>.</li>
 </ol>
-<figure class="peq"><img src="shots/31b-novo-evento-da-oportunidade.png"><figcaption>Novo evento com os dados da oportunidade.</figcaption></figure>
-<div class="bloco dica"><b class="rot">Outra forma</b>Também é possível criar em <span class="ui">Eventos › Novo evento</span> (ou no <span class="ui">+</span> da barra do celular). Só o tipo e o nome são obrigatórios; o campo <span class="ui">Cliente</span> permite escolher um cliente já cadastrado ou cadastrar um novo ali mesmo.</div>
-<h2>15.2 Aplicar o modelo</h2>
+<figure class="peq"><img loading="lazy" src="shots/31b-novo-evento-da-oportunidade.png"><figcaption>Novo evento com os dados da oportunidade.</figcaption></figure>
+<div class="bloco dica"><b class="rot">Outra forma</b>Também é possível criar em <span class="ui">Eventos › Novo evento</span> (ou no <span class="ui">+</span> da barra do celular). Só o tipo e o nome são obrigatórios; o campo <span class="ui">Cliente</span> permite escolher um cliente já cadastrado ou cadastrar um novo ali mesmo. Para um tipo que não está na lista, escolha <span class="ui">Outro</span> e escreva em <span class="ui">Qual tipo de evento?</span> (por exemplo, “Bodas de prata”, até 40 caracteres): esse nome aparece no lugar do tipo, e o evento usa os campos comuns, com um local só.</div>
+<h2 id="cap-15-2">15.2 Aplicar o modelo</h2>
 <ol class="passos">
 <li>O evento abre na aba <span class="ui">Resumo</span>. Em <b>Tarefas do evento</b>, clique em <span class="ui">Aplicar modelo</span> (ou use <span class="ui">Mais › Aplicar modelo</span>).</li>
 <li>Escolha “Casamento completo”. A janela mostra quantos serviços e tarefas são novos e quantos já existem no evento (esses são ignorados). Clique em <span class="ui">Aplicar</span>.</li>
 </ol>
 <p>As tarefas chegam ligadas aos seus serviços, com prazo relativo: se a data do casamento mudar, os prazos acompanham sozinhos. Aplicar de novo acrescenta só o que ainda não existe no evento.</p>
-<h2>15.3 Editar informações (e um pedido do casal)</h2>
+<h2 id="cap-15-3">15.3 Editar informações (e um pedido do casal)</h2>
 <p>Na reunião de alinhamento, Gustavo pede para registrar o nome dele, o orçamento total que o casal definiu (R$ 150.000) e os padrinhos.</p>
 <ol class="passos">
 <li>No Resumo, clique em <span class="ui">Editar</span>. A janela tem as abas <span class="ui">Informações gerais</span>, <span class="ui">Detalhes</span>, <span class="ui">Cerimônia</span> e <span class="ui">Recepção</span>.</li>
 <li>Preencha conforme a tabela e clique em <span class="ui">Salvar evento</span>.</li>
 </ol>
 <table><tr><th>Aba</th><th>Campo</th><th>Valor</th></tr>
-<tr><td>Informações gerais</td><td>Nome do noivo</td><td>Gustavo Ramos</td></tr>
+<tr><td>Informações gerais</td><td>Nome do evento</td><td>Casamento Beatriz e Gustavo (já vem preenchido; é obrigatório)</td></tr>
+<tr><td>Informações gerais</td><td>Nomes do casal › Nome 1 / Nome 2</td><td>Beatriz Monteiro (já vem da cliente do evento) / Gustavo Ramos</td></tr>
 <tr><td>Informações gerais</td><td>Orçamento</td><td>R$ 150.000,00</td></tr>
 <tr><td>Informações gerais</td><td>URL do site</td><td>https://beatrizegustavo.casar.test</td></tr>
 <tr><td>Informações gerais</td><td>Tags</td><td>jardim</td></tr>
 <tr><td>Informações gerais</td><td>Salvar na agenda</td><td>Marcado</td></tr>
 <tr><td>Detalhes</td><td>Padrinhos</td><td>Ana Monteiro, Pedro Ramos, Júlia Costa, Rafael Lima</td></tr>
 <tr><td>Detalhes</td><td>Damas e pajens</td><td>Sofia (5 anos) e Miguel (6 anos)</td></tr></table>
-<p>Ainda nessa janela você pode trocar a foto do evento, alterar a data, o horário e os <span class="ui">Convidados estimados</span>, e revisar os locais nas abas Cerimônia e Recepção. Ao trocar a data, a Aralu só pergunta se deve mover as tarefas com data exata; as de prazo relativo já acompanham a nova data.</p>
-<figure><img src="shots/32b-evento-resumo-final.png"><figcaption>Resumo do evento: cabeçalho, alertas, cartões de acompanhamento e tarefas agrupadas por prazo.</figcaption></figure>
-<div class="bloco resultado"><b class="rot">Resultado esperado</b>O cabeçalho mostra “Beatriz Monteiro &amp; Gustavo Ramos · Casamento · 15/05/2027” e quantos dias faltam. Os cartões indicam tarefas, convidados, serviços contratados, orçamento contratado (estimado R$ 150.000,00) e a cliente. As abas do evento são: Resumo, Convidados, Fornecedores, Financeiro e Contratos. Na oportunidade, o botão “Criar evento” vira um atalho “Evento”.</div>
-<div class="check"><b>Checklist do capítulo 15</b><ul><li>Evento criado da oportunidade</li><li>Modelo aplicado (7 tarefas, 5 serviços)</li><li>Noivo, orçamento e padrinhos registrados</li></ul></div>
+<p>Os nomes do casal não mudam o nome do evento: para renomear, troque o <span class="ui">Nome do evento</span>. Ainda nessa janela você pode trocar a foto do evento, alterar a data, o horário e os <span class="ui">Convidados estimados</span>, e revisar os locais nas abas Cerimônia e Recepção. Ao trocar a data, a Aralu só pergunta se deve mover as tarefas com data exata; as de prazo relativo já acompanham a nova data.</p>
+<figure><img loading="lazy" src="shots/32b-evento-resumo-final.png"><figcaption>Resumo do evento: cabeçalho, alertas, cartões de acompanhamento e tarefas agrupadas por prazo.</figcaption></figure>
+<div class="bloco resultado"><b class="rot">Resultado esperado</b>O cabeçalho mostra “Casamento Beatriz e Gustavo · Casamento · 15/05/2027” e quantos dias faltam. Os cartões indicam tarefas, convidados, serviços contratados, orçamento contratado (estimado R$ 150.000,00) e a cliente. As abas do evento são: Resumo, Convidados, Fornecedores, Financeiro e Contratos. Na oportunidade, o botão “Criar evento” vira um atalho “Evento”.</div>
+<div class="check"><b>Checklist do capítulo 15</b><ul><li>Evento criado da oportunidade</li><li>Modelo aplicado (7 tarefas, 5 serviços)</li><li>Nomes do casal, orçamento e padrinhos registrados</li></ul></div>
 
-<h1><span class="num">Parte 3 · Capítulo 16</span>As tarefas do dia a dia</h1>
+<h1 id="cap-16"><span class="num">Parte 3 · Capítulo 16</span>As tarefas do dia a dia</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>Beatriz conta que ainda não escolheu o vestido. Helena cria uma tarefa com checklist dos ateliês a visitar. Como o casamento foi fechado com seis meses de antecedência, duas tarefas do modelo já nascem atrasadas e aparecem em destaque.</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Criar e acompanhar tarefas do evento e conhecer a visão geral de Tarefas e a Minha Agenda.</div>
-<h2>16.1 Nova tarefa com checklist</h2>
+<h2 id="cap-16-1">16.1 Nova tarefa com checklist</h2>
 <ol class="passos">
-<li>No <span class="ui">Resumo</span>, clique em <span class="ui">Nova tarefa</span>.</li>
-<li>Preencha os campos da tabela. Em <span class="ui">Checklist</span>, clique em <span class="ui">Adicionar item</span> para cada ateliê (cada item pode ter data e responsável próprios).</li>
-<li>Clique em <span class="ui">Salvar</span>.</li>
+<li>No <span class="ui">Resumo</span>, clique em <span class="ui">Nova tarefa</span>. O cursor já fica no <span class="ui">Título</span>.</li>
+<li>Preencha os campos da tabela. Em <span class="ui">Prazo</span>, os atalhos são <span class="ui">Sem prazo</span>, <span class="ui">Hoje</span>, <span class="ui">Amanhã</span>, <span class="ui">Outra data</span> e <span class="ui">Relativo ao evento</span>. Em <span class="ui">Responsável</span>, um toque escolhe <span class="ui">Eu</span>, <span class="ui">Cliente</span>, <span class="ui">Eu e cliente</span>, <span class="ui">Assistentes</span> ou <span class="ui">Escolher</span> (para marcar pessoas pelo nome). Em <span class="ui">Checklist</span>, clique em <span class="ui">Adicionar item</span> para cada ateliê (cada item pode ter data e responsável próprios).</li>
+<li>Clique em <span class="ui">Criar tarefa</span>.</li>
 </ol>
 <table><tr><th>Campo</th><th>Valor</th></tr>
-<tr><td>Título</td><td>Escolher vestido da noiva</td></tr><tr><td>Descrição</td><td>Visitar 3 ateliês com a Beatriz e a mãe dela.</td></tr><tr><td>Prazo</td><td>Data exata · 20/11/2026 (de propósito no passado, para ver o alerta)</td></tr><tr><td>Responsáveis / Prioridade</td><td>Organizador / Alta</td></tr><tr><td>Checklist</td><td>Ateliê Maria Bonita · Ateliê Seda Pura · Ateliê Véu de Noiva</td></tr></table>
-<figure class="peq"><img src="shots/35a-nova-tarefa-checklist.png"><figcaption>Nova tarefa com checklist.</figcaption></figure>
+<tr><td>Título</td><td>Escolher vestido da noiva</td></tr><tr><td>Descrição</td><td>Visitar 3 ateliês com a Beatriz e a mãe dela.</td></tr><tr><td>Prazo</td><td>Outra data · 20/11/2026 (de propósito no passado, para ver o alerta)</td></tr><tr><td>Responsável / Prioridade</td><td>Eu / Alta</td></tr><tr><td>Checklist</td><td>Ateliê Maria Bonita · Ateliê Seda Pura · Ateliê Véu de Noiva</td></tr></table>
+<figure class="peq"><img loading="lazy" src="shots/35a-nova-tarefa-checklist.png"><figcaption>Nova tarefa com checklist.</figcaption></figure>
+<p>Quando <span class="ui">Cliente</span> está entre os responsáveis (da tarefa ou de um item da checklist), a <span class="ui">Visibilidade</span> não pode ser “Só eu”: a janela troca para “Cliente” e avisa o motivo. Você pode escolher “Compartilhada”.</p>
 <p>A janela também tem <span class="ui">Situação</span>, <span class="ui">Visibilidade</span> e <span class="ui">Serviço</span> (com busca e “+ Adicionar serviço”; liga a tarefa a um serviço do evento: quando o fornecedor do serviço é contratado, as tarefas dele são concluídas).</p>
-<h2>16.2 Acompanhar</h2>
+<h2 id="cap-16-2">16.2 Acompanhar</h2>
 <ol class="passos">
 <li>No Resumo aparece o alerta “N tarefas atrasadas”. Clique em <span class="ui">Ver tarefas</span> para filtrar só as atrasadas (“Ver todas” volta).</li>
 <li>Expanda a checklist de uma tarefa e marque os itens à medida que forem feitos: os cartões do topo se atualizam sozinhos.</li>
 <li>Use <span class="ui">Buscar</span>, <span class="ui">Situação</span>, <span class="ui">Responsável</span> e <span class="ui">Só com checklist</span> para filtrar. Os ícones da linha editam ou excluem a tarefa. Para incluir várias de uma vez, use <span class="ui">Adicionar em massa</span>, a mesma janela do modelo (no evento, o prazo aceita também data exata).</li>
 </ol>
-<h2>16.3 Tarefas de todos os eventos e a agenda</h2>
+<h2 id="cap-16-3">16.3 Tarefas de todos os eventos e a agenda</h2>
 <ol class="passos">
 <li>Abra <span class="ui">Gestão de Eventos › Tarefas</span>: estão ali as tarefas de todos os eventos, com filtros e três visões: <span class="ui">Lista</span>, <span class="ui">Quadro por situação</span> e <span class="ui">Quadro por dia</span>. O nome do evento leva ao Resumo.</li>
+<li>No topo, os atalhos <span class="ui">Todas</span>, <span class="ui">Atrasadas</span>, <span class="ui">Hoje</span> e <span class="ui">Próximos 7 dias</span> mostram só as tarefas não concluídas de eventos em andamento naquele período (de hoje até daqui a 7 dias, nunca a semana do calendário). Os cartões de tarefas da tela Hoje abrem esta lista já no atalho certo. <span class="ui">Nova tarefa</span>, ao lado, cria uma tarefa escolhendo o evento na própria janela.</li>
 <li>Abra <span class="ui">Agenda › Minha Agenda</span>: veja o mês com eventos, compromissos e tarefas. Alterne entre <span class="ui">Mês</span>, <span class="ui">Semana</span>, <span class="ui">Dia</span> e <span class="ui">Lista</span>.</li>
 <li>Clique em <span class="ui">Novo compromisso</span> (ou no <span class="ui">+</span> de um dia) e cadastre a visita técnica abaixo.</li>
 </ol>
 <table><tr><th>Descrição</th><th>Data</th><th>Hora</th></tr><tr><td>Visita técnica ao Espaço Villa Jardim</td><td>03/12/2026</td><td>14:30</td></tr></table>
-<figure><img src="shots/47a-tarefas-geral.png"><figcaption>Tarefas de todos os eventos, em lista.</figcaption></figure>
+<figure><img loading="lazy" src="shots/47a-tarefas-geral.png"><figcaption>Tarefas de todos os eventos, em lista.</figcaption></figure>
 <div class="bloco resultado"><b class="rot">Resultado esperado</b>8 tarefas no evento, com alerta de atrasadas. A tela Hoje passa a mostrar quantas tarefas pedem você hoje e quantas estão atrasadas. A agenda mostra a visita técnica em 03/12.</div>
 <div class="check"><b>Checklist do capítulo 16</b><ul><li>Tarefa com checklist criada</li><li>Filtro de atrasadas testado</li><li>Visões de Tarefas e Minha Agenda conhecidas</li><li>Compromisso cadastrado</li></ul></div>
 
-<h1><span class="num">Parte 3 · Capítulo 17</span>Fornecedores do evento</h1>
+<h1 id="cap-17"><span class="num">Parte 3 · Capítulo 17</span>Fornecedores do evento</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>Degustação aprovada! Helena fecha o Buffet Sabor &amp; Arte por R$ 42.000 (abaixo do estimado) e a Foto Luz por R$ 9.800. Ela acompanha quanto do orçamento de R$ 150.000 já foi comprometido.</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Acompanhar o orçamento, vincular fornecedores aos serviços e marcá-los como contratados com o contrato assinado.</div>
 <ol class="passos">
@@ -654,11 +698,11 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <li>Na janela <span class="ui">Contratar fornecedor</span>, preencha <span class="ui">Valor</span> e, em <span class="ui">Contrato assinado (opcional)</span>, anexe o arquivo (JPG, PNG ou PDF até 5 MB). Clique em <span class="ui">Contratar</span>.</li>
 <li>Repita para a Fotografia, sem anexo (o contrato chega depois).</li>
 </ol>
-<table><tr><th>Serviço</th><th>Fornecedor</th><th>Valor</th><th>Contrato assinado</th></tr>
+<div class="tabela-rolagem" role="region" aria-label="Tabela: Serviço, Fornecedor, Valor, Contrato assinado" tabindex="0"><table><tr><th>Serviço</th><th>Fornecedor</th><th>Valor</th><th>Contrato assinado</th></tr>
 <tr><td>Buffet</td><td>Buffet Sabor &amp; Arte</td><td>R$ 42.000,00</td><td>Arquivo PDF do contrato</td></tr>
-<tr><td>Fotografia</td><td>Foto Luz Fotografia</td><td>R$ 9.800,00</td><td>Anexar depois</td></tr></table>
-<figure class="peq"><img src="shots/37a-contratar-buffet.png"><figcaption>Contratar fornecedor: valor e contrato assinado.</figcaption></figure>
-<figure><img src="shots/37b-fornecedores-contratados.png"><figcaption>Serviços com fornecedores contratados.</figcaption></figure>
+<tr><td>Fotografia</td><td>Foto Luz Fotografia</td><td>R$ 9.800,00</td><td>Anexar depois</td></tr></table></div>
+<figure class="peq"><img loading="lazy" src="shots/37a-contratar-buffet.png"><figcaption>Contratar fornecedor: valor e contrato assinado.</figcaption></figure>
+<figure><img loading="lazy" src="shots/37b-fornecedores-contratados.png"><figcaption>Serviços com fornecedores contratados.</figcaption></figure>
 <div class="bloco dica"><b class="rot">Mais ações</b>
 • <span class="ui">Adicionar serviço</span> (topo da lista) inclui serviços do catálogo que o modelo não trouxe.<br>
 • O menu <span class="ui">⋮</span> do serviço tem <span class="ui">Valor estimado e subitens</span> (por exemplo, dividir o buffet em comida, bebida e garçons: a soma vira o estimado) e <span class="ui">Excluir serviço</span>.<br>
@@ -669,7 +713,7 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <div class="bloco resultado"><b class="rot">Resultado esperado</b>Contratado R$ 51.800,00; o gráfico “Por serviço” mostra estimado e contratado lado a lado. Buffet e Fotografia aparecem como “1 de 1 contratado”.</div>
 <div class="check"><b>Checklist do capítulo 17</b><ul><li>Indicadores e gráficos conferidos</li><li>Buffet contratado com contrato anexado</li><li>Fotografia contratada</li></ul></div>
 
-<h1><span class="num">Parte 3 · Capítulo 18</span>Pagando fornecedores</h1>
+<h1 id="cap-18"><span class="num">Parte 3 · Capítulo 18</span>Pagando fornecedores</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>O buffet aceitou entrada de 30% e o restante em quatro parcelas. Helena paga a entrada em 10/12/2026 e guarda o comprovante no sistema.</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Parcelar o pagamento do buffet, marcar a entrada como paga e anexar o comprovante.</div>
 <ol class="passos">
@@ -681,16 +725,17 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 </ol>
 <table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Número de parcelas</td><td>4</td></tr><tr><td>Vencimento da 1ª parcela</td><td>10/01/2027</td></tr><tr><td>Entrada</td><td>Com entrada</td></tr><tr><td>Valor da entrada / Data</td><td>R$ 12.600,00 / 10/12/2026</td></tr>
 <tr><td colspan="2"><b>Resultado:</b> entrada de R$ 12.600,00 + 4 parcelas de R$ 7.350,00</td></tr></table>
-<figure><img src="shots/38d-entrada-paga.png"><figcaption>Buffet parcelado, com a entrada paga.</figcaption></figure>
+<figure><img loading="lazy" src="shots/38d-entrada-paga.png"><figcaption>Buffet parcelado, com a entrada paga.</figcaption></figure>
 <div class="bloco dica"><b class="rot">Mais ações</b>
 • <span class="ui">Refazer parcelas</span>: se já houver parcela paga, o botão e o aviso ficam em vermelho, e as parcelas novas nascem todas pendentes e sem comprovante.<br>
 • <span class="ui">Sem parcelas</span> volta ao pagamento único. <span class="ui">Desfazer</span> volta um pagamento a pendente.<br>
 • <span class="ui">Exportar orçamento</span> baixa uma planilha do orçamento do evento.<br>
-• A tela Hoje mostra em <b>Pagar a fornecedores</b> o que vence na semana.</div>
+• A tela Hoje mostra em <b>Pagar a fornecedores</b> o que vence de hoje até daqui a 7 dias, com a lista das parcelas na própria Hoje.<br>
+• Esta aba é o que se paga aos fornecedores deste evento. O que o cliente paga à assessoria fica na Gestão Financeira (capítulo 14).</div>
 <div class="bloco resultado"><b class="rot">Resultado esperado</b>No cabeçalho: contratado 51.800,00 · pago 12.600,00 · a pagar 39.200,00.</div>
 <div class="check"><b>Checklist do capítulo 18</b><ul><li>Buffet parcelado</li><li>Entrada paga com comprovante</li></ul></div>
 
-<h1><span class="num">Parte 3 · Capítulo 19</span>Os contratos do evento</h1>
+<h1 id="cap-19"><span class="num">Parte 3 · Capítulo 19</span>Os contratos do evento</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>A Foto Luz mandou o contrato assinado. Helena quer ver, num só lugar, todos os contratos de fornecedores deste casamento.</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Consultar e enviar contratos de fornecedores na aba Contratos.</div>
 <ol class="passos">
@@ -699,10 +744,10 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <li>Na Fotografia (“Nenhum contrato enviado”), clique em <span class="ui">Enviar contrato</span> e escolha o PDF.</li>
 <li>Se o fornecedor mandar uma versão corrigida, use <span class="ui">Nova versão</span>: fica só a atual.</li>
 </ol>
-<figure><img src="shots/39a-contratos-aba.png"><figcaption>Aba Contratos do evento.</figcaption></figure>
+<figure><img loading="lazy" src="shots/39a-contratos-aba.png"><figcaption>Aba Contratos do evento.</figcaption></figure>
 <div class="check"><b>Checklist do capítulo 19</b><ul><li>Contrato do buffet aberto</li><li>Contrato da fotografia enviado</li></ul></div>
 
-<h1><span class="num">Parte 3 · Capítulo 20</span>O link do cliente</h1>
+<h1 id="cap-20"><span class="num">Parte 3 · Capítulo 20</span>O link do cliente</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>Beatriz quer acompanhar os pagamentos aos fornecedores (parte deles ela mesma paga) e cadastrar os convidados da família do Gustavo. Helena gera um link exclusivo do evento. A cliente não tem login nem senha: para abrir o link, ela confirma um código enviado ao e-mail dela.</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Gerar o link do cliente, liberar financeiro e convidados e ver como a cliente usa.</div>
 <ol class="passos">
@@ -710,7 +755,7 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <li>Use <span class="ui">Copiar</span> e envie à Beatriz.</li>
 <li>Ligue <span class="ui">O cliente acessa o financeiro do evento</span> e <span class="ui">O cliente cadastra os convidados</span>. As duas opções nascem desligadas.</li>
 </ol>
-<figure class="peq"><img src="shots/41b-link-cliente-liberado.png"><figcaption>Link do cliente com financeiro e convidados liberados.</figcaption></figure>
+<figure class="peq"><img loading="lazy" src="shots/41b-link-cliente-liberado.png"><figcaption>Link do cliente com financeiro e convidados liberados.</figcaption></figure>
 <h2>Como a cliente vê</h2>
 <ol class="passos">
 <li>Abra o link numa janela anônima. A página mostra o nome do evento e a mensagem “Para sua segurança, enviaremos um código para o seu e-mail”, com os e-mails dos clientes do evento escondidos em parte (por exemplo, be***@email.test).</li>
@@ -720,15 +765,15 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <li>Em Convidados, clique em <span class="ui">Novo convite</span> e cadastre o convite abaixo, marcando Paulo como convidado principal. Clique em <span class="ui">Salvar convite</span>.</li>
 </ol>
 <table><tr><th>Nome do convite</th><th>E-mail</th><th>Convidados</th></tr><tr><td>Tios do Gustavo</td><td>tios.ramos@email.test</td><td>Paulo Ramos (principal, (11) 95555-2222) e Sandra Ramos</td></tr></table>
-<figure><img src="shots/42a-area-cliente.png"><figcaption>A área do cliente, aberta pelo link.</figcaption></figure>
+<figure><img loading="lazy" src="shots/42a-area-cliente.png"><figcaption>A área do cliente, aberta pelo link.</figcaption></figure>
 <div class="bloco dica"><b class="rot">O que a cliente não vê</b>A Gestão Financeira da Helena, o contrato da Beatriz com o Ateliê, as tarefas e os valores estimados ficam só com a assessoria. O que a cliente envia aparece para a Helena na aba Financeiro e na aba Contratos (com “Enviado por: Cliente”). <span class="ui">Trocar link</span> desliga o endereço antigo; <span class="ui">Desativar link</span> encerra o acesso.</div>
 <div class="bloco dica"><b class="rot">Código de acesso</b>O código só vai para e-mails de clientes ligados ao evento; o endereço completo nunca aparece na página. Errou 5 vezes, o código deixa de valer e é preciso pedir outro. Depois de entrar, o navegador fica liberado por 7 dias, renovados a cada uso. Gerar um link novo derruba todas as sessões abertas. O link continua funcionando mesmo se a conta da assessoria estiver bloqueada.</div>
 <div class="check"><b>Checklist do capítulo 20</b><ul><li>Link gerado e liberado</li><li>Cliente viu o financeiro</li><li>Cliente cadastrou “Tios do Gustavo”</li></ul></div>
 
-<h1><span class="num">Parte 3 · Capítulo 21</span>Convidados e confirmação de presença</h1>
+<h1 id="cap-21"><span class="num">Parte 3 · Capítulo 21</span>Convidados e confirmação de presença</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>Faltando três meses, é hora de enviar convites e controlar as confirmações (RSVP). A família da Beatriz recebe o convite com link e QR code, confirma pelo celular e um primo diz que pretende casar nos próximos dois anos: um novo cliente em potencial para a Helena.</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Cadastrar convites, definir prazo e data de envio, receber confirmações e transformar um convidado em oportunidade.</div>
-<h2>21.1 Cadastrar convites</h2>
+<h2 id="cap-21-1">21.1 Cadastrar convites</h2>
 <ol class="passos">
 <li>Abra a aba <span class="ui">Convidados</span> do evento. Observe os cartões <b>Pendentes</b>, <b>Confirmados</b> e <b>Não confirmados</b>.</li>
 <li>Clique em <span class="ui">Novo convite</span>. Um convite reúne quem recebe junto, como uma família.</li>
@@ -736,25 +781,25 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <li>Clique em <span class="ui">Salvar convite</span>.</li>
 </ol>
 <table><tr><th>Nome do convite</th><th>E-mail</th><th>Convidados</th></tr><tr><td>Família Monteiro</td><td>familia.monteiro@email.test</td><td>Ricardo Monteiro (principal, (11) 95555-1111), Cláudia Monteiro, Lucas Monteiro</td></tr></table>
-<figure class="peq"><img src="shots/40b-novo-convite.png"><figcaption>Novo convite com convidado principal.</figcaption></figure>
-<div class="bloco dica"><b class="rot">Importar planilha</b>Para listas grandes, clique em <span class="ui">Planilha padrão</span>, preencha a planilha e use <span class="ui">Importar</span>. Antes de gravar, a Aralu mostra as linhas inválidas que serão ignoradas.</div>
-<h2>21.2 Prazo e data de envio</h2>
+<figure class="peq"><img loading="lazy" src="shots/40b-novo-convite.png"><figcaption>Novo convite com convidado principal.</figcaption></figure>
+<div class="bloco dica"><b class="rot">Importar planilha</b>Para listas grandes, clique em <span class="ui">Importar planilha</span>, use <span class="ui">Baixar planilha modelo</span>, preencha a planilha e envie em <span class="ui">Escolher planilha</span>. Antes de gravar, a Aralu mostra as linhas inválidas que serão ignoradas.</div>
+<h2 id="cap-21-2">21.2 Prazo e data de envio</h2>
 <ol class="passos">
 <li>Clique em <span class="ui">Prazo de confirmação</span>, preencha <span class="ui">Data limite</span> = 15/04/2027 e clique em <span class="ui">Salvar</span>. Depois dessa data, o link do convite mostra que expirou.</li>
 <li>Clique em <span class="ui">Data de envio</span>, preencha 10/02/2027 e clique em <span class="ui">Salvar</span>.</li>
 </ol>
-<h2>21.3 Enviar o convite</h2>
+<h2 id="cap-21-3">21.3 Enviar o convite</h2>
 <p>Na linha do convite há <span class="ui">Copiar link de RSVP</span>, <span class="ui">Baixar QR Code</span> e <span class="ui">Enviar pelo WhatsApp</span>, além de editar e excluir. A seta à esquerda expande os convidados.</p>
-<figure><img src="shots/40c-convidados-lista.png"><figcaption>Lista de convites com as ações de envio.</figcaption></figure>
-<h2>21.4 O convidado confirma</h2>
+<figure><img loading="lazy" src="shots/40c-convidados-lista.png"><figcaption>Lista de convites com as ações de envio.</figcaption></figure>
+<h2 id="cap-21-4">21.4 O convidado confirma</h2>
 <ol class="passos">
 <li>Abra o link de RSVP da Família Monteiro numa janela anônima (de preferência no celular).</li>
-<li>Marque <b>Confirmado</b> para Ricardo e Cláudia e <b>Não comparecerá</b> para Lucas.</li>
-<li>Marque <span class="ui">Pretendo realizar um evento nos próximos dois anos</span> e clique em <span class="ui">Enviar</span>.</li>
+<li>Marque <b>Vou</b> para Ricardo e Cláudia e <b>Não vou</b> para Lucas.</li>
+<li>Marque <span class="ui">Pretendo realizar um evento nos próximos dois anos</span> e clique em <span class="ui">Enviar resposta</span>.</li>
 </ol>
-<figure class="peq"><img src="shots/43b-rsvp-confirmado.png"><figcaption>Depois de confirmar, a página mostra o QR code de entrada.</figcaption></figure>
+<figure class="peq"><img loading="lazy" src="shots/43b-rsvp-confirmado.png"><figcaption>Depois de confirmar, a página mostra o QR code de entrada.</figcaption></figure>
 <p>A página passa a mostrar <b>Seu QR code de entrada</b>, que vale para os confirmados do convite no dia do evento.</p>
-<h2>21.5 Oportunidades de RSVP</h2>
+<h2 id="cap-21-5">21.5 Oportunidades de RSVP</h2>
 <ol class="passos">
 <li>Abra <span class="ui">Funil de Vendas › Oportunidades de RSVP</span>. A Família Monteiro aparece porque marcou a intenção de fazer um evento.</li>
 <li>Use <span class="ui">Gerar oportunidade</span> para criar um lead no funil (e recomeçar o ciclo do capítulo 7), <span class="ui">Contatar</span> para registrar o contato ou <span class="ui">Descartar</span>.</li>
@@ -764,7 +809,7 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <div class="check"><b>Checklist do capítulo 21</b><ul><li>Convite criado com convidado principal</li><li>Prazo e data de envio definidos</li><li>RSVP respondido e QR de entrada exibido</li><li>Convidado apareceu em Oportunidades de RSVP</li></ul></div>
 
 <!-- ===================== PARTE 4 ===================== -->
-<h1><span class="num">Parte 4 · Capítulo 22</span>A portaria no dia do casamento</h1>
+<h1 id="cap-22"><span class="num">Parte 4 · Capítulo 22</span>A portaria no dia do casamento</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>Sábado, 15 de maio de 2027. Pedro Ramos, padrinho e primo do Gustavo, vai ficar na entrada do Espaço Villa Jardim com o celular conferindo quem chega. Ele não tem acesso à Aralu: entra na equipe de apoio do evento e recebe só a portaria.</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Liberar a portaria para o Pedro, registrar entradas e conferir a lista de presença.</div>
 <ol class="passos">
@@ -774,50 +819,694 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <li>Quando a família chega, toque em <span class="ui">Escanear QR code</span> e aponte para o QR do convidado, ou encontre o convite na lista e toque em <span class="ui">Abrir</span>.</li>
 <li>Os confirmados aparecem marcados (quem não confirmou não pode entrar). Desmarque quem não veio e toque em <span class="ui">Confirmar presença</span>.</li>
 </ol>
-<figure class="peq"><img src="shots/44c-portaria-convite.png"><figcaption>Portaria: marcando quem está entrando.</figcaption></figure>
-<figure class="peq"><img src="shots/44d-portaria-entrou.png"><figcaption>Depois da confirmação: “Entrou às HH:mm” e totais atualizados.</figcaption></figure>
+<figure class="peq"><img loading="lazy" src="shots/44c-portaria-convite.png"><figcaption>Portaria: marcando quem está entrando.</figcaption></figure>
+<figure class="peq"><img loading="lazy" src="shots/44d-portaria-entrou.png"><figcaption>Depois da confirmação: “Entrou às HH:mm” e totais atualizados.</figcaption></figure>
 <ol class="passos" start="6">
 <li>Helena confere em tempo real: aba <span class="ui">Convidados › Lista de presença</span>, com a coluna <b>Compareceu</b> (hora da entrada ou “Não”).</li>
 </ol>
-<figure class="peq"><img src="shots/45-lista-presenca.png"><figcaption>Lista de presença com confirmações e horários de entrada.</figcaption></figure>
+<figure class="peq"><img loading="lazy" src="shots/45-lista-presenca.png"><figcaption>Lista de presença com confirmações e horários de entrada.</figcaption></figure>
 <div class="bloco dica"><b class="rot">Dica</b>Se a câmera for negada no celular, a portaria avisa, e dá para achar o convite pela lista. O link vale até o dia seguinte ao evento; para cortar antes, use <span class="ui">Encerrar link</span> no menu da pessoa.</div>
 <div class="check"><b>Checklist do capítulo 22</b><ul><li>Pedro na equipe de apoio com a portaria liberada</li><li>Entrada da Família Monteiro registrada</li><li>Lista de presença conferida</li></ul></div>
 
-<h1><span class="num">Parte 4 · Capítulo 23</span>Depois da festa</h1>
+<h1 id="cap-23"><span class="num">Parte 4 · Capítulo 23</span>Depois da festa</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>O casamento foi um sucesso. Na semana seguinte, Helena fecha as contas, salva o que aprendeu num modelo melhorado, conclui o evento e olha os números do Ateliê.</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Quitar recebimentos e pagamentos, salvar como modelo, concluir o evento e consultar relatórios e estatísticas.</div>
-<h2>23.1 Fechar as contas</h2>
+<h2 id="cap-23-1">23.1 Fechar as contas</h2>
 <ol class="passos">
 <li>Em <span class="ui">Gestão Financeira › Parcelas do contrato</span>, registre com <span class="ui">Recebi</span> as parcelas restantes da Beatriz. Com tudo recebido, o contrato mostra o selo <b>Quitado</b>.</li>
 <li>Na aba <span class="ui">Financeiro</span> do evento, marque como pagas as parcelas restantes do buffet e o pagamento da fotografia.</li>
 </ol>
-<h2>23.2 Salvar como modelo</h2>
+<h2 id="cap-23-2">23.2 Salvar como modelo</h2>
 <ol class="passos">
 <li>No Resumo, clique em <span class="ui">Mais › Salvar como modelo</span>. A janela sugere o nome “Modelo — nome do evento” e informa quantas tarefas e serviços vão para o modelo.</li>
 <li>Em <span class="ui">Nome</span>, digite “Casamento completo v2” e clique em <span class="ui">Salvar</span> (ou <span class="ui">Salvar e abrir</span>, para revisar o modelo na hora).</li>
 </ol>
-<figure class="peq"><img src="shots/51a-salvar-como-modelo.png"><figcaption>Salvar o evento como modelo.</figcaption></figure>
-<h2>23.3 Concluir o evento</h2>
+<figure class="peq"><img loading="lazy" src="shots/51a-salvar-como-modelo.png"><figcaption>Salvar o evento como modelo.</figcaption></figure>
+<h2 id="cap-23-3">23.3 Concluir o evento</h2>
 <ol class="passos">
 <li>Clique em <span class="ui">Mais › Concluir evento</span> e confirme em <span class="ui">Concluir</span>.</li>
 <li>Em <span class="ui">Eventos</span>, o casamento sai de <b>Em andamento</b> e vai para a aba <b>Concluído</b>.</li>
 </ol>
-<h2>23.4 Relatórios e estatísticas</h2>
+<h2 id="cap-23-4">23.4 Relatórios e estatísticas</h2>
 <ol class="passos">
 <li>Abra <span class="ui">Funil de Vendas › Relatórios</span>, informe <span class="ui">Início</span> e <span class="ui">Fim</span> do período e clique em <span class="ui">Atualizar</span>.</li>
 <li>Navegue pelos 9 relatórios: Negócios fechados x perdidos, Por fonte, Por serviço/produto, Por estágio, Por região, Por responsável, Por data prevista, Por motivos de descarte e Oportunidades de RSVP. Use <span class="ui">Exportar</span> para baixar.</li>
 <li>Em <span class="ui">Eventos</span>, clique em <span class="ui">Estatísticas</span> para ver os números dos eventos da assessoria.</li>
 <li>Volte à tela <span class="ui">Hoje</span>: os números do funil e da carteira estão atualizados.</li>
 </ol>
-<figure><img src="shots/50-relatorios.png"><figcaption>Relatórios do funil: 1 negócio fechado (Beatriz, R$ 18.000) e 1 perdido (Larissa).</figcaption></figure>
+<figure><img loading="lazy" src="shots/50-relatorios.png"><figcaption>Relatórios do funil: 1 negócio fechado (Beatriz, R$ 18.000) e 1 perdido (Larissa).</figcaption></figure>
 <div class="bloco resultado"><b class="rot">Resultado esperado</b>Contrato da Beatriz quitado, fornecedores pagos, “Casamento completo v2” na lista de Modelos de evento e o casamento na aba Concluído. A jornada está completa: o lead que entrou pelo formulário no capítulo 7 virou cliente, contrato, evento e um casamento realizado.</div>
 <div class="check"><b>Checklist do capítulo 23</b><ul><li>Recebimentos e pagamentos quitados</li><li>Modelo v2 salvo</li><li>Evento concluído</li><li>Relatórios consultados</li></ul></div>
 
+<!-- ===================== GUIA DAS TELAS ===================== -->
+<h1 id="guia-principal"><span class="num">Guia das telas</span>Principal</h1>
+<p>O Guia das telas é para consulta. Cada seção diz onde a tela fica, quem vê, para que ela serve, o que dá para fazer nela e traz um exemplo da história da Helena. O passo a passo completo está no capítulo indicado no fim da seção.</p>
+<section class="tela" id="tela-hoje">
+<h2>Hoje</h2>
+<p class="onde"><b>Onde:</b> Principal › Hoje. <b>Quem vê:</b> todas as pessoas da conta. Os cartões de dinheiro só aparecem para quem vê o Financeiro.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Mostrar, logo ao entrar, o que pede atenção hoje em todos os eventos e no funil.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li><span class="ui">Configure sua conta</span>: atalhos para o perfil, a chave Pix e o primeiro contrato. <span class="ui">Pular</span> deixa para depois.</li>
+<li><span class="ui">Tarefas para hoje</span>, <span class="ui">Tarefas atrasadas</span> e <span class="ui">Tarefas dos próximos 7 dias</span> (de hoje até daqui a 7 dias, nunca a semana do calendário): cada cartão abre a lista de Tarefas já no período dele.</li>
+<li><span class="ui">Cobranças a fazer</span>: parcelas de clientes atrasadas ou que vencem nos próximos 7 dias.</li>
+<li><span class="ui">Respostas de convidados</span>: abre os eventos com convidados sem resposta.</li>
+<li><span class="ui">Pagar a fornecedores</span>: parcelas a fornecedores que vencem nos próximos 7 dias, com a lista num bloco na própria Hoje.</li>
+<li><span class="ui">Retornos do funil</span>: quem você combinou de procurar. <span class="ui">Retornei</span> marca a próxima data.</li>
+<li><span class="ui">Próximo evento</span>, <span class="ui">Carteira</span> (eventos em andamento) e os números do funil.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>Em 25/11/2026, a Helena abre a Hoje e vê o retorno da Beatriz marcado para as 10:00 em Retornos do funil. Depois da ligação, ela toca em <span class="ui">Retornei</span> e marca a próxima data. Em dezembro, a entrada de R$ 5.400,00 da Beatriz aparece em Cobranças a fazer.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-01">capítulo 1, A tela Hoje</a> e <a href="#cap-08-4">8.4, O retorno na tela Hoje</a>.</p>
+</section>
+<section class="tela" id="tela-gestao-financeira">
+<h2>Gestão Financeira</h2>
+<p class="onde"><b>Onde:</b> Principal › Gestão Financeira. <b>Quem vê:</b> o Dono e os grupos com o módulo Financeiro.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Acompanhar o que os clientes pagam à assessoria: cada contrato, quanto já entrou e quanto falta. Os pagamentos a fornecedores ficam na aba Financeiro de cada evento.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li>Cartões <span class="ui">A receber no mês</span>, <span class="ui">Atrasadas</span>, <span class="ui">Contratado</span>, <span class="ui">Recebido</span> e <span class="ui">A receber</span>.</li>
+<li><span class="ui">Situação</span> e <span class="ui">Buscar</span> filtram a lista. Os cartões do topo não mudam com o filtro.</li>
+<li><span class="ui">Parcelas do contrato</span>: <span class="ui">Cobrar</span> abre o WhatsApp com o texto de cobrança e a chave Pix; <span class="ui">Recebi</span> registra o pagamento, inteiro ou em partes; <span class="ui">Desfazer último recebimento</span> corrige um registro errado.</li>
+<li><span class="ui">Parcelar contrato</span> ou <span class="ui">Refazer parcelamento</span>, enquanto não houver recebimento. Uma parcela é à vista.</li>
+<li><span class="ui">Nova cobrança</span>: lança o valor e as parcelas de um cliente fechado fora do funil (evento opcional, cliente ou <span class="ui">Criar novo cliente</span>, <span class="ui">Valor total</span>, parcelamento e a prévia das parcelas), com <span class="ui">Lançar cobrança</span>. A linha mostra “Lançado aqui em” e a data.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>Em 10/12/2026 vence a entrada da Beatriz. A Helena toca em <span class="ui">Cobrar</span>, o WhatsApp abre com a chave Pix do Ateliê e, quando o Pix cai, ela registra R$ 5.400,00 em <span class="ui">Recebi</span>. O contrato fica com saldo de R$ 12.600,00.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-14">capítulo 14, Gestão Financeira</a> e <a href="#cap-23-1">23.1, Fechar as contas</a>.</p>
+</section>
+<h1 id="guia-gestao-eventos"><span class="num">Guia das telas</span>Gestão de Eventos</h1>
+<section class="tela" id="tela-eventos">
+<h2>Eventos</h2>
+<p class="onde"><b>Onde:</b> Gestão de Eventos › Eventos. <b>Quem vê:</b> o Dono e os grupos com o módulo Eventos. Quem está num grupo que vê “só os eventos em que a pessoa está atribuída” vê só esses.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Reunir todos os eventos da assessoria, separados por situação, e levar a cada um deles.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li><span class="ui">Novo evento</span>: cria o evento só com o tipo e o nome (ver <a href="#tela-evento-cadastro">cadastrar e editar evento</a>).</li>
+<li>Abas <span class="ui">Em andamento</span>, <span class="ui">Concluído</span> e <span class="ui">Cancelado</span>.</li>
+<li>Filtros <span class="ui">Nome</span>, <span class="ui">Tipo</span>, <span class="ui">De</span> / <span class="ui">Até</span> e <span class="ui">Tag</span>. <span class="ui">Filtrar</span> aplica e <span class="ui">Limpar</span> desfaz.</li>
+<li><span class="ui">Estatísticas</span>: os números dos eventos da assessoria.</li>
+<li>O nome do evento abre o Resumo dele.</li>
+<li><span class="ui">Anexos</span>, <span class="ui">Equipe escalada</span> e <span class="ui">Lembretes de aniversários</span>, no topo, ainda estão em desenvolvimento.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>Depois do casamento, a Helena conclui o evento da Beatriz e ele passa de <span class="ui">Em andamento</span> para <span class="ui">Concluído</span>. Para rever os casamentos ao ar livre do ano, ela filtra pela tag “jardim”.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-15-1">15.1, Criar o evento</a>, <a href="#cap-23-3">23.3, Concluir o evento</a> e <a href="#cap-23-4">23.4, Relatórios e estatísticas</a>.</p>
+</section>
+<section class="tela" id="tela-evento-cadastro">
+<h3>Função: cadastrar e editar evento</h3>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Criar o evento com o mínimo e completar depois, com calma, as informações, os detalhes e os locais.</div>
+<h4 class="sub">O que dá para fazer</h4>
+<ul class="funcoes">
+<li><span class="ui">Novo evento</span>: tipo, nome, data, horário, convidados, locais e o cliente. O campo <span class="ui">Cliente</span> escolhe um cliente cadastrado ou cria um novo ali mesmo. Só o tipo e o nome são obrigatórios.</li>
+<li>Tipo <span class="ui">Outro</span>: para o que não está na lista, escreva o tipo em <span class="ui">Qual tipo de evento?</span> (até 40 caracteres, como “Bodas de prata”). O nome livre aparece no lugar do tipo, e o evento usa os campos comuns, com um local só (<span class="ui">Local do evento</span>).</li>
+<li>Vindo de uma oportunidade contratada, <span class="ui">Criar evento</span> já traz tipo, nome, data, horário, convidados, locais e o cliente.</li>
+<li><span class="ui">Editar</span>, no Resumo: abas <span class="ui">Informações gerais</span>, <span class="ui">Detalhes</span>, <span class="ui">Cerimônia</span> e <span class="ui">Recepção</span> (as abas de local mudam com o tipo do evento). No topo de <span class="ui">Informações gerais</span> fica o <span class="ui">Nome do evento</span>, obrigatório, que renomeia o evento. No casamento, logo abaixo, <span class="ui">Nomes do casal</span> (<span class="ui">Nome 1</span> e <span class="ui">Nome 2</span>), opcionais, que não mudam o nome do evento. Depois vêm foto, orçamento, URL do site, tags, <span class="ui">Salvar na agenda</span> e <span class="ui">Assistentes do evento</span>.</li>
+<li>Ao mudar a data, a Aralu pergunta se deve mover as tarefas com data exata. As de prazo relativo acompanham sozinhas.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A Helena cria o casamento pelo botão <span class="ui">Criar evento</span> da oportunidade, e a data de 15/05/2027 e os dois locais já vêm preenchidos. Depois, em <span class="ui">Editar</span>, o <span class="ui">Nome 1</span> já vem com a Beatriz, cliente do evento; ela preenche o <span class="ui">Nome 2</span> com Gustavo Ramos, o orçamento de R$ 150.000,00 do casal e os padrinhos.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-15-1">15.1, Criar o evento</a> e <a href="#cap-15-3">15.3, Editar informações</a>.</p>
+</section>
+<section class="tela" id="tela-tarefas">
+<h2>Tarefas</h2>
+<p class="onde"><b>Onde:</b> Gestão de Eventos › Tarefas. <b>Quem vê:</b> o Dono e os grupos com o módulo Tarefas.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Ver as tarefas de todos os eventos num lugar só, para planejar a semana sem abrir evento por evento.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li>Atalhos <span class="ui">Todas</span>, <span class="ui">Atrasadas</span>, <span class="ui">Hoje</span> e <span class="ui">Próximos 7 dias</span>: com um período escolhido, a lista mostra só tarefas não concluídas de eventos em andamento.</li>
+<li><span class="ui">Nova tarefa</span>, ao lado dos atalhos: cria a tarefa escolhendo o evento na própria janela.</li>
+<li>Filtros <span class="ui">Situação</span>, <span class="ui">Evento</span>, <span class="ui">Responsável</span>, <span class="ui">Serviço</span>, <span class="ui">Prazo de</span> / <span class="ui">Prazo até</span> e <span class="ui">Tag</span>.</li>
+<li>Visões <span class="ui">Lista</span>, <span class="ui">Quadro por situação</span> e <span class="ui">Quadro por dia</span>. No Quadro por dia, cada cartão mostra o evento e a etiqueta <span class="ui">Atrasada</span>, quando for o caso.</li>
+<li>Abrir a checklist de uma tarefa e marcar os itens na própria lista.</li>
+<li>O nome do evento leva ao Resumo dele.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>Numa segunda-feira, a Helena abre Tarefas no <span class="ui">Quadro por dia</span> e vê o que vence na semana em todos os casamentos. “Escolher vestido da noiva”, do casamento da Beatriz, aparece entre as atrasadas.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-16-3">16.3, Tarefas de todos os eventos e a agenda</a>.</p>
+</section>
+<section class="tela" id="tela-tarefa-cadastro">
+<h3>Função: nova e editar tarefa</h3>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Registrar o que precisa ser feito, até quando e por quem, com uma checklist quando a tarefa tem várias partes.</div>
+<h4 class="sub">O que dá para fazer</h4>
+<ul class="funcoes">
+<li><span class="ui">Título</span>: o cursor já começa nele, e Enter cria a tarefa.</li>
+<li><span class="ui">Prazo</span>, num toque: <span class="ui">Sem prazo</span>, <span class="ui">Hoje</span>, <span class="ui">Amanhã</span>, <span class="ui">Outra data</span> ou <span class="ui">Relativo ao evento</span> (quantidade, unidade e antes ou depois). O prazo relativo acompanha a data do evento.</li>
+<li><span class="ui">Responsável</span>, num toque: <span class="ui">Eu</span>, <span class="ui">Cliente</span>, <span class="ui">Eu e cliente</span>, <span class="ui">Assistentes</span> ou <span class="ui">Escolher</span> (pessoas pelo nome). Para quem é da equipe, aparece também <span class="ui">Dona da conta</span>.</li>
+<li><span class="ui">Visibilidade</span>: com Cliente entre os responsáveis, “Só eu” não pode ser usada, e a janela troca para “Cliente” mostrando o motivo.</li>
+<li><span class="ui">Prioridade</span>, <span class="ui">Situação</span> (na edição), <span class="ui">Serviço</span> (a tarefa ligada a um serviço é concluída sozinha quando o fornecedor é contratado) e <span class="ui">Descrição</span>.</li>
+<li><span class="ui">Checklist</span>: <span class="ui">Adicionar item</span>, cada um com data e responsável próprios.</li>
+<li><span class="ui">Criar tarefa</span> ou, na edição, <span class="ui">Salvar tarefa</span>. O mesmo formulário serve para as tarefas do modelo de evento, só com prazo relativo.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A Beatriz ainda não escolheu o vestido. A Helena cria “Escolher vestido da noiva”, com <span class="ui">Eu</span> como responsável, prioridade Alta e a checklist dos ateliês Maria Bonita, Seda Pura e Véu de Noiva.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-16-1">16.1, Nova tarefa com checklist</a>.</p>
+</section>
+<section class="tela" id="tela-clientes">
+<h2>Clientes</h2>
+<p class="onde"><b>Onde:</b> Gestão de Eventos › Clientes. <b>Quem vê:</b> o Dono e os grupos com o módulo Clientes.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Guardar as pessoas que contratam a assessoria, com os dados que vão para contratos e eventos. Clientes não têm login: acompanham o evento pelo link do cliente.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li><span class="ui">Novo cliente</span>, com as abas <span class="ui">Dados pessoais</span>, <span class="ui">Redes</span> e <span class="ui">Endereço</span>, para cadastrar sem passar pelo funil.</li>
+<li><span class="ui">Editar</span>: é aqui que se mudam os dados do cliente. Editar a oportunidade depois não muda o cadastro.</li>
+<li><span class="ui">Excluir</span>: para o cliente sem evento cadastrado por engano. A oportunidade continua em Contratado, sem o selo de cliente.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>Quando a Beatriz vira cliente pelo funil, o cadastro chega com CPF, nascimento e endereço, e a Helena escolhe o papel Noiva. Meses depois, a Beatriz troca de celular, e a Helena atualiza em Clientes › <span class="ui">Editar</span>.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-13">capítulo 13, Beatriz vira cliente</a>.</p>
+</section>
+<section class="tela" id="tela-fornecedores">
+<h2>Serviços e Fornecedores</h2>
+<p class="onde"><b>Onde:</b> Gestão de Eventos › Serviços e Fornecedores. <b>Quem vê:</b> o Dono e os grupos com o módulo Fornecedores.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Cadastrar os fornecedores de confiança e os tipos de serviço que um evento contrata (buffet, fotografia, decoração). É daqui que sai a lista ao vincular um fornecedor a um evento.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li>Aba <span class="ui">Fornecedores</span>: <span class="ui">Novo fornecedor</span>, com as abas <span class="ui">Dados</span>, <span class="ui">Redes sociais</span>, <span class="ui">Endereço</span>, <span class="ui">Dados bancários</span>, <span class="ui">Orçamentos</span>, <span class="ui">Diferencial</span>, <span class="ui">Inf. gerais</span> e <span class="ui">Portfólio</span>. <span class="ui">Importar planilha</span> traz vários de uma vez.</li>
+<li>Fornecedor com cadastro parcial aparece com o selo <span class="ui">Incompleto</span>.</li>
+<li>Aba <span class="ui">Serviços da conta</span>: <span class="ui">Novo serviço</span> cria um ou vários, separados por vírgula, ou importa um arquivo.</li>
+<li>Não confunda com Modelos de Serviços: lá ficam os pacotes que a assessoria vende.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A Helena cria os seis serviços de uma vez (“Buffet, Fotografia, Decoração, Música e DJ, Bolo e doces, Vestido da noiva”) e depois os quatro fornecedores, como o Buffet Sabor &amp; Arte, de R$ 35.000 a R$ 60.000.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-04-1">4.1, Serviços da conta</a> e <a href="#cap-04-2">4.2, Fornecedores</a>.</p>
+</section>
+<h1 id="guia-evento"><span class="num">Guia das telas</span>O evento por dentro</h1>
+<section class="tela" id="tela-evento-resumo">
+<h2>Resumo do evento</h2>
+<p class="onde"><b>Onde:</b> Gestão de Eventos › Eventos › nome do evento, aba <span class="ui">Resumo</span>. <b>Quem vê:</b> quem vê o evento. As tarefas aparecem para quem tem o módulo Tarefas.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>A página de cada evento: quanto falta, o que está atrasado e todas as tarefas, agrupadas pelo prazo.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li>Cabeçalho com o nome, o tipo, a data e quantos dias faltam. <span class="ui">Editar</span> abre o cadastro do evento.</li>
+<li>Alertas, como “N tarefas atrasadas”, com <span class="ui">Ver tarefas</span>.</li>
+<li>Cartões de tarefas, convidados, serviços contratados, orçamento e cliente.</li>
+<li><span class="ui">Tarefas do evento</span>: <span class="ui">Aplicar modelo</span>, <span class="ui">Adicionar em massa</span> e <span class="ui">Nova tarefa</span>, numa barra que fica fixa ao rolar a lista (no celular, <span class="ui">Nova tarefa</span> e <span class="ui">Mais ações</span>); a checklist de cada tarefa; <span class="ui">Buscar</span>, <span class="ui">Situação</span>, <span class="ui">Responsável</span> e <span class="ui">Só com checklist</span>.</li>
+<li>Menu <span class="ui">Mais</span>: <span class="ui">Aplicar modelo</span>, <span class="ui">Link do cliente</span>, <span class="ui">Equipe de apoio</span>, <span class="ui">Salvar como modelo</span>, <span class="ui">Concluir evento</span> e <span class="ui">Cancelar evento</span>.</li>
+<li>Abas <span class="ui">Convidados</span>, <span class="ui">Fornecedores</span>, <span class="ui">Financeiro</span> e <span class="ui">Contratos</span>.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>O casamento foi fechado seis meses antes, e duas tarefas do modelo já nascem atrasadas: o Resumo mostra o alerta. A Helena cria “Escolher vestido da noiva” com a checklist dos três ateliês e marca cada item depois da visita com a Beatriz.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-15">capítulo 15</a>, <a href="#cap-16">capítulo 16</a> e <a href="#cap-23">capítulo 23</a>.</p>
+</section>
+<section class="tela" id="tela-evento-aplicar-modelo">
+<h3>Função: aplicar modelo</h3>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Trazer para o evento, de uma vez, os serviços e as tarefas de um modelo, com os prazos contados a partir da data do evento.</div>
+<h4 class="sub">O que dá para fazer</h4>
+<ul class="funcoes">
+<li><span class="ui">Aplicar modelo</span> (em Tarefas do evento ou em <span class="ui">Mais</span>). A janela mostra quantos serviços e tarefas são novos e quantos o evento já tem; os que já existem são ignorados.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>No casamento da Beatriz, a Helena aplica “Casamento completo” e chegam 5 serviços e 7 tarefas. Se a data mudar, os prazos acompanham. Aplicar de novo só acrescenta o que ainda falta.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-15-2">15.2, Aplicar o modelo</a>.</p>
+</section>
+<section class="tela" id="tela-evento-link-cliente">
+<h3>Função: link do cliente</h3>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Dar à cliente um endereço do evento, sem login e sem senha, para ela acompanhar o que a assessoria liberar.</div>
+<h4 class="sub">O que dá para fazer</h4>
+<ul class="funcoes">
+<li><span class="ui">Gerar link</span> e <span class="ui">Copiar</span>.</li>
+<li><span class="ui">O cliente acessa o financeiro do evento</span> e <span class="ui">O cliente cadastra os convidados</span>. As duas nascem desligadas.</li>
+<li><span class="ui">Trocar link</span> desliga o endereço antigo; <span class="ui">Desativar link</span> encerra o acesso.</li>
+<li>A cliente entra com um código de 6 dígitos enviado ao e-mail dela.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A Helena gera o link e libera o financeiro e os convidados para a Beatriz. A Beatriz recebe o código no e-mail, entra e cadastra o convite “Tios do Gustavo”. A Gestão Financeira do Ateliê e as tarefas continuam só com a Helena.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-20">capítulo 20, O link do cliente</a>.</p>
+</section>
+<section class="tela" id="tela-evento-equipe-apoio">
+<h3>Função: equipe de apoio</h3>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Mandar a quem trabalha no dia (portaria, buffet, decoração, DJ) um link com só o que cada pessoa precisa ver, sem dar acesso à Aralu.</div>
+<h4 class="sub">O que dá para fazer</h4>
+<ul class="funcoes">
+<li><span class="ui">Adicionar pessoa</span>: nome, e-mail, WhatsApp e o que ela recebe (portaria, cronograma, roteiro).</li>
+<li>Escolher o cronograma e o roteiro do evento.</li>
+<li><span class="ui">WhatsApp</span> envia o link. A pessoa entra com um código enviado ao e-mail dela.</li>
+<li><span class="ui">Encerrar link</span>, no menu da pessoa, corta o acesso antes do fim.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>Pedro Ramos, padrinho e primo do Gustavo, entra na equipe de apoio só com a Portaria. Em 15/05/2027, ele confere os convidados pelo celular na entrada do Espaço Villa Jardim.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-22">capítulo 22, A portaria no dia do casamento</a>.</p>
+</section>
+<section class="tela" id="tela-evento-convidados">
+<h2>Convidados do evento</h2>
+<p class="onde"><b>Onde:</b> evento › aba <span class="ui">Convidados</span>. <b>Quem vê:</b> o Dono e os grupos com o módulo Convidados.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Montar a lista de convites, mandar o link de confirmação e saber quem vem.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li>Cartões <span class="ui">Pendentes</span>, <span class="ui">Confirmados</span> e <span class="ui">Não confirmados</span>.</li>
+<li><span class="ui">Novo convite</span>: um convite reúne quem recebe junto, como uma família, com um convidado principal que tem telefone.</li>
+<li><span class="ui">Importar planilha</span> para listas grandes: <span class="ui">Baixar planilha modelo</span>, preencher e enviar em <span class="ui">Escolher planilha</span>.</li>
+<li><span class="ui">Prazo de confirmação</span> e <span class="ui">Data de envio</span>.</li>
+<li>Em cada convite: <span class="ui">Copiar link de RSVP</span>, <span class="ui">Baixar QR Code</span> e <span class="ui">Enviar pelo WhatsApp</span>. <span class="ui">Aceitar confirmação pelo link após o prazo</span> reabre só aquele convite.</li>
+<li><span class="ui">Lista de presença</span>, no dia, com a coluna <span class="ui">Compareceu</span>.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A Helena cadastra a Família Monteiro, com o Ricardo como principal, e põe o prazo de confirmação em 15/04/2027. Pelo link, Ricardo e Cláudia confirmam e o Lucas avisa que não vai. A família recebe o QR code de entrada.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-21">capítulo 21, Convidados e confirmação de presença</a>.</p>
+</section>
+<section class="tela" id="tela-evento-fornecedores">
+<h2>Fornecedores do evento</h2>
+<p class="onde"><b>Onde:</b> evento › aba <span class="ui">Fornecedores</span>. <b>Quem vê:</b> o Dono e os grupos com o módulo Fornecedores.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Controlar, serviço por serviço, quem foi orçado e quem foi contratado, e quanto do orçamento do casal já está comprometido.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li>Indicadores <span class="ui">Orçamento</span>, <span class="ui">Estimado</span>, <span class="ui">Contratado</span>, <span class="ui">Prova real</span> e <span class="ui">Por convidado</span>, e os gráficos.</li>
+<li><span class="ui">Adicionar serviço</span> e <span class="ui">+ Fornecedor</span>. Um serviço pode ter vários fornecedores orçados.</li>
+<li><span class="ui">Contratado</span>: valor e, se quiser, o contrato assinado.</li>
+<li>No menu do serviço: <span class="ui">Valor estimado</span>, subitens e <span class="ui">Excluir serviço</span>.</li>
+<li>Na linha do fornecedor: <span class="ui">Contrato</span>, <span class="ui">Pagamento</span>, <span class="ui">Voltar para orçamento</span> e excluir.</li>
+<li><span class="ui">Buscar</span> e <span class="ui">Etapa</span> para eventos com muitos serviços. A barra avisa “Acima do orçamento em R$ X”.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>Depois da degustação, a Helena contrata o Buffet Sabor &amp; Arte por R$ 42.000,00, com o contrato em PDF, e a Foto Luz por R$ 9.800,00. O contratado do casamento chega a R$ 51.800,00, de um orçamento de R$ 150.000,00.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-17">capítulo 17, Fornecedores do evento</a>.</p>
+</section>
+<section class="tela" id="tela-evento-financeiro">
+<h2>Financeiro do evento</h2>
+<p class="onde"><b>Onde:</b> evento › aba <span class="ui">Financeiro</span>. <b>Quem vê:</b> o Dono e os grupos com o módulo Financeiro.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Pagar os fornecedores contratados deste evento: parcelas, o que já foi pago e os comprovantes. O que o cliente paga à assessoria fica na Gestão Financeira.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li><span class="ui">Parcelar</span> e <span class="ui">Refazer parcelas</span>. Com parcela já paga, o aviso fica em vermelho e as parcelas novas nascem pendentes.</li>
+<li>Marcar uma parcela como paga, ou <span class="ui">Marcar pago</span> no pagamento único. <span class="ui">Desfazer</span> volta a pendente.</li>
+<li><span class="ui">Comprovante</span>: um arquivo novo substitui o anterior.</li>
+<li><span class="ui">Sem parcelas</span> volta ao pagamento único. <span class="ui">Exportar orçamento</span> baixa a planilha do orçamento do evento.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>O buffet aceita 30% de entrada. A Helena parcela em entrada de R$ 12.600,00 e 4 parcelas de R$ 7.350,00, marca a entrada como paga em 10/12/2026 e anexa o comprovante.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-18">capítulo 18, Pagando fornecedores</a> e <a href="#cap-23-1">23.1, Fechar as contas</a>.</p>
+</section>
+<section class="tela" id="tela-evento-contratos">
+<h2>Contratos do evento</h2>
+<p class="onde"><b>Onde:</b> evento › aba <span class="ui">Contratos</span>. <b>Quem vê:</b> quem vê o evento.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Juntar, num só lugar, os contratos dos fornecedores deste evento.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li>Cada serviço mostra quantos contratos já foram enviados.</li>
+<li>Em cada arquivo: <span class="ui">Enviado por</span> (Organizadora ou Cliente), a data, <span class="ui">Abrir</span> e <span class="ui">Baixar</span>.</li>
+<li><span class="ui">Enviar contrato</span> anexa o PDF; <span class="ui">Nova versão</span> troca pela versão corrigida e fica só a atual.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A Foto Luz manda o contrato assinado. Na Fotografia, que dizia “Nenhum contrato enviado”, a Helena usa <span class="ui">Enviar contrato</span> e anexa o PDF. O do buffet já estava lá, anexado na contratação.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-19">capítulo 19, Os contratos do evento</a>.</p>
+</section>
+<h1 id="guia-agenda"><span class="num">Guia das telas</span>Agenda</h1>
+<section class="tela" id="tela-agenda">
+<h2>Minha Agenda</h2>
+<p class="onde"><b>Onde:</b> Agenda › Minha Agenda. <b>Quem vê:</b> o Dono e os grupos com o módulo Agenda.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Ver no calendário os eventos, os compromissos e as tarefas com prazo, para não marcar duas coisas no mesmo horário.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li>Visões <span class="ui">Mês</span>, <span class="ui">Semana</span>, <span class="ui">Dia</span> e <span class="ui">Lista</span>.</li>
+<li><span class="ui">Novo compromisso</span>, ou o <span class="ui">+</span> de um dia.</li>
+<li>Os eventos com <span class="ui">Salvar na agenda</span> e as tarefas do funil aparecem sozinhos.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A Helena marca a “Visita técnica ao Espaço Villa Jardim” para 03/12/2026, às 14:30. No mês, ela vê a visita ao lado das tarefas e dos eventos.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-16-3">16.3, Tarefas de todos os eventos e a agenda</a>.</p>
+</section>
+<h1 id="guia-funil"><span class="num">Guia das telas</span>Funil de Vendas</h1>
+<section class="tela" id="tela-oportunidades">
+<h2>Oportunidades</h2>
+<p class="onde"><b>Onde:</b> Funil de Vendas › Oportunidades. <b>Quem vê:</b> o Dono e os grupos com o módulo Funil.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Acompanhar cada interessado, do primeiro contato ao contrato, como um cartão num quadro de colunas (estágios).</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li><span class="ui">Nova oportunidade</span> e <span class="ui">Link do lead</span> (copia o endereço do formulário de contato).</li>
+<li><span class="ui">Gerenciar estágios</span>: criar, renomear, ordenar e excluir colunas. Contratado e Descartado são fixos.</li>
+<li>Mover o cartão arrastando, pelo menu ⋮ (<span class="ui">Mover para</span>) ou pela ação rápida no pé do cartão.</li>
+<li>Menu ⋮ do cartão: <span class="ui">Editar</span>, <span class="ui">Briefing</span>, <span class="ui">Mover para</span>, <span class="ui">Marcar retorno</span>, <span class="ui">Virar cliente</span> e <span class="ui">Excluir</span>. Em Contratado, <span class="ui">Criar evento</span>.</li>
+<li><span class="ui">Buscar</span>, filtros <span class="ui">Tipo de evento</span>, <span class="ui">Evento de</span> / <span class="ui">Evento até</span> e <span class="ui">Responsável</span>, e <span class="ui">Exportar</span>.</li>
+<li>Descartar pede o motivo e apaga CPF/CNPJ, nascimento e endereço do contratante.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A Beatriz chega pelo formulário do Instagram e cai em Contato inicial. Depois da ligação, a Helena aplica o briefing “Primeira conversa” e move o cartão para Reunião marcada. A Larissa acha o valor alto, e a Helena descarta com o motivo “Preço”.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-06">capítulo 6</a>, <a href="#cap-07">capítulo 7</a>, <a href="#cap-08">capítulo 8</a>, <a href="#cap-09">capítulo 9</a> e <a href="#cap-11">capítulo 11</a>.</p>
+</section>
+<section class="tela" id="tela-oportunidade-cadastro">
+<h3>Função: nova e editar oportunidade</h3>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Registrar quem é o interessado e tudo o que se sabe do evento, para o orçamento, o contrato e o evento saírem prontos daqui.</div>
+<h4 class="sub">O que dá para fazer</h4>
+<ul class="funcoes">
+<li>Blocos <span class="ui">Contato</span>, <span class="ui">Evento</span>, <span class="ui">Locais</span>, <span class="ui">Comercial</span> e <span class="ui">Dados para contrato</span>.</li>
+<li><span class="ui">+ Contato</span> para mais de uma pessoa. <span class="ui">É o contratante</span> marca quem assina o contrato (só um).</li>
+<li>Tipo <span class="ui">Outro</span>, no bloco <span class="ui">Evento</span>: escreva o tipo em <span class="ui">Qual tipo de evento?</span>. O nome livre segue para o orçamento, o contrato e o evento.</li>
+<li><span class="ui">Retornar em</span> agenda o próximo contato, que aparece na Hoje.</li>
+<li>Sem nome ou sem contato, a oportunidade não é gravada. Contato repetido gera um aviso, sem bloquear.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A Helena renomeia o cartão para “Casamento Beatriz e Gustavo”, marca a Beatriz como contratante e cadastra o Gustavo como 2º contato. Ela registra o casamento em 15/05/2027, a Capela Santa Clara e o Espaço Villa Jardim, e o retorno para 25/11/2026, às 10:00.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-07-2">7.2, Nova oportunidade manual</a> e <a href="#cap-08-1">8.1, Completar a oportunidade</a>.</p>
+</section>
+<section class="tela" id="tela-leads-rsvp">
+<h2>Oportunidades de RSVP</h2>
+<p class="onde"><b>Onde:</b> Funil de Vendas › Oportunidades de RSVP. <b>Quem vê:</b> o Dono e os grupos com o módulo Funil.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Encontrar novos clientes entre os convidados: quem, ao confirmar presença, marcou que pretende fazer um evento nos próximos dois anos.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li><span class="ui">Gerar oportunidade</span> (vira um cartão no funil), <span class="ui">Contatar</span> (registra o contato) e <span class="ui">Descartar</span>.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>Ao confirmar presença no casamento da Beatriz, a Família Monteiro marca que pretende fazer um evento. A Helena vê a família aqui e usa <span class="ui">Gerar oportunidade</span> para começar uma nova conversa.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-21-5">21.5, Oportunidades de RSVP</a>.</p>
+</section>
+<section class="tela" id="tela-contratos-funil">
+<h2>Contratos</h2>
+<p class="onde"><b>Onde:</b> Funil de Vendas › Contratos. <b>Quem vê:</b> o Dono e os grupos com o módulo Orçamentos e contratos.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Gerar o contrato da assessoria com o cliente a partir do modelo, sem digitar os dados, e acompanhar até a assinatura.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li><span class="ui">Novo contrato</span>: escolha a oportunidade e o modelo. Precisa de orçamento aprovado e dos dados do contratante.</li>
+<li>Abas <span class="ui">Em andamento</span>, <span class="ui">Assinados</span> e <span class="ui">Cancelados</span>.</li>
+<li><span class="ui">Ver contrato</span> mostra a folha como chega ao cliente, com <span class="ui">Salvar em PDF</span>: a impressão do navegador abre e, em Destino, você escolhe Salvar como PDF. Vale para o contrato escrito na plataforma e para o feito de modelo Word, que também tem <span class="ui">Baixar Word</span>.</li>
+<li><span class="ui">Enviar contrato</span> só registra a data do envio: a Aralu não envia nada sozinha. <span class="ui">Marcar como assinado</span> fecha o contrato.</li>
+<li><span class="ui">Cancelar contrato</span> leva para Cancelados.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>Com a proposta aceita, a Helena gera o contrato da Beatriz pelo modelo “Contrato de assessoria de casamento”: nome, CPF, valor e parcelas entram sozinhos. Ela manda pelo WhatsApp, registra o envio e, quando volta assinado, usa <span class="ui">Marcar como assinado</span>. O contrato passa a aparecer na Gestão Financeira.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-12">capítulo 12, O contrato</a>.</p>
+</section>
+<section class="tela" id="tela-orcamentos-funil">
+<h2>Orçamentos</h2>
+<p class="onde"><b>Onde:</b> Funil de Vendas › Orçamentos. <b>Quem vê:</b> o Dono e os grupos com o módulo Orçamentos e contratos.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Montar a proposta a partir do modelo, definir as parcelas e mandar um link para o casal aceitar pelo celular.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li><span class="ui">Novo orçamento</span>: escolha a oportunidade e o modelo; o texto vem com os dados no lugar das tags.</li>
+<li><span class="ui">Parcelas</span>: número de parcelas, 1º vencimento e entrada.</li>
+<li><span class="ui">Enviar proposta</span>: validade em dias, <span class="ui">Copiar link</span> e <span class="ui">Enviar pelo WhatsApp</span>.</li>
+<li><span class="ui">Registrar resposta</span>, quando o casal responde por telefone.</li>
+<li>Abas por situação. Orçamento aceito não pode mais ser editado.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A Helena monta a proposta de R$ 18.000,00 com entrada de R$ 5.400,00 em 10/12/2026 e 5 parcelas de R$ 2.520,00, e manda o link com validade de 30 dias. O casal abre no celular e aceita.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-10">capítulo 10, Orçamento e proposta por link</a>.</p>
+</section>
+<section class="tela" id="tela-tarefas-funil">
+<h2>Tarefas do Funil</h2>
+<p class="onde"><b>Onde:</b> Funil de Vendas › Tarefas do Funil. <b>Quem vê:</b> o Dono e os grupos com o módulo Funil.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Lembrar dos contatos com os interessados (ligações, reuniões, e-mails) antes de existir evento.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li><span class="ui">Nova tarefa</span>: título, oportunidade, tipo (<span class="ui">Reunião</span>, <span class="ui">Ligação</span>, <span class="ui">E-mail</span> ou <span class="ui">Tarefa</span>), responsáveis, prazo e observação.</li>
+<li>Abas <span class="ui">Incompletas</span> e <span class="ui">Completas</span>. O ícone ✓ conclui; uma tarefa concluída por engano pode ser reaberta em Completas.</li>
+<li>Filtros <span class="ui">Tipo</span>, <span class="ui">Responsável</span> e <span class="ui">Prazo de</span> / <span class="ui">Prazo até</span>. As tarefas aparecem também na Minha Agenda e, no dia, na Hoje.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A Helena cria “Ligar para confirmar a reunião” para 26/11/2026 e “Reunião de apresentação com Beatriz e Gustavo” para 27/11/2026. No dia 27, a reunião aparece na Hoje.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-08-3">8.3, Tarefas do funil</a>.</p>
+</section>
+<section class="tela" id="tela-relatorios-funil">
+<h2>Relatórios</h2>
+<p class="onde"><b>Onde:</b> Funil de Vendas › Relatórios. <b>Quem vê:</b> o Dono e os grupos com o módulo Funil.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Entender de onde vêm os clientes, quanto se fecha e por que se perde, num período.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li><span class="ui">Início</span> e <span class="ui">Fim</span> do período, e <span class="ui">Atualizar</span>.</li>
+<li>9 relatórios: Negócios fechados x perdidos, Por fonte, Por serviço/produto, Por estágio, Por região, Por responsável, Por data prevista, Por motivos de descarte e Oportunidades de RSVP.</li>
+<li><span class="ui">Exportar</span> baixa a planilha.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>No fim do ano, a Helena abre os relatórios do período e vê 1 negócio fechado (Beatriz, R$ 18.000,00) e 1 perdido (Larissa, motivo “Preço”).</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-23-4">23.4, Relatórios e estatísticas</a>.</p>
+</section>
+<h1 id="guia-modelos"><span class="num">Guia das telas</span>Modelos</h1>
+<section class="tela" id="tela-modelos-evento">
+<h2>Modelos de Evento</h2>
+<p class="onde"><b>Onde:</b> Modelos › Modelos de Evento. <b>Quem vê:</b> o Dono e os grupos com o módulo Modelos.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Guardar o que se repete em todo evento do mesmo tipo (serviços, valores estimados, tarefas com prazo e os outros modelos), para aplicar num clique.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li><span class="ui">Novo Modelo de Evento</span>: nome e tipo; o editor abre em seguida. O modelo do tipo <span class="ui">Outro</span> vale para todos os eventos do tipo Outro, qualquer que seja o nome.</li>
+<li><span class="ui">Importar modelo</span> traz um modelo pronto de um arquivo.</li>
+<li><span class="ui">Clonar</span> reaproveita um modelo com pequenas mudanças. Editar e excluir em cada linha.</li>
+<li>Um evento pronto também vira modelo pelo Resumo (<span class="ui">Mais</span> › <span class="ui">Salvar como modelo</span>).</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A lista mostra “Casamento completo · 7 tarefas · 5 serviços”. Depois do casamento da Beatriz, a Helena salva o evento como “Casamento completo v2”, com o que aprendeu.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-05">capítulo 5, O modelo de evento</a> e <a href="#cap-23-2">23.2, Salvar como modelo</a>.</p>
+</section>
+<section class="tela" id="tela-modelo-evento-editor">
+<h3>Função: editor do modelo de evento</h3>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Montar o modelo: os serviços com valor estimado, as tarefas com prazo contado a partir da data do evento e os modelos de apoio.</div>
+<h4 class="sub">O que dá para fazer</h4>
+<ul class="funcoes">
+<li>Aba <span class="ui">Serviços e tarefas</span>: <span class="ui">Adicionar serviços</span>, <span class="ui">Adicionar tarefa</span> dentro de cada serviço, <span class="ui">Nova tarefa</span> sem serviço e <span class="ui">Adicionar em massa</span>. No menu ⋮ do serviço, <span class="ui">Valor estimado</span>.</li>
+<li>Abas <span class="ui">Briefings</span>, <span class="ui">Roteiros</span>, <span class="ui">Inspirações e RSVP</span> e <span class="ui">Mensagens</span>: <span class="ui">Adicionar…</span> vincula os modelos.</li>
+<li><span class="ui">Salvar</span> no cabeçalho. Enquanto não salvar, aparece “Alterações não salvas”. <span class="ui">Clonar</span> e <span class="ui">Excluir</span> também ficam aqui.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>Em “Casamento completo”, a Helena põe o Buffet com R$ 45.000,00 estimados e a tarefa “Fechar buffet” para 10 meses antes do evento. Ela cola “Confirmar horários com fornecedores” e “Montar mapa de mesas” de uma vez em <span class="ui">Adicionar em massa</span>.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-05">capítulo 5, O modelo de evento</a>.</p>
+</section>
+<section class="tela" id="tela-modelos-contrato">
+<h2>Modelos de Contrato</h2>
+<p class="onde"><b>Onde:</b> Modelos › Modelos de Contrato. <b>Quem vê:</b> só o Dono.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Deixar pronto o texto do contrato com o cliente, com tags que a Aralu troca pelos dados de cada oportunidade.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li><span class="ui">Novo modelo</span>: <span class="ui">Escrever na plataforma</span> ou <span class="ui">Enviar meu documento Word</span>.</li>
+<li><span class="ui">Como funciona</span> e <span class="ui">Usar este exemplo no texto</span>, para começar de um contrato pronto.</li>
+<li><span class="ui">Inserir tag no cursor</span> e o <span class="ui">?</span> com a tabela de tags.</li>
+<li><span class="ui">Logo</span> e <span class="ui">Imagem de fundo</span> (JPG, PNG ou WebP, até 5 MB).</li>
+<li><span class="ui">Live Preview</span> mostra “Como chega ao cliente”; <span class="ui">Tela cheia</span> dá mais espaço.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A Helena cria “Contrato de assessoria de casamento” a partir do exemplo, põe a logo do Ateliê e o fundo, e confere no Live Preview. No capítulo 12, o contrato da Beatriz sai deste modelo sem nada digitado.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-03-3">3.3, Modelo de Contrato</a>.</p>
+</section>
+<section class="tela" id="tela-modelos-briefing">
+<h2>Modelos de Briefing</h2>
+<p class="onde"><b>Onde:</b> Modelos › Modelos de Briefing. <b>Quem vê:</b> o Dono e os grupos com o módulo Modelos.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Ter pronto o questionário da primeira conversa, para aplicar em cada oportunidade ou mandar para o cliente responder.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li><span class="ui">Novo Modelo de Briefing</span>, <span class="ui">+ Seção</span>, perguntas em lista (Enter cria a próxima, a alça reordena) e <span class="ui">Importar planilha</span>.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A Helena monta “Primeira conversa”, com a seção “Sobre o casamento” e cinco perguntas, como “Qual o estilo da festa?”. Ela aplica esse briefing na ligação com a Beatriz.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-04-3">4.3, Modelo de Briefing</a>.</p>
+</section>
+<section class="tela" id="tela-modelos-roteiro">
+<h2>Modelos de Roteiro</h2>
+<p class="onde"><b>Onde:</b> Modelos › Modelos de Roteiro. <b>Quem vê:</b> o Dono e os grupos com o módulo Modelos.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Guardar a ordem dos momentos da cerimônia ou da festa, com horário e música, para a equipe seguir no dia.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li><span class="ui">Novo Modelo de Roteiro</span>, <span class="ui">+ Momento</span> (título, <span class="ui">Horário</span> e <span class="ui">Música</span>), os itens de cada momento e <span class="ui">Importar planilha</span>.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>No “Roteiro da cerimônia”, a Entrada do cortejo é às 16:30, com Canon em Ré, e a Entrada da noiva, às 16:40. No dia, o roteiro vai para a equipe de apoio pelo link.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-04-4">4.4, Modelo de Roteiro</a>.</p>
+</section>
+<section class="tela" id="tela-modelos-cronograma">
+<h2>Modelos de Cronograma</h2>
+<p class="onde"><b>Onde:</b> Modelos › Modelos de Cronograma. <b>Quem vê:</b> o Dono e os grupos com o módulo Modelos.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Organizar os horários do dia do evento, da montagem à festa, com quem é responsável e o recado para os fornecedores.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li><span class="ui">Novo Modelo de Cronograma</span>, <span class="ui">+ Item</span> (rótulo, <span class="ui">Descrição</span>, <span class="ui">Hora</span>, <span class="ui">Responsável</span>, <span class="ui">Recado aos fornecedores</span> e <span class="ui">Data</span> opcional) e <span class="ui">Importar planilha</span>.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>No “Cronograma do grande dia”, a Chegada da decoração é às 09:00, com o recado “Montagem liberada a partir das 9h”, e a Cerimônia, às 16:30.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-04-5">4.5, Modelo de Cronograma</a>.</p>
+</section>
+<section class="tela" id="tela-modelos-inspiracoes">
+<h2>Modelos de Inspirações</h2>
+<p class="onde"><b>Onde:</b> Modelos › Modelos de Inspirações. <b>Quem vê:</b> o Dono e os grupos com o módulo Modelos.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Reunir links de referência (Pinterest, Instagram) por estilo de evento, para mostrar ao casal.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li><span class="ui">Novo Modelo de Inspirações</span> e a lista <span class="ui">Imagens (URL)</span> (Enter ou <span class="ui">+ Adicionar URL</span> cria o próximo).</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A Helena guarda “Casamento clássico no jardim”, com a pasta do Ateliê no Pinterest e o Instagram, e vincula ao modelo “Casamento completo”.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-04-6">4.6, Modelo de Inspirações</a>.</p>
+</section>
+<section class="tela" id="tela-modelos-mensagens">
+<h2>Modelos de Mensagens</h2>
+<p class="onde"><b>Onde:</b> Modelos › Modelos de Mensagens. <b>Quem vê:</b> o Dono e os grupos com o módulo Modelos.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Escrever uma vez as mensagens que se mandam sempre, com tags que trocam pelo nome, pela data e pelo link de cada convidado ou evento.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li><span class="ui">Novo Modelo de Mensagem</span>, <span class="ui">Inserir tags no cursor</span> e o <span class="ui">?</span> com o que cada tag traz.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>“Convite para confirmar presença” usa {{nome_convidados}}, {{data_evento}} e {{link_convite}}. Cada família recebe a mensagem com o próprio nome e o próprio link.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-04-7">4.7, Modelo de Mensagens</a>.</p>
+</section>
+<section class="tela" id="tela-modelos-servicos">
+<h2>Modelos de Serviços</h2>
+<p class="onde"><b>Onde:</b> Modelos › Modelos de Serviços. <b>Quem vê:</b> o Dono e os grupos com o módulo Funil.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Cadastrar os pacotes que a assessoria vende, com descrição e valor, para escolher na oportunidade e no orçamento.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li><span class="ui">Novo Modelo de Serviço/Produto</span> (nome, descrição de até 200 caracteres e valor), editar, clonar e excluir.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A Helena vende “Assessoria completa”, por R$ 18.000,00, e “Assessoria do dia”, por R$ 6.500,00. A Beatriz e o Gustavo escolhem a completa.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-03-1">3.1, Modelos de Serviços</a>.</p>
+</section>
+<section class="tela" id="tela-modelo-orcamento">
+<h2>Modelo de Orçamento</h2>
+<p class="onde"><b>Onde:</b> Modelos › Modelo de Orçamento. <b>Quem vê:</b> o Dono e os grupos com o módulo Orçamentos e contratos.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Deixar pronto o texto que o casal lê ao abrir a proposta, com as tags trocadas pelos dados da oportunidade.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li><span class="ui">Novo Modelo de Orçamento</span>, as tags abaixo do editor (como {{valor}} e {{validade}}), <span class="ui">Cor primária</span> e <span class="ui">Cor secundária</span>, e <span class="ui">Tela de aceite (opcional)</span> com a apresentação da empresa.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>Em “Proposta de casamento”, a Helena começa com “Olá, {{nome_oportunidade}}!”, e a Beatriz lê “Olá, Casamento Beatriz e Gustavo!”. A tela de aceite mostra “Por que a Flor de Lis?”.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-03-2">3.2, Modelo de Orçamento</a>.</p>
+</section>
+<h1 id="guia-configuracoes"><span class="num">Guia das telas</span>Configurações e conta</h1>
+<section class="tela" id="tela-perfil">
+<h2>Perfil da assessoria</h2>
+<p class="onde"><b>Onde:</b> Configurações › Perfil, ou o menu da conta › <span class="ui">Perfil da assessoria</span>. <b>Quem vê:</b> só o Dono.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Os dados da empresa que aparecem nas propostas, nos contratos e nas cobranças.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li><span class="ui">Informações pessoais</span>, <span class="ui">Endereço</span> (o CEP completa a rua, o bairro e a cidade), <span class="ui">Recebimentos</span> com a <span class="ui">Chave Pix</span> e <span class="ui">Enviar foto</span> para a logo.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A Helena preenche o Ateliê Flor de Lis Cerimonial, na Avenida Paulista, e a chave Pix contato@atelieflordelis.test. A chave vai junto em cada <span class="ui">Cobrar</span> da Gestão Financeira.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-02">capítulo 2, O perfil da assessoria</a>.</p>
+</section>
+<section class="tela" id="tela-assinatura">
+<h2>Assinatura</h2>
+<p class="onde"><b>Onde:</b> Configurações › Assinatura, ou <span class="ui">Assinar</span> na barra do topo durante o teste. <b>Quem vê:</b> só o Dono.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Assinar a Aralu, pagar e acompanhar as faturas, trocar de plano ou cancelar.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li><span class="ui">Assinar</span>: <span class="ui">Nome de cobrança</span>, <span class="ui">CPF ou CNPJ</span> e <span class="ui">Forma de pagamento</span> (Pix ou cartão de crédito).</li>
+<li><span class="ui">Faturas</span>, com <span class="ui">Abrir fatura</span>; <span class="ui">Pagar fatura em aberto</span> quando há atraso.</li>
+<li><span class="ui">Trocar de plano</span>: upgrade (paga a diferença dos dias que faltam, <span class="ui">Desistir do upgrade</span>) ou downgrade (vale no próximo vencimento, <span class="ui">Manter plano atual</span>).</li>
+<li><span class="ui">Cancelar assinatura</span>: a janela mostra antes o estorno, o acesso e os dados. Até 7 dias depois do pagamento da 1ª mensalidade, a Aralu devolve o valor (<span class="ui">Cancelar e receber estorno</span>) e o acesso é bloqueado na hora (no teste, segue até o fim do teste); o estorno vale só para a primeira contratação da conta. Depois desse prazo, a cobrança mensal para e a conta segue liberada até o fim do período pago. <span class="ui">Manter assinatura</span> fecha sem cancelar.</li>
+<li>Em <span class="ui">Faturas</span>, o estorno aparece como <span class="ui">Estorno em andamento</span> e, depois, <span class="ui">Estornada</span>.</li>
+<li><span class="ui">Reativar assinatura</span>, quando o cancelamento foi sem estorno.</li>
+<li><b>Conta bloqueada:</b> quando o teste acaba sem assinatura, o atraso passa de 5 dias ou o cancelamento vence, o Dono vê a tela de bloqueio com <span class="ui">Assinar</span> (“Assinatura cancelada” e <span class="ui">Assinar de novo</span>, depois de um estorno), e a equipe vê “Fale com o responsável pela conta”. Nenhum dado é apagado e os links dos clientes continuam funcionando.</li>
+<li>Dúvidas sobre a cobrança: suporte@aralu.com.br, escrito na própria tela.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>O teste da Helena está acabando. Ela assina pelo Pix e, como assinou durante o teste, a 1ª cobrança vence no último dia dele: ela não perde os dias que faltam.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#comp-d">capítulo complementar D, Plano e assinatura</a>.</p>
+</section>
+<section class="tela" id="tela-propostas">
+<h2>Propostas</h2>
+<p class="onde"><b>Onde:</b> Configurações › Propostas. <b>Quem vê:</b> só o Dono.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Definir por quantos dias a proposta enviada por link vale, sem ter que escolher a cada envio.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li><span class="ui">Validade padrão</span>, de 1 a 180 dias corridos. Cada orçamento já vem com esse prazo e pode ter outro só para ele.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A Helena deixa 30 dias. A proposta da Beatriz, enviada no fim de novembro, mostra no link até que dia vale; depois disso, a página não aceita mais resposta e mostra o contato do Ateliê.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-10-3">10.3, Enviar a proposta</a> (quadro “Validade da proposta”).</p>
+</section>
+<section class="tela" id="tela-assistentes">
+<h2>Assistentes</h2>
+<p class="onde"><b>Onde:</b> Configurações › Assistentes. <b>Quem vê:</b> só o Dono.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Chamar pessoas para a equipe, cada uma com o próprio e-mail e senha, e tirar o acesso de quem sai.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li><span class="ui">Convidar pessoa</span>: nome, e-mail, celular, tipo (Membro, pelo grupo, ou Dono, com acesso total) e grupo.</li>
+<li>A pessoa aparece como <span class="ui">Convite enviado</span> até aceitar.</li>
+<li>Desativar a pessoa leva para Inativos; o que ela criou continua na conta.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A Helena convida a Bianca Souza como Membro do grupo Assistentes. Para a Bianca ver o casamento da Beatriz, a Helena escolhe o nome dela em <span class="ui">Assistentes do evento</span>.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#comp-a-2">A.2, Convidar para a equipe</a>.</p>
+</section>
+<section class="tela" id="tela-grupos">
+<h2>Grupos de acesso</h2>
+<p class="onde"><b>Onde:</b> Configurações › Grupos de acesso. <b>Quem vê:</b> só o Dono.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Decidir o que cada pessoa da equipe vê e faz, por módulo, e se ela vê todos os eventos ou só os dela.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li>A conta já vem com os grupos Organizadores e Assistentes.</li>
+<li><span class="ui">Editar</span>: para cada módulo, <span class="ui">Ver</span>, <span class="ui">Editar</span> e <span class="ui">Excluir</span> (Editar e Excluir marcam Ver). Sem Ver, o módulo some do menu.</li>
+<li><span class="ui">Eventos que o grupo vê</span>: só os eventos em que a pessoa está atribuída ou todos os eventos da conta.</li>
+<li><span class="ui">Novo grupo</span> para um perfil diferente. As mudanças valem no próximo clique de quem está no grupo.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>No grupo Assistentes, a Bianca vê e edita Eventos, Convidados, Tarefas e Agenda, não vê o Financeiro e só enxerga os eventos em que está atribuída.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#comp-a-1">A.1, Grupos de acesso</a>.</p>
+</section>
+<section class="tela" id="tela-minha-conta">
+<h2>Minha conta, senha e aparência</h2>
+<p class="onde"><b>Onde:</b> menu da conta, no canto superior direito › <span class="ui">Minha conta</span>. <b>Quem vê:</b> todas as pessoas da conta.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Ver com qual e-mail você entrou, cuidar da senha e deixar a Aralu do jeito que você prefere ler.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li>Ver o e-mail de acesso. Quem é membro da equipe também edita nome, celular e nascimento e troca a senha aqui, com o indicador de força (fraca, média ou forte) e a lista do que falta. O Dono troca a senha por <span class="ui">Esqueci a senha</span>, na tela de entrada.</li>
+<li>O botão de lua e sol, ao lado do menu da conta, alterna entre o modo escuro e o claro.</li>
+<li><span class="ui">Falar com o suporte</span>, no menu da conta, abre um e-mail para suporte@aralu.com.br. Quem responde é uma pessoa da equipe da Aralu.</li>
+<li><span class="ui">Sair de todos os dispositivos</span>, no menu da conta ou no rodapé do menu lateral, encerra a sessão em todos os aparelhos.</li>
+<li><span class="ui">Recolher menu</span>, ao lado do logo, deixa o menu lateral só com os ícones (o nome aparece ao passar o mouse); <span class="ui">Expandir menu</span> volta. Em telas de computador menores, o menu já abre recolhido, e a sua escolha fica guardada neste navegador.</li>
+<li>No menu lateral, o nome de um grupo recolhe ou abre os itens; a Aralu lembra a escolha neste navegador.</li>
+<li>No celular, o menu abre pelo ícone ☰ e a barra inferior leva a Hoje, Eventos, Novo evento (+), Financeiro e Mais.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A Helena trabalha à noite no notebook e liga o modo escuro. Para a lista de tarefas ganhar espaço, ela usa <span class="ui">Recolher menu</span>.</div>
+<p class="passo"><b>Passo a passo completo:</b> sem capítulo próprio.</p>
+</section>
+<h1 id="guia-publicas"><span class="num">Guia das telas</span>O que o cliente, o convidado e a equipe veem</h1>
+<p>Estas telas não pedem login. Elas mostram o que a outra pessoa recebe, sempre com o nome e a logo da assessoria. Links que não valem mais mostram “Este link não está mais disponível”.</p>
+<section class="tela" id="tela-acesso">
+<h2>Criar conta, entrar e recuperar a senha</h2>
+<p class="onde"><b>Onde:</b> a tela de entrada da Aralu. <b>Quem vê:</b> qualquer pessoa.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Criar a conta da assessoria, entrar e voltar a entrar quando a senha some da memória.</div>
+<h3 class="sub">O que dá para fazer</h3>
+<ul class="funcoes">
+<li><span class="ui">Criar conta</span>: e-mail, senha e aceite dos termos. Abre um teste grátis de 14 dias, sem cartão.</li>
+<li>Ao digitar a senha, a tela mostra se ela está fraca, média ou forte e marca a lista da regra: pelo menos 10 caracteres, uma letra minúscula, letras e não só números e símbolos, diferente do seu e-mail e não fácil de adivinhar. Senha fraca não pode ser usada. Dica da tela: junte três ou mais palavras, como ceu-de-junho-42.</li>
+<li>Confirmar o e-mail pelo link; <span class="ui">Reenviar e-mail</span>, se não chegou.</li>
+<li><span class="ui">Esqueci a senha</span> › <span class="ui">Enviar link</span> para criar uma senha nova; <span class="ui">Voltar para entrar</span> volta à entrada. A tela da senha nova mostra a conta a que ela se refere e avisa se o link não vale mais (<span class="ui">Pedir novo link</span>).</li>
+<li>Quem é convidado para a equipe cria a senha pelo link do e-mail do convite, com o mesmo indicador.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A Helena cria a conta com helena@atelieflordelis.test e confirma o e-mail. Mais tarde, a Bianca recebe o convite e cria a própria senha.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-01">capítulo 1, Primeiro acesso</a> e <a href="#comp-a-2">A.2, Convidar para a equipe</a>.</p>
+</section>
+<section class="tela" id="tela-publica-lead">
+<h2>Formulário de contato</h2>
+<p class="onde"><b>Onde:</b> o endereço de <span class="ui">Link do lead</span>, em Oportunidades. <b>Quem vê:</b> qualquer pessoa com o link.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Deixar o interessado pedir orçamento sozinho, pelo Instagram, pelo site ou pelo WhatsApp, e já cair no funil.</div>
+<h3 class="sub">O que dá para fazer (quem preenche)</h3>
+<ul class="funcoes">
+<li><span class="ui">Seu nome</span>, <span class="ui">Telefone</span>, <span class="ui">E-mail</span>, <span class="ui">Tipo de evento</span> (com <span class="ui">Outro</span> e <span class="ui">Qual tipo de evento?</span> para o que não está na lista), <span class="ui">Convidados</span>, <span class="ui">Cidade</span> e <span class="ui">UF</span>, e <span class="ui">Enviar</span>.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A Beatriz preenche o formulário pela bio do Instagram e vê “Recebemos o seu contato. Em breve a assessoria retorna.”. O cartão dela aparece em Contato inicial, com a origem “Formulário do site”.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-07-1">7.1, O formulário público</a>.</p>
+</section>
+<section class="tela" id="tela-publica-proposta">
+<h2>Proposta por link</h2>
+<p class="onde"><b>Onde:</b> o link de <span class="ui">Enviar proposta</span>, em Orçamentos. <b>Quem vê:</b> quem recebeu o link.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Mostrar a proposta ao casal no celular, com a logo da assessoria, e deixar aceitar ali mesmo.</div>
+<h3 class="sub">O que dá para fazer (quem recebe)</h3>
+<ul class="funcoes">
+<li>Ler o texto, a apresentação da empresa, o valor e a forma de pagamento.</li>
+<li><span class="ui">Aceitar</span> pede os dados para o contrato; <span class="ui">Tenho dúvidas</span> manda a dúvida; <span class="ui">Não vou seguir</span> recusa.</li>
+<li>Depois da validade, a página não aceita resposta e mostra o contato da assessoria.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A Beatriz abre a proposta no celular, toca em <span class="ui">Aceitar</span> e preenche CPF, endereço e estado civil. A Helena vê o selo <span class="ui">Aceitou</span> no cartão.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-10-4">10.4, O casal abre e aceita</a>.</p>
+</section>
+<section class="tela" id="tela-publica-briefing">
+<h2>Briefing preenchido pelo cliente</h2>
+<p class="onde"><b>Onde:</b> o link de <span class="ui">Liberar e enviar pelo WhatsApp</span>, no briefing da oportunidade. <b>Quem vê:</b> o cliente com e-mail cadastrado na oportunidade, depois de digitar o código.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Deixar o cliente responder o briefing sozinho, com calma, em vez de responder tudo numa ligação.</div>
+<h3 class="sub">O que dá para fazer (quem responde)</h3>
+<ul class="funcoes">
+<li>escolher o e-mail, digitar o código de 6 dígitos, responder, salvar para voltar depois e concluir.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>Se a Helena preferir, ela libera o briefing “Primeira conversa” para a Beatriz, que responde à noite, no celular. As respostas aparecem no briefing da oportunidade.</div>
+<p class="passo"><b>Passo a passo completo:</b> a história mostra o briefing aplicado na ligação: <a href="#cap-08-2">8.2, Aplicar o briefing</a>.</p>
+</section>
+<section class="tela" id="tela-publica-cliente">
+<h2>Link do cliente</h2>
+<p class="onde"><b>Onde:</b> o link gerado em <span class="ui">Mais</span> › <span class="ui">Link do cliente</span>, no Resumo do evento. <b>Quem vê:</b> os clientes do evento, depois de digitar o código enviado ao e-mail deles.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>A área da cliente: acompanhar o evento e ajudar no que a assessoria liberou, sem login e sem senha.</div>
+<h3 class="sub">O que dá para fazer (quem recebe)</h3>
+<ul class="funcoes">
+<li>Entrar com o código, que vale 10 minutos. Depois, o navegador fica liberado por 7 dias, renovados a cada uso.</li>
+<li><span class="ui">Financeiro</span> (se liberado): contratado, pago e a pagar, marcar parcelas como pagas e enviar comprovantes e contratos.</li>
+<li><span class="ui">Convidados</span> (se liberado): <span class="ui">Novo convite</span>.</li>
+<li>Não aparecem a Gestão Financeira da assessoria, o contrato com a assessoria, as tarefas nem os valores estimados.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A Beatriz abre o link, escolhe o e-mail dela, que aparece em parte (be***@email.test), e digita o código. Na aba Convidados, ela cadastra os “Tios do Gustavo”.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-20">capítulo 20, Como a cliente vê</a>.</p>
+</section>
+<section class="tela" id="tela-publica-rsvp">
+<h2>Confirmação de presença (RSVP)</h2>
+<p class="onde"><b>Onde:</b> o link de RSVP de cada convite. <b>Quem vê:</b> quem recebeu o convite.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Deixar cada família confirmar quem vai, pelo celular, e receber o QR code de entrada.</div>
+<h3 class="sub">O que dá para fazer (quem recebe)</h3>
+<ul class="funcoes">
+<li>marcar <span class="ui">Vou</span> ou <span class="ui">Não vou</span> para cada pessoa do convite, marcar <span class="ui">Pretendo realizar um evento nos próximos dois anos</span>, <span class="ui">Enviar resposta</span> e ver <span class="ui">Seu QR code de entrada</span>. Depois da data limite, o link mostra que expirou.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>A Família Monteiro abre o convite: Ricardo e Cláudia vão, Lucas não vai. Eles marcam que pretendem fazer um evento, e a família aparece para a Helena em Oportunidades de RSVP.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-21-4">21.4, O convidado confirma</a>.</p>
+</section>
+<section class="tela" id="tela-publica-equipe">
+<h2>Link da equipe de apoio e portaria</h2>
+<p class="onde"><b>Onde:</b> o link de cada pessoa da <span class="ui">Equipe de apoio</span> do evento. <b>Quem vê:</b> a pessoa cadastrada, depois de digitar o código enviado ao e-mail dela.</p>
+<div class="bloco objetivo"><b class="rot">Para que serve</b>Mostrar a quem trabalha no dia só o que ela precisa: a portaria, o cronograma ou o roteiro do evento.</div>
+<h3 class="sub">O que dá para fazer (na portaria)</h3>
+<ul class="funcoes">
+<li>Totais <span class="ui">Confirmados</span>, <span class="ui">Já entraram</span> e <span class="ui">Faltam</span>, e <span class="ui">Buscar convite ou convidado</span>.</li>
+<li><span class="ui">Escanear QR code</span> ou <span class="ui">Abrir</span> o convite pela lista; <span class="ui">Confirmar presença</span> para quem chegou. Quem não confirmou não pode entrar.</li>
+<li>Se a câmera for negada, a portaria avisa e o convite é achado pela lista. O link vale até o dia seguinte ao evento.</li>
+</ul>
+<div class="bloco contexto"><b class="rot">Exemplo prático</b>No dia 15/05/2027, o Pedro escaneia o QR da Família Monteiro, desmarca quem não veio e toca em <span class="ui">Confirmar presença</span>. A Helena vê “Entrou às HH:mm” na Lista de presença.</div>
+<p class="passo"><b>Passo a passo completo:</b> <a href="#cap-22">capítulo 22, A portaria no dia do casamento</a>.</p>
+</section>
+
 <!-- ===================== COMPLEMENTARES ===================== -->
-<h1><span class="num">Capítulo complementar A</span>Equipe e grupos de acesso</h1>
+<h1 id="comp-a"><span class="num">Capítulo complementar A</span>Equipe e grupos de acesso</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>Com mais casamentos fechados, Helena contrata a assistente Bianca Souza. Ela quer que a Bianca veja só os eventos em que trabalha e não veja o financeiro.</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Conferir o grupo de acesso, convidar a Bianca para a equipe e vinculá-la a um evento.</div>
-<h2>A.1 Grupos de acesso</h2>
+<h2 id="comp-a-1">A.1 Grupos de acesso</h2>
 <p>O grupo diz o que cada membro da equipe vê e faz. A conta já nasce com dois grupos: <b>Organizadores</b> e <b>Assistentes</b>. O grupo Assistentes vê e edita Eventos, Convidados, Tarefas e Agenda, não vê Financeiro, Funil nem Orçamentos e contratos, e só enxerga os eventos em que a pessoa está atribuída.</p>
 <ol class="passos">
 <li>Abra <span class="ui">Configurações › Grupos de acesso</span>. A lista mostra cada grupo, os <span class="ui">Módulos que vê</span>, os <span class="ui">Eventos</span> e quantos <span class="ui">Membros</span> tem.</li>
@@ -825,66 +1514,51 @@ figcaption { font-size: 8.5pt; color: #515D61; margin-top: 1mm; }
 <li>Para um perfil diferente, use <span class="ui">Novo grupo</span>.</li>
 </ol>
 <div class="bloco dica"><b class="rot">Dica</b>Marcar Editar ou Excluir marca também Ver. Sem Ver, o módulo some do menu de quem está no grupo. O Dono não pertence a grupo: pode tudo.</div>
-<h2>A.2 Convidar para a equipe</h2>
+<h2 id="comp-a-2">A.2 Convidar para a equipe</h2>
 <ol class="passos">
 <li>Abra <span class="ui">Configurações › Assistentes</span> e clique em <span class="ui">Convidar pessoa</span>.</li>
-<li>Preencha os campos da tabela e confirme. A Bianca recebe um e-mail com o convite, cria a senha e passa a entrar com o próprio e-mail. Na lista, ela aparece como <span class="ui">Convite enviado</span> até aceitar.</li>
+<li>Preencha os campos da tabela e confirme. A Bianca recebe um e-mail com o convite, cria a senha (com o mesmo indicador de força e a mesma lista do cadastro) e passa a entrar com o próprio e-mail. Na lista, ela aparece como <span class="ui">Convite enviado</span> até aceitar.</li>
 <li>Para que ela veja o casamento da Beatriz, abra o evento, clique em <span class="ui">Editar</span> e escolha-a no campo <span class="ui">Assistentes do evento</span>. Depois, atribua tarefas a ela no campo <span class="ui">Responsáveis</span>.</li>
 </ol>
 <table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Nome</td><td>Bianca Souza</td></tr><tr><td>E-mail</td><td>bianca@atelieflordelis.test (use um e-mail real)</td></tr><tr><td>Celular</td><td>Opcional</td></tr><tr><td>Tipo</td><td>Membro (acesso pelo grupo). A outra opção, Dono, dá acesso total e às Configurações: use para sócios.</td></tr><tr><td>Grupo</td><td>Assistentes</td></tr></table>
-<figure class="peq"><img src="shots/54-convidar-assistente.png"><figcaption>Convidar pessoa para a equipe.</figcaption></figure>
+<figure class="peq"><img loading="lazy" src="shots/54-convidar-assistente.png"><figcaption>Convidar pessoa para a equipe.</figcaption></figure>
 <div class="bloco dica"><b class="rot">O que muda para o membro</b>Membros não veem o grupo Configurações nem Modelos de Contrato, e só veem os módulos que o grupo libera. Se tentarem abrir uma área sem acesso, aparece “Você não tem acesso a esta área”. As mudanças no grupo valem no próximo clique. Para tirar o acesso de alguém, desative a pessoa em Equipe (ela vai para Inativos); o que ela criou continua na conta.</div>
 
-<h1><span class="num">Capítulo complementar B</span>Minha conta, senha e aparência</h1>
-<ol class="passos">
-<li>No menu da conta (canto superior direito), clique em <span class="ui">Minha conta</span> para ver com qual e-mail você entrou e trocar a senha.</li>
-<li>O botão de lua/sol, ao lado, alterna entre <b>modo escuro</b> e <b>modo claro</b>.</li>
-<li>Para sair, use <span class="ui">Sair</span> no menu da conta ou o ícone ao lado do seu nome no rodapé do menu lateral.</li>
-<li>No menu lateral, clique no nome de um grupo para recolhê-lo ou abri-lo; a Aralu lembra a sua escolha neste navegador.</li>
-<li>No celular, o menu lateral abre pelo ícone ☰, e a barra inferior dá acesso a Hoje, Eventos, Novo evento, Financeiro e Mais.</li>
-</ol>
+<h1 id="comp-b"><span class="num">Capítulo complementar B</span>Minha conta, senha e aparência</h1>
+<p>O que este capítulo explicava (Minha conta, senha, modo escuro, menu e barra do celular) agora está no Guia das telas, em <a href="#tela-minha-conta">Minha conta, senha e aparência</a>.</p>
 
-<h1><span class="num">Capítulo complementar C</span>Outras ações úteis</h1>
-<table>
-<tr><th>Situação</th><th>Onde e como</th></tr>
-<tr><td>Reaproveitar um modelo com pequenas mudanças</td><td>Em qualquer lista de modelos, use o ícone <span class="ui">Clonar</span>. No editor do modelo de evento também há <span class="ui">Clonar</span> e <span class="ui">Excluir</span>.</td></tr>
-<tr><td>Trazer um modelo de evento pronto de um arquivo</td><td><span class="ui">Modelos de Evento › Importar modelo</span>.</td></tr>
-<tr><td>Um evento foi cancelado pelo cliente</td><td>No Resumo, <span class="ui">Mais › Cancelar evento</span>. Ele vai para a aba Cancelado de Eventos.</td></tr>
-<tr><td>Encontrar eventos</td><td>Em <span class="ui">Eventos</span>, use Nome, Tipo, De/Até e Tag e clique em <span class="ui">Filtrar</span> (<span class="ui">Limpar</span> desfaz).</td></tr>
-<tr><td>Cliente sem evento cadastrado por engano</td><td><span class="ui">Clientes</span>, ícone <span class="ui">Excluir</span>. A oportunidade continua em Contratado, sem o selo de cliente.</td></tr>
-<tr><td>Cadastrar cliente sem passar pelo funil</td><td><span class="ui">Clientes › Novo cliente</span>, com as abas Dados pessoais, Redes e Endereço.</td></tr>
-<tr><td>Contrato com o cliente cancelado</td><td><span class="ui">Contratos</span> do funil, ícone <span class="ui">Cancelar contrato</span>; fica na aba Cancelados.</td></tr>
-<tr><td>Tarefa do funil concluída por engano</td><td>Aba Completas, reabrir a tarefa.</td></tr>
-<tr><td>Copiar o link da tela de aceite de uma oportunidade</td><td>Na oportunidade, bloco Dados para contrato, <span class="ui">Copiar link da tela de aceite</span> (só depois de enviar o orçamento por link).</td></tr>
-<tr><td>Itens “em breve”</td><td>Os atalhos Anexos, Equipe escalada e Lembretes de aniversários, no topo de Eventos, ainda estão em desenvolvimento.</td></tr>
-</table>
+<h1 id="comp-c"><span class="num">Capítulo complementar C</span>Outras ações úteis</h1>
+<p>As ações deste capítulo agora estão no Guia das telas, cada uma na seção da tela em que acontece. Comece por <a href="#tela-eventos">Eventos</a>, <a href="#tela-clientes">Clientes</a> e <a href="#tela-modelos-evento">Modelos de Evento</a>.</p>
 
-<h1><span class="num">Capítulo complementar D</span>Plano e assinatura</h1>
+<h1 id="comp-d"><span class="num">Capítulo complementar D</span>Plano e assinatura</h1>
 <div class="bloco contexto"><b class="rot">Contexto</b>O teste grátis da Helena está acabando e ela quer continuar usando a Aralu.</div>
 <div class="bloco objetivo"><b class="rot">Objetivo</b>Assinar, acompanhar as faturas e saber trocar de plano ou cancelar.</div>
-<h2>D.1 Assinar</h2>
+<h2 id="comp-d-1">D.1 Assinar</h2>
 <ol class="passos">
 <li>Clique em <span class="ui">Assinar</span> na barra do topo, ou abra <span class="ui">Configurações › Assinatura</span>.</li>
 <li>Preencha <span class="ui">Nome de cobrança</span> e <span class="ui">CPF ou CNPJ</span>, escolha a <span class="ui">Forma de pagamento</span> (<span class="ui">Pix</span> ou <span class="ui">Cartão de crédito</span>) e clique em <span class="ui">Assinar</span>.</li>
 <li>Pague a fatura pelo link que aparece em <span class="ui">Faturas</span> (<span class="ui">Abrir fatura</span>).</li>
 </ol>
 <div class="bloco dica"><b class="rot">Dica</b>Assinando durante o teste, a primeira cobrança vence no último dia do teste: você não perde os dias que faltam. A tela mostra <span class="ui">Plano</span>, <span class="ui">Situação</span>, <span class="ui">Próximo vencimento</span> e a lista de faturas. Nos dias 11, 13 e 14 do teste, a Aralu avisa por e-mail que ele está acabando.</div>
-<h2>D.2 Trocar de plano</h2>
+<h2 id="comp-d-2">D.2 Trocar de plano</h2>
 <ol class="passos">
 <li>Em <span class="ui">Assinatura</span>, veja os planos em <span class="ui">Trocar de plano</span>, com a nova mensalidade de cada um.</li>
 <li><b>Plano maior (upgrade):</b> você paga só a diferença proporcional aos dias que faltam no período e recebe os recursos novos depois do pagamento (<span class="ui">Pagar upgrade</span>). Para voltar atrás antes de pagar, use <span class="ui">Desistir do upgrade</span>.</li>
 <li><b>Plano menor (downgrade):</b> o plano atual continua até o fim do período pago e o menor passa a valer no próximo vencimento, sem estorno. Até lá, dá para desfazer com <span class="ui">Manter plano atual</span>.</li>
 </ol>
 <p>Nos dois casos o dia de vencimento não muda.</p>
-<h2>D.3 Cancelar, reativar e bloqueio</h2>
+<h2 id="comp-d-3">D.3 Cancelar, reativar e bloqueio</h2>
 <ul>
-<li><span class="ui">Cancelar assinatura</span>: a conta segue liberada até o fim do período já pago (<span class="ui">Liberada até</span>).</li>
-<li><span class="ui">Reativar assinatura</span>: volta a cobrança mensal com a mesma forma de pagamento. Nada é cobrado na hora: a próxima fatura vence no dia seguinte ao fim do período pago.</li>
+<li><span class="ui">Cancelar assinatura</span>: antes de confirmar, a janela mostra o estorno, o acesso e os dados. Até 7 dias depois do pagamento da 1ª mensalidade (o prazo de arrependimento), a Aralu devolve o valor pago e o acesso é bloqueado na hora, para você e a equipe; se você ainda estiver no teste grátis, usa até o fim do teste. O botão, nesse caso, é <span class="ui">Cancelar e receber estorno</span>. O estorno vale só para a primeira contratação da conta.</li>
+<li>Depois desse prazo não há estorno: a cobrança mensal para e a conta segue liberada até o fim do período já pago (<span class="ui">Liberada até</span>). <span class="ui">Manter assinatura</span> fecha a janela sem cancelar.</li>
+<li>O estorno aparece em <span class="ui">Faturas</span> como <b>Estorno em andamento</b> e, quando concluído, <b>Estornada</b>. O prazo para o valor voltar depende do banco ou da operadora do cartão.</li>
+<li><span class="ui">Reativar assinatura</span>: volta a cobrança mensal com a mesma forma de pagamento. Nada é cobrado na hora: a próxima fatura vence no dia seguinte ao fim do período pago. Depois de um cancelamento com estorno não há Reativar: para voltar, assine de novo, sem novo teste grátis.</li>
 <li><b>Atraso:</b> a conta segue liberada por 5 dias depois do vencimento, com avisos por e-mail. No 6º dia ela é bloqueada até o pagamento ser confirmado; use <span class="ui">Pagar fatura em aberto</span>.</li>
-<li><b>Conta bloqueada</b> (teste acabou sem assinatura, atraso ou cancelamento vencido): o Dono vê a tela de bloqueio com <span class="ui">Assinar</span>; os membros veem “Fale com o responsável pela conta”. Nenhum dado é apagado, e os links dos clientes continuam funcionando.</li>
+<li><b>Conta bloqueada</b> (teste acabou sem assinatura, atraso ou cancelamento vencido): o Dono vê a tela de bloqueio com <span class="ui">Assinar</span> (depois de um cancelamento com estorno, o título é “Assinatura cancelada” e o botão, <span class="ui">Assinar de novo</span>); os membros veem “Fale com o responsável pela conta”. Nenhum dado é apagado, e os links dos clientes continuam funcionando.</li>
+<li><b>Dúvidas sobre a cobrança:</b> escreva para suporte@aralu.com.br. O endereço aparece na tela Assinatura, na tela de bloqueio e em <span class="ui">Falar com o suporte</span>, no menu da conta.</li>
 </ul>
 
-<h1><span class="num">Fechamento</span>Checklist final da jornada</h1>
+<h1 id="checklist-final"><span class="num">Fechamento</span>Checklist final da jornada</h1>
 <table>
 <tr><th>Etapa</th><th>Funcionalidades usadas</th><th>✓</th></tr>
 <tr><td>Preparação</td><td>Cadastro, Hoje, Perfil, Modelos de Serviços, Modelo de Orçamento, Modelos de Contrato, Serviços da conta, Fornecedores, Modelos de Briefing, Roteiro, Cronograma, Inspirações, Mensagens e Evento, Gerenciar estágios</td><td>☐</td></tr>

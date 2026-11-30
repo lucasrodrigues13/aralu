@@ -1,6 +1,6 @@
-import { Component, Input, forwardRef } from '@angular/core';
+import { Component, Input, forwardRef, viewChild } from '@angular/core';
 import { ControlValueAccessor, FormControl, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
-import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatDatepicker, MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { mascararDataBr } from './data';
@@ -43,6 +43,12 @@ export class CampoDataComponent implements ControlValueAccessor {
   @Input() ariaLabel = '';
 
   protected readonly controle = new FormControl<Date | null>(null);
+  private readonly calendario = viewChild<MatDatepicker<Date>>('picker');
+
+  /** Abre o calendário por fora (por exemplo, o atalho "Outra data" do prazo da tarefa). */
+  abrirCalendario(): void {
+    this.calendario()?.open();
+  }
 
   private propagar: (valor: Date | null) => void = () => undefined;
   private tocado: () => void = () => undefined;

@@ -18,6 +18,8 @@ import { deDataParaIso, deIsoParaData } from '../../shared/data';
 import { clientesParaNovoEvento, vinculoDoCliente } from './clientes-do-novo-evento';
 import { MascaraDirective } from '../../shared/mascara.directive';
 import { horaParaApi, soDigitos } from '../../shared/mascaras';
+import { AJUDA_POR_MODAL } from '../../shared/ajuda/ajuda-por-tela';
+import { BotaoAjuda } from '../../shared/ajuda/botao-ajuda';
 import { FecharModal } from '../../shared/fechar-modal';
 
 const ICONES: Record<string, string> = {
@@ -47,9 +49,9 @@ const NOVO_CLIENTE = '__novo__';
 /** Criação curta do evento num modal só (SPEC-008 v2, 6.1). */
 @Component({
   selector: 'app-novo-evento',
-  imports: [FecharModal, MatChipsModule, ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule, MatAutocompleteModule, CampoDataComponent, CampoHoraComponent, MascaraDirective],
+  imports: [BotaoAjuda, FecharModal, MatChipsModule, ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule, MatAutocompleteModule, CampoDataComponent, CampoHoraComponent, MascaraDirective],
   template: `
-    <h2 mat-dialog-title>Novo evento <app-fechar-modal /></h2>
+    <h2 mat-dialog-title>Novo evento <span class="flex items-center gap-1"><app-botao-ajuda [secao]="ajuda" origem="modal" /><app-fechar-modal /></span></h2>
     <p class="text-muted text-sm px-6 -mt-2 mb-4">
       @if (dados?.oportunidadeId) {
         Dados trazidos da oportunidade. Confira e ajuste antes de criar; endereços, horários e padrinhos também vêm dela.
@@ -142,6 +144,8 @@ const NOVO_CLIENTE = '__novo__';
   `,
 })
 export class NovoEventoDialog implements OnInit {
+  protected readonly ajuda = AJUDA_POR_MODAL.NovoEventoDialog;
+
   private readonly fb = inject(FormBuilder);
   private readonly negocio = inject(NegocioClient);
   private readonly router = inject(Router);

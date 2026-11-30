@@ -366,6 +366,31 @@ public sealed class EquipeServico(
         return Resultado<MembroLeitura>.Sucesso(Ler(membro, await NomesDosGruposAsync(contaId, ct), enviado));
     }
 
+    /// <summary>
+    /// Confere o link do convite antes de a pessoa digitar a senha (SPEC-076 §7) e devolve o e-mail do convite, para a
+    /// tela checar a regra "senha igual ao e-mail". Não consome o token. Usuário inexistente, convite já aceito ou removido
+    /// e token errado ou vencido dão a mesma resposta, para não revelar quem tem convite. Não recebe a senha.
+    /// </summary>
+    public async Task<Resultado<string>> VerificarConviteAsync(string? usuarioId, string? token, CancellationToken ct)
+    {
+        var invalido = Resultado<string>.Erro("token", "Este convite expirou. Peça um novo ao responsável pela conta.");
+        var usuario = string.IsNullOrWhiteSpace(usuarioId) ? null : await usuarios.FindByIdAsync(usuarioId);
+        if (usuario is null || string.IsNullOrWhiteSpace(token))
+        {
+            return invalido;
+        }
+
+        var membro = await banco.Membros.IgnoreQueryFilters().FirstOrDefaultAsync(item => item.UsuarioId == usuario.Id, ct);
+        if (membro is null || membro.Situacao != SituacaoMembro.Convidada)
+        {
+            return invalido;
+        }
+
+        return await usuarios.VerifyUserTokenAsync(usuario, ConviteAssistenteTokenProvider.Nome, Finalidade, token)
+            ? Resultado<string>.Sucesso(usuario.Email ?? membro.Email)
+            : invalido;
+    }
+
     public async Task<Resultado<bool>> AceitarConviteAsync(string? usuarioId, string? token, string? senha, string? confirmacao, CancellationToken ct)
     {
         var invalido = Resultado<bool>.Erro("token", "Este convite expirou. Peça um novo ao responsável pela conta.");
@@ -400,7 +425,7 @@ public sealed class EquipeServico(
         var senhaCriada = await usuarios.AddPasswordAsync(usuario, senha);
         if (!senhaCriada.Succeeded)
         {
-            return Resultado<bool>.Erro(Codigos.Validacao, MotivoSenha.Mensagem(MotivoSenha.De(senhaCriada.Errors)));
+            return Resultado<bool>.Erro(Codigos.Validacao, MotivoSenha.Mensagem(senhaCriada.Errors));
         }
 
         await usuarios.UpdateSecurityStampAsync(usuario);
@@ -470,7 +495,7 @@ public sealed class EquipeServico(
 
         return troca.Errors.Any(erro => erro.Code == nameof(IdentityErrorDescriber.PasswordMismatch))
             ? Resultado<bool>.Erro(Codigos.Validacao, "A senha atual não confere.")
-            : Resultado<bool>.Erro(Codigos.Validacao, MotivoSenha.Mensagem(MotivoSenha.De(troca.Errors)));
+            : Resultado<bool>.Erro(Codigos.Validacao, MotivoSenha.Mensagem(troca.Errors));
     }
 
     public static string PapelDo(TipoMembro tipo) => tipo == TipoMembro.Dono ? Papeis.Organizer : Papeis.Assistant;

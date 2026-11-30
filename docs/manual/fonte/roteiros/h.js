@@ -10,7 +10,7 @@ exports.get = async () => {
 const sleep = (p, ms) => p.evaluate((ms) => new Promise((r) => setTimeout(r, ms)), ms);
 exports.wait = (p, ms = 800) => sleep(p, ms);
 exports.go = async (p, path) => {
-  await p.goto('http://localhost:8080' + path, { waitUntil: 'networkidle2', timeout: 12000 }).catch(() => {});
+  await p.goto((process.env.ARALU_URL || 'http://localhost:8080') + path, { waitUntil: 'networkidle2', timeout: 12000 }).catch(() => {});
   await sleep(p, 700);
 };
 exports.shot = async (p, name, full) => {

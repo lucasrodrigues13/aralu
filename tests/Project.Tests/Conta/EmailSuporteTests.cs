@@ -34,6 +34,7 @@ public class EmailSuporteTests
         EmailsAssinatura.UpgradeConfirmado("Pro", 10m, 20m, null, Link),
         EmailsAssinatura.DowngradeAgendado("Básico", new DateOnly(2027, 1, 1), 10m, Link),
         EmailsAssinatura.DowngradeAplicado("Básico", 10m, Link),
+        EmailsAssinatura.EstornoSolicitado(149m, Project.Domain.Assinaturas.FormaPagamento.Pix, Link),
     ];
 
     private static EmailConteudo DaAssessoria() =>
@@ -60,6 +61,20 @@ public class EmailSuporteTests
             Assert.True(texto.IndexOf("Aralu · Tudo em dia", StringComparison.Ordinal) < texto.IndexOf(Linha, StringComparison.Ordinal));
             Assert.EndsWith(Linha + "\n", texto, StringComparison.Ordinal);
         }
+    }
+
+    [Fact]
+    public void Todo_email_da_aralu_preenche_os_dois_campos_DaAralu_e_Modelo_e_o_da_assessoria_so_o_Modelo()
+    {
+        foreach (var conteudo in DaAralu())
+        {
+            Assert.True(conteudo.DaAralu, conteudo.Assunto);
+            Assert.False(string.IsNullOrWhiteSpace(conteudo.Modelo), conteudo.Assunto);
+        }
+
+        var assessoria = DaAssessoria();
+        Assert.False(assessoria.DaAralu);
+        Assert.False(string.IsNullOrWhiteSpace(assessoria.Modelo));
     }
 
     [Fact]

@@ -259,7 +259,7 @@ export type AssuntoAjuda = 'tags-texto' | 'tags-html' | 'pagina';
           <p>O campo aceita HTML e CSS (dentro de <code>&lt;style&gt;</code>). Por segurança, scripts, formulários e iframes são removidos.</p>
           <p><strong>O jeito mais fácil:</strong> clique em "Gerar com IA", leve o prompt e seu PDF para a IA que você usa (ChatGPT, Gemini, Claude...) e cole aqui o código que ela devolver. Depois, envie as fotos de cada espaço no assistente abaixo do código e confira no Live Preview.</p>
           <p>Deixe em branco para usar a tela padrão.</p>
-          <p class="destaque">Prefere não montar? A Aralu monta a sua página a partir da sua apresentação. Escreva para <a [href]="mailto">{{ email }}</a> e mande o arquivo.</p>
+          <p class="destaque">Prefere não montar? A Aralu monta a sua página a partir da sua apresentação. Escreva para <a class="underline" [href]="mailto">{{ email }}</a> e mande o arquivo.</p>
         </mat-dialog-content>
       }
     }

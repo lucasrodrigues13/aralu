@@ -21,6 +21,7 @@ public static class ContaEndpoints
         conta.MapPost("/reenviar-confirmacao", Reenviar).RequireRateLimiting("reenvio");
         conta.MapPost("/esqueci-senha", EsqueciSenha).RequireRateLimiting("recuperacao");
         conta.MapPost("/redefinir-senha", RedefinirSenha);
+        conta.MapPost("/redefinir-senha/verificar", VerificarRedefinicao).RequireRateLimiting("publico-ip");
         conta.MapPost("/sair", Sair).RequireAuthorization();
         conta.MapGet("/area", Area).RequireAuthorization(policy => policy.RequireRole(Papeis.ComAcesso));
 
@@ -66,17 +67,15 @@ public static class ContaEndpoints
             UserName = endereco,
             Email = endereco,
         };
-        var resultado = await cadastro.CriarDonoAsync(usuario, senha, ct);
+        var (resultado, errosDaSenha) = await cadastro.CriarDonoAsync(usuario, senha, ct);
         switch (resultado)
         {
             case ResultadoCadastro.Duplicado:
                 return Erro(StatusCodes.Status409Conflict, "duplicado", "Já existe conta para este e-mail.");
             case ResultadoCadastro.SenhaInvalida:
-                return SenhaRecusada(MotivoSenha.Regras);
             case ResultadoCadastro.SenhaCurta:
-                return SenhaRecusada(MotivoSenha.Curta);
             case ResultadoCadastro.SenhaComum:
-                return SenhaRecusada(MotivoSenha.Comum);
+                return SenhaRecusada(errosDaSenha);
             case ResultadoCadastro.Falhou:
                 return Erro(StatusCodes.Status500InternalServerError, "erro", "Não foi possível concluir a ação.");
         }
@@ -239,6 +238,23 @@ public static class ContaEndpoints
         return Results.Ok(new { mensagem = "Se a conta existir, enviaremos um link para redefinir a senha." });
     }
 
+    /// <summary>
+    /// Confere o link de redefinir senha antes de a pessoa digitar (SPEC-076 §7) e devolve o e-mail da conta, para a tela
+    /// checar "senha igual ao e-mail". Só recebe usuarioId e token (nunca a senha) e não consome o token. Usuário
+    /// inexistente e token errado ou vencido dão a mesma resposta 400, sem revelar quem tem conta.
+    /// </summary>
+    private static async Task<IResult> VerificarRedefinicao(VerificacaoPedido pedido, UserManager<ApplicationUser> usuarios)
+    {
+        var usuario = string.IsNullOrWhiteSpace(pedido.UsuarioId) ? null : await usuarios.FindByIdAsync(pedido.UsuarioId);
+        if (usuario is null || string.IsNullOrWhiteSpace(pedido.Token)
+            || !await usuarios.VerifyUserTokenAsync(usuario, RedefinicaoSenhaTokenProvider.Nome, UserManager<ApplicationUser>.ResetPasswordTokenPurpose, pedido.Token))
+        {
+            return TokenInvalido();
+        }
+
+        return Results.Ok(new { email = usuario.Email });
+    }
+
     private static async Task<IResult> RedefinirSenha(RedefinicaoPedido pedido, UserManager<ApplicationUser> usuarios, SessaoServico sessoes)
     {
         if (string.IsNullOrWhiteSpace(pedido.Senha))
@@ -263,7 +279,7 @@ public static class ContaEndpoints
         {
             if (resultado.Errors.Any(erro => erro.Code.Contains("Password", StringComparison.Ordinal) || erro.Code == SenhaComumValidador.CodigoErro))
             {
-                return SenhaRecusada(MotivoSenha.De(resultado.Errors));
+                return SenhaRecusada(resultado.Errors);
             }
 
             return TokenInvalido();
@@ -300,6 +316,8 @@ public static class ContaEndpoints
             podeVerFinanceiro = EquipeEndpoints.PodeVerFinanceiro(usuario),
             somenteDela = EscopoAssistente.Restrito(usuario),
             tipo = usuario.IsInRole(Papeis.Organizer) ? "Dono" : assistente ? "Membro" : null,
+            // Id interno do membro, só para a assistente (SPEC-075): o formulário de tarefa grava "Assistente:<id>" no botão "Eu".
+            membroId = assistente ? EscopoAssistente.MembroId(usuario) : null,
             permissoes = usuario.FindAll(EquipeEndpoints.ClaimPermissao).Select(claim => claim.Value).ToArray(),
         });
     }
@@ -410,8 +428,12 @@ public static class ContaEndpoints
     private static IResult TokenInvalido()
         => Erro(StatusCodes.Status400BadRequest, "token", "O link é inválido ou expirou.");
 
-    private static IResult SenhaRecusada(string motivo)
-        => Results.Json(new ErroResposta("validacao", MotivoSenha.Mensagem(motivo), motivo), statusCode: StatusCodes.Status400BadRequest);
+    /// <summary>400 com o motivo e a mensagem da regra que recusou (SPEC-076 §5.5), igual nos quatro fluxos.</summary>
+    private static IResult SenhaRecusada(IEnumerable<IdentityError> erros)
+    {
+        var lista = erros.ToList();
+        return Results.Json(new ErroResposta("validacao", MotivoSenha.Mensagem(lista), MotivoSenha.De(lista)), statusCode: StatusCodes.Status400BadRequest);
+    }
 
     private static IResult Erro(int status, string code, string message)
         => Results.Json(new ErroResposta(code, message), statusCode: status);
@@ -421,4 +443,7 @@ public sealed record CadastroPedido(string? Email, string? Senha, string? Confir
 public sealed record LoginPedido(string? Email, string? Senha);
 public sealed record EmailPedido(string? Email);
 public sealed record TokenPedido(string? UsuarioId, string? Token);
+/// <summary>Corpo dos dois "verificar" (redefinir senha e convite): só o link, nunca a senha.</summary>
+public sealed record VerificacaoPedido(string? UsuarioId, string? Token);
+
 public sealed record RedefinicaoPedido(string? UsuarioId, string? Token, string? Senha, string? Confirmacao);

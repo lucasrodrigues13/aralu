@@ -303,6 +303,12 @@ html {
   overflow-wrap: anywhere;
 }
 
+// Com `anywhere` a largura mínima da célula vira um caractere e a tabela espreme a coluna Tarefa ("Pag / ar / sald / o").
+// Nela, quebra entre palavras; palavra longa sem espaço ainda quebra para não estourar a tabela (SPEC-077 §5.5).
+.pageWrapper :is(th, td):is(.coluna-tarefa, .coluna-evento) {
+  overflow-wrap: break-word;
+}
+
 .pageWrapper th,
 .aralu-dialog th,
 .mat-mdc-table .mat-mdc-header-cell,
@@ -630,6 +636,12 @@ body:has(app-pagina-publica) app-tema.tema-fixo {
     padding-bottom: 104px;
   }
 
+  // Menu sobreposto (celular): deixa o espaço da barra inferior (64px, fixa e acima do menu) para o rodapé do menu
+  // ("Conectado como" e Sair) não ficar atrás dela.
+  .mat-drawer.sidebarNav.mat-drawer-over {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+
   .barra-inferior {
     position: fixed;
     left: 0;
@@ -881,6 +893,10 @@ body:has(app-pagina-publica) app-tema.tema-fixo {
 
 .toast-erro .toast-icone {
   color: var(--mat-sys-error);
+}
+
+.toast-aviso .toast-icone {
+  color: var(--warning-color);
 }
 
 // Dentro da casca o botão de tema mora na topbar.

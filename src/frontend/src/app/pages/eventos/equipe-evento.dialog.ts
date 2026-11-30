@@ -24,6 +24,8 @@ import { NegocioClient } from '../../core/negocio.client';
 import { ToastService } from '../../core/toast.service';
 import { ConfirmaDialog } from '../../shared/confirma-dialog';
 import { DIALOG_PEQUENO } from '../../shared/dialog';
+import { AJUDA_POR_MODAL } from '../../shared/ajuda/ajuda-por-tela';
+import { BotaoAjuda } from '../../shared/ajuda/botao-ajuda';
 import { FecharModal } from '../../shared/fechar-modal';
 
 const SITUACAO: Record<SituacaoPessoaEquipe, string> = {
@@ -49,9 +51,9 @@ export function itensDaPessoa(p: Pick<PessoaEquipe, 'recebePortaria' | 'recebeRo
  */
 @Component({
   selector: 'app-equipe-evento-dialog',
-  imports: [FecharModal, DatePipe, FormsModule, MatDialogModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatIconModule, MatInputModule, MatMenuModule, MatSelectModule],
+  imports: [BotaoAjuda, FecharModal, DatePipe, FormsModule, MatDialogModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatIconModule, MatInputModule, MatMenuModule, MatSelectModule],
   template: `
-    <h2 mat-dialog-title>Equipe de apoio <app-fechar-modal [manual]="true" (fechar)="cancelar()" /></h2>
+    <h2 mat-dialog-title>Equipe de apoio <span class="flex items-center gap-1"><app-botao-ajuda [secao]="ajuda" origem="modal" /><app-fechar-modal [manual]="true" (fechar)="cancelar()" /></span></h2>
     <mat-dialog-content>
       <p class="text-muted text-sm mt-0">
         Quem trabalha no dia (segurança, buffet, DJ…) sem ser da sua conta. Cada pessoa recebe um link próprio, que só abre
@@ -168,6 +170,8 @@ export function itensDaPessoa(p: Pick<PessoaEquipe, 'recebePortaria' | 'recebeRo
   `,
 })
 export class EquipeEventoDialog implements OnInit {
+  protected readonly ajuda = AJUDA_POR_MODAL.EquipeEventoDialog;
+
   private readonly cliente = inject(EquipeEventoClient);
   private readonly negocio = inject(NegocioClient);
   private readonly dialog = inject(MatDialog);

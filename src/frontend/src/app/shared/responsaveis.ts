@@ -82,3 +82,38 @@ export function trocarResponsavelRemovido(
   if (!chaves.includes(novaChave)) pedido.push(pedidoResponsavel(novaChave));
   return pedido;
 }
+
+/** Botões de um clique do responsável da tarefa (SPEC-075 §5.2). `escolher` abre o seletor múltiplo. */
+export type BotaoResponsavel = 'eu' | 'dona' | 'cliente' | 'euECliente' | 'assistentes' | 'escolher';
+
+export interface ContextoResponsavel {
+  /** Quem está logado é assistente (Membro): "Eu" grava o id dela, e "Dona" vira um botão. */
+  assistente: boolean;
+  /** `membroId` de /conta/area (só a assistente tem). */
+  membroId: string | null;
+  /** Editor de modelo: só papéis, sem pessoa. "Eu" é o Organizador. */
+  modelo: boolean;
+}
+
+function chaveDeEu(contexto: ContextoResponsavel): string {
+  return contexto.assistente && contexto.membroId && !contexto.modelo ? `Assistente:${contexto.membroId}` : 'Organizer';
+}
+
+/** Chaves que o botão grava. `escolher` não grava nada: quem chama mantém a seleção do seletor. */
+export function chavesDoBotao(botao: BotaoResponsavel, contexto: ContextoResponsavel): string[] {
+  switch (botao) {
+    case 'eu': return [chaveDeEu(contexto)];
+    case 'dona': return ['Organizer'];
+    case 'cliente': return ['Cliente'];
+    case 'euECliente': return [chaveDeEu(contexto), 'Cliente'];
+    case 'assistentes': return ['Assistente'];
+    default: return [];
+  }
+}
+
+/** Qual botão bate com os responsáveis da tarefa. O que não bate com nenhum abre em `escolher`, sem perder ninguém. */
+export function botaoDasChaves(chaves: string[], contexto: ContextoResponsavel): BotaoResponsavel {
+  const igual = (esperado: string[]) => esperado.length === chaves.length && esperado.every((chave) => chaves.includes(chave));
+  const botoes: BotaoResponsavel[] = ['eu', 'dona', 'cliente', 'euECliente', 'assistentes'];
+  return botoes.find((botao) => (botao !== 'dona' || contexto.assistente) && igual(chavesDoBotao(botao, contexto))) ?? 'escolher';
+}
