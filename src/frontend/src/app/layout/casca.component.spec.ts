@@ -108,7 +108,7 @@ describe('CascaComponent', () => {
   it('ordena os grupos com Modelos e Configurações no fim e põe os modelos do funil em Modelos (SPEC-034)', () => {
     const raiz = montar(false).nativeElement as HTMLElement;
     const grupos = Array.from(raiz.querySelectorAll('.nav-caption .rotulo-grupo')).map((e) => e.textContent?.trim());
-    expect(grupos).toEqual(['Principal', 'Gestão de Eventos', 'Agenda', 'Funil de Vendas', 'Modelos', 'Configurações']);
+    expect(grupos).toEqual(['Principal', 'Gestão de Eventos', 'Agenda', 'Funil de Vendas', 'Modelos', 'Configurações', 'Manual de Uso']);
 
     const itensDe = (rotulo: string) => {
       const itens: string[] = [];
@@ -119,8 +119,11 @@ describe('CascaComponent', () => {
       }
       return itens;
     };
-    expect(itensDe('Modelos').some((t) => t.includes('Modelos de Serviços'))).toBe(true);
-    expect(itensDe('Modelos').some((t) => t.includes('Modelo de Orçamento'))).toBe(true);
+    // Card #138: o grupo Modelos tem um item só, que abre a tela com os 9 tipos de modelo.
+    expect(itensDe('Modelos')).toHaveLength(1);
+    expect(itensDe('Modelos')[0]).toContain('Modelos');
+    expect(itensDe('Manual de Uso')).toHaveLength(9);
+    expect(itensDe('Manual de Uso')[0]).toContain('Comece por aqui');
     expect(itensDe('Funil de Vendas').some((t) => t.includes('Modelos de Serviços') || t.includes('Modelo de Orçamento'))).toBe(false);
     expect(itensDe('Funil de Vendas').some((t) => t.includes('Modelos de contrato'))).toBe(false);
   });

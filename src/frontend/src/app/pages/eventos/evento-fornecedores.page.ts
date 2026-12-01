@@ -400,11 +400,11 @@ const CLASSE_ETAPA: Record<string, string> = {
     .grafico { border: 1px solid rgba(128,128,128,.25); border-radius: 8px; padding: 16px; }
     .titulo { font-weight: 600; margin: 0 0 12px; }
     .barra { display: flex; height: 22px; border-radius: 6px; overflow: hidden; background: rgba(128,128,128,.18); }
-    .fatia.contratado, .ponto.contratado { background: #2e7d32; }
-    .fatia.estimado, .ponto.estimado { background: #f9a825; }
+    .fatia.contratado, .ponto.contratado { background: var(--success-color); }
+    .fatia.estimado, .ponto.estimado { background: var(--warning-color); }
     .fatia.restante, .ponto.restante { background: rgba(128,128,128,.45); }
-    .fatia.excesso, .ponto.excesso { background: #c62828; }
-    .barra.alerta { box-shadow: 0 0 0 2px #c62828; }
+    .fatia.excesso, .ponto.excesso { background: var(--mat-sys-error); }
+    .barra.alerta { box-shadow: 0 0 0 2px var(--mat-sys-error); }
     .ponto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
     .legenda { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
     .rosca-area { display: flex; align-items: center; gap: 20px; }

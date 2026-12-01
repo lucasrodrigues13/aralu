@@ -73,7 +73,11 @@ export const routes: Routes = [
       { path: 'configuracoes/equipe', title: 'Assistentes', canActivate: [donaGuard], loadComponent: () => import('./pages/assistentes/assistentes.page').then((m) => m.AssistentesPage) },
       { path: 'configuracoes/grupos', title: 'Grupos de acesso', canActivate: [donaGuard], loadComponent: () => import('./pages/grupos/grupos.page').then((m) => m.GruposPage) },
       { path: 'assistentes', redirectTo: 'configuracoes/equipe', pathMatch: 'full' },
-      { path: 'ajuda', loadComponent: () => import('./pages/ajuda/manual.page').then((m) => m.ManualPage) },
+      // Manual de Uso: começo (a história resumida), a história completa e uma página por área e por tela.
+      { path: 'ajuda', title: 'Comece por aqui', loadComponent: () => import('./pages/ajuda/manual-inicio.page').then((m) => m.ManualInicioPage) },
+      { path: 'ajuda/historia', title: 'História completa', loadComponent: () => import('./pages/ajuda/manual.page').then((m) => m.ManualPage) },
+      { path: 'ajuda/:grupo', title: 'Manual de Uso', loadComponent: () => import('./pages/ajuda/manual-area.page').then((m) => m.ManualAreaPage) },
+      { path: 'ajuda/:grupo/:tela', title: 'Manual de Uso', loadComponent: () => import('./pages/ajuda/manual-tela.page').then((m) => m.ManualTelaPage) },
       { path: 'sem-acesso', title: 'Sem acesso', loadComponent: () => import('./pages/atalhos/sem-acesso.page').then((m) => m.SemAcessoPage) },
       { path: 'conta-bloqueada', title: 'Conta bloqueada', loadComponent: () => import('./pages/conta-bloqueada/conta-bloqueada.page').then((m) => m.ContaBloqueadaPage) },
       { path: 'configuracoes/assinatura', title: 'Assinatura', canActivate: [donaGuard], loadComponent: () => import('./pages/assinatura/assinatura.page').then((m) => m.AssinaturaPage) },
@@ -81,6 +85,7 @@ export const routes: Routes = [
       { path: 'anexos', title: 'Anexos', loadComponent: () => import('./pages/atalhos/em-breve.page').then((m) => m.EmBrevePage) },
       { path: 'equipe', title: 'Equipe', loadComponent: () => import('./pages/atalhos/em-breve.page').then((m) => m.EmBrevePage) },
       { path: 'aniversarios', title: 'Aniversários', loadComponent: () => import('./pages/atalhos/em-breve.page').then((m) => m.EmBrevePage) },
+      { path: 'modelos', title: 'Modelos', loadComponent: () => import('./pages/modelos/modelos.page').then((m) => m.ModelosPage) },
       {
         path: 'modelos-evento', title: 'Modelos de Evento', canActivate: [moduloGuard('Modelos')],
         loadComponent: () => import('./pages/modelos-evento/modelos-evento.page').then((m) => m.ModelosEventoPage),

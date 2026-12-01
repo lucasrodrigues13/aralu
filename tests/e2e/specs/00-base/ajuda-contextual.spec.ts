@@ -61,14 +61,15 @@ test.describe('ajuda contextual (?)', () => {
     expect(await hashDoManual(page)).toBe('#tela-evento-convidados');
   });
 
-  test('"Ver no Manual de uso" leva a /ajuda?secao=<id> com o manual na seção', async ({ page }) => {
+  test('"Ver no Manual de uso" leva à página da tela no Manual de Uso', async ({ page }) => {
     await abrirLogado(page, sessao(), '/eventos');
     await page.getByRole('button', { name: 'Ajuda desta tela' }).click();
     await painel(page).getByRole('button', { name: 'Ver no Manual de uso' }).click();
 
     await expect(page).toHaveURL(/\/ajuda\?secao=tela-eventos$/);
     await expect(page.locator('.painel-ajuda')).toHaveCount(0);
-    await expect(page.frameLocator('iframe.manual').locator('#tela-eventos')).toBeInViewport();
+    await expect(page.getByRole('heading', { name: 'Eventos', level: 1 })).toBeVisible();
+    await expect(page.getByText('Como não usar')).toBeVisible();
     // A própria tela de Ajuda não tem (?).
     await expect(page.getByRole('button', { name: 'Ajuda desta tela' })).toHaveCount(0);
   });
@@ -91,14 +92,13 @@ test.describe('ajuda contextual (?)', () => {
     await expect(modal.getByRole('button', { name: 'Ajuda', exact: true })).toBeFocused();
   });
 
-  test('/ajuda?secao= com valor fora da lista abre o manual do início, sem erro e sem refletir o valor', async ({ page }) => {
+  test('/ajuda?secao= com valor fora da lista abre o começo do manual, sem erro e sem refletir o valor', async ({ page }) => {
     const erros = vigiarErros(page);
     await abrirLogado(page, sessao(), '/ajuda?secao=' + encodeURIComponent('x"><img src=x onerror=alert(1)>'));
 
-    await expect(page.getByRole('heading', { name: 'Manual de uso', level: 1 })).toBeVisible();
-    await expect(page.locator('iframe.manual')).toHaveAttribute('src', '/manual/index.html');
-    expect(await page.locator('iframe.manual').evaluate((f) => (f as HTMLIFrameElement).contentWindow!.location.hash)).toBe('');
-    await expect(page.getByRole('link', { name: 'Abrir em nova aba' })).toHaveAttribute('href', '/manual/index.html');
+    await expect(page.getByRole('heading', { name: 'Comece por aqui', level: 1 })).toBeVisible();
+    await expect(page.locator('iframe')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Ler a história completa, com os prints' })).toHaveAttribute('href', '/ajuda/historia');
     expect(await page.locator('main img[src="x"]').count()).toBe(0);
     await erros.conferir();
   });

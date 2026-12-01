@@ -322,3 +322,147 @@ html.dark-theme .bg-primary.text-white {
   overflow-wrap: normal;
   word-break: keep-all;
 }
+
+// ---------------------------------------------------------------- Manual de Uso dentro do app
+// O conteúdo vem de public/manual/index.html; aqui ele ganha as cores e os tamanhos do app (claro e escuro).
+.manual-conteudo {
+  max-width: 720px; // leitura até 720px (08)
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.manual-conteudo .manual-titulo {
+  margin: 0 0 12px;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+}
+
+.manual-conteudo h2.sub {
+  margin: 24px 0 8px;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+}
+
+.manual-conteudo p {
+  margin: 0 0 12px;
+}
+
+.manual-conteudo .onde {
+  color: var(--mat-sys-surface-container-lowest);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.manual-conteudo .bloco {
+  margin: 12px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--mat-sys-corner-small);
+}
+
+.manual-conteudo .bloco .rot {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--mat-sys-primary);
+}
+
+.manual-conteudo .bloco.objetivo {
+  background: var(--mat-sys-primary-fixed-dim);
+  border-color: transparent;
+}
+
+.manual-conteudo .bloco.contexto {
+  background: var(--mat-sys-surface-bright);
+}
+
+.manual-conteudo .bloco.evitar {
+  background: var(--lightwarning-color);
+  border-color: var(--warning-color);
+}
+
+.manual-conteudo .bloco.evitar .rot {
+  color: var(--warning-color);
+}
+
+// "Como não usar" não depende só da cor: leva um X antes do rótulo.
+.manual-conteudo .bloco.evitar .rot::before {
+  content: '\2715\00a0';
+}
+
+.manual-conteudo .ui {
+  font-weight: 600;
+  color: var(--mat-sys-primary);
+}
+
+.manual-conteudo ul.funcoes {
+  margin: 0 0 12px;
+  padding-inline-start: 24px;
+}
+
+.manual-conteudo ul.funcoes li {
+  margin-bottom: 6px;
+}
+
+.manual-conteudo a:not(.mat-mdc-button-base) {
+  color: var(--mat-sys-primary);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.manual-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.manual-lista li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.manual-lista li:last-child {
+  border-bottom: 0;
+}
+
+.manual-passos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 720px;
+}
+
+.manual-passos > li {
+  display: flex;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.manual-passos > li:last-child {
+  border-bottom: 0;
+}
+
+.manual-passo-numero {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--mat-sys-primary-fixed-dim);
+  color: var(--mat-sys-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.manual-passo-titulo {
+  margin: 0;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+}

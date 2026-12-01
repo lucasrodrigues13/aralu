@@ -12,7 +12,7 @@ import type { SecaoManual } from './secoes-manual';
 class Vazio {}
 
 function botao(secao: SecaoManual, origem: 'tela' | 'modal' = 'tela'): ComponentFixture<BotaoAjuda> {
-  TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'ajuda', component: Vazio }])] });
+  TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'ajuda/:grupo/:tela', component: Vazio }])] });
   const fixture = TestBed.createComponent(BotaoAjuda);
   fixture.componentRef.setInput('secao', secao);
   fixture.componentRef.setInput('origem', origem);
@@ -92,7 +92,7 @@ describe('app-botao-ajuda e modal de ajuda (SPEC-081)', () => {
     expect(botoesDoRodape().join('|')).toContain('Fechar');
   });
 
-  it('"Ver no Manual de uso" fecha o modal e vai para /ajuda?secao=<id>, só com o id da seção', async () => {
+  it('"Ver no Manual de uso" fecha o modal e vai para a página da tela no manual (/ajuda/<área>/<tela>)', async () => {
     const fixture = botao('tela-eventos');
     (fixture.nativeElement as HTMLElement).querySelector('button')!.click();
     fixture.detectChanges();
@@ -101,7 +101,7 @@ describe('app-botao-ajuda e modal de ajuda (SPEC-081)', () => {
     ver.click();
     await fixture.whenStable();
 
-    expect(TestBed.inject(Router).url).toBe('/ajuda?secao=tela-eventos');
+    expect(TestBed.inject(Router).url).toBe('/ajuda/guia-gestao-eventos/tela-eventos');
     await vi.waitFor(() => expect(painel()).toBeNull());
   });
 

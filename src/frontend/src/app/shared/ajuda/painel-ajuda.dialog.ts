@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { DIALOG_PREVIA } from '../dialog';
 import { Estado } from '../estado';
 import { FecharModal } from '../fechar-modal';
+import { rotaDaSecao } from './manual-conteudo';
 import { aplicarSecao, urlManual } from './manual-iframe';
 import { SECOES_MANUAL, type SecaoManual } from './secoes-manual';
 
@@ -133,6 +134,6 @@ export class PainelAjudaDialog {
   protected verNoManual(): void {
     const secao = this.secao();
     this.ref.close();
-    void this.router.navigate(['/ajuda'], { queryParams: { secao } });
+    void this.router.navigate(rotaDaSecao(secao));
   }
 }

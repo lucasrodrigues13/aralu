@@ -180,7 +180,7 @@ import { PaginaPublica } from '../../shared/pagina-publica';
   `,
   styles: `
     .resumo mat-card-content { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: center; }
-    .rotulo { display: block; font-size: 12px; color: var(--mat-sys-outline); }
+    .rotulo { display: block; font-size: 12px; color: var(--mat-sys-surface-container-lowest); }
     .aba { display: grid; gap: 12px; padding-top: 16px; }
     .mes { font-size: 13px; font-weight: 600; text-transform: capitalize; margin: 8px 0 0; color: var(--mat-sys-outline); }
     .secao { display: flex; justify-content: space-between; align-items: center; gap: 12px; }

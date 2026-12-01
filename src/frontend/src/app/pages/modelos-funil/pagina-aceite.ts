@@ -470,7 +470,7 @@ export class PreviaAceiteDialog {
     .cabeca { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
     .item { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; align-items: start; padding: 10px; border-radius: 8px; background: color-mix(in srgb, var(--mat-sys-on-surface) 5%, transparent); }
     .info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .ok { color: var(--mat-sys-primary); } .falta { color: #ba7517; }
+    .ok { color: var(--mat-sys-primary); } .falta { color: var(--warning-color); }
     .fotos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .foto { position: relative; width: 72px; height: 54px; border-radius: 6px; overflow: hidden; background: var(--mat-sys-surface-container-high); }
     .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }

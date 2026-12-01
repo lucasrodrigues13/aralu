@@ -493,7 +493,7 @@ export class PreviaAmpliadaDialog {
     .formato { flex-wrap: wrap; }
     .word { padding: 12px 16px; border: 1px solid var(--mat-sys-outline-variant); border-radius: var(--mat-sys-corner-medium); }
     .mini { font-size: 16px; width: 16px; height: 16px; vertical-align: middle; }
-    .ok { margin: 0; font-size: 12px; color: #166534; }
+    .ok { margin: 0; font-size: 12px; color: var(--success-color); }
     .erro { margin: 0; font-size: 12px; color: var(--mat-sys-error); }
     .vazio { padding: 48px 16px; text-align: center; border: 1px dashed var(--mat-sys-outline-variant); border-radius: var(--mat-sys-corner-small); }
     .texto { width: 100%; }
@@ -502,7 +502,7 @@ export class PreviaAmpliadaDialog {
     .imagens { display: grid; grid-template-columns: 1fr; gap: 16px; }
     @media (min-width: 700px) { .imagens { grid-template-columns: 1fr 1fr; } }
     .miniatura { display: block; max-width: 160px; max-height: 80px; object-fit: contain; margin-bottom: 8px; border: 1px solid var(--mat-sys-outline-variant); border-radius: var(--mat-sys-corner-small); background: #fff; }
-    .aviso { margin: 0 0 8px; font-size: 12px; color: #92400e; }
+    .aviso { margin: 0 0 8px; font-size: 12px; color: var(--warning-color); }
   `,
 })
 export class ContratoDialog {

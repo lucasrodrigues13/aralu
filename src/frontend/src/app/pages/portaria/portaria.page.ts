@@ -132,7 +132,7 @@ type StatusConvite = 'Pendente' | 'Parcial' | 'Completo';
   styles: `
     .resumo mat-card-content { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: center; }
     .resumo strong { font-size: 22px; }
-    .rotulo { display: block; font-size: 12px; color: var(--mat-sys-outline); }
+    .rotulo { display: block; font-size: 12px; color: var(--mat-sys-surface-container-lowest); }
     .busca input { width: 100%; padding: 10px 12px; border: 1px solid var(--mat-sys-outline-variant); border-radius: 8px; background: transparent; color: inherit; font: inherit; }
     .acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 
@@ -143,10 +143,10 @@ type StatusConvite = 'Pendente' | 'Parcial' | 'Completo';
     .pessoa + .pessoa { border-top: 1px dashed rgba(128,128,128,.2); }
     .pessoa mat-checkbox { min-width: 0; }
     .todos { font-weight: 500; }
-    .status { flex-shrink: 0; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap; background: rgba(128,128,128,.18); }
-    .status[data-status='Parcial'] { background: rgba(230,160,30,.22); color: #c98a12; }
-    .status[data-status='Completo'] { background: rgba(46,160,67,.2); color: #2e9f4a; }
-    .alerta { display: flex; align-items: center; gap: 6px; margin: 0; padding: 8px 16px; color: #c98a12; border-top: 1px dashed rgba(128,128,128,.2); }
+    .status { flex-shrink: 0; padding: 2px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; white-space: nowrap; background: rgba(128,128,128,.18); }
+    .status[data-status='Parcial'] { background: var(--lightwarning-color); color: var(--warning-color); }
+    .status[data-status='Completo'] { background: var(--lightsuccess-color); color: var(--success-color); }
+    .alerta { display: flex; align-items: center; gap: 6px; margin: 0; padding: 8px 16px; color: var(--warning-color); border-top: 1px dashed rgba(128,128,128,.2); }
     .alerta mat-icon { font-size: 16px; width: 16px; height: 16px; }
     @media (max-width: 480px) {
       .confirmar { flex: 1 1 100%; margin: 0 12px 12px; }

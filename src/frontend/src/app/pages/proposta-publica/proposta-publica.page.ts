@@ -184,7 +184,7 @@ const RESPONDIDO: Record<RespostaProposta, { titulo: string; texto: string; icon
     .citacao { font-style: italic; overflow-wrap: anywhere; }
     .pagina-propria { display: block; width: 100%; height: 100vh; height: 100dvh; border: 0; background: #fff; }
     .faixa-assessoria { position: fixed; top: 0; left: 0; right: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 8px 16px;
-      font-size: 13px; background: var(--color-light-warning, #faeeda); color: #633806; }
+      font-size: 13px; background: var(--color-light-warning); color: var(--warning-color); }
     .fundo-resposta { position: fixed; inset: 0; z-index: 3; background: rgb(0 0 0 / .45); }
     .painel-resposta { position: fixed; z-index: 4; left: 50%; bottom: 0; transform: translateX(-50%); width: min(640px, 100vw); max-height: 92dvh; overflow: auto;
       padding: 24px 20px; border-radius: 16px 16px 0 0; background: var(--mat-sys-surface); box-shadow: 0 -8px 32px rgb(0 0 0 / .2); }
