@@ -184,8 +184,8 @@ export class ManualInicioPage {
       quando: 'Dezembro de 2026',
       titulo: 'Nasce o evento, com o modelo aplicado',
       texto:
-        'Da oportunidade contratada, "Criar evento" já traz a data e os locais. Helena aplica o modelo "Casamento completo" e chegam 5 serviços e 7 tarefas, com os prazos contados a partir de 15/05/2027. Ela cria "Escolher vestido da noiva", com os três ateliês na checklist.',
-      telas: ['tela-eventos', 'tela-evento-cadastro', 'tela-evento-aplicar-modelo', 'tela-evento-resumo', 'tela-tarefa-cadastro', 'tela-tarefas', 'tela-agenda'],
+        'Da oportunidade contratada, "Criar evento" já traz a data e os locais. Helena aplica o modelo "Casamento completo" e chegam 5 serviços e 7 tarefas, com os prazos contados a partir de 15/05/2027. Ela cria "Escolher vestido da noiva", com os três ateliês na checklist e, no fim da semana, manda à Beatriz o relatório de tarefas.',
+      telas: ['tela-eventos', 'tela-evento-cadastro', 'tela-evento-aplicar-modelo', 'tela-evento-resumo', 'tela-tarefa-cadastro', 'tela-tarefas', 'tela-agenda', 'tela-relatorios-tarefas'],
       capitulos: [
         { ancora: 'cap-15', rotulo: 'capítulo 15' },
         { ancora: 'cap-16', rotulo: 'capítulo 16' },
@@ -226,7 +226,7 @@ export class ManualInicioPage {
       quando: 'Depois de 15/05/2027',
       titulo: 'Depois da festa: fechar as contas e aprender com o evento',
       texto:
-        'Helena confere as últimas parcelas, conclui o evento e o salva como "Casamento completo v2", com o que aprendeu. Nos Relatórios do funil, o ano fecha com 1 negócio fechado (R$ 18.000,00) e 1 perdido por preço. A Família Monteiro, que marcou no convite que pretende fazer um evento, aparece em Oportunidades de RSVP.',
+        'Helena confere as últimas parcelas, conclui o evento e o salva como "Casamento completo v2", com o que aprendeu. No Relatório do funil, o ano fecha com 1 negócio fechado (R$ 18.000,00) e 1 perdido por preço. A Família Monteiro, que marcou no convite que pretende fazer um evento, aparece em Oportunidades de RSVP.',
       telas: ['tela-evento-resumo', 'tela-modelos-evento', 'tela-relatorios-funil', 'tela-leads-rsvp'],
       capitulos: [{ ancora: 'cap-23', rotulo: 'capítulo 23' }],
     },

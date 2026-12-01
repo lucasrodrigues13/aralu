@@ -17,7 +17,7 @@ const NOME_NO_MENU: Partial<Record<SecaoManual, string>> = {
   'guia-publicas': 'O que o cliente vê',
 };
 
-/** As 8 áreas do Guia, tiradas da lista oficial `SECOES_MANUAL`: cada `guia-*` abre um grupo e as `tela-*` seguintes são dele. */
+/** As 9 áreas do Guia, tiradas da lista oficial `SECOES_MANUAL`: cada `guia-*` abre um grupo e as `tela-*` seguintes são dele. */
 export const GRUPOS_MANUAL: readonly GrupoManual[] = (() => {
   const grupos: GrupoManual[] = [];
   for (const id of Object.keys(SECOES_MANUAL) as SecaoManual[]) {

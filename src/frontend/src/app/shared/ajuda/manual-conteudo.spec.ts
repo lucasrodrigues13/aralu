@@ -14,8 +14,8 @@ beforeAll(async () => {
 const idsDeTela = (Object.keys(SECOES_MANUAL) as SecaoManual[]).filter((id) => id.startsWith('tela-'));
 
 describe('Manual de Uso: áreas e páginas de tela', () => {
-  it('as 8 áreas vêm da lista oficial e toda tela pertence a uma área', () => {
-    expect(GRUPOS_MANUAL).toHaveLength(8);
+  it('as 9 áreas vêm da lista oficial e toda tela pertence a uma área', () => {
+    expect(GRUPOS_MANUAL).toHaveLength(9);
     expect(GRUPOS_MANUAL.flatMap((grupo) => grupo.telas)).toEqual(idsDeTela);
     expect(GRUPOS_MANUAL.find((grupo) => grupo.id === 'guia-publicas')?.menu).toBe('O que o cliente vê');
     expect(grupoDaTela('tela-eventos')?.id).toBe('guia-gestao-eventos');

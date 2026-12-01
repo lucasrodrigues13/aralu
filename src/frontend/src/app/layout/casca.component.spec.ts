@@ -122,7 +122,7 @@ describe('CascaComponent', () => {
     // Card #138: o grupo Modelos tem um item só, que abre a tela com os 9 tipos de modelo.
     expect(itensDe('Modelos')).toHaveLength(1);
     expect(itensDe('Modelos')[0]).toContain('Modelos');
-    expect(itensDe('Manual de Uso')).toHaveLength(9);
+    expect(itensDe('Manual de Uso')).toHaveLength(10);
     expect(itensDe('Manual de Uso')[0]).toContain('Comece por aqui');
     expect(itensDe('Funil de Vendas').some((t) => t.includes('Modelos de Serviços') || t.includes('Modelo de Orçamento'))).toBe(false);
     expect(itensDe('Funil de Vendas').some((t) => t.includes('Modelos de contrato'))).toBe(false);

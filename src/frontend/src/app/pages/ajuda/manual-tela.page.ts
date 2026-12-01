@@ -81,6 +81,16 @@ export class ManualTelaPage {
   protected readonly proxima = computed(() => this.vizinha(1));
 
   constructor() {
+    // Tela que mudou de área (SPEC-082: Relatórios saiu de Funil de Vendas): o endereço antigo leva para a área certa.
+    effect(() => {
+      const id = this.parametros().get('tela');
+      if (!ehSecaoManual(id) || id.startsWith('guia-')) return;
+      const certa = rotaDaSecao(id);
+      if (certa.length === 3 && certa[1] !== this.parametros().get('grupo')) {
+        void this.router.navigate(certa, { replaceUrl: true });
+      }
+    });
+
     // O nome da tela vira o título da página (h1 na barra de topo e aba do navegador).
     effect(() => {
       const tela = this.tela();

@@ -55,8 +55,8 @@ describe('âncoras do manual (SPEC-080)', () => {
     for (let n = 1; n <= 23; n++) expect(ids).toContain(`cap-${String(n).padStart(2, '0')}`);
   });
 
-  it('o Guia tem 8 grupos e cada tela traz os blocos do molde (§5.3)', () => {
-    expect(Object.keys(SECOES_MANUAL).filter((id) => id.startsWith('guia-'))).toHaveLength(8);
+  it('o Guia tem 9 grupos e cada tela traz os blocos do molde (§5.3)', () => {
+    expect(Object.keys(SECOES_MANUAL).filter((id) => id.startsWith('guia-'))).toHaveLength(9);
     for (const id of Object.keys(SECOES_MANUAL).filter((i) => i.startsWith('tela-'))) {
       const secao = html.slice(html.indexOf(`<section class="tela" id="${id}">`), html.indexOf('</section>', html.indexOf(`id="${id}"`)));
       expect(secao, id).toContain('Para que serve');
