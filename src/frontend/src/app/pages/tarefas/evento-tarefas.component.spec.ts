@@ -50,7 +50,7 @@ function montar(situacaoEvento: string, tarefas: Tarefa[], dialogo: Pick<MatDial
       },
       { provide: MatDialog, useValue: dialogo },
       { provide: AssistentesClient, useValue: { nomes: () => of([]) } },
-      { provide: ToastService, useValue: { erro: () => undefined, sucesso: () => undefined } },
+      { provide: ToastService, useValue: { erro: () => undefined, sucesso: () => undefined, desfazer: () => undefined } },
     ],
   });
   const fixture = TestBed.createComponent(EventoTarefasComponent);

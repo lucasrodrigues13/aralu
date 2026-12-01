@@ -443,12 +443,16 @@ export class EventoTarefasComponent implements OnInit {
   protected readonly concluindo = signal<string | null>(null);
 
   /** Marca a tarefa como concluída ou a reabre; o Resumo refaz os cartões de contagem. */
-  protected concluir(tarefa: Tarefa, concluida: boolean): void {
+  protected concluir(tarefa: Tarefa, concluida: boolean, desfazendo = false): void {
     this.concluindo.set(tarefa.id);
     this.negocio.concluirTarefa(tarefa.id, concluida).subscribe({
       next: (atual) => {
         this.concluindo.set(null);
         this.atualizar(atual);
+        // Concluiu: oferece desfazer por 5 s (reabrir pelo aviso não oferece desfazer de novo).
+        if (concluida && !desfazendo) {
+          this.toast.desfazer('Tarefa concluída', () => this.concluir(atual, false, true));
+        }
       },
       error: (erro: unknown) => {
         this.concluindo.set(null);

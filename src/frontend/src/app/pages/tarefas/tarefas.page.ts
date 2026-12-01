@@ -55,6 +55,16 @@ import { Paginacao } from '../../shared/paginacao';
         </mat-button-toggle-group>
       </div>
       <div class="barra-lista-acoes">
+        <button
+          mat-stroked-button
+          type="button"
+          aria-controls="filtros-tarefas"
+          [attr.aria-expanded]="filtrosAbertos()"
+          (click)="filtrosAbertos.set(!filtrosAbertos())"
+        >
+          <mat-icon aria-hidden="true">filter_list</mat-icon>
+          {{ filtrosAtivos() > 0 ? 'Filtros (' + filtrosAtivos() + ')' : 'Filtros' }}
+        </button>
         <button mat-flat-button type="button" (click)="nova()">
           <mat-icon>add</mat-icon>
           Nova tarefa
@@ -96,7 +106,8 @@ import { Paginacao } from '../../shared/paginacao';
         </div>
       </mat-card>
     }
-    <form class="flex flex-wrap items-end gap-4 mb-6" [formGroup]="filtro" (ngSubmit)="aplicarFiltro()">
+    <!-- Os filtros ficam recolhidos para a lista aparecer logo; o botão Filtros mostra quantos estão ligados (card #137). -->
+    <form id="filtros-tarefas" class="flex flex-wrap items-end gap-4 mb-6" [class.hidden]="!filtrosAbertos()" [formGroup]="filtro" (ngSubmit)="aplicarFiltro()">
       <div class="campo w-full sm:w-48">
         <mat-label class="font-semibold mb-2 block">Situação</mat-label>
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
@@ -360,6 +371,9 @@ export class TarefasPage implements OnInit {
   /** Atalho de período escolhido; vem do `?periodo=` (ou do antigo `?filtro=atrasadas`) e fica na URL (SPEC-074 §5.4). */
   protected readonly periodo = signal<PeriodoSelecionado>(periodoDaUrl(this.rota.snapshot.queryParamMap.get('periodo'), this.rota.snapshot.queryParamMap.get('filtro')));
   protected readonly filtroAplicado = signal<FiltroTarefasLista>(filtroVazio());
+  protected readonly filtrosAbertos = signal(false);
+  /** Quantos filtros estão valendo na lista. */
+  protected readonly filtrosAtivos = computed(() => Object.values(this.filtroAplicado()).filter((valor) => valor !== '' && valor !== null && valor !== undefined).length);
   protected readonly filtro = this.fb.nonNullable.group({
     situacao: '',
     eventoId: '',
