@@ -26,6 +26,10 @@ Antes de criar um componente, procure o exemplo equivalente no template (`packag
 | `src/styles/_marca.scss` | Identidade da marca e acessibilidade: tokens de função, página Creme com cartão de contorno, foco visível, alturas de 48/44/40 px, etiqueta com ícone, estado vazio, barra de topo com o caminho, manual dentro do app |
 | `src/app/core/titulo-tela.ts` | Título da aba e da barra de topo por rota (`title` em `app.routes.ts`) |
 | `src/app/shared/mover.ts` | `app-mover`: reordenar sem arrastar ("Mover para cima" / "Mover para baixo") |
+| `src/app/shared/icones.ts` | Módulo de ícones usado no lugar do `MatIconModule` do Material e o mapa nome do Material → ícone do Phosphor |
+| `src/styles/phosphor-usados.css` | Folha do Phosphor só com os ícones do mapa, gerada por `tools/gerar-icones.cjs` |
+| `src/app/core/tabelas-em-cartoes.ts` | Põe o nome da coluna em cada célula, para a tabela virar cartões no celular |
+| `src/app/shared/busca-global.dialog.ts` | Busca global (lupa da barra de topo e Ctrl+K) |
 | `src/app/shared/status.ts` | Classes da etiqueta de situação (`STATUS.sucesso`, `alerta`, `erro`, `info`, `primario`, `neutro`) |
 | `src/app/shared/fechar-modal.ts` | `app-fechar-modal`: X do topo de todo modal |
 | `src/app/shared/estado.ts` | `app-estado`: estado vazio, carregando e de erro |
@@ -40,14 +44,26 @@ Antes de criar um componente, procure o exemplo equivalente no template (`packag
 - Estados nas famílias da marca: texto no tom 700 sobre o fundo 50 no claro (sucesso `#03572A`/`#ECF9EF`, alerta `#823D00`/`#FFF2E9`, info `#194685`/`#EDF6FF`, erro `#B02B27`/`#FFF0EE`) e o tom claro de cada família no escuro. Todas as combinações passam de 4,5:1.
 - Texto de apoio (`text-muted`) em Neutro 700 `#38464B` (8,9:1 no Creme). Borda de campo em Neutro 400 `#858A8B` (3:1).
 - Campo e botão com 48px; botão compacto de 40px dentro de tabela, de linha de grupo e de cartão do funil; chips com 40px; botão só de ícone com 44px.
-- Fonte **Red Hat Text** (`@fontsource-variable/red-hat-text`), local. **Playfair Display 500** só na classe `titulo-marca` (título das telas de acesso e "Tudo em dia"). Ícones: Material Symbols (a troca para Phosphor está no card #130).
+- Fonte **Red Hat Text** (`@fontsource-variable/red-hat-text`), local. **Playfair Display 500** só na classe `titulo-marca` (título das telas de acesso e "Tudo em dia"). Ícones: **Phosphor Icons 2.1**, servidos do próprio app (ver "Ícones", abaixo).
 - Raio `--mat-sys-corner-small` = 8px em campo, botão, cartão e menu. Cartão com contorno de 1px, sem sombra; sombra só no que flutua.
+
+### Ícones
+
+As telas continuam escrevendo `<mat-icon>nome</mat-icon>` com o nome do Material; `shared/icones.ts` troca pelo ícone do Phosphor (`ICONES_PHOSPHOR`). Todo componente importa `MatIconModule` de `shared/icones`, nunca de `@angular/material/icon`.
+
+Para usar um ícone novo:
+
+1. Inclua o par no mapa de `shared/icones.ts` (nome do Material → nome do Phosphor).
+2. Rode `node tools/gerar-icones.cjs` dentro de `src/frontend`, que refaz `src/styles/phosphor-usados.css`.
+
+O teste `icones.spec.ts` falha se uma tela usar um nome fora do mapa ou se o mapa tiver um ícone que não está na folha gerada. A folha completa do Phosphor não entra no app: ela estoura o limite do bundle inicial.
 
 ## 4. Casca (layout "full" do template)
 
 - `mat-sidenav-container.mainWrapper` com `mat-sidenav.sidebarNav` (270px, borda direita) e `mat-sidenav-content.contentWrapper`.
 - Barra lateral: `.branding` com a assinatura aralu, `mat-nav-list.sidebar-list` com `div[mat-subheader]` por grupo e `a[mat-list-item].menu-list-item` por item. Ativo: `.activeMenu` (fundo primário, texto branco). Item ainda não disponível: `.disabled`. Rodapé no bloco `bg-light-primary` do template, com as iniciais, o e-mail e Sair.
 - Topo: `mat-toolbar.topbar` (70px) com menu (celular), o caminho e o título da tela (`h1.titulo-tela`, vindo do `title` da rota), ajuda, tema e o botão de perfil com `mat-menu` (Perfil, Minha conta, Sair). Antes do menu há o link "Pular para o conteúdo".
+- Busca global: a lupa da barra de topo (ou Ctrl+K) acha telas do menu, eventos, clientes e fornecedores. As listas vêm da API ao abrir, só as que o grupo de acesso permite; cliente e fornecedor abrem a lista já filtrada (`?busca=nome`).
 - Menu: os 9 tipos de modelo ficam na tela **Modelos** (`/modelos`); o grupo **Manual de Uso** tem "Comece por aqui" e as 8 áreas do manual.
 - Conteúdo: `main.pageWrapper` (padding 24px).
 - Celular (< 960px): a barra lateral vira gaveta por cima e aparece a barra inferior fixa (Hoje · Eventos · + · Dinheiro · Mais), definida em `_aralu.scss`.
@@ -143,6 +159,7 @@ Filtro de seleção com lista longa (por exemplo, o serviço prestado em Serviç
     <button mat-menu-item type="button" class="text-error" (click)="…"><mat-icon>delete</mat-icon> Excluir</button>
   </mat-menu>
   ```
+- **No celular (abaixo de 600px) cada registro vira um cartão**: a primeira coluna é o título e as demais aparecem como "coluna: valor". É automático (`core/tabelas-em-cartoes.ts` + `.tabela-cartoes` em `_marca.scss`) para toda tabela com cabeçalho e 3 colunas ou mais dentro da casca. Para deixar uma tabela de fora, ponha a classe `sem-cartoes`. A lista de Tarefas tem o próprio desenho (card #111).
 - Lista que pode passar de 50 linhas usa a **paginação padrão** (5.5.1).
 - Abas: `mat-button-toggle-group` filtra a mesma lista; `mat-tab-group` troca de seção (ver 5.4).
 
