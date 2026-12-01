@@ -2,7 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule } from '../../shared/icones';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { AssistentesClient, GrupoAcesso, MODULOS_GRUPO } from '../../core/assistentes.client';
 import { mensagemDeErro } from '../../core/mensagem-erro';

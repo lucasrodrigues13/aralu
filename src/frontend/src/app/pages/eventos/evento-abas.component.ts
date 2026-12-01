@@ -2,7 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule } from '../../shared/icones';
 import { MatTabsModule } from '@angular/material/tabs';
 import { AuthService } from '../../core/auth.service';
 import { MatTooltipModule } from '@angular/material/tooltip';

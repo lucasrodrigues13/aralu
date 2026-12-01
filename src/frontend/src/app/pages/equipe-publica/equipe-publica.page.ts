@@ -3,7 +3,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule } from '../../shared/icones';
 import { map } from 'rxjs';
 import { AcessoEquipe, EquipeEventoClient, EquipePublica } from '../../core/equipe-evento.client';
 import { AcessoLink } from '../../core/link-cliente.client';

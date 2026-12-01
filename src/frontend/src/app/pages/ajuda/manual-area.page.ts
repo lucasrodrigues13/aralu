@@ -4,7 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map, of, switchMap } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule } from '../../shared/icones';
 import { TituloTela } from '../../core/titulo-tela';
 import { Estado } from '../../shared/estado';
 import { ManualConteudo, grupoPorId, rotaDaSecao } from '../../shared/ajuda/manual-conteudo';

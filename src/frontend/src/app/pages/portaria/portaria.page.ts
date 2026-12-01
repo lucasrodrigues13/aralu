@@ -5,7 +5,7 @@ import { DatePipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule } from '../../shared/icones';
 import { mensagemDeErro } from '../../core/mensagem-erro';
 import { ConvidadoPortaria, ConvitePortaria, PortariaClient, PortariaLeitura } from '../../core/portaria.client';
 import { ToastService } from '../../core/toast.service';

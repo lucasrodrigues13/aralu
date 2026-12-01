@@ -1,9 +1,10 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule } from '../../shared/icones';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
@@ -175,7 +176,17 @@ export class FornecedoresPage implements OnInit {
   protected readonly colsForn = ['nome', 'servicos', 'acoes'];
   protected readonly colsServ = ['nome', 'acoes'];
 
+  /** `?busca=nome` (vindo da busca global) já abre a lista filtrada. */
+  private readonly rotaAtual = inject(ActivatedRoute);
+
   ngOnInit(): void {
+    this.rotaAtual.queryParamMap.subscribe((parametros) => {
+      const busca = parametros.get('busca');
+      if (busca !== null && busca !== this.buscaForn()) {
+        this.buscaForn.set(busca.slice(0, 120));
+        this.carregarFornecedores();
+      }
+    });
     this.carregarFornecedores();
     this.carregarServicos();
   }

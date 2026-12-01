@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule } from '../../shared/icones';
 import { AuthService } from '../../core/auth.service';
 import { Estado } from '../../shared/estado';
 import { TIPOS_DE_MODELO } from './tipos-de-modelo';

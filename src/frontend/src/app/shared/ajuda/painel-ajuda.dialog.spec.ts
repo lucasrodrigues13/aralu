@@ -40,7 +40,7 @@ describe('app-botao-ajuda e modal de ajuda (SPEC-081)', () => {
   it('o (?) usa o mesmo texto no rótulo e no tooltip: "Ajuda desta tela" na tela e "Ajuda" no modal (ajuste A2)', () => {
     const naTela = (botao('tela-eventos').nativeElement as HTMLElement).querySelector('button')!;
     expect(naTela.getAttribute('aria-label')).toBe('Ajuda desta tela');
-    expect(naTela.textContent).toContain('help');
+    expect(naTela.querySelector('mat-icon')?.getAttribute('data-icone')).toContain('help');
     TestBed.resetTestingModule();
 
     const noModal = (botao('tela-eventos', 'modal').nativeElement as HTMLElement).querySelector('button')!;

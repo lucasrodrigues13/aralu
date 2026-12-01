@@ -261,9 +261,11 @@ html.dark-theme .bg-primary.text-white {
   color: var(--mat-sys-surface-container-lowest);
 }
 
+.topbar .titulo-tela,
 .titulo-tela {
   min-width: 0;
   margin: 0;
+  font-family: inherit;
   overflow: hidden;
   font-size: 16px;
   line-height: 24px;
@@ -276,7 +278,7 @@ html.dark-theme .bg-primary.text-white {
 @media (max-width: 959px) {
   .caminho-pai,
   .caminho-seta {
-    display: none;
+    display: none !important;
   }
 }
 
@@ -290,26 +292,26 @@ html.dark-theme .bg-primary.text-white {
 // a palavra da etiqueta já diz o estado.
 .etiqueta::before {
   flex: none;
-  font-family: 'Material Symbols Outlined';
+  font-family: 'Phosphor';
   font-size: 14px;
   font-weight: 400;
   line-height: 1;
   font-feature-settings: 'liga';
   -webkit-font-smoothing: antialiased;
-  content: 'radio_button_unchecked';
-  content: 'radio_button_unchecked' / '';
+  content: 'circle';
+  content: 'circle' / '';
 }
 
 .etiqueta-sucesso::before,
-.etiqueta.text-success::before { content: 'check_circle'; content: 'check_circle' / ''; }
+.etiqueta.text-success::before { content: 'check-circle'; content: 'check-circle' / ''; }
 .etiqueta-alerta::before,
-.etiqueta.text-warning::before { content: 'schedule'; content: 'schedule' / ''; }
+.etiqueta.text-warning::before { content: 'clock'; content: 'clock' / ''; }
 .etiqueta-erro::before,
-.etiqueta.text-error::before { content: 'error'; content: 'error' / ''; }
+.etiqueta.text-error::before { content: 'warning-circle'; content: 'warning-circle' / ''; }
 .etiqueta-info::before,
 .etiqueta.text-info::before { content: 'info'; content: 'info' / ''; }
 .etiqueta-primario::before,
-.etiqueta.text-primary::before { content: 'event'; content: 'event' / ''; }
+.etiqueta.text-primary::before { content: 'calendar-blank'; content: 'calendar-blank' / ''; }
 
 // Etiqueta que já traz o próprio ícone não ganha o segundo.
 .etiqueta:has(.mat-icon)::before {
@@ -465,4 +467,132 @@ html.dark-theme .bg-primary.text-white {
   font-size: 18px;
   line-height: 26px;
   font-weight: 600;
+}
+
+// ---------------------------------------------------------------- Ícones Phosphor dentro do <mat-icon> (shared/icones.ts)
+// O Phosphor fixa line-height 1; o ícone fica centrado na caixa que cada tela já define (largura, altura e font-size).
+.mat-icon.ph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  overflow: visible;
+}
+
+// Ícone do Material que ainda não passou pela troca (primeiro quadro) não mostra o nome por extenso.
+.mat-icon:not(.ph) {
+  color: transparent;
+}
+
+// ---------------------------------------------------------------- Tabelas em cartões no celular (card #139, WCAG 1.4.10)
+// core/tabelas-em-cartoes.ts põe a classe na tabela e o nome da coluna em cada célula (data-rotulo).
+@media (max-width: 599px) {
+  table.tabela-cartoes,
+  table.tabela-cartoes > tbody {
+    display: block;
+    width: 100%;
+  }
+
+  // O cabeçalho sai da tela, mas continua lá para o leitor de tela.
+  table.tabela-cartoes > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  table.tabela-cartoes > tbody > tr {
+    display: block;
+    height: auto !important;
+    margin-bottom: 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: var(--mat-sys-corner-small);
+    background: var(--mat-sys-surface);
+  }
+
+  table.tabela-cartoes > tbody > tr:last-child {
+    margin-bottom: 0;
+  }
+
+  // Rótulo à esquerda e o conteúdo à direita; conteúdo com várias linhas (e-mail e telefone) empilha na 2ª coluna.
+  table.tabela-cartoes > tbody > tr > td {
+    display: grid;
+    grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 12px;
+    overflow-wrap: anywhere;
+    width: auto !important;
+    min-width: 0 !important;
+    height: auto !important;
+    padding: 4px 0 !important;
+    border: 0 !important;
+    background: none !important;
+    text-align: end;
+    white-space: normal !important;
+  }
+
+  table.tabela-cartoes > tbody > tr > td::before {
+    content: attr(data-rotulo);
+    grid-column: 1;
+    color: var(--mat-sys-surface-container-lowest);
+    font-weight: 600;
+    text-align: start;
+  }
+
+  table.tabela-cartoes > tbody > tr > td > * {
+    grid-column: 2;
+    justify-self: end;
+    min-width: 0;
+  }
+
+  table.tabela-cartoes > tbody > tr > td:first-child > *,
+  table.tabela-cartoes > tbody > tr > td[data-rotulo=''] > * {
+    justify-self: auto;
+  }
+
+  // Sem rótulo (célula que ocupa a linha toda ou coluna sem nome): só o conteúdo.
+  table.tabela-cartoes > tbody > tr > td[data-rotulo='']::before {
+    content: none;
+  }
+
+  table.tabela-cartoes > tbody > tr > td[data-rotulo=''] {
+    display: block;
+    text-align: start;
+  }
+
+  // A primeira coluna é o nome do registro: vira o título do cartão.
+  table.tabela-cartoes > tbody > tr > td:first-child {
+    display: block;
+    padding-bottom: 8px !important;
+    font-size: 16px;
+    text-align: start;
+  }
+
+  table.tabela-cartoes > tbody > tr > td:first-child::before {
+    content: none;
+  }
+
+  // Ações: os botões à direita, sem repetir a palavra "Ações".
+  table.tabela-cartoes > tbody > tr > td[data-rotulo='Ações'] {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 8px !important;
+  }
+
+  table.tabela-cartoes > tbody > tr > td[data-rotulo='Ações']::before {
+    content: none;
+  }
+
+  // Célula vazia não ocupa linha no cartão.
+  table.tabela-cartoes > tbody > tr > td:empty {
+    display: none;
+  }
+
+  // Dentro do cartão o contêiner não precisa rolar para o lado.
+  .pageWrapper .overflow-auto:has(> table.tabela-cartoes) {
+    overflow: visible;
+  }
 }

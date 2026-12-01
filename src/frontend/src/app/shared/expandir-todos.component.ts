@@ -1,5 +1,5 @@
 import { Component, input, output } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule } from './icones';
 
 /**
  * Cabeçalho das listas em acordeon: botão Expandir todos / Recolher todos e, à direita,

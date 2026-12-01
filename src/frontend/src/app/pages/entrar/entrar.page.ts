@@ -85,7 +85,7 @@ export class EntrarPage {
     this.conta.entrar(email, senha).subscribe({
       next: (sessao) => {
         this.auth.guardar(sessao);
-        this.toast.sucesso('Login realizado.');
+        this.toast.sucesso('Você entrou.');
         const destino = sessao.papeis.includes('Admin') ? '/admin' : '/hoje';
         void this.router.navigateByUrl(destino);
       },

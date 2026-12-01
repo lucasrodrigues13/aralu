@@ -70,7 +70,7 @@ describe('CancelarAssinaturaDialog (SPEC-070 D1)', () => {
     expect(botao(f, 'Manter assinatura')).toBeTruthy();
     expect(raiz(f).querySelector('#cancelar-abertura')).not.toBeNull();
     expect(raiz(f).querySelector('#cancelar-itens')).not.toBeNull();
-    expect(raiz(f).querySelector('dd mat-icon[aria-hidden="true"]')?.textContent?.trim()).toBe('lock');
+    expect(raiz(f).querySelector('dd mat-icon[aria-hidden="true"]')?.getAttribute('data-icone')).toBe('lock');
     expect(raiz(f).querySelector('[role="status"], [role="alert"]')).toBeNull();
   });
 

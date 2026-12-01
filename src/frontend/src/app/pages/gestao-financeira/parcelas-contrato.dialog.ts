@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule } from '../../shared/icones';
 import { MatMenuModule } from '@angular/material/menu';
 import { FORMAS_PAGAMENTO, ParcelaContrato, SITUACOES_PARCELA_CONTRATO } from '../../core/dinheiro.client';
 import { mensagemDeErro } from '../../core/mensagem-erro';
