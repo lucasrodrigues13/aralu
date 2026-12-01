@@ -41,7 +41,7 @@ function comoAcessoLink(a: AcessoBriefing): AcessoLink {
     <app-pagina-publica [titulo]="titulo()" [subtitulo]="subtitulo()" [empresa]="briefing()?.empresa">
       @switch (etapa()) {
         @case ('carregando') {
-          <mat-card class="cardWithShadow"><mat-card-content><app-estado titulo="Carregando…" /></mat-card-content></mat-card>
+          <mat-card class="cardWithShadow"><mat-card-content><app-estado titulo="Carregando" /></mat-card-content></mat-card>
         }
         @case ('codigo') {
           <app-acesso-link [token]="token" [porta]="porta" rotuloAbrir="Abrir o briefing"

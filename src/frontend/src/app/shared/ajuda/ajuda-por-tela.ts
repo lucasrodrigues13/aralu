@@ -63,6 +63,10 @@ export const AJUDA_POR_MODAL = {
  */
 export const ROTAS_SEM_AJUDA: readonly string[] = [
   'ajuda',
+  'ajuda/historia',
+  'ajuda/:grupo',
+  'ajuda/:grupo/:tela',
+  'modelos',
   'sem-acesso',
   'conta-bloqueada',
   'anexos',

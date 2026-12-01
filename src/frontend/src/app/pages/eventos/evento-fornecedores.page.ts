@@ -200,7 +200,7 @@ const CLASSE_ETAPA: Record<string, string> = {
     <app-evento-abas [eventoId]="id" />
     <mat-card class="cardWithShadow">
     <div class="p-6">
-      <mat-card-title class="mb-0">Fornecedores</mat-card-title>
+      <mat-card-title role="heading" aria-level="2" class="mb-0">Fornecedores</mat-card-title>
       <mat-card-subtitle>{{ evento()?.nome }} · serviços, fornecedores e contratos.</mat-card-subtitle>
     </div>
     @if (graficos(); as g) {
@@ -319,7 +319,7 @@ const CLASSE_ETAPA: Record<string, string> = {
                       </span>
                     </span>
                     @if (item.servico.fornecedores.length === 0) {
-                      <span class="inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap bg-light-error text-error">Sem fornecedor</span>
+                      <span class="etiqueta etiqueta-erro bg-light-error text-error">Sem fornecedor</span>
                     } @else {
                       <span [class]="classeEtapa(item.contratados > 0 ? 'Contratado' : 'Orcamento')">
                         {{ item.contratados }} de {{ item.servico.fornecedores.length }} {{ item.servico.fornecedores.length === 1 ? 'contratado' : 'contratados' }}
@@ -400,11 +400,11 @@ const CLASSE_ETAPA: Record<string, string> = {
     .grafico { border: 1px solid rgba(128,128,128,.25); border-radius: 8px; padding: 16px; }
     .titulo { font-weight: 600; margin: 0 0 12px; }
     .barra { display: flex; height: 22px; border-radius: 6px; overflow: hidden; background: rgba(128,128,128,.18); }
-    .fatia.contratado, .ponto.contratado { background: #2e7d32; }
-    .fatia.estimado, .ponto.estimado { background: #f9a825; }
+    .fatia.contratado, .ponto.contratado { background: var(--success-color); }
+    .fatia.estimado, .ponto.estimado { background: var(--warning-color); }
     .fatia.restante, .ponto.restante { background: rgba(128,128,128,.45); }
-    .fatia.excesso, .ponto.excesso { background: #c62828; }
-    .barra.alerta { box-shadow: 0 0 0 2px #c62828; }
+    .fatia.excesso, .ponto.excesso { background: var(--mat-sys-error); }
+    .barra.alerta { box-shadow: 0 0 0 2px var(--mat-sys-error); }
     .ponto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
     .legenda { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
     .rosca-area { display: flex; align-items: center; gap: 20px; }
@@ -530,7 +530,7 @@ export class EventoFornecedoresPage implements OnInit {
   }
 
   protected classeEtapa(etapa: string): string {
-    return `inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap ${CLASSE_ETAPA[etapa] ?? 'bg-light-primary text-primary'}`;
+    return `etiqueta ${CLASSE_ETAPA[etapa] ?? 'bg-light-primary text-primary'}`;
   }
 
   /** Serviços do catálogo da conta (ou um novo); os que já estão no evento vêm bloqueados. */

@@ -20,7 +20,7 @@ import { ToastService } from '../../core/toast.service';
     <mat-card class="cardWithShadow">
       <div class="p-6">
         <a routerLink="/admin" class="text-sm">← Início Admin</a>
-        <mat-card-title class="mb-0 mt-2">Assinatura da conta</mat-card-title>
+        <mat-card-title role="heading" aria-level="2" class="mb-0 mt-2">Assinatura da conta</mat-card-title>
       </div>
       <mat-card-content class="border-t border-border pt-6">
         @if (conta(); as c) {
@@ -116,12 +116,12 @@ import { ToastService } from '../../core/toast.service';
               <table class="tabela">
                 <thead>
                   <tr>
-                    <th>Pedido em</th>
-                    <th>Cobrança</th>
-                    <th class="text-end">Valor</th>
-                    <th>Situação</th>
-                    <th>Tentativas</th>
-                    <th>Último erro</th>
+                    <th scope="col">Pedido em</th>
+                    <th scope="col">Cobrança</th>
+                    <th scope="col" class="text-end">Valor</th>
+                    <th scope="col">Situação</th>
+                    <th scope="col">Tentativas</th>
+                    <th scope="col">Último erro</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -175,7 +175,7 @@ export class ContaAdminPage implements OnInit {
   private readonly rota = inject(ActivatedRoute);
   protected readonly conta = signal<ContaAssinatura | null>(null);
   protected readonly planos = signal<Plano[]>([]);
-  protected readonly aviso = signal('Carregando…');
+  protected readonly aviso = signal('Carregando');
   /** SPEC-070 D5: algum estorno parou depois de 10 tentativas e o Admin precisa resolver pelo painel do Asaas. */
   protected readonly naoConcluido = computed(() => this.conta()?.estornos?.some((e) => e.situacao === 'NaoConcluido') === true);
   protected motivo = '';
@@ -195,7 +195,7 @@ export class ContaAdminPage implements OnInit {
 
   /** Etiqueta da situação do estorno (D5): "Não concluído" é o único que pede ação do Admin. */
   protected etiquetaDoEstorno(situacao: EstornoAdmin['situacao']): { texto: string; classe: string } {
-    const base = 'inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap ';
+    const base = 'etiqueta ';
     switch (situacao) {
       case 'Concluido':
         return { texto: 'Estornada', classe: base + 'bg-light-success text-success' };

@@ -1,0 +1,190 @@
+{
+  "tela-hoje": {
+    "oQueE": "A primeira tela depois de entrar: um resumo do dia, com cartões de tarefas, cobranças, respostas de convidados e pagamentos de todos os eventos e do funil.",
+    "naoUsar": "Não use a Hoje como lista completa: ela mostra só o que pede atenção hoje e nos próximos 7 dias. Para ver todas as tarefas do casamento da Beatriz, a Helena abre Tarefas ou o Resumo do evento."
+  },
+  "tela-gestao-financeira": {
+    "oQueE": "A lista dos contratos da assessoria com os clientes, com as parcelas de cada um, o que já entrou e o que falta receber.",
+    "naoUsar": "Não lance aqui o que o casal paga aos fornecedores. A parcela do Buffet Sabor & Arte vai na aba Financeiro do evento; se a Helena a lançasse em 'Nova cobrança', ela viraria receita do Ateliê."
+  },
+  "tela-eventos": {
+    "oQueE": "A lista de todos os eventos da assessoria, separados em Em andamento, Concluído e Cancelado.",
+    "naoUsar": "Não crie um evento para cada interessado que ainda está negociando. A Larissa, que achou o valor alto, fica só no funil; evento é para quem fechou contrato, como a Beatriz."
+  },
+  "tela-evento-cadastro": {
+    "oQueE": "A janela de criar o evento e a janela 'Editar', com as abas de informações, detalhes e locais.",
+    "naoUsar": "Não troque o 'Nome do evento' para guardar um recado, como \"Casamento Beatriz (falta vestido)\": o nome aparece nos links que a cliente e a equipe de apoio recebem. Recado vira tarefa."
+  },
+  "tela-tarefas": {
+    "oQueE": "A lista de tarefas de todos os eventos juntos, em lista, em quadro por situação ou em quadro por dia.",
+    "naoUsar": "Não procure aqui as tarefas de quem ainda não é cliente. \"Ligar para confirmar a reunião\" com a Beatriz, antes do contrato, fica em Tarefas do Funil."
+  },
+  "tela-tarefa-cadastro": {
+    "oQueE": "O formulário de criar e editar uma tarefa: título, prazo, responsável, visibilidade e checklist.",
+    "naoUsar": "Não crie uma tarefa para cada parte de um mesmo trabalho. Em vez de três tarefas, uma por ateliê, a Helena cria \"Escolher vestido da noiva\" com os três ateliês na checklist."
+  },
+  "tela-clientes": {
+    "oQueE": "O cadastro das pessoas que contratam a assessoria, com os dados que vão para contratos e eventos.",
+    "naoUsar": "Não cadastre aqui convidados nem fornecedores. A Família Monteiro entra em Convidados do evento, e o Buffet Sabor & Arte, em Serviços e Fornecedores."
+  },
+  "tela-fornecedores": {
+    "oQueE": "O catálogo da conta: os fornecedores de confiança e os tipos de serviço que um evento contrata.",
+    "naoUsar": "Não cadastre aqui os pacotes que a assessoria vende. \"Assessoria completa\", de R$ 18.000,00, é um Modelo de Serviço; aqui ficam Buffet, Fotografia e os fornecedores de cada um."
+  },
+  "tela-evento-resumo": {
+    "oQueE": "A página de um evento: cabeçalho com data e dias que faltam, alertas, cartões de resumo e todas as tarefas do evento.",
+    "naoUsar": "Não use 'Cancelar evento' para tirar da frente um evento que já aconteceu. Depois do casamento da Beatriz, a Helena usa 'Concluir evento': cancelado é para o que não vai acontecer."
+  },
+  "tela-evento-aplicar-modelo": {
+    "oQueE": "A janela que copia para o evento os serviços e as tarefas de um modelo de evento.",
+    "naoUsar": "Não aplique o modelo de novo para atualizar prazos: eles já acompanham a data do evento. Aplicar outra vez acrescenta o que falta, e uma tarefa que a Helena excluiu de propósito volta para a lista."
+  },
+  "tela-evento-link-cliente": {
+    "oQueE": "A janela que gera o endereço do evento para a cliente acompanhar, sem login e sem senha.",
+    "naoUsar": "Não mande o link do cliente para a equipe do dia. O Pedro, da portaria, recebe o link da Equipe de apoio; o link do cliente é só da Beatriz e do Gustavo."
+  },
+  "tela-evento-equipe-apoio": {
+    "oQueE": "A janela que cadastra quem trabalha no dia do evento e manda a cada pessoa um link com o que ela precisa ver.",
+    "naoUsar": "Não cadastre aqui quem trabalha com você o ano todo. A Bianca, assistente do Ateliê, entra em Configurações › Assistentes; a equipe de apoio vale só para aquele evento e o link acaba no dia seguinte."
+  },
+  "tela-evento-convidados": {
+    "oQueE": "A lista de convites do evento, com quem confirmou, quem não vem e quem ainda não respondeu.",
+    "naoUsar": "Não cadastre um convite por pessoa da mesma casa. Ricardo, Cláudia e Lucas entram num convite só, \"Família Monteiro\", com o Ricardo como principal; assim a família recebe um link e um QR code."
+  },
+  "tela-evento-fornecedores": {
+    "oQueE": "A lista dos serviços do evento, com os fornecedores orçados e contratados de cada um e os indicadores do orçamento.",
+    "naoUsar": "Não marque 'Contratado' só porque o orçamento chegou. O buffet só passa a contratado depois da degustação e do aceite do casal; antes disso, o valor entra no Contratado e distorce o orçamento."
+  },
+  "tela-evento-financeiro": {
+    "oQueE": "A lista de pagamentos aos fornecedores contratados do evento, com parcelas, pagos e comprovantes.",
+    "naoUsar": "Não registre aqui a entrada que a Beatriz paga ao Ateliê. Os R$ 5.400,00 da assessoria ficam na Gestão Financeira; aqui entram os R$ 12.600,00 da entrada do buffet."
+  },
+  "tela-evento-contratos": {
+    "oQueE": "A pasta dos contratos dos fornecedores do evento, organizada por serviço.",
+    "naoUsar": "Não anexe aqui o contrato da assessoria com o casal. Esse é gerado e acompanhado em Funil de Vendas › Contratos; aqui ficam o contrato do buffet e o da Foto Luz."
+  },
+  "tela-agenda": {
+    "oQueE": "O calendário da assessoria, com eventos, compromissos e tarefas com prazo.",
+    "naoUsar": "Não crie um compromisso para repetir uma tarefa que já tem prazo: ela aparece sozinha. Compromisso é para o que não é tarefa, como a visita técnica ao Espaço Villa Jardim."
+  },
+  "tela-oportunidades": {
+    "oQueE": "O quadro do funil de vendas: cada interessado é um cartão que anda pelas colunas até Contratado ou Descartado.",
+    "naoUsar": "Não exclua a oportunidade de quem desistiu. A Helena descarta a Larissa com o motivo \"Preço\"; excluída, ela sumiria do relatório de motivos de descarte."
+  },
+  "tela-oportunidade-cadastro": {
+    "oQueE": "O formulário de criar e editar a oportunidade, com contato, evento, locais, comercial e dados para contrato.",
+    "naoUsar": "Não marque mais de uma pessoa como contratante nem deixe sem contratante. No casamento, só a Beatriz assina; o Gustavo entra como 2º contato."
+  },
+  "tela-leads-rsvp": {
+    "oQueE": "A lista de convidados que, ao confirmar presença, disseram que pretendem fazer um evento nos próximos dois anos.",
+    "naoUsar": "Não trate essa lista como convidados do evento. A Família Monteiro aparece aqui como possível cliente; a presença dela continua na aba Convidados do casamento."
+  },
+  "tela-contratos-funil": {
+    "oQueE": "A lista dos contratos da assessoria com os clientes, gerados a partir do modelo e acompanhados até a assinatura.",
+    "naoUsar": "Não espere que 'Enviar contrato' mande o documento: ele só registra a data. A Helena salva em PDF, manda pelo WhatsApp e então registra o envio."
+  },
+  "tela-orcamentos-funil": {
+    "oQueE": "A lista das propostas montadas a partir do modelo de orçamento, com parcelas e o link para o cliente aceitar.",
+    "naoUsar": "Não tente corrigir um orçamento já aceito: ele não pode mais ser editado. Se o valor da Beatriz mudar depois do aceite, a Helena faz um orçamento novo."
+  },
+  "tela-tarefas-funil": {
+    "oQueE": "A lista de ligações, reuniões e e-mails combinados com quem ainda está no funil.",
+    "naoUsar": "Não ponha aqui o que é do evento já contratado. \"Fechar buffet\" é tarefa do casamento da Beatriz; aqui fica \"Reunião de apresentação com Beatriz e Gustavo\"."
+  },
+  "tela-relatorios-funil": {
+    "oQueE": "Nove relatórios do funil num período: fechados e perdidos, fonte, serviço, estágio, região, responsável, data prevista, motivos de descarte e RSVP.",
+    "naoUsar": "Não use estes relatórios para saber quanto já entrou no caixa. Eles mostram os R$ 18.000,00 fechados com a Beatriz; o que foi recebido está na Gestão Financeira."
+  },
+  "tela-modelos-evento": {
+    "oQueE": "A lista dos modelos de evento: conjuntos de serviços, tarefas e modelos de apoio que se repetem por tipo de evento.",
+    "naoUsar": "Não crie um modelo para cada cliente. \"Casamento completo\" serve a todos os casamentos; o que é só da Beatriz se ajusta dentro do evento dela."
+  },
+  "tela-modelo-evento-editor": {
+    "oQueE": "A tela de montar um modelo de evento, com as abas de serviços e tarefas, briefings, roteiros, inspirações e mensagens.",
+    "naoUsar": "Não saia da tela com \"Alterações não salvas\" no cabeçalho, e não espere data exata nas tarefas: no modelo o prazo é sempre relativo, como \"10 meses antes do evento\"."
+  },
+  "tela-modelos-contrato": {
+    "oQueE": "A tela de escrever o modelo do contrato com o cliente, com tags, logo, imagem de fundo e a prévia de como chega.",
+    "naoUsar": "Não escreva no modelo o nome nem o CPF de uma cliente. Com \"Beatriz Monteiro\" no texto, o próximo contrato sairia com o nome dela; use as tags, que a Aralu troca pelos dados de cada oportunidade."
+  },
+  "tela-modelos-briefing": {
+    "oQueE": "A lista dos questionários prontos, com seções e perguntas, para a primeira conversa com o interessado.",
+    "naoUsar": "Não guarde aqui as respostas de uma cliente. O modelo \"Primeira conversa\" só tem as perguntas; as respostas da Beatriz ficam no briefing da oportunidade dela."
+  },
+  "tela-modelos-roteiro": {
+    "oQueE": "A lista dos roteiros prontos: a ordem dos momentos da cerimônia ou da festa, com horário e música.",
+    "naoUsar": "Não use o roteiro para os horários de montagem e de fornecedores. A chegada da decoração às 09:00 vai no Cronograma; o roteiro cuida da Entrada do cortejo e da Entrada da noiva."
+  },
+  "tela-modelos-cronograma": {
+    "oQueE": "A lista dos cronogramas prontos do dia do evento, com hora, responsável e recado aos fornecedores.",
+    "naoUsar": "Não ponha no cronograma o que precisa ser feito semanas antes. \"Fechar buffet\" é tarefa com prazo; o cronograma é só o dia do evento."
+  },
+  "tela-modelos-inspiracoes": {
+    "oQueE": "A lista de coleções de referências por estilo de evento, com fotos e links.",
+    "naoUsar": "Não guarde aqui fotos do evento de uma cliente nem documentos. As inspirações são referências de estilo, como \"Casamento clássico no jardim\"; contrato e comprovante têm lugar próprio no evento."
+  },
+  "tela-modelos-mensagens": {
+    "oQueE": "A lista das mensagens prontas, com tags que viram o nome, a data e o link de cada convidado ou evento.",
+    "naoUsar": "Não escreva o nome do convidado no texto. Com \"Olá, Família Monteiro\" fixo, todo mundo receberia o mesmo nome; use {{nome_convidados}}."
+  },
+  "tela-modelos-servicos": {
+    "oQueE": "A lista dos pacotes que a assessoria vende, cada um com descrição e valor.",
+    "naoUsar": "Não cadastre aqui os serviços que o evento contrata de terceiros. Buffet e Fotografia são Serviços da conta; aqui ficam \"Assessoria completa\" e \"Assessoria do dia\"."
+  },
+  "tela-modelo-orcamento": {
+    "oQueE": "A tela de escrever o texto da proposta, com tags, cores e a tela de aceite que o cliente vê.",
+    "naoUsar": "Não digite o valor no texto. Com \"R$ 18.000,00\" escrito à mão, a próxima proposta sairia com o valor da Beatriz; use {{valor}} e {{validade}}."
+  },
+  "tela-perfil": {
+    "oQueE": "O cadastro da empresa: nome, responsável, endereço, logo e a chave Pix.",
+    "naoUsar": "Não ponha uma chave Pix pessoal que você não quer que os clientes vejam. A chave do perfil vai em toda cobrança enviada pelo 'Cobrar' da Gestão Financeira."
+  },
+  "tela-assinatura": {
+    "oQueE": "A tela do plano da conta na Aralu: assinar, ver faturas, trocar de plano e cancelar.",
+    "naoUsar": "Não confunda com o que os seus clientes pagam a você. Aqui a Helena paga a Aralu; o que a Beatriz paga ao Ateliê está na Gestão Financeira."
+  },
+  "tela-propostas": {
+    "oQueE": "A configuração da validade padrão, em dias, das propostas enviadas por link.",
+    "naoUsar": "Não mude a validade padrão para atender um caso só. Se a Larissa pedir mais prazo, a Helena muda a validade só no orçamento dela, em 'Enviar proposta'."
+  },
+  "tela-assistentes": {
+    "oQueE": "A lista das pessoas da equipe com acesso à conta, e os convites enviados.",
+    "naoUsar": "Não empreste o seu e-mail e a sua senha para a equipe, e não convide a cliente por aqui. A Bianca recebe o próprio acesso; a Beatriz acompanha pelo link do cliente."
+  },
+  "tela-grupos": {
+    "oQueE": "A lista dos grupos de acesso: o que cada grupo vê, edita e exclui em cada módulo.",
+    "naoUsar": "Não dê 'Excluir' em Financeiro a um grupo só para a pessoa poder consultar valores. Para a Bianca ver sem mexer, basta marcar 'Ver'."
+  },
+  "tela-minha-conta": {
+    "oQueE": "A tela dos seus dados de acesso, mais as opções de aparência, suporte e saída no menu da conta.",
+    "naoUsar": "Não procure aqui o nome e a logo que aparecem nas propostas. Esses dados são do Perfil da assessoria; Minha conta é sobre o seu acesso."
+  },
+  "tela-acesso": {
+    "oQueE": "As telas de criar conta, entrar, confirmar o e-mail e criar uma senha nova.",
+    "naoUsar": "Não crie uma conta nova para cada pessoa da equipe. A Bianca entra na conta do Ateliê pelo convite da Helena; uma conta nova começaria vazia, sem os eventos."
+  },
+  "tela-publica-lead": {
+    "oQueE": "O formulário público em que o interessado deixa nome, contato e o tipo de evento.",
+    "naoUsar": "Não use o formulário para cadastrar você mesma um contato que chegou por telefone: ele cairia com a origem \"Formulário do site\". Nesse caso, a Helena usa 'Nova oportunidade' e escolhe a origem certa."
+  },
+  "tela-publica-proposta": {
+    "oQueE": "A página que o cliente abre pelo link da proposta, com o texto, o valor, o pagamento e os botões de resposta.",
+    "naoUsar": "Não aceite a proposta pelo link no lugar do cliente. Se a Beatriz aceitar por telefone, a Helena usa 'Registrar resposta', em Orçamentos."
+  },
+  "tela-publica-briefing": {
+    "oQueE": "A página em que o cliente responde o briefing sozinho, depois de confirmar o e-mail com um código.",
+    "naoUsar": "Não libere o briefing para um e-mail que não é do cliente. O código vai para o e-mail cadastrado na oportunidade; com o e-mail errado, a Beatriz não consegue entrar."
+  },
+  "tela-publica-cliente": {
+    "oQueE": "A área do cliente: a página do evento que ele abre pelo link, com o que a assessoria liberou.",
+    "naoUsar": "Não conte com o link do cliente para ele ver as tarefas ou o contrato com a assessoria: isso não aparece lá. A Beatriz vê só o Financeiro do evento e os Convidados, se a Helena liberar."
+  },
+  "tela-publica-rsvp": {
+    "oQueE": "A página em que cada convite confirma quem vai e recebe o QR code de entrada.",
+    "naoUsar": "Não mande o mesmo link de RSVP para várias famílias. O link da Família Monteiro confirma só Ricardo, Cláudia e Lucas; cada convite tem o próprio link."
+  },
+  "tela-publica-equipe": {
+    "oQueE": "A página de quem trabalha no dia: a portaria, o cronograma ou o roteiro, conforme o que a assessoria liberou.",
+    "naoUsar": "Não deixe entrar quem a portaria mostra como não confirmado sem falar com a assessoria. O Pedro acha o convite pela lista e chama a Helena; só quem confirmou pode ter a presença marcada."
+  }
+}

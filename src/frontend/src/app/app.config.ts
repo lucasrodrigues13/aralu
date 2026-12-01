@@ -2,7 +2,8 @@ import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE } from '@angular/material/core';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { provideRouter } from '@angular/router';
+import { provideRouter, TitleStrategy } from '@angular/router';
+import { TituloDaRota } from './core/titulo-tela';
 import { authInterceptor } from './core/auth.interceptor';
 import { carregandoInterceptor } from './core/carregando.interceptor';
 import { routes } from './app.routes';
@@ -20,6 +21,8 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideAnimationsAsync(),
     provideRouter(routes),
+    // Título da aba por tela (WCAG 2.4.2): "Tela · Aralu".
+    { provide: TitleStrategy, useExisting: TituloDaRota },
     provideHttpClient(withInterceptors([carregandoInterceptor, authInterceptor])),
     { provide: LOCALE_ID, useValue: 'pt-BR' },
     { provide: MAT_DATE_LOCALE, useValue: 'pt-BR' },

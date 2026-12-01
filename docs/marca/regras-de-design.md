@@ -222,17 +222,10 @@ O manual não tem um capítulo de e-mail transacional; estas regras aplicam o qu
 
 ## 10. Diferenças entre o manual e o app atual
 
-O app (ver [design-system.md](../design-system.md)) foi construído antes do manual. Pontos a alinhar quando a interface for revisada:
+Em 30/11/2026 o app foi alinhado ao manual (ver [design-system.md](../design-system.md), versão 6): cores, estados, fundo escuro, fonte, cantos, cartões e alturas. O que ainda difere:
 
 | Item | App hoje | Manual |
 |---|---|---|
-| Petróleo | `#104c5b` | `#0F4D5C` |
-| Dourado | `#c9a24c` | `#A67C2E` (claro) / `#E2BE6A` (escuro) |
-| Creme | `#f6f3ec` | `#F7F4ED` |
-| Fundo escuro | `#172429` | `#071519` (neutro 950) |
-| Fonte | DM Sans | Red Hat Text (+ Playfair só em marca) |
-| Ícones | Material Symbols | Phosphor Icons |
-| Estados | cores do template (`#13deb9`, `#ffae1f`…) | famílias da seção 4.3 |
-| Cantos | 7 px | 8 px |
-| Cartões | sombra `--mat-sys-level1` | contorno de 1 px, sem sombra |
-| Botão/campo | 37 px | 48 px (40 px em lista densa) |
+| Ícones | Material Symbols | Phosphor Icons (card #130) |
+| Barra de topo | 70 px | 56 px |
+| Tabelas no celular | rolagem ou colunas escondidas | um cartão por registro (card #139) |

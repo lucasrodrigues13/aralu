@@ -61,22 +61,24 @@ export function nomeRepetido(nomes: string[]): string | null {
 }
 
 /** Gerenciar estágios do funil (SPEC-031 §6.1). Contratado e Descartado são fixos. */
+import { Mover } from '../../shared/mover';
 @Component({
   selector: 'app-estagios-funil-dialog',
-  imports: [FecharModal, 
+  imports: [FecharModal, Mover, 
     ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule,
     MatIconModule, MatTooltipModule, CdkDropList, CdkDrag, CdkDragHandle,
   ],
   template: `
     <h2 mat-dialog-title>Gerenciar estágios <app-fechar-modal /></h2>
     <mat-dialog-content>
-      <p class="text-sm text-muted mb-4">Arraste para mudar a ordem. Contratado e Descartado ficam sempre no fim do funil.</p>
+      <p class="text-sm text-muted mb-4">Arraste ou use o botão de cada linha para mudar a ordem. Contratado e Descartado ficam sempre no fim do funil.</p>
       <div cdkDropList class="lista" (cdkDropListDropped)="reordenar($event)">
         @for (linha of linhas(); track linha; let i = $index) {
           <div class="linha" cdkDrag cdkDragLockAxis="y">
             <button mat-icon-button type="button" cdkDragHandle class="alca" aria-label="Arrastar para mudar a ordem">
               <mat-icon>drag_indicator</mat-icon>
             </button>
+            <app-mover [indice]="i" [total]="linhas().length" (mover)="reordenar($any($event))" />
             <mat-form-field appearance="outline" subscriptSizing="dynamic" class="cor">
               <mat-select [formControl]="linha.cor" aria-label="Cor do estágio" panelWidth="200px" panelClass="painel-cores-estagio">
                 <mat-select-trigger><span class="bolinha" [style.background]="'var(--color-' + linha.cor.value + ')'"></span></mat-select-trigger>

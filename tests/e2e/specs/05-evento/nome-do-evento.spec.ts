@@ -74,7 +74,7 @@ test.describe('evento: nome do evento e nomes do casal', () => {
     const salvo = await dono.ok('GET', `/api/v1/eventos/${casamentoId}`);
     expect(salvo.nome).toBe('Casamento Ana e Bia');
     expect(salvo.primeiroNome).toBe(nomeCliente);
-    await expect(page.getByRole('heading', { name: 'Casamento Ana e Bia' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Casamento Ana e Bia', level: 3 })).toBeVisible();
     await erros.conferir();
   });
 

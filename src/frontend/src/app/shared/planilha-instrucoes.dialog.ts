@@ -41,7 +41,7 @@ export const EXEMPLO_PLANILHA = [
       <p class="font-semibold mb-2">Exemplo que vem no modelo: dois convites, um com três convidados</p>
       <div class="relative">
         <table class="tabela" aria-label="Exemplo de preenchimento">
-          <thead><tr><th>Nome do convite *</th><th>DDI</th><th>Telefone</th><th>Nome dos convidados *</th><th>Principal *</th><th>Gênero</th><th>Faixa etária</th></tr></thead>
+          <thead><tr><th scope="col">Nome do convite *</th><th scope="col">DDI</th><th scope="col">Telefone</th><th scope="col">Nome dos convidados *</th><th scope="col">Principal *</th><th scope="col">Gênero</th><th scope="col">Faixa etária</th></tr></thead>
           <tbody>
             @for (linha of exemplo; track $index) {
               <tr><td>{{ linha.convite }}</td><td>{{ linha.ddi || '—' }}</td><td>{{ linha.telefone || '—' }}</td><td>{{ linha.convidado }}</td><td>{{ linha.principal }}</td><td>{{ linha.genero }}</td><td>{{ linha.faixa }}</td></tr>

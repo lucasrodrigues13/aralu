@@ -21,7 +21,7 @@ import { ForcaSenha } from '../../shared/forca-senha';
   template: `
     <app-casca-acesso titulo="Criar sua senha" [subtitulo]="subtitulo()">
       @if (situacaoDoLink() === 'verificando') {
-        <app-estado titulo="Carregando…" />
+        <app-estado titulo="Carregando" />
       } @else if (situacaoDoLink() === 'invalido') {
         <app-estado icone="link_off" titulo="Este convite não vale mais" texto="Este convite expirou. Peça um novo ao responsável pela conta." />
       } @else if (pronto()) {

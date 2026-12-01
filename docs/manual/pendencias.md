@@ -6,6 +6,15 @@ Para cada item: o commit, o que mudou, onde está no manual, os prints a refazer
 
 ## Abertas
 
+### Visual novo e Manual de Uso no menu (30/11/2026, cards #128 a #143)
+
+A interface mudou de cor, fonte e tamanho (manual da marca), o menu ganhou o grupo **Manual de Uso** e a tela **Modelos**, e a barra de topo mostra o título da tela. O texto das seções ganhou os blocos "O que é" e "Como não usar" (`fonte/o-que-e-e-como-nao-usar.json`, aplicado por `fonte/aplicar-blocos.js`). Falta:
+
+- **Todos os prints** (`src/frontend/public/manual/shots/`) mostram o visual antigo: refazer na conta da história.
+- **PDF** (`docs/manual/manual-de-utilizacao-aralu.pdf`): gerar de novo pelo `pdf.js`, com os blocos novos.
+- **Texto da história** que cita o menu: "Modelos › Modelos de Evento" passa a ser "Modelos" e depois o tipo; "Principal › Manual de uso" passa a ser o grupo "Manual de Uso". Vale para "Como a tela é organizada" e para a linha "Onde" das seções de Modelos.
+- **Valores com R$** e **datas "seg., 30/11"** nos prints e nos trechos que citam a tela Hoje.
+
 ### Prints que ainda mostram a tela antiga (card #80, 29/11/2026)
 
 O texto do Guia e dos capítulos já usa os nomes dos cards abaixo, que ainda estão em PR. Os prints foram refeitos com as telas que estão hoje na staging. Quando cada card entrar, refaça os prints indicados (conta da história, dados fictícios, `README.md` desta pasta) e o qa confere a seção do Guia contra a tela real.

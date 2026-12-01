@@ -1,12 +1,11 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap");
-
 // font
-$font-family: "DM Sans Variable", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+// Red Hat Text: a voz do trabalho (docs/marca/regras-de-design.md, 5).
+$font-family: "Red Hat Text Variable", "Red Hat Text", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 
 // Marca aralu
-$aralu-petroleo: #104c5b;
-$aralu-creme: #f6f3ec;
-$aralu-dourado: #c9a24c;
+$aralu-petroleo: #0f4d5c;
+$aralu-creme: #f7f4ed;
+$aralu-dourado: #a67c2e;
 
 // Sidenav
 $sidenav-desktop: 270px !default;
@@ -22,9 +21,9 @@ $primary: var(--mat-sys-primary);
 $secondary: var(--mat-sys-secondary);
 $accent: var(--mat-sys-secondary);
 $error: var(--mat-sys-error);
-$info: #539bff;
-$warning: #ffae1f;
-$success: #13deb9;
+$info: var(--info-color);
+$warning: var(--warning-color);
+$success: var(--success-color);
 $white: #ffffff;
 
 $light: var(--mat-sys-surface-bright);
@@ -32,13 +31,13 @@ $light-primary: var(--mat-sys-primary-fixed-dim);
 $light-secondary: var(--mat-sys-secondary-fixed-dim);
 $light-accent: var(--mat-sys-secondary-fixed-dim);
 $light-error: var(--mat-sys-error-fixed-dim);
-$light-warning: #ffad1f40;
-$light-success: #13deb940;
-$light-info: #8754ec26;
+$light-warning: var(--lightwarning-color);
+$light-success: var(--lightsuccess-color);
+$light-info: var(--lightinfo-color);
 
 // layout
 $boxedWidth: 1536px;
-$border-radius: 7px;
+$border-radius: 8px;
 
 $card-spacer: 24px;
 

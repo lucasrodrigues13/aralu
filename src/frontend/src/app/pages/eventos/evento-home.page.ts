@@ -1,4 +1,5 @@
 import { Component, computed, ElementRef, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
+import { TituloTela } from '../../core/titulo-tela';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -290,6 +291,7 @@ export class ClientesEventoDialog implements OnInit {
 })
 export class EventoHomePage implements OnInit, OnDestroy {
   protected readonly auth = inject(AuthService);
+  private readonly tituloTela = inject(TituloTela);
   private readonly negocio = inject(NegocioClient);
   private readonly rota = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -424,6 +426,7 @@ export class EventoHomePage implements OnInit, OnDestroy {
       pedido.subscribe({
         next: (evento) => {
           this.evento.set(evento);
+          this.tituloTela.definirDetalhe(evento.nome);
           this.carregarResumo();
           this.toast.sucesso(acao === 'concluir' ? 'Evento concluído.' : 'Evento cancelado.');
         },
@@ -473,6 +476,7 @@ export class EventoHomePage implements OnInit, OnDestroy {
     this.negocio.evento(this.id).subscribe({
       next: (evento) => {
         this.evento.set(evento);
+        this.tituloTela.definirDetalhe(evento.nome);
         if (evento.imagemId) {
           this.negocio.baixarArquivo(evento.imagemId).subscribe({
             next: (arquivo) => this.mostrarFoto(arquivo),

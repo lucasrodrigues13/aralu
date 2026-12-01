@@ -47,7 +47,7 @@ import { FecharModal } from '../../shared/fechar-modal';
           </p>
         }
       } @else {
-        <p class="text-muted">Carregando…</p>
+        <p class="text-muted">Carregando</p>
       }
     </mat-dialog-content>
     <mat-dialog-actions align="end">

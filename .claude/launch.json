@@ -4,20 +4,60 @@
     {
       "name": "frontend",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "src/frontend", "start", "--", "--port", "4200"],
+      "runtimeArgs": [
+        "--prefix",
+        "src/frontend",
+        "start",
+        "--",
+        "--port",
+        "4200"
+      ],
       "port": 4200
     },
     {
       "name": "stack-e2e",
       "runtimeExecutable": "docker",
-      "runtimeArgs": ["compose", "-p", "aralu-e2e", "-f", "compose.e2e.yaml", "up", "--build"],
+      "runtimeArgs": [
+        "compose",
+        "-p",
+        "aralu-e2e",
+        "-f",
+        "compose.e2e.yaml",
+        "up",
+        "--build"
+      ],
       "port": 18080
     },
     {
       "name": "landing",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "src/landing", "run", "dev", "--", "--port", "4321"],
+      "runtimeArgs": [
+        "--prefix",
+        "src/landing",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "4321"
+      ],
       "port": 4321
+    },
+    {
+      "name": "frontend-e2e",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "src/frontend",
+        "start",
+        "--",
+        "--port",
+        "4201",
+        "--configuration",
+        "production",
+        "--proxy-config",
+        "proxy.e2e.json"
+      ],
+      "port": 4201
     }
   ]
 }

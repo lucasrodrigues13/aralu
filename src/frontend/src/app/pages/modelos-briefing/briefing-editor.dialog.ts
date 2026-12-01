@@ -19,9 +19,10 @@ import { Estado } from '../../shared/estado';
  * Editor de modelo de briefing em mestre e detalhe: seções à esquerda, a seção escolhida à direita
  * com título, descrição e a lista de perguntas (sem rótulo repetido, reordenável).
  */
+import { Mover } from '../../shared/mover';
 @Component({
   selector: 'app-briefing-editor-dialog',
-  imports: [FecharModal, 
+  imports: [FecharModal, Mover, 
     ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule,
     MatMenuModule, MatTooltipModule, CdkDropList, CdkDrag, CdkDragHandle, Estado],
   template: `
@@ -63,6 +64,8 @@ import { Estado } from '../../shared/estado';
                   @if (!somenteLeitura) {
                     <button mat-icon-button type="button" aria-label="Ações da seção" matTooltip="Ações da seção" [matMenuTriggerFor]="menuSecao"><mat-icon>more_vert</mat-icon></button>
                     <mat-menu #menuSecao="matMenu" xPosition="before">
+                      <button mat-menu-item type="button" [disabled]="selecionada() === 0" (click)="moverSecao($any({ previousIndex: selecionada(), currentIndex: selecionada() - 1 }))"><mat-icon>arrow_upward</mat-icon> Mover para cima</button>
+                      <button mat-menu-item type="button" [disabled]="selecionada() >= secoes.length - 1" (click)="moverSecao($any({ previousIndex: selecionada(), currentIndex: selecionada() + 1 }))"><mat-icon>arrow_downward</mat-icon> Mover para baixo</button>
                       <button mat-menu-item type="button" (click)="removerSecao(selecionada())"><mat-icon>delete</mat-icon> Remover seção</button>
                     </mat-menu>
                   }
@@ -76,7 +79,7 @@ import { Estado } from '../../shared/estado';
                   <div cdkDropList (cdkDropListDropped)="moverPergunta($event)" [cdkDropListDisabled]="somenteLeitura">
                     @for (pergunta of perguntasDe(selecionada()).controls; track pergunta; let j = $index) {
                       <div class="item" cdkDrag [formGroupName]="j">
-                        @if (!somenteLeitura) { <mat-icon class="alca" cdkDragHandle aria-label="Arrastar para reordenar">drag_indicator</mat-icon> }
+                        @if (!somenteLeitura) { <mat-icon class="alca" cdkDragHandle aria-label="Arrastar para reordenar">drag_indicator</mat-icon> <app-mover [indice]="j" [total]="perguntasDe(selecionada()).length" (mover)="moverPergunta($any($event))" /> }
                         <span class="numero">{{ j + 1 }}</span>
                         <mat-form-field appearance="outline" class="grow" subscriptSizing="dynamic">
                           <input #campoPergunta [attr.aria-label]="'Pergunta ' + (j + 1)" matInput formControlName="enunciado" placeholder="Escreva a pergunta"

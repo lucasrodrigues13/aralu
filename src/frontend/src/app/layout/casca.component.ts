@@ -1,5 +1,5 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { Component, computed, DestroyRef, inject, OnDestroy, signal } from '@angular/core';
+import { Component, computed, DestroyRef, ElementRef, inject, OnDestroy, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
@@ -17,8 +17,11 @@ import { MAILTO_SUPORTE } from '../core/suporte';
 import { AssinaturaClient, SituacaoAssinatura } from '../core/assinatura.client';
 import { NegocioClient } from '../core/negocio.client';
 import { TemaService } from '../core/tema.service';
+import { TituloTela } from '../core/titulo-tela';
 import { NovoEventoDialog } from '../pages/eventos/novo-evento.dialog';
+import { TIPOS_DE_MODELO } from '../pages/modelos/tipos-de-modelo';
 import { secaoDaRota } from '../shared/ajuda/ajuda-por-tela';
+import { GRUPOS_MANUAL } from '../shared/ajuda/manual-conteudo';
 import { BotaoAjuda } from '../shared/ajuda/botao-ajuda';
 import type { SecaoManual } from '../shared/ajuda/secoes-manual';
 import { DIALOG_LARGO } from '../shared/dialog';
@@ -40,6 +43,8 @@ interface ItemMenu {
    * routerLinkActive. Para rota que é prefixo de irmãs: /admin não pode acender em /admin/planos (card #125).
    */
   ativoEm?: string[];
+  /** Fica fora do menu, mas vale para o caminho da barra de topo (tipos de modelo, card #138). */
+  oculto?: boolean;
 }
 
 interface GrupoMenu {
@@ -75,6 +80,7 @@ function semQuery(url: string): string {
   host: { class: 'block h-full' },
   imports: [RouterOutlet, RouterLink, RouterLinkActive, MatSidenavModule, MatListModule, MatToolbarModule, MatMenuModule, MatButtonModule, MatIconModule, Marca, MatTooltipModule, BotaoAjuda],
   template: `
+    <a class="pular-conteudo" href="" (click)="pularParaConteudo($event)">Pular para o conteúdo</a>
     <mat-sidenav-container class="mainWrapper" autosize>
       <mat-sidenav
         class="sidebarNav"
@@ -118,7 +124,7 @@ function semQuery(url: string): string {
           </div>
           <div class="flex-1 overflow-y-auto">
             <mat-nav-list id="menu-principal" class="sidebar-list" aria-label="Menu principal">
-              @for (grupo of grupos(); track grupo.rotulo) {
+              @for (grupo of gruposDoMenu(); track grupo.rotulo) {
                 <!-- Recolhido, o título do grupo vira um divisor e todos os itens aparecem, mesmo de grupo fechado (o estado dos grupos volta ao expandir). -->
                 @if (recolhido()) {
                   <div class="divisor-grupo" role="separator"></div>
@@ -211,7 +217,14 @@ function semQuery(url: string): string {
               <mat-icon>menu</mat-icon>
             </button>
           }
-          <span class="flex-auto"></span>
+          <!-- Onde a pessoa está: grupo ou tela-mãe e o título da tela, que é o h1 (WCAG 1.3.1, 2.4.6). -->
+          <div class="caminho-tela">
+            @if (caminhoPai(); as pai) {
+              <span class="caminho-pai">{{ pai }}</span>
+              <mat-icon class="caminho-seta" aria-hidden="true">chevron_right</mat-icon>
+            }
+            <h1 #tituloTela class="titulo-tela" tabindex="-1">{{ tela.detalhe() || tela.titulo() }}</h1>
+          </div>
           @if (auth.ehAdmin() && auth.contaSelecionada(); as atual) {
             <span class="text-xs text-muted truncate">Operando a conta {{ atual.email }}</span>
           }
@@ -266,7 +279,7 @@ function semQuery(url: string): string {
             }
           </div>
         }
-        <main class="pageWrapper">
+        <main #conteudo id="conteudo" class="pageWrapper" tabindex="-1">
           <router-outlet />
         </main>
       </mat-sidenav-content>
@@ -287,6 +300,9 @@ export class CascaComponent implements OnDestroy {
   protected readonly mailtoSuporte = MAILTO_SUPORTE;
   protected readonly auth = inject(AuthService);
   protected readonly tema = inject(TemaService);
+  protected readonly tela = inject(TituloTela);
+  private readonly conteudo = viewChild.required<ElementRef<HTMLElement>>('conteudo');
+  private readonly tituloTela = viewChild.required<ElementRef<HTMLElement>>('tituloTela');
   private readonly conta = inject(ContaClient);
   private readonly assistentes = inject(AssistentesClient);
   private readonly negocio = inject(NegocioClient);
@@ -339,7 +355,6 @@ export class CascaComponent implements OnDestroy {
       itens: [
         { rotulo: 'Hoje', icone: 'today', rota: '/hoje' },
         { rotulo: 'Gestão Financeira', icone: 'account_balance_wallet', rota: '/gestao-financeira', modulo: 'Financeiro' },
-        { rotulo: 'Manual de uso', icone: 'menu_book', rota: '/ajuda' },
       ],
     },
     {
@@ -367,17 +382,12 @@ export class CascaComponent implements OnDestroy {
       ],
     },
     {
+      // Um item só no menu (card #138): a tela Modelos leva a cada tipo. Os tipos ficam aqui ocultos, para a barra de
+      // topo mostrar "Modelos › Modelos de Evento" e para o item acender dentro de qualquer um deles.
       rotulo: 'Modelos',
       itens: [
-        { rotulo: 'Modelos de Evento', icone: 'content_copy', rota: '/modelos-evento', modulo: 'Modelos' },
-        { rotulo: 'Modelos de Contrato', icone: 'gavel', rota: '/contratos', soDona: true },
-        { rotulo: 'Modelos de Briefing', icone: 'quiz', rota: '/modelos-briefing', modulo: 'Modelos' },
-        { rotulo: 'Modelos de Roteiro', icone: 'schedule', rota: '/modelos-roteiro', modulo: 'Modelos' },
-        { rotulo: 'Modelos de Cronograma', icone: 'view_timeline', rota: '/modelos-cronograma', modulo: 'Modelos' },
-        { rotulo: 'Modelos de Inspirações', icone: 'photo_library', rota: '/modelos-inspiracoes', modulo: 'Modelos' },
-        { rotulo: 'Modelos de Mensagens', icone: 'sms', rota: '/modelos-mensagens', modulo: 'Modelos' },
-        { rotulo: 'Modelos de Serviços', icone: 'category', rota: '/modelos-servicos-funil', modulo: 'Funil' },
-        { rotulo: 'Modelo de Orçamento', icone: 'receipt_long', rota: '/modelos-orcamento-funil', modulo: 'OrcamentosContratos' },
+        { rotulo: 'Modelos', icone: 'content_copy', rota: '/modelos', ativoEm: ['/modelos', ...TIPOS_DE_MODELO.flatMap((tipo) => [tipo.rota, tipo.rota + '/'])] },
+        ...TIPOS_DE_MODELO.map((tipo) => ({ rotulo: tipo.rotulo, icone: tipo.icone, rota: tipo.rota, soDona: tipo.soDona, modulo: tipo.modulo, oculto: true })),
       ],
     },
     {
@@ -388,6 +398,14 @@ export class CascaComponent implements OnDestroy {
         { rotulo: 'Propostas', icone: 'request_quote', rota: '/configuracoes/propostas', soDona: true },
         { rotulo: 'Assistentes', icone: 'support_agent', rota: '/configuracoes/equipe', soDona: true },
         { rotulo: 'Grupos de acesso', icone: 'admin_panel_settings', rota: '/configuracoes/grupos', soDona: true },
+      ],
+    },
+    {
+      // Manual de Uso: a história de ponta a ponta e uma página por área; cada tela é uma subpágina da área.
+      rotulo: 'Manual de Uso',
+      itens: [
+        { rotulo: 'Comece por aqui', icone: 'auto_stories', rota: '/ajuda', ativoEm: ['/ajuda', '/ajuda/historia'] },
+        ...GRUPOS_MANUAL.map((grupo) => ({ rotulo: grupo.menu, icone: 'menu_book', rota: `/ajuda/${grupo.id}` })),
       ],
     },
   ];
@@ -417,8 +435,43 @@ export class CascaComponent implements OnDestroy {
           (item) => !(item.soDona && this.auth.ehAssistente()) && !(item.modulo && !this.auth.pode(item.modulo)),
         ),
       }))
+      // O atalho "Modelos" só fica se sobrou algum tipo de modelo que a pessoa pode ver.
+      .map((grupo) => (grupo.rotulo !== 'Modelos' || grupo.itens.some((item) => item.oculto) ? grupo : { ...grupo, itens: [] }))
       .filter((grupo) => grupo.itens.length > 0);
   });
+
+  /** O que aparece no menu: os grupos sem os itens ocultos. */
+  protected readonly gruposDoMenu = computed(() =>
+    this.grupos()
+      .map((grupo) => ({ ...grupo, itens: grupo.itens.filter((item) => !item.oculto) }))
+      .filter((grupo) => grupo.itens.length > 0),
+  );
+
+  /** Grupo do menu (ou a tela-mãe, numa tela de detalhe) mostrado antes do título na barra de topo. */
+  protected readonly caminhoPai = computed(() => {
+    const url = this.urlAtual();
+    const titulo = this.tela.titulo();
+    let melhor: { grupo: string; item: ItemMenu } | null = null;
+    for (const grupo of this.grupos()) {
+      for (const item of grupo.itens) {
+        if (!item.rota || !(url === item.rota || url.startsWith(item.rota + '/'))) continue;
+        if (!melhor || item.rota.length > (melhor.item.rota?.length ?? 0)) melhor = { grupo: grupo.rotulo, item };
+      }
+    }
+    if (!melhor) return '';
+    if (melhor.grupo === 'Manual de Uso') {
+      // Página de uma tela (/ajuda/<área>/<tela>): mostra também a área.
+      return url.split('/').length > 3 ? `Manual de Uso › ${melhor.item.rotulo}` : 'Manual de Uso';
+    }
+    const pai = melhor.item.rotulo === titulo && !this.tela.detalhe() ? melhor.grupo : melhor.item.rotulo;
+    // Grupo e tela com o mesmo nome (Modelos › Modelos): o título já diz tudo.
+    return pai === (this.tela.detalhe() || titulo) ? '' : pai;
+  });
+
+  protected pularParaConteudo(evento: Event): void {
+    evento.preventDefault();
+    this.conteudo().nativeElement.focus();
+  }
 
   protected readonly iniciais = computed(() => {
     const nome = this.nomeDisplay();
@@ -445,7 +498,12 @@ export class CascaComponent implements OnDestroy {
       )
       .subscribe(() => {
         this.secaoAjuda.set(secaoDaRota(this.router.routerState.snapshot.root));
+        const anterior = this.urlAtual();
         this.urlAtual.set(semQuery(this.router.url));
+        // Trocou de tela: o foco vai para o título, para o leitor de tela anunciar onde a pessoa chegou.
+        if (anterior && anterior !== this.urlAtual()) {
+          queueMicrotask(() => this.tituloTela().nativeElement.focus({ preventScroll: true }));
+        }
       });
 
     if (this.auth.ehAssistente()) {

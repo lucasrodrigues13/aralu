@@ -13,7 +13,7 @@ import { Marca } from './marca';
           <div class="lg:col-span-6 col-span-12 flex items-stretch">
             <div class="w-full p-10 flex flex-col justify-center">
               <app-marca [altura]="44" />
-              <h3 class="text-2xl font-semibold mt-8!">{{ titulo() }}</h3>
+              <h1 class="titulo-marca text-3xl mt-8!">{{ titulo() }}</h1>
               @if (subtitulo()) {
                 <p class="text-muted mt-1">{{ subtitulo() }}</p>
               }
@@ -24,8 +24,8 @@ import { Marca } from './marca';
           </div>
           <div class="lg:col-span-6 col-span-12 relative hidden lg:flex flex-col items-center justify-center gap-7 p-10 text-center painel-marca" aria-hidden="true">
             <app-marca [icone]="true" [altura]="120" />
-            <h4 class="text-2xl font-semibold max-w-xs">Cada detalhe do seu evento em um só lugar</h4>
-            <p class="max-w-sm opacity-75">Tarefas, convidados, contratos e pagamentos organizados, do primeiro contato ao grande dia.</p>
+            <p class="titulo-marca text-2xl max-w-xs m-0">Tudo em dia</p>
+            <p class="max-w-sm">Tarefas, convidados, contratos e pagamentos à vista, do primeiro contato ao dia do evento.</p>
           </div>
         </div>
       </mat-card>

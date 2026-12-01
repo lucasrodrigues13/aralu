@@ -3,7 +3,7 @@
 .mestre { border-right: 1px solid var(--mat-sys-outline-variant); padding: 8px; display: flex; flex-direction: column; gap: 2px; max-height: var(--mestre-altura, calc(90vh - 260px)); min-height: 0; }
 // A coluna tem altura máxima (cada editor ajusta --mestre-altura); a lista rola dentro dela e o botão de adicionar fica sempre à vista.
 .mestre > .cdk-drop-list { flex: 1; min-height: 80px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
-.opcao { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 0; border-radius: 7px; background: none; color: inherit; font: inherit; font-size: 0.875rem; text-align: left; cursor: pointer; }
+.opcao { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; font-size: 0.875rem; text-align: left; cursor: pointer; }
 .opcao:hover { background: rgba(128, 128, 128, .08); }
 .opcao.ativa { background: color-mix(in srgb, var(--mat-sys-primary) 12%, transparent); color: var(--mat-sys-primary); font-weight: 500; }
 .opcao:focus-visible { outline: 2px solid var(--mat-sys-primary); }
@@ -21,7 +21,7 @@
 .alca { cursor: grab; color: var(--mat-sys-on-surface-variant); flex: none; }
 .numero { width: 18px; text-align: right; font-size: 0.8rem; color: var(--mat-sys-on-surface-variant); flex: none; }
 .adicionar { flex: none;  align-self: flex-start; margin-top: 6px; }
-.cdk-drag-preview { box-shadow: var(--mat-sys-level2); border-radius: 7px; }
+.cdk-drag-preview { box-shadow: var(--mat-sys-level2); border-radius: 8px; }
 .cdk-drag-placeholder { opacity: .3; }
 @media (max-width: 700px) {
   .mestre { max-height: 320px; }

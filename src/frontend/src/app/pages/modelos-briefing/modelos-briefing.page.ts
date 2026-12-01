@@ -24,7 +24,7 @@ import { BriefingEditorDialog } from './briefing-editor.dialog';
     <mat-card class="cardWithShadow">
       <div class="p-6">
         <div>
-        <mat-card-title class="mb-0">Modelos de briefing</mat-card-title>
+        <mat-card-title role="heading" aria-level="2" class="mb-0">Modelos de briefing</mat-card-title>
         <mat-card-subtitle>Biblioteca de questionários para eventos.</mat-card-subtitle>
         </div>
       </div>
@@ -48,24 +48,24 @@ import { BriefingEditorDialog } from './briefing-editor.dialog';
         </div>
       </div>
       @if (!carregado()) {
-        <app-estado titulo="Carregando…" />
+        <app-estado titulo="Carregando" />
       } @else if (lista().length === 0) {
         <app-estado [titulo]="busca() ? 'Nada encontrado' : 'Nenhum modelo ainda'" [texto]="busca() ? 'Mude a busca ou os filtros.' : undefined" />
       } @else {
         <table mat-table class="min-w-full" [dataSource]="lista()">
           <ng-container matColumnDef="nome">
-            <th mat-header-cell *matHeaderCellDef>Nome</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Nome</th>
             <td mat-cell *matCellDef="let item">
               <button type="button" class="link-nome" (click)="abrir(item)">{{ item.nome }}</button>
               @if (item.padrao) { <span class="block text-xs text-muted">Padrão</span> }
             </td>
           </ng-container>
           <ng-container matColumnDef="data">
-            <th mat-header-cell *matHeaderCellDef>Data</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Data</th>
             <td mat-cell *matCellDef="let item">{{ item.criadoEm | gdData }}</td>
           </ng-container>
           <ng-container matColumnDef="acoes">
-            <th mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
             <td mat-cell *matCellDef="let item" class="text-end! whitespace-nowrap">
               <button mat-icon-button type="button" aria-label="Editar" matTooltip="Editar" (click)="abrir(item)"><mat-icon>edit</mat-icon></button>
               <button mat-icon-button type="button" aria-label="Clonar" matTooltip="Clonar" (click)="clonar(item)"><mat-icon>content_copy</mat-icon></button>

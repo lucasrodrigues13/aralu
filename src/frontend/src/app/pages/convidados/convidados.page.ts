@@ -32,7 +32,7 @@ export { cardsPorSituacao } from '../../shared/convite-lista';
     @if (!eventoId()) {
       <mat-card class="cardWithShadow">
         <mat-card-content>
-          <mat-card-title>Convidados</mat-card-title>
+          <mat-card-title role="heading" aria-level="2">Convidados</mat-card-title>
           <mat-card-subtitle>A lista fica dentro do evento. Abra um evento e use a aba Convidados.</mat-card-subtitle>
         </mat-card-content>
       </mat-card>
@@ -67,10 +67,10 @@ export { cardsPorSituacao } from '../../shared/convite-lista';
               <table class="tabela">
                 <thead>
                   <tr>
-                    <th>Convite</th>
-                    <th>Telefone</th>
-                    <th>Convidados</th>
-                    <th class="text-end! whitespace-nowrap">Ações</th>
+                    <th scope="col">Convite</th>
+                    <th scope="col">Telefone</th>
+                    <th scope="col">Convidados</th>
+                    <th scope="col" class="text-end! whitespace-nowrap">Ações</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -112,7 +112,7 @@ export { cardsPorSituacao } from '../../shared/convite-lista';
                               <li class="flex flex-wrap items-center gap-x-3 gap-y-1">
                                 <span class="font-semibold">{{ pessoa.nome }}</span>
                                 <span [class]="classeSituacao(pessoa.situacaoTela)">{{ pessoa.situacaoTela }}</span>
-                                @if (pessoa.principal) { <span class="inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap bg-light text-muted">Principal</span> }
+                                @if (pessoa.principal) { <span class="etiqueta etiqueta-neutro bg-light text-muted">Principal</span> }
                                 @for (dado of preenchidos(pessoa); track dado) { <span class="text-xs text-muted">{{ dado }}</span> }
                                 @if (pessoa.celular && !pessoa.principal) {
                                   <button mat-button type="button" (click)="principal(item.id, pessoa.id)">Usar este telefone</button>
@@ -132,7 +132,7 @@ export { cardsPorSituacao } from '../../shared/convite-lista';
             <div class="relative">
               <table class="tabela">
                 <thead>
-                  <tr><th>Convidado</th><th>Convite</th><th>Situação</th><th>Mesa</th></tr>
+                  <tr><th scope="col">Convidado</th><th scope="col">Convite</th><th scope="col">Situação</th><th scope="col">Mesa</th></tr>
                 </thead>
                 <tbody>
                   @for (item of dados.convites; track item.id) {
@@ -230,9 +230,9 @@ export class ConvidadosPage implements OnInit {
 
   protected classeSituacao(situacao: string): string {
     const texto = (situacao ?? '').toLowerCase();
-    if (texto.startsWith('confirm')) return 'inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap bg-light-success text-success';
-    if (texto.startsWith('não') || texto.startsWith('nao') || texto.startsWith('cancel')) return 'inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap bg-light-error text-error';
-    return 'inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap bg-light-warning text-warning';
+    if (texto.startsWith('confirm')) return 'etiqueta etiqueta-sucesso bg-light-success text-success';
+    if (texto.startsWith('não') || texto.startsWith('nao') || texto.startsWith('cancel')) return 'etiqueta etiqueta-erro bg-light-error text-error';
+    return 'etiqueta etiqueta-alerta bg-light-warning text-warning';
   }
 
   protected principal(conviteId: string, convidadoId: string): void {

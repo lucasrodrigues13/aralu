@@ -4,7 +4,8 @@ import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { aplicarSecao, urlManual } from '../../shared/ajuda/manual-iframe';
+import { ehAncoraDaHistoria } from '../../shared/ajuda/manual-conteudo';
+import { aplicarSecao, urlManual, URL_MANUAL } from '../../shared/ajuda/manual-iframe';
 import { ehSecaoManual } from '../../shared/ajuda/secoes-manual';
 import { EMAIL_SUPORTE, MAILTO_SUPORTE } from '../../core/suporte';
 
@@ -18,8 +19,8 @@ import { EMAIL_SUPORTE, MAILTO_SUPORTE } from '../../core/suporte';
   template: `
     <div class="flex items-center justify-between gap-4 mb-4 flex-wrap">
       <div>
-        <h1 class="text-2xl font-semibold">Manual de uso</h1>
-        <p class="text-muted text-sm">Um passo a passo da Aralu, do primeiro acesso ao pós-evento.</p>
+        <h2 class="text-2xl font-semibold">A história completa</h2>
+        <p class="text-muted text-sm">O passo a passo da Aralu com os prints, do primeiro acesso ao pós-evento.</p>
         <p class="text-muted text-sm">Dúvidas? Escreva para <a class="text-primary underline" [href]="mailto">{{ email }}</a>.</p>
       </div>
       <a mat-stroked-button [href]="link()" target="_blank" rel="noopener noreferrer">
@@ -41,10 +42,27 @@ export class ManualPage {
     const pedida = this.pedida();
     return ehSecaoManual(pedida) ? pedida : null;
   });
-  protected readonly link = computed(() => urlManual(this.secao()));
+  /** Capítulo da história (`?capitulo=cap-15`): só âncora no formato da história; outro valor é ignorado. */
+  private readonly capituloPedido = toSignal(inject(ActivatedRoute).queryParamMap.pipe(map((p) => p.get('capitulo'))), { initialValue: null });
+  protected readonly capitulo = computed(() => {
+    const pedido = this.capituloPedido();
+    return !this.secao() && ehAncoraDaHistoria(pedido) ? pedido : null;
+  });
+  protected readonly link = computed(() => (this.capitulo() ? `${URL_MANUAL}#${this.capitulo()}` : urlManual(this.secao())));
 
   protected aoCarregar(): void {
     aplicarSecao(this.quadro().nativeElement, this.secao());
+    const capitulo = this.capitulo();
+    if (capitulo) {
+      try {
+        const local = this.quadro().nativeElement.contentWindow?.location;
+        if (local) {
+          local.hash = capitulo;
+        }
+      } catch {
+        // Sem acesso ao documento do iframe: a história abre do início.
+      }
+    }
   }
 
   protected readonly email = EMAIL_SUPORTE;

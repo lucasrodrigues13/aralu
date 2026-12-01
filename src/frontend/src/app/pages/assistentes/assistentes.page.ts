@@ -22,8 +22,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
   template: `
     <mat-card class="cardWithShadow">
       <div class="p-6">
-        <mat-card-title class="mb-0">Assistentes</mat-card-title>
-        <mat-card-subtitle>Donos e membros da conta, cada um com login próprio. O membro acessa o que o grupo dele permite.</mat-card-subtitle>
+        <mat-card-title role="heading" aria-level="2" class="mb-0">Assistentes</mat-card-title>
+        <mat-card-subtitle>Donos e membros da conta, cada um com acesso próprio. O membro acessa o que o grupo dele permite.</mat-card-subtitle>
       </div>
       <mat-card-content class="border-t border-border">
         <div class="barra-lista">
@@ -43,7 +43,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
           </div>
         </div>
         @if (carregando()) {
-          <app-estado titulo="Carregando…" />
+          <app-estado titulo="Carregando" />
         } @else if (itens().length === 0) {
           <app-estado titulo="Nenhuma pessoa ainda" texto="Convide a primeira pessoa." />
         } @else if (visiveis().length === 0) {
@@ -53,12 +53,12 @@ import { MatTooltipModule } from '@angular/material/tooltip';
             <table class="tabela">
               <thead>
                 <tr>
-                  <th>Nome</th>
-                  <th>E-mail</th>
-                  <th>Situação</th>
-                  <th>Tipo</th>
-                  <th>Grupo</th>
-                  <th class="text-end! whitespace-nowrap">Ações</th>
+                  <th scope="col">Nome</th>
+                  <th scope="col">E-mail</th>
+                  <th scope="col">Situação</th>
+                  <th scope="col">Tipo</th>
+                  <th scope="col">Grupo</th>
+                  <th scope="col" class="text-end! whitespace-nowrap">Ações</th>
                 </tr>
               </thead>
               <tbody>

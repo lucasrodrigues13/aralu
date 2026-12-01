@@ -30,6 +30,10 @@ import { MAT_SNACK_BAR_DATA, MatSnackBarLabel, MatSnackBarRef } from '@angular/m
       line-height: 20px;
       overflow-wrap: anywhere;
     }
+    .toast-acao {
+      flex-shrink: 0;
+      margin: -10px 0;
+    }
     .toast-fechar {
       flex-shrink: 0;
       display: inline-flex;
@@ -58,17 +62,26 @@ import { MAT_SNACK_BAR_DATA, MatSnackBarLabel, MatSnackBarRef } from '@angular/m
   template: `
     <mat-icon class="toast-icone">{{ erro ? 'error' : aviso ? 'warning' : 'check_circle' }}</mat-icon>
     <span class="toast-texto" matSnackBarLabel>{{ mensagem }}</span>
+    @if (acao) {
+      <button mat-button type="button" class="toast-acao" (click)="agir()">{{ acao }}</button>
+    }
     <button class="toast-fechar" type="button" aria-label="Fechar aviso" (click)="fechar()">
       <mat-icon>close</mat-icon>
     </button>
   `,
 })
 export class ToastAviso {
-  private readonly dados = inject<{ mensagem: string; erro: boolean; aviso: boolean }>(MAT_SNACK_BAR_DATA);
+  private readonly dados = inject<{ mensagem: string; erro: boolean; aviso: boolean; acao?: string }>(MAT_SNACK_BAR_DATA);
   private readonly ref = inject(MatSnackBarRef<ToastAviso>);
   protected readonly mensagem = this.dados.mensagem;
   protected readonly erro = this.dados.erro;
   protected readonly aviso = this.dados.aviso;
+  /** Texto do botão de ação ("Desfazer"); sem ele o aviso só informa. */
+  protected readonly acao = this.dados.acao;
+
+  protected agir(): void {
+    this.ref.dismissWithAction();
+  }
 
   protected fechar(): void {
     this.ref.dismiss();

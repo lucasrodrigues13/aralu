@@ -54,7 +54,7 @@ export function whatsappBriefing(telefone: string | null | undefined, nomeContat
     <p class="text-muted text-sm px-6 -mt-2 mb-4">Use as perguntas como roteiro da conversa e anote as respostas aqui.</p>
     <mat-dialog-content>
       @if (carregando()) {
-        <app-estado titulo="Carregando…" />
+        <app-estado titulo="Carregando" />
       } @else {
         <div class="flex flex-wrap items-end gap-3 mb-4">
           <div class="campo flex-1 min-w-48">

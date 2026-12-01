@@ -387,7 +387,7 @@ export class RespostaManualDialog {
   template: `
     <mat-card class="cardWithShadow">
       <div class="p-6">
-        <div><mat-card-title class="mb-0">Orçamentos</mat-card-title><mat-card-subtitle>Orçamentos comerciais do funil.</mat-card-subtitle></div>
+        <div><mat-card-title role="heading" aria-level="2" class="mb-0">Orçamentos</mat-card-title><mat-card-subtitle>Orçamentos comerciais do funil.</mat-card-subtitle></div>
       </div>
       <mat-card-content class="border-t border-border">
       <div class="barra-lista">
@@ -410,13 +410,13 @@ export class RespostaManualDialog {
         </div>
       </div>
       @if (!carregado()) {
-        <app-estado titulo="Carregando…" />
+        <app-estado titulo="Carregando" />
       } @else if (lista().length === 0) {
         <app-estado [titulo]="busca() ? 'Nada encontrado' : 'Nenhum orçamento ainda'" [texto]="busca() ? 'Mude a busca ou os filtros.' : undefined" />
       } @else {
         <table mat-table class="min-w-full" [dataSource]="pagina.itens()">
           <ng-container matColumnDef="oportunidade">
-            <th mat-header-cell *matHeaderCellDef>Oportunidade</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Oportunidade</th>
             <td mat-cell *matCellDef="let item">@if (item.situacao === 'EmAndamento') {
                 <button type="button" class="link-nome" (click)="abrir(item)">{{ item.oportunidadeNome }}</button>
               } @else {
@@ -424,11 +424,11 @@ export class RespostaManualDialog {
               }</td>
           </ng-container>
           <ng-container matColumnDef="criadoEm">
-            <th mat-header-cell *matHeaderCellDef>Criado em</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Criado em</th>
             <td mat-cell *matCellDef="let item">{{ item.criadoEm | gdData }}</td>
           </ng-container>
           <ng-container matColumnDef="proposta">
-            <th mat-header-cell *matHeaderCellDef>Proposta</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Proposta</th>
             <td mat-cell *matCellDef="let item">
               @if (seloDe(item); as s) {
                 <span [class]="s.classe" [matTooltip]="item.respostaMensagem ?? ''">{{ s.texto }}</span>
@@ -438,7 +438,7 @@ export class RespostaManualDialog {
             </td>
           </ng-container>
           <ng-container matColumnDef="acoes">
-            <th mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
             <td mat-cell *matCellDef="let item" class="text-end! whitespace-nowrap">
               @if (item.situacao === 'EmAndamento') {
                 <button mat-icon-button type="button" aria-label="Enviar proposta" matTooltip="Enviar proposta" (click)="enviar(item)"><mat-icon>send</mat-icon></button>

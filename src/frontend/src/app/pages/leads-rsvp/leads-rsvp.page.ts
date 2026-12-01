@@ -21,7 +21,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     <mat-card class="cardWithShadow">
       <div class="p-6 flex flex-wrap items-center justify-between gap-4">
       <div>
-        <mat-card-title class="mb-0">Oportunidades de RSVP</mat-card-title>
+        <mat-card-title role="heading" aria-level="2" class="mb-0">Oportunidades de RSVP</mat-card-title>
         <mat-card-subtitle>Leads com intenção de realizar evento nos próximos dois anos.</mat-card-subtitle>
       </div>
     </div>
@@ -36,25 +36,25 @@ import { MatTooltipModule } from '@angular/material/tooltip';
         </div>
       </div>
       @if (!carregado()) {
-        <app-estado titulo="Carregando…" />
+        <app-estado titulo="Carregando" />
       } @else if (lista().length === 0) {
         <app-estado [titulo]="busca() ? 'Nada encontrado' : 'Nenhum lead ainda'" [texto]="busca() ? 'Mude a busca ou os filtros.' : undefined" />
       } @else {
         <table mat-table class="min-w-full" [dataSource]="pagina.itens()">
           <ng-container matColumnDef="convite">
-            <th mat-header-cell *matHeaderCellDef>Convite</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Convite</th>
             <td mat-cell *matCellDef="let item">{{ item.convite }}</td>
           </ng-container>
           <ng-container matColumnDef="evento">
-            <th mat-header-cell *matHeaderCellDef>Evento</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Evento</th>
             <td mat-cell *matCellDef="let item">{{ item.evento }}</td>
           </ng-container>
           <ng-container matColumnDef="criadoEm">
-            <th mat-header-cell *matHeaderCellDef>Criado em</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Criado em</th>
             <td mat-cell *matCellDef="let item">{{ item.criadoEm | gdData }}</td>
           </ng-container>
           <ng-container matColumnDef="acoes">
-            <th mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
             <td mat-cell *matCellDef="let item" class="text-end! whitespace-nowrap">
               <button mat-icon-button type="button" aria-label="Gerar oportunidade" matTooltip="Gerar oportunidade" (click)="gerar(item)"><mat-icon>trending_up</mat-icon></button>
               <button mat-icon-button type="button" aria-label="Contatar" matTooltip="Contatar" (click)="contatar(item)"><mat-icon>phone</mat-icon></button>

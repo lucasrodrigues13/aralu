@@ -23,7 +23,7 @@ interface Edicao extends SalvarPlano {
     <mat-card class="cardWithShadow">
       <div class="p-6 flex items-center justify-between gap-3">
         <div>
-          <mat-card-title class="mb-0">Planos</mat-card-title>
+          <mat-card-title role="heading" aria-level="2" class="mb-0">Planos</mat-card-title>
           <mat-card-subtitle>Mudar o preço vale para assinaturas novas; quem já assina segue com o valor dela.</mat-card-subtitle>
         </div>
         <button mat-flat-button type="button" (click)="novo()">Novo plano</button>
@@ -32,12 +32,12 @@ interface Edicao extends SalvarPlano {
         <table class="tabela">
           <thead>
             <tr>
-              <th>Plano</th>
-              <th>Valor</th>
-              <th>Público</th>
-              <th>Ativo</th>
-              <th>Contas</th>
-              <th class="text-end! whitespace-nowrap">Ações</th>
+              <th scope="col">Plano</th>
+              <th scope="col">Valor</th>
+              <th scope="col">Público</th>
+              <th scope="col">Ativo</th>
+              <th scope="col">Contas</th>
+              <th scope="col" class="text-end! whitespace-nowrap">Ações</th>
             </tr>
           </thead>
           <tbody>

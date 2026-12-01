@@ -36,7 +36,7 @@ import { Estado } from '../../shared/estado';
     <mat-card class="cardWithShadow" id="tarefas-do-evento">
     <div class="p-6 flex flex-wrap items-center justify-between gap-4">
       <div>
-        <mat-card-title class="mb-0">Tarefas do evento</mat-card-title>
+        <mat-card-title role="heading" aria-level="2" class="mb-0">Tarefas do evento</mat-card-title>
         <mat-card-subtitle>Tudo o que falta fazer, por prazo.</mat-card-subtitle>
       </div>
     </div>
@@ -125,7 +125,7 @@ import { Estado } from '../../shared/estado';
             <span class="text-sm text-muted mb-2.5 ml-auto">{{ plural(visiveisEvento().length, 'tarefa encontrada', 'tarefas encontradas') }}</span>
         </div>
         @if (!carregado()) {
-          <app-estado titulo="Carregando…" />
+          <app-estado titulo="Carregando" />
         } @else if (secoesEvento().length === 0) {
           <app-estado [titulo]="tarefas().length === 0 ? 'Nenhuma tarefa ainda' : 'Nada encontrado'" [texto]="tarefas().length === 0 ? undefined : 'Mude a busca ou os filtros.'" />
         } @else {
@@ -138,12 +138,12 @@ import { Estado } from '../../shared/estado';
             <table class="tabela agrupada">
               <thead>
                 <tr>
-                  <th class="coluna-expandir"><span class="sr-only">Checklist</span></th>
-                  <th class="coluna-tarefa min-w-56">Tarefa</th>
-                  <th class="whitespace-nowrap">Prazo</th>
-                  <th class="hidden @3xl:table-cell">Serviço</th>
-                  <th class="hidden @2xl:table-cell">Responsáveis</th>
-                  <th class="text-end! whitespace-nowrap">Ações</th>
+                  <th scope="col" class="coluna-expandir"><span class="sr-only">Checklist</span></th>
+                  <th scope="col" class="coluna-tarefa min-w-56">Tarefa</th>
+                  <th scope="col" class="whitespace-nowrap">Prazo</th>
+                  <th scope="col" class="hidden @3xl:table-cell">Serviço</th>
+                  <th scope="col" class="hidden @2xl:table-cell">Responsáveis</th>
+                  <th scope="col" class="text-end! whitespace-nowrap">Ações</th>
                 </tr>
               </thead>
               @for (secao of secoesEvento(); track secao.id) {
@@ -189,8 +189,9 @@ import { Estado } from '../../shared/estado';
                               (change)="concluir(tarefa, $event.checked)"
                             />
                             <span class="ponto" [class]="'ponto ' + corSituacao(tarefa.situacao)" [title]="rotulo(tarefa.situacao)"></span>
+                            <span class="sr-only">{{ rotulo(tarefa.situacao) }}:</span>
                             <div class="texto-tarefa">
-                              {{ tarefa.titulo }}
+                              <button type="button" class="link-nome neutro" (click)="$event.stopPropagation(); ler(tarefa)">{{ tarefa.titulo }}</button>
                               @if (tarefa.checklist.length > 0) {
                                 <span class="block text-xs text-muted">
                                   <span class="progresso"><mat-icon>checklist</mat-icon>{{ progresso(tarefa).feitos }}/{{ progresso(tarefa).total }}</span>
@@ -203,7 +204,7 @@ import { Estado } from '../../shared/estado';
                           {{ tarefa.prazo ? (tarefa.prazo | gdData) : (tarefa.prazoRelativo != null ? '' : '—') }}
                           @if (tarefa.prazoRelativo != null) { <span class="block text-xs text-muted">{{ prazoRelativoTexto(tarefa.prazoRelativo) }}</span> }
                           @if (prazoBadge(tarefa); as badge) {
-                            <span class="ml-2 inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap" [class]="badge.classe">{{ badge.rotulo }}</span>
+                            <span class="ml-2 etiqueta" [class]="badge.classe">{{ badge.rotulo }}</span>
                           }
                         </td>
                         <td class="campo-servico hidden @3xl:table-cell" data-rotulo="Serviço" [class.vazio]="!tarefa.servico">{{ tarefa.servico ?? '—' }}</td>
@@ -442,12 +443,16 @@ export class EventoTarefasComponent implements OnInit {
   protected readonly concluindo = signal<string | null>(null);
 
   /** Marca a tarefa como concluída ou a reabre; o Resumo refaz os cartões de contagem. */
-  protected concluir(tarefa: Tarefa, concluida: boolean): void {
+  protected concluir(tarefa: Tarefa, concluida: boolean, desfazendo = false): void {
     this.concluindo.set(tarefa.id);
     this.negocio.concluirTarefa(tarefa.id, concluida).subscribe({
       next: (atual) => {
         this.concluindo.set(null);
         this.atualizar(atual);
+        // Concluiu: oferece desfazer por 5 s (reabrir pelo aviso não oferece desfazer de novo).
+        if (concluida && !desfazendo) {
+          this.toast.desfazer('Tarefa concluída', () => this.concluir(atual, false, true));
+        }
       },
       error: (erro: unknown) => {
         this.concluindo.set(null);

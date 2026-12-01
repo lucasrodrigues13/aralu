@@ -26,7 +26,7 @@ import { Estado } from '../../shared/estado';
                 @if (atual(); as url) {
                   <img [src]="url" [alt]="'Imagem ' + (indice() + 1)" />
                 } @else {
-                  <span class="text-muted">Carregando…</span>
+                  <span class="text-muted">Carregando</span>
                 }
                 @if (fotos.length > 1) {
                   <button mat-icon-button type="button" class="seta esquerda" aria-label="Anterior" (click)="ir(-1)"><mat-icon>chevron_left</mat-icon></button>

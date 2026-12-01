@@ -60,7 +60,7 @@ export interface ContratoPedido {
       </p>
       <table class="tabela">
         <thead>
-          <tr><th>Tag</th><th>O que representa</th><th>De onde puxa o valor</th><th>Exemplo</th></tr>
+          <tr><th scope="col">Tag</th><th scope="col">O que representa</th><th scope="col">De onde puxa o valor</th><th scope="col">Exemplo</th></tr>
         </thead>
         <tbody>
           @for (campo of dados.campos; track campo.marca) {
@@ -237,7 +237,7 @@ export class AjudaTextoDialog {
       </ol>
       <table class="tabela">
         <thead>
-          <tr><th>Tag para colar no Word</th><th>O que representa</th><th>De onde puxa o valor</th><th>Exemplo</th></tr>
+          <tr><th scope="col">Tag para colar no Word</th><th scope="col">O que representa</th><th scope="col">De onde puxa o valor</th><th scope="col">Exemplo</th></tr>
         </thead>
         <tbody>
           @for (campo of dados.campos; track campo.marca) {
@@ -493,7 +493,7 @@ export class PreviaAmpliadaDialog {
     .formato { flex-wrap: wrap; }
     .word { padding: 12px 16px; border: 1px solid var(--mat-sys-outline-variant); border-radius: var(--mat-sys-corner-medium); }
     .mini { font-size: 16px; width: 16px; height: 16px; vertical-align: middle; }
-    .ok { margin: 0; font-size: 12px; color: #166534; }
+    .ok { margin: 0; font-size: 12px; color: var(--success-color); }
     .erro { margin: 0; font-size: 12px; color: var(--mat-sys-error); }
     .vazio { padding: 48px 16px; text-align: center; border: 1px dashed var(--mat-sys-outline-variant); border-radius: var(--mat-sys-corner-small); }
     .texto { width: 100%; }
@@ -502,7 +502,7 @@ export class PreviaAmpliadaDialog {
     .imagens { display: grid; grid-template-columns: 1fr; gap: 16px; }
     @media (min-width: 700px) { .imagens { grid-template-columns: 1fr 1fr; } }
     .miniatura { display: block; max-width: 160px; max-height: 80px; object-fit: contain; margin-bottom: 8px; border: 1px solid var(--mat-sys-outline-variant); border-radius: var(--mat-sys-corner-small); background: #fff; }
-    .aviso { margin: 0 0 8px; font-size: 12px; color: #92400e; }
+    .aviso { margin: 0 0 8px; font-size: 12px; color: var(--warning-color); }
   `,
 })
 export class ContratoDialog {
@@ -723,7 +723,7 @@ export class ContratoDialog {
     <mat-card class="cardWithShadow">
       <div class="p-6">
         <div>
-        <mat-card-title class="mb-0">Modelos de Contrato</mat-card-title>
+        <mat-card-title role="heading" aria-level="2" class="mb-0">Modelos de Contrato</mat-card-title>
         <mat-card-subtitle>Modelos dos contratos que você envia aos clientes, para orçamentos aprovados. Os campos puxam os dados do contratante, do evento, do orçamento aprovado e da sua empresa.</mat-card-subtitle>
         </div>
       </div>
@@ -743,12 +743,12 @@ export class ContratoDialog {
         </div>
       </div>
       @if (!carregado()) {
-        <app-estado titulo="Carregando…" />
+        <app-estado titulo="Carregando" />
       } @else if (visiveis().length === 0) {
         <app-estado [titulo]="contratos().length === 0 ? 'Nenhum modelo ainda' : 'Nada encontrado'" [texto]="contratos().length === 0 ? undefined : 'Mude a busca ou os filtros.'" />
       } @else {
         <table class="tabela">
-          <thead><tr><th>Nome</th><th>Tipo</th><th>Atualizado em</th><th class="text-end! whitespace-nowrap">Ações</th></tr></thead>
+          <thead><tr><th scope="col">Nome</th><th scope="col">Tipo</th><th scope="col">Atualizado em</th><th scope="col" class="text-end! whitespace-nowrap">Ações</th></tr></thead>
           <tbody>
             @for (contrato of visiveis(); track contrato.id) {
               <tr>

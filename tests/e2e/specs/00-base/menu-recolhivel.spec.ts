@@ -101,7 +101,7 @@ test.describe.serial('menu lateral recolhível', () => {
     await expect.poll(() => larguraMenu(page)).toBe(80);
     expect(await semRolagemLateral(page)).toBe(true);
     await page.goto('/tarefas');
-    await expect(page.getByText('Pendências dos eventos da assessoria.')).toBeVisible();
+    await expect(page.getByText('Tarefas de todos os eventos da assessoria.')).toBeVisible();
     expect(await semRolagemLateral(page)).toBe(true);
   });
 
@@ -112,7 +112,7 @@ test.describe.serial('menu lateral recolhível', () => {
 
     await expect(botao(page, 'Recolher menu')).toBeVisible();
     await expect.poll(() => larguraMenu(page)).toBe(288);
-    await expect(page.getByText('Pendências dos eventos da assessoria.')).toBeVisible();
+    await expect(page.getByText('Tarefas de todos os eventos da assessoria.')).toBeVisible();
     expect(await semRolagemLateral(page)).toBe(true);
   });
 

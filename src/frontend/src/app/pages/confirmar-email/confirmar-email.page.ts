@@ -20,7 +20,7 @@ export class ConfirmarEmailPage implements OnInit {
   private readonly rota = inject(ActivatedRoute);
   private readonly conta = inject(ContaClient);
   private readonly toast = inject(ToastService);
-  protected readonly status = signal('Carregando…');
+  protected readonly status = signal('Carregando');
   protected readonly icone = signal<string | undefined>(undefined);
 
   ngOnInit(): void {

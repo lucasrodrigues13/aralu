@@ -173,7 +173,7 @@ export function folhasWordParaImpressao(raiz: HTMLElement): FolhasParaImpressao 
     .area.ampliada { max-height: none; height: 100%; box-sizing: border-box; }
     .destino ::ng-deep .docx-wrapper { background: transparent; padding: 0; display: flex; flex-direction: column; align-items: safe center; gap: 16px; }
     .destino ::ng-deep .docx-wrapper > section.docx { box-shadow: 0 2px 8px rgb(0 0 0 / 20%); margin: 0; flex: none; }
-    .erro { margin: 0 0 8px; font-size: 12px; color: #92400e; }
+    .erro { margin: 0 0 8px; font-size: 12px; color: var(--warning-color); }
   `,
 })
 export class PreviaWordComponent {

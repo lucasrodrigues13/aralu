@@ -38,7 +38,7 @@ const SITUACOES: Record<string, string> = {
   template: `
     <mat-card class="cardWithShadow">
       <div class="p-6">
-        <mat-card-title class="mb-0">Assinatura</mat-card-title>
+        <mat-card-title role="heading" aria-level="2" class="mb-0">Assinatura</mat-card-title>
         <mat-card-subtitle>Plano, pagamento e faturas da conta.</mat-card-subtitle>
       </div>
       <mat-card-content class="border-t border-border pt-6">
@@ -183,10 +183,10 @@ const SITUACOES: Record<string, string> = {
           <table class="tabela">
             <thead>
               <tr>
-                <th class="whitespace-nowrap!">Vencimento</th>
-                <th class="whitespace-nowrap!">Valor</th>
-                <th class="[overflow-wrap:break-word]!">Situação</th>
-                <th><span class="sr-only">Link</span></th>
+                <th scope="col" class="whitespace-nowrap!">Vencimento</th>
+                <th scope="col" class="whitespace-nowrap!">Valor</th>
+                <th scope="col" class="[overflow-wrap:break-word]!">Situação</th>
+                <th scope="col"><span class="sr-only">Link</span></th>
               </tr>
             </thead>
             <tbody>

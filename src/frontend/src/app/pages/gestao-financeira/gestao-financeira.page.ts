@@ -124,7 +124,7 @@ function hojeLocal(): string {
     @if (emCobranca() || atrasadas().length > 0) {
       <mat-card class="cardWithShadow mb-6">
         <div class="p-6">
-          <mat-card-title class="mb-0">{{ emCobranca() ? 'Cobranças a fazer' : 'Parcelas atrasadas' }}</mat-card-title>
+          <mat-card-title role="heading" aria-level="2" class="mb-0">{{ emCobranca() ? 'Cobranças a fazer' : 'Parcelas atrasadas' }}</mat-card-title>
           <mat-card-subtitle>
             {{ emCobranca() ? 'Parcelas atrasadas e que vencem nos próximos 7 dias. ' : '' }}Cobre pelo WhatsApp ou marque como recebida.
           </mat-card-subtitle>
@@ -137,11 +137,11 @@ function hojeLocal(): string {
             <table class="tabela">
               <thead>
                 <tr>
-                  <th>Cliente</th>
-                  <th>Parcela</th>
-                  <th>Vencimento</th>
-                  <th class="text-end!">Saldo</th>
-                  <th class="text-end! whitespace-nowrap">Ações</th>
+                  <th scope="col">Cliente</th>
+                  <th scope="col">Parcela</th>
+                  <th scope="col">Vencimento</th>
+                  <th scope="col" class="text-end!">Saldo</th>
+                  <th scope="col" class="text-end! whitespace-nowrap">Ações</th>
                 </tr>
               </thead>
               <tbody>
@@ -194,7 +194,7 @@ function hojeLocal(): string {
     </div>
     <mat-card class="cardWithShadow">
       <div class="p-6">
-        <mat-card-title class="mb-0">Gestão Financeira</mat-card-title>
+        <mat-card-title role="heading" aria-level="2" class="mb-0">Gestão Financeira</mat-card-title>
         <mat-card-subtitle>O que seus clientes pagam à assessoria. Pagamentos a fornecedores ficam na aba Financeiro de cada evento.</mat-card-subtitle>
       </div>
       <mat-card-content class="border-t border-border">
@@ -226,7 +226,7 @@ function hojeLocal(): string {
         </div>
         </div>
         @if (!carregado()) {
-          <app-estado titulo="Carregando…" />
+          <app-estado titulo="Carregando" />
         } @else if (visiveis().length === 0 && semNenhuma()) {
           <app-estado titulo="Nenhuma cobrança ainda" texto="Fechou um cliente fora do funil? Use Nova cobrança para lançar o valor e as parcelas." />
         } @else if (visiveis().length === 0) {
@@ -236,13 +236,13 @@ function hojeLocal(): string {
             <table class="tabela tabela-contratos">
               <thead>
                 <tr>
-                  <th>Cliente</th>
-                  <th>Contrato</th>
-                  <th class="text-end!">Valor</th>
-                  <th class="text-end!">Recebido</th>
-                  <th class="text-end!">Saldo</th>
-                  <th>Parcelas</th>
-                  <th class="text-end! whitespace-nowrap">Ações</th>
+                  <th scope="col">Cliente</th>
+                  <th scope="col">Contrato</th>
+                  <th scope="col" class="text-end!">Valor</th>
+                  <th scope="col" class="text-end!">Recebido</th>
+                  <th scope="col" class="text-end!">Saldo</th>
+                  <th scope="col">Parcelas</th>
+                  <th scope="col" class="text-end! whitespace-nowrap">Ações</th>
                 </tr>
               </thead>
               <tbody>

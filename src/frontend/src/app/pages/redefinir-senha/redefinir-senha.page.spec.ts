@@ -40,7 +40,7 @@ describe('RedefinirSenhaPage (SPEC-076)', () => {
   it('ao abrir confere o link só com usuarioId e token, sem a senha, e mostra o e-mail (critério 8)', () => {
     const { fixture, http, raiz } = montar({ usuarioId: 'u1', token: 't1' });
 
-    expect(texto(raiz)).toContain('Carregando…');
+    expect(texto(raiz)).toContain('Carregando');
     const pedido = http.expectOne(VERIFICAR);
     expect(pedido.request.method).toBe('POST');
     expect(pedido.request.body).toEqual({ usuarioId: 'u1', token: 't1' });

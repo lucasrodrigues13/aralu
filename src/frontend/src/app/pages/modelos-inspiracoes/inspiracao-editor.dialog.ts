@@ -22,9 +22,10 @@ const TIPOS_ACEITOS = ['image/jpeg', 'image/png'];
  * Editor de galeria de inspirações. Fotos enviadas e URLs ficam em listas separadas, cada uma reordenável; ao salvar
  * vão as fotos primeiro e depois as URLs.
  */
+import { Mover } from '../../shared/mover';
 @Component({
   selector: 'app-inspiracao-editor-dialog',
-  imports: [FecharModal, 
+  imports: [FecharModal, Mover, 
     ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule,
     MatTooltipModule, CdkDropList, CdkDrag, CdkDragHandle,
   ],
@@ -49,15 +50,16 @@ const TIPOS_ACEITOS = ['image/jpeg', 'image/png'];
                   <mat-icon class="icone">image</mat-icon>
                 }
                 <button type="button" class="remover" aria-label="Remover foto" (click)="fotos.removeAt(i)"><mat-icon>close</mat-icon></button>
+                <app-mover class="mover-foto" [horizontal]="true" [indice]="i" [total]="fotos.length" (mover)="moverFoto($any($event))" />
               </div>
             }
             <button type="button" class="foto adicionar-foto" [disabled]="enviando()" (click)="seletor.click()">
               <mat-icon>{{ enviando() ? 'hourglass_empty' : 'upload' }}</mat-icon>
-              <span>{{ enviando() ? 'Enviando…' : 'Adicionar' }}</span>
+              <span>{{ enviando() ? 'Enviando' : 'Adicionar' }}</span>
             </button>
           </div>
           <input #seletor type="file" hidden multiple accept=".jpg,.jpeg,.png,image/jpeg,image/png" (change)="escolher($event)" />
-          <p class="text-xs text-muted mt-1">JPG, JPEG ou PNG até 5 MB. Arraste para reordenar; imagens grandes são reduzidas automaticamente.</p>
+          <p class="text-xs text-muted mt-1">JPG, JPEG ou PNG até 5 MB. Arraste ou use o botão de cada foto para mudar a ordem; imagens grandes são reduzidas automaticamente.</p>
         </div>
 
         <div class="lista" formArrayName="urls">
@@ -66,6 +68,7 @@ const TIPOS_ACEITOS = ['image/jpeg', 'image/png'];
             @for (item of urls.controls; track item; let i = $index) {
               <div class="item" cdkDrag [formGroupName]="i">
                 <mat-icon class="alca" cdkDragHandle aria-label="Arrastar para reordenar">drag_indicator</mat-icon>
+                <app-mover [indice]="i" [total]="urls.length" (mover)="moverUrl($any($event))" />
                 <span class="numero">{{ i + 1 }}</span>
                 <mat-form-field appearance="outline" class="grow" subscriptSizing="dynamic">
                   <input #campoUrl [attr.aria-label]="'URL ' + (i + 1)" matInput formControlName="url" placeholder="https://…"
@@ -89,11 +92,12 @@ const TIPOS_ACEITOS = ['image/jpeg', 'image/png'];
   styleUrl: '../../shared/mestre-detalhe.scss',
   styles: `
     .sem-margem { margin-top: 0; }
-    .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 6px; }
+    .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; margin-top: 6px; }
     .foto { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--mat-sys-surface-container); display: flex; align-items: center; justify-content: center; cursor: grab; }
     .foto img { width: 100%; height: 100%; object-fit: cover; }
     .icone { color: var(--mat-sys-on-surface-variant); }
     .remover { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--mat-sys-surface) 90%, transparent); color: var(--mat-sys-on-surface); }
+    .mover-foto { position: absolute; left: 2px; bottom: 2px; border-radius: 8px; background: color-mix(in srgb, var(--mat-sys-surface) 90%, transparent); }
     .remover mat-icon { font-size: 16px; width: 16px; height: 16px; }
     .adicionar-foto { flex-direction: column; gap: 2px; border: 1px dashed var(--mat-sys-outline); background: transparent; color: var(--mat-sys-on-surface-variant); font: inherit; font-size: 0.75rem; cursor: pointer; }
   `,

@@ -77,7 +77,9 @@ import { Estado } from '../../shared/estado';
                   </mat-form-field>
                   <button mat-icon-button type="button" aria-label="Ações do item" matTooltip="Ações do item" [matMenuTriggerFor]="menuItem"><mat-icon>more_vert</mat-icon></button>
                   <mat-menu #menuItem="matMenu" xPosition="before">
-                    <button mat-menu-item type="button" (click)="removerItem(selecionado())"><mat-icon>delete</mat-icon> Remover item</button>
+                    <button mat-menu-item type="button" [disabled]="selecionado() === 0" (click)="moverItem($any({ previousIndex: selecionado(), currentIndex: selecionado() - 1 }))"><mat-icon>arrow_upward</mat-icon> Mover para cima</button>
+                      <button mat-menu-item type="button" [disabled]="selecionado() >= itens.length - 1" (click)="moverItem($any({ previousIndex: selecionado(), currentIndex: selecionado() + 1 }))"><mat-icon>arrow_downward</mat-icon> Mover para baixo</button>
+                      <button mat-menu-item type="button" (click)="removerItem(selecionado())"><mat-icon>delete</mat-icon> Remover item</button>
                   </mat-menu>
                 </div>
                 <mat-form-field appearance="outline" class="w-full mt-2" subscriptSizing="dynamic">
@@ -118,7 +120,8 @@ import { Estado } from '../../shared/estado';
   styleUrl: '../../shared/mestre-detalhe.scss',
   styles: `
     :host { --mestre-altura: calc(90vh - 400px); }
-    .busca { display: flex; align-items: center; gap: 6px; padding: 4px 8px; margin-bottom: 4px; border: 1px solid var(--mat-sys-outline-variant); border-radius: 7px; }
+    .busca { display: flex; align-items: center; gap: 6px; padding: 4px 8px; margin-bottom: 4px; border: 1px solid var(--mat-sys-outline-variant); border-radius: 8px; }
+    .busca:focus-within { outline: 2px solid var(--cor-foco); outline-offset: 2px; }
     .busca mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--mat-sys-on-surface-variant); }
     .busca input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; font-size: 0.875rem; padding: 4px 0; }
   `,

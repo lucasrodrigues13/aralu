@@ -14,7 +14,7 @@ import { ToastService } from '../../core/toast.service';
   template: `
     <mat-card>
       <mat-card-header>
-        <mat-card-title>Início Admin</mat-card-title>
+        <mat-card-title role="heading" aria-level="2">Início Admin</mat-card-title>
       </mat-card-header>
       <mat-card-content>
         <p>{{ status() }}</p>
@@ -29,7 +29,7 @@ import { ToastService } from '../../core/toast.service';
 
     <mat-card>
       <mat-card-header>
-        <mat-card-title>Usuários</mat-card-title>
+        <mat-card-title role="heading" aria-level="2">Usuários</mat-card-title>
       </mat-card-header>
       <mat-card-content>
         @if (usuarios().length === 0) {
@@ -49,7 +49,7 @@ import { ToastService } from '../../core/toast.service';
 
     <mat-card>
       <mat-card-header>
-        <mat-card-title>Assistentes das contas</mat-card-title>
+        <mat-card-title role="heading" aria-level="2">Assistentes das contas</mat-card-title>
       </mat-card-header>
       <mat-card-content>
         @if (contas().length === 0) {
@@ -76,7 +76,7 @@ export class AreaAdminPage implements OnInit {
   private readonly assistentes = inject(AssistentesClient);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
-  protected readonly status = signal('Carregando…');
+  protected readonly status = signal('Carregando');
   protected readonly usuarios = signal<UsuarioAdmin[]>([]);
   protected readonly contas = signal<ContaComAssistentes[]>([]);
 

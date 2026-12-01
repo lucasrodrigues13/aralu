@@ -20,7 +20,7 @@ import { ForcaSenha } from '../../shared/forca-senha';
   template: `
     <app-casca-acesso titulo="Redefinir senha" [subtitulo]="subtitulo()">
       @if (situacaoDoLink() === 'verificando') {
-        <app-estado titulo="Carregando…" />
+        <app-estado titulo="Carregando" />
       } @else if (situacaoDoLink() === 'invalido') {
         <app-estado icone="link_off" titulo="Este link não vale mais" texto="O link é inválido ou expirou.">
           <a mat-flat-button routerLink="/esqueci-senha">Pedir novo link</a>

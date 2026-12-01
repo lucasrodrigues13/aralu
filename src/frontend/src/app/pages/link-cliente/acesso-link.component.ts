@@ -57,7 +57,7 @@ export interface PortaAcesso {
         @if (erro()) { <p class="text-error text-sm" role="alert">{{ erro() }}</p> }
         </app-estado>
       } @else {
-        <app-estado titulo="Carregando…" />
+        <app-estado titulo="Carregando" />
       }
     </mat-card-content></mat-card>
   `,

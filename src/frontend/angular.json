@@ -31,7 +31,8 @@
               }, { "glob": "*.svg", "input": "node_modules/flag-icons/flags/4x3", "output": "bandeiras" }
             ],
             "styles": [
-              "node_modules/@fontsource-variable/dm-sans/index.css",
+              "node_modules/@fontsource-variable/red-hat-text/index.css",
+              "node_modules/@fontsource/playfair-display/500.css",
               "src/globals.css",
               "node_modules/quill/dist/quill.snow.css",
               "src/styles.scss"
