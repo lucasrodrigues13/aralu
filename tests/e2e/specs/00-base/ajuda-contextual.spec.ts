@@ -66,7 +66,7 @@ test.describe('ajuda contextual (?)', () => {
     await page.getByRole('button', { name: 'Ajuda desta tela' }).click();
     await painel(page).getByRole('button', { name: 'Ver no Manual de uso' }).click();
 
-    await expect(page).toHaveURL(/\/ajuda\?secao=tela-eventos$/);
+    await expect(page).toHaveURL(/\/ajuda\/guia-gestao-eventos\/tela-eventos$/);
     await expect(page.locator('.painel-ajuda')).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Eventos', level: 1 })).toBeVisible();
     await expect(page.getByText('Como não usar')).toBeVisible();
