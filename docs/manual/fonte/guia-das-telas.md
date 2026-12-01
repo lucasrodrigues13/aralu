@@ -150,7 +150,7 @@ Os nomes de tela e de botão são os da "Padronização de interface" do `penden
 - **Onde:** Gestão de Eventos › Eventos › nome do evento, aba 'Resumo'. **Quem vê:** quem vê o evento. As tarefas aparecem para quem tem o módulo Tarefas.
 - **Para que serve:** a página de cada evento: quanto falta, o que está atrasado e todas as tarefas, agrupadas pelo prazo.
 - **O que dá para fazer:**
-  - Cabeçalho com o nome, o tipo, a data e quantos dias faltam. 'Editar' abre o cadastro do evento.
+  - Cabeçalho com o nome, o tipo, a data e quantos dias faltam. 'Editar' abre o cadastro do evento. 'Relatório para a cliente' abre o Relatório de tarefas já com este evento.
   - Alertas, como "N tarefas atrasadas", com 'Ver tarefas'.
   - Cartões de tarefas, convidados, serviços contratados, orçamento e cliente.
   - 'Tarefas do evento': 'Aplicar modelo', 'Adicionar em massa' e 'Nova tarefa', numa barra que fica fixa ao rolar a lista (no celular, 'Nova tarefa' e 'Mais ações'); a checklist de cada tarefa; 'Buscar', 'Situação', 'Responsável' e 'Só com checklist'.
@@ -329,15 +329,34 @@ Os nomes de tela e de botão são os da "Padronização de interface" do `penden
 - **Exemplo prático:** a Helena cria "Ligar para confirmar a reunião" para 26/11/2026 e "Reunião de apresentação com Beatriz e Gustavo" para 27/11/2026. No dia 27, a reunião aparece na Hoje.
 - **Passo a passo completo:** [8.3, Tarefas do funil](#cap-08-3).
 
-### `tela-relatorios-funil` · Relatórios
+---
 
-- **Onde:** Funil de Vendas › Relatórios. **Quem vê:** o Dono e os grupos com o módulo Funil.
+## Relatórios (`guia-relatorios`)
+
+### `tela-relatorios-tarefas` · Relatório de tarefas
+
+- **Onde:** Relatórios › Relatório de tarefas, ou 'Relatório para a cliente' no Resumo do evento. **Quem vê:** o Dono e os grupos com o módulo Tarefas. Enviar para a cliente pede também a permissão de editar Tarefas.
+- **Para que serve:** mostrar à cliente, toda semana ou todo mês, como anda o planejamento: o que foi feito, o que vem a seguir e o que depende dela. No uso interno, reunir as tarefas de um evento, ou de todos, para a equipe.
+- **O que dá para fazer:**
+  - 'Evento', com busca, ou 'Todos os eventos (uso interno)'.
+  - 'Para quem': 'Para a cliente' (só tarefas com visibilidade Cliente ou Compartilhada; o responsável aparece como "Equipe da assessoria" ou "Cliente") ou 'Uso interno' (todas as tarefas, com o nome de quem faz).
+  - 'Período': 'Semana' (segunda a domingo) e 'Mês', com setas para voltar e avançar; 'Evento inteiro'; 'Personalizado'.
+  - 'Mostrar': 'Em atraso', 'Descrição' e 'Lista completa'.
+  - A prévia: progresso do evento, os números do período e os blocos Precisamos de você, Feito no período, Próximos passos, Em atraso e Todas as tarefas do período.
+  - 'Enviar para a cliente': escolhe, entre os clientes do evento, quem recebe por e-mail e por WhatsApp, com recado opcional. O e-mail vai para o endereço do cadastro do cliente.
+  - 'Copiar para WhatsApp', 'Salvar em PDF' e 'Exportar planilha'.
+- **Exemplo prático:** na semana de 30/11 a 06/12/2026, a Helena abre o relatório do casamento da Beatriz: "Enviar a lista de convidados" aparece em Precisamos de você, a degustação em Feito no período e a reunião com a decoração em Próximos passos. Ela manda por e-mail e pelo WhatsApp.
+- **Passo a passo completo:** [16.4, Relatório da semana para a cliente](#cap-16-4).
+
+### `tela-relatorios-funil` · Relatório do funil
+
+- **Onde:** Relatórios › Relatório do funil. **Quem vê:** o Dono e os grupos com o módulo Funil.
 - **Para que serve:** entender de onde vêm os clientes, quanto se fecha e por que se perde, num período.
 - **O que dá para fazer:**
+  - Abas no topo, uma por relatório: Negócios fechados x perdidos, Por fonte, Por serviço/produto, Por estágio, Por região, Por responsável, Por data prevista, Por motivos de descarte e Oportunidades de RSVP. O endereço da página guarda a aba escolhida.
   - 'Início' e 'Fim' do período, e 'Atualizar'.
-  - 9 relatórios: Negócios fechados x perdidos, Por fonte, Por serviço/produto, Por estágio, Por região, Por responsável, Por data prevista, Por motivos de descarte e Oportunidades de RSVP.
-  - 'Exportar' baixa a planilha.
-- **Exemplo prático:** no fim do ano, a Helena abre os relatórios do período e vê 1 negócio fechado (Beatriz, R$ 18.000,00) e 1 perdido (Larissa, motivo "Preço").
+  - 'Exportar' baixa a planilha com todos os relatórios.
+- **Exemplo prático:** no fim do ano, a Helena abre o relatório do período e vê 1 negócio fechado (Beatriz, R$ 18.000,00) e 1 perdido (Larissa, motivo "Preço").
 - **Passo a passo completo:** [23.4, Relatórios e estatísticas](#cap-23-4).
 
 ---
@@ -610,3 +629,4 @@ Desde 29/11/2026 (aprovação do dono), o Guia e os capítulos já usam os nomes
 | #95 Ajuda | Textos fora das seções | Como a tela é organizada | (?) no topo, que abre a seção do manual numa janela (modal) |
 | #98 Suporte | `tela-assinatura`, `tela-minha-conta` | Como a tela é organizada, D.3 | "Falar com o suporte" no menu da conta; suporte@aralu.com.br na Assinatura e na conta bloqueada |
 | Padronização de interface | várias | 1, 4.1, 8.3, 21.1, 21.4, B | "Criar conta", "Reenviar e-mail", "Enviar link", "Voltar para entrar", "Novo serviço", "Nova tarefa" no funil, "Importar planilha", "Vou" / "Não vou", "Enviar resposta", "Sair de todos os dispositivos" |
+| SPEC-082 Relatórios | `tela-relatorios-tarefas` (nova), `tela-relatorios-funil`, `tela-evento-resumo` | Como a tela é organizada, 16.4 (novo), 23.4 | Grupo "Relatórios" no menu, "Relatório para a cliente" no Resumo, envio por e-mail e WhatsApp, abas do funil no topo e sem números |

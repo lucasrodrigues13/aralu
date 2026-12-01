@@ -91,8 +91,12 @@
     "oQueE": "A lista de ligações, reuniões e e-mails combinados com quem ainda está no funil.",
     "naoUsar": "Não ponha aqui o que é do evento já contratado. \"Fechar buffet\" é tarefa do casamento da Beatriz; aqui fica \"Reunião de apresentação com Beatriz e Gustavo\"."
   },
+  "tela-relatorios-tarefas": {
+    "oQueE": "O andamento das tarefas de um evento num período, pronto para mandar à cliente por e-mail, WhatsApp ou PDF. No uso interno, as tarefas de um evento ou de todos, para a equipe.",
+    "naoUsar": "Não deixe como 'Só eu' a tarefa que a cliente precisa acompanhar: ela não entra no relatório da cliente. A Helena marca “Fechar buffet” como 'Compartilhada' antes de mandar o relatório da semana à Beatriz."
+  },
   "tela-relatorios-funil": {
-    "oQueE": "Nove relatórios do funil num período: fechados e perdidos, fonte, serviço, estágio, região, responsável, data prevista, motivos de descarte e RSVP.",
+    "oQueE": "Nove relatórios do funil num período, um por aba: fechados e perdidos, fonte, serviço, estágio, região, responsável, data prevista, motivos de descarte e RSVP.",
     "naoUsar": "Não use estes relatórios para saber quanto já entrou no caixa. Eles mostram os R$ 18.000,00 fechados com a Beatriz; o que foi recebido está na Gestão Financeira."
   },
   "tela-modelos-evento": {

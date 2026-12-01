@@ -234,7 +234,7 @@ Corpo: `eventoId`, `inicio`, `fim`, `clientes` (ids dos clientes do evento que r
 
 ### 12.6. Implementação (01/12/2026)
 
-Fase 1 implementada no ramo `claude/reports-analysis-redesign-203qb6`: migration `ConclusaoDaTarefa`, `RelatorioTarefasServico` e `MontagemRelatorioTarefas` (backend), `/relatorios/tarefas` com `FolhaRelatorioComponent` (a mesma folha na prévia e no PDF) e `EnviarRelatorioDialog` (frontend). O primeiro WhatsApp marcado abre no clique de Enviar; os demais aparecem como links no modal, porque o navegador só deixa abrir uma janela por clique. O manual ainda não tem a seção da tela nova (`docs/manual/pendencias.md`).
+Fase 1 implementada no ramo `claude/reports-analysis-redesign-203qb6`: migration `ConclusaoDaTarefa`, `RelatorioTarefasServico` e `MontagemRelatorioTarefas` (backend), `/relatorios/tarefas` com `FolhaRelatorioComponent` (a mesma folha na prévia e no PDF) e `EnviarRelatorioDialog` (frontend). O primeiro WhatsApp marcado abre no clique de Enviar; os demais aparecem como links no modal, porque o navegador só deixa abrir uma janela por clique. Manual atualizado em 01/12/2026: grupo `guia-relatorios`, seção `tela-relatorios-tarefas`, subcapítulo 16.4 e prints novos (`docs/manual/pendencias.md`, Aplicadas).
 
 ### 12.7. Fica para depois da fase 1
 
