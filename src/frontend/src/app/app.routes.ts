@@ -139,8 +139,15 @@ export const routes: Routes = [
         path: 'tarefas-funil', title: 'Tarefas do Funil', canActivate: [moduloGuard('Funil')],
         loadComponent: () => import('./pages/tarefas-funil/tarefas-funil.page').then((m) => m.TarefasFunilPage),
       },
+      // Grupo Relatórios (SPEC-082 §12.1). O endereço antigo dos relatórios do funil leva para o novo, com o ?relatorio=.
+      { path: 'relatorios', redirectTo: 'relatorios/tarefas', pathMatch: 'full' },
+      { path: 'relatorios-funil', redirectTo: 'relatorios/funil', pathMatch: 'full' },
       {
-        path: 'relatorios-funil', title: 'Relatórios', canActivate: [moduloGuard('Funil')],
+        path: 'relatorios/tarefas', title: 'Relatório de tarefas', canActivate: [moduloGuard('Tarefas')],
+        loadComponent: () => import('./pages/relatorios/relatorio-tarefas.page').then((m) => m.RelatorioTarefasPage),
+      },
+      {
+        path: 'relatorios/funil', title: 'Relatório do funil', canActivate: [moduloGuard('Funil')],
         loadComponent: () => import('./pages/relatorios-funil/relatorios-funil.page').then((m) => m.RelatoriosFunilPage),
       },
       {

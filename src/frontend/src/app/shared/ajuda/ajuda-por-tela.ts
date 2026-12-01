@@ -24,7 +24,7 @@ export const AJUDA_POR_ROTA: Readonly<Record<string, SecaoManual>> = {
   'contratos-funil': 'tela-contratos-funil',
   'orcamentos-funil': 'tela-orcamentos-funil',
   'tarefas-funil': 'tela-tarefas-funil',
-  'relatorios-funil': 'tela-relatorios-funil',
+  'relatorios/funil': 'tela-relatorios-funil',
   'modelos-evento': 'tela-modelos-evento',
   'modelos-evento/:id': 'tela-modelo-evento-editor',
   contratos: 'tela-modelos-contrato',
@@ -62,6 +62,8 @@ export const AJUDA_POR_MODAL = {
  * (Admin). Rotas só com `redirectTo` não contam: não mostram tela.
  */
 export const ROTAS_SEM_AJUDA: readonly string[] = [
+  // Relatório de tarefas (SPEC-082): a seção do manual entra com a próxima revisão do manual.
+  'relatorios/tarefas',
   'ajuda',
   'ajuda/historia',
   'ajuda/:grupo',

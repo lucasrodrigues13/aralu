@@ -1,8 +1,20 @@
 # 082. Central de relatórios: relatório de tarefas para a cliente e funil repensado
 
-**Status: proposta para decisão do dono (01/12/2026).** Não é contrato fechado: a seção 11 lista o que precisa de resposta antes da seção Design e da implementação. Revisa a [SPEC-024](024-relatorios-do-funil.md) (relatórios do funil) e usa as regras de tarefas da [SPEC-003](003-tarefas-do-evento.md), da [SPEC-074](074-tela-hoje-com-filtros.md) §5.1 (períodos) e da [SPEC-075](075-tarefas-visibilidade-e-criacao-rapida.md) (visibilidade). Cobre o RF-077 do `requirements.md` e a seção 5.17 do `produto-v1.md`.
+**Status: fase 1 aprovada para implementação (01/12/2026).** As perguntas da seção 11 foram respondidas pelo dono; as decisões estão no quadro abaixo e o contrato da fase 1 na seção 12. Revisa a [SPEC-024](024-relatorios-do-funil.md) (relatórios do funil) e usa as regras de tarefas da [SPEC-003](003-tarefas-do-evento.md), da [SPEC-074](074-tela-hoje-com-filtros.md) §5.1 (períodos) e da [SPEC-075](075-tarefas-visibilidade-e-criacao-rapida.md) (visibilidade). Cobre o RF-077 do `requirements.md` e a seção 5.17 do `produto-v1.md`.
 
-Já feito neste ramo (seção 10): as abas dos relatórios passaram para o padrão das abas do evento.
+> **Decisões do dono (01/12/2026)**
+>
+> - **P1.** Relatórios vira um **grupo próprio no menu**. Cada relatório é um item do grupo (Tarefas, Funil); a aba "Negócio" vira item quando chegar a vez.
+> - **P2.** O relatório para a cliente segue a visibilidade: só entram tarefas Cliente ou Compartilhada. Tarefa "Só eu" a organizadora exporta (versão uso interno) e manda por conta própria. O sistema oferece o botão **Enviar para a cliente**: abre um modal com os contatos salvos dos clientes do evento (e-mail e WhatsApp); a organizadora marca os contatos e clica em Enviar. O e-mail sai na hora pelo sistema; cada WhatsApp abre o `wa.me` com o texto pronto.
+> - **P3.** Na versão para a cliente, o responsável aparece pelo papel: **Equipe da assessoria** (dona, assistentes e equipe) ou **Cliente**.
+> - **P4.** Sem resposta: vale a proposta (descrição como opção, desligada por padrão; comentários nunca).
+> - **P5.** Sem resposta: vale a proposta (atrasadas aparecem como "Em atraso", com opção de desligar).
+> - **P6.** "Feito no período" lista **só tarefas inteiras**; itens de checklist não entram.
+> - **P7.** "Por serviço/produto" e "Por região" **saem** do funil (fase 2, junto com o painel).
+> - **P8.** **Copiar para WhatsApp** entra na fase 1.
+> - **P9.** Ficam **os dois**: a aba "Andamento" no link do cliente (fase 3) e o envio automático por e-mail (fase 4). Há clientes que só acompanham pelo e-mail e clientes que entram todo dia no link.
+
+Já feito (seção 10, na `staging` desde 01/12/2026): as abas dos relatórios passaram para o padrão das abas do evento.
 
 ## 1. Identificador e nome
 
@@ -165,7 +177,7 @@ Já previstos no RF-077 e no `produto-v1.md` 5.17, vindos da Cerimonial Fácil: 
 - Diretiva nova `appAbaAtivaVisivel` (`shared/aba-ativa-visivel.ts`), usada nas duas barras: ao abrir a tela já numa aba do fim da lista, o Material rolava até ela antes de a fonte carregar e a aba ficava cortada. A diretiva rola de novo depois que a fonte carrega.
 - `design-system.md` 5.4 registra o padrão.
 
-## 11. Perguntas em aberto (para o dono)
+## 11. Perguntas (respondidas em 01/12/2026, ver o quadro de decisões no topo)
 
 - **P1.** Relatórios vai para o grupo Principal ou para um grupo próprio "Relatórios" no menu?
 - **P2.** O relatório para a cliente usa só tarefas com visibilidade Cliente/Compartilhada (proposta) ou a assessoria escolhe na hora quais tarefas entram?
@@ -176,3 +188,54 @@ Já previstos no RF-077 e no `produto-v1.md` 5.17, vindos da Cerimonial Fácil: 
 - **P7.** No painel do funil, "Por serviço/produto" e "Por região" viram filtro ou saem?
 - **P8.** Fase 1 inclui "Copiar para WhatsApp" ou fica só no PDF e na planilha?
 - **P9.** O envio automático por e-mail (fase 4) vale a pena para o seu público, ou o link do cliente sempre atualizado (fase 3) já resolve?
+
+## 12. Contrato da fase 1
+
+### 12.1. Menu e rotas (P1)
+
+- Grupo novo **Relatórios** no menu, depois de Funil de Vendas, com dois itens:
+  - **Tarefas** → `/relatorios/tarefas` (módulo Tarefas).
+  - **Funil** → `/relatorios/funil` (módulo Funil). É a tela atual dos nove relatórios; o painel da seção 7 é a fase 2.
+- O item Relatórios sai do grupo Funil de Vendas. `/relatorios-funil` redireciona para `/relatorios/funil`, levando o `?relatorio=`.
+- Resumo do evento: botão **Relatório para a cliente**, que abre `/relatorios/tarefas?evento={id}`.
+
+### 12.2. Dados
+
+- `Tarefas.ConcluidaEm` (`timestamptz`, nulo). Mantido no `SaveChangesAsync` do `AppDbContext`, para valer em todos os caminhos (editar, concluir, checklist completa, desfazer, aplicar modelo): tarefa que fica Concluída sem data ganha a data de agora; tarefa que sai de Concluída perde a data. Tarefas concluídas antes da migration ficam sem data (6.5).
+
+### 12.3. `GET /api/v1/relatorios/tarefas`
+
+Parâmetros: `eventoId` (opcional; sem ele, todos os eventos em andamento, só uso interno), `inicio` e `fim` (opcionais, juntos; sem eles, o evento inteiro), `publico` (`cliente` ou `interno`, padrão `cliente`). Módulo Tarefas (ver). A assistente que só vê os eventos dela recebe Indisponível para evento fora do alcance e, sem `eventoId`, só os eventos liberados.
+
+Regras da montagem, todas no servidor:
+
+- `publico=cliente` exige `eventoId` e só considera tarefas Cliente ou Compartilhada; "Só eu" não entra em nada, nem nas contagens. Responsáveis viram "Equipe da assessoria" ou "Cliente" (P3), sem repetir.
+- `publico=interno` considera todas as tarefas e mostra os responsáveis pelo nome (dona, assistentes; "Equipe" e "Cliente" pelo papel).
+- **Com você** (`comCliente`): tarefas abertas com a Cliente entre os responsáveis da tarefa ou de algum item aberto da checklist, de qualquer prazo, por prazo.
+- **Feito no período** (`concluidas`): tarefas concluídas com `ConcluidaEm` dentro do período (data de Brasília). Sem período: todas as concluídas. Só tarefas inteiras (P6).
+- **Próximos passos** (`proximas`): tarefas abertas, fora de "Com você", que não estão atrasadas, com prazo de hoje até o fim do período seguinte (mesmo tamanho do período escolhido). Sem período: todas as abertas com prazo de hoje em diante.
+- **Em atraso** (`atrasadas`): tarefas abertas, fora de "Com você", atrasadas pela regra única (`RegrasPeriodoTarefa.Atrasada`).
+- **Lista completa** (`todas`): todas as tarefas consideradas com prazo no período (sem período: todas), por prazo.
+- **Resumo**: total e concluídas do evento (progresso), concluídas no período, a fazer no período (abertas com prazo no período; sem período, todas as abertas), atrasadas e com você.
+- Cada tarefa: id, evento, título, descrição, prazo, situação, atrasada, prioridade, serviço, responsáveis (rótulos), checklist feitos/total (sem os cancelados) e `concluidaEm`.
+- Cabeçalho: nome da assessoria (Perfil), evento (nome, data, local principal, dias que faltam), período e data de emissão.
+- `contatos` (só com `eventoId` e `publico=cliente`): clientes do evento com nome, se tem e-mail e o número de WhatsApp (DDI + celular, só dígitos). O e-mail em si não volta: o envio busca no servidor.
+
+### 12.4. `POST /api/v1/relatorios/tarefas/enviar`
+
+Corpo: `eventoId`, `inicio`, `fim`, `clientes` (ids dos clientes do evento que recebem por e-mail), `incluirAtrasadas`, `incluirDescricao`, `incluirLista`, `recado` (opcional, até 1000 caracteres). Módulo Tarefas (editar). Sempre a versão para a cliente. Os endereços vêm do cadastro dos clientes do evento; id que não é cliente do evento, ou cliente sem e-mail, é recusado. Um endereço recusado pelo SMTP não interrompe os outros, como no aviso de mudança. Resposta: `{ enviados, falhas }`. Nada de e-mail, nome ou texto do relatório vai para o log (modelo `relatorio-tarefas`).
+
+### 12.5. Tela `/relatorios/tarefas`
+
+- Cartão de filtros: evento (com busca; a última opção é "Todos os eventos (uso interno)"), período (Esta semana, Este mês, Evento inteiro, Personalizado; semana e mês com setas ‹ ›), para quem (Para a cliente, Uso interno) e opções (Em atraso, Descrição, Lista completa).
+- Prévia do relatório num cartão com o mesmo desenho do PDF: cabeçalho, resumo com barra de progresso e os blocos da seção 6.2, com "Com você" chamado de **Precisamos de você** na versão para a cliente.
+- Ações: **Enviar para a cliente** (só com evento e versão para a cliente), **Copiar para WhatsApp**, **Salvar em PDF** (impressão do navegador) e **Exportar planilha** (CSV da lista completa).
+- Modal **Enviar para a cliente** (P2): cada cliente do evento com caixas "E-mail" e "WhatsApp" (só as que ele tem), recado opcional. Enviar manda os e-mails pela API e abre um `wa.me` para cada WhatsApp marcado, com o mesmo texto do "Copiar para WhatsApp".
+
+### 12.6. Implementação (01/12/2026)
+
+Fase 1 implementada no ramo `claude/reports-analysis-redesign-203qb6`: migration `ConclusaoDaTarefa`, `RelatorioTarefasServico` e `MontagemRelatorioTarefas` (backend), `/relatorios/tarefas` com `FolhaRelatorioComponent` (a mesma folha na prévia e no PDF) e `EnviarRelatorioDialog` (frontend). O primeiro WhatsApp marcado abre no clique de Enviar; os demais aparecem como links no modal, porque o navegador só deixa abrir uma janela por clique. O manual ainda não tem a seção da tela nova (`docs/manual/pendencias.md`).
+
+### 12.7. Fica para depois da fase 1
+
+Filtro por responsável e carga por pessoa no uso interno (6.3), logo da assessoria no Perfil (6.5), aba "Andamento" no link do cliente (fase 3), envio automático (fase 4) e o painel do funil (fase 2).

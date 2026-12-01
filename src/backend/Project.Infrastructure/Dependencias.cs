@@ -95,6 +95,7 @@ public static class Dependencias
         services.AddScoped<OrcamentoFunilServico>();
         services.AddScoped<TarefaFunilServico>();
         services.AddScoped<RelatorioFunilServico>();
+        services.AddScoped<RelatorioTarefasServico>();
         services.AddScoped<ModeloServicoFunilServico>();
         services.AddScoped<ModeloOrcamentoFunilServico>();
         services.AddScoped<EquipeServico>();

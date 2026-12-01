@@ -43,6 +43,7 @@ public static class PermissaoPorRota
             "agenda" => Modulo.Agenda,
             "convites" or "convidados" or "envio-convites" or "prazo-rsvp" or "presencas" or "qr" => Modulo.Convidados,
             "tarefas" => Modulo.Tarefas,
+            "relatorios" when p.Length > 1 && p[1] == "tarefas" => Modulo.Tarefas,
             "oportunidades" or "estagios-funil" or "relatorios-funil" or "tarefas-funil" or "leads-rsvp" => Modulo.Funil,
             "orcamentos-funil" or "contratos-funil" when p.Contains("parcelas") || p.Contains("recebimentos") => Modulo.Financeiro,
             "orcamentos-funil" or "contratos-funil" or "modelos-orcamento-funil" => Modulo.OrcamentosContratos,

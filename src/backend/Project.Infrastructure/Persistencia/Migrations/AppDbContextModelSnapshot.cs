@@ -3795,6 +3795,9 @@ namespace Project.Infrastructure.Persistencia.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<DateTimeOffset?>("ConcluidaEm")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<Guid>("ContaId")
                         .HasColumnType("uuid");
 

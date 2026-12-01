@@ -193,6 +193,10 @@ export class ClientesEventoDialog implements OnInit {
               </div>
             </div>
             <div class="flex flex-wrap gap-2">
+              @if (auth.pode('Tarefas')) {
+                <!-- SPEC-082 §12.1: o relatório já abre com este evento escolhido. -->
+                <a mat-stroked-button routerLink="/relatorios/tarefas" [queryParams]="{ evento: id }"><mat-icon>task_alt</mat-icon> Relatório para a cliente</a>
+              }
               <button mat-stroked-button type="button" [matMenuTriggerFor]="mais"><mat-icon>more_horiz</mat-icon> Mais</button>
               <mat-menu #mais="matMenu" xPosition="before" class="cardWithShadow">
                 @if (foto()) {

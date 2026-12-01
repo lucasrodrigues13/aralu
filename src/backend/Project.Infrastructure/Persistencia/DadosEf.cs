@@ -619,14 +619,20 @@ public sealed class DadosEf(AppDbContext banco) : IDados
         return servicos.ToDictionary(servico => servico.Id, servico => servico.Nome);
     }
 
-    public Task ConcluirTarefasLigadasAsync(Guid contaId, Guid servicoId, CancellationToken ct) =>
-        banco.Tarefas
+    public Task ConcluirTarefasLigadasAsync(Guid contaId, Guid servicoId, CancellationToken ct)
+    {
+        // ExecuteUpdate não passa pelo SaveChanges: a data de conclusão (SPEC-082 §12.2) vai junto aqui.
+        var agora = Project.Application.Comum.Relogio.Agora;
+        return banco.Tarefas
             .Where(tarefa => tarefa.ContaId == contaId
                 && tarefa.ServicoEventoId == servicoId
                 && tarefa.Situacao != SituacaoTarefa.Concluida)
             .ExecuteUpdateAsync(
-                atualizacao => atualizacao.SetProperty(tarefa => tarefa.Situacao, SituacaoTarefa.Concluida),
+                atualizacao => atualizacao
+                    .SetProperty(tarefa => tarefa.Situacao, SituacaoTarefa.Concluida)
+                    .SetProperty(tarefa => tarefa.ConcluidaEm, agora),
                 ct);
+    }
 
     public async Task InserirTarefaAsync(Tarefa tarefa, CancellationToken ct)
     {
