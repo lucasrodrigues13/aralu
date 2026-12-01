@@ -35,3 +35,13 @@ O manual tem um **Guia das telas** (SPEC-080): uma seção por tela ou função,
 6. O teste `secoes-manual.spec.ts` lê o `index.html` e confere: todo id da lista existe; todo `id="tela-..."` e `id="guia-..."` do HTML está na lista; nenhum id se repete; todo `href="#..."` aponta para um id que existe; todo print de capítulo tem `loading="lazy"`, texto alternativo (`alt`, igual à legenda) e o arquivo existe; não há `<script>`, `on*=` nem nenhum recurso externo. As fontes ficam em `public/manual/fontes/` (licença OFL), sem Google Fonts.
 7. O manual continua **sem JavaScript**: âncora, destaque (`:target`) e leitura no celular são só HTML e CSS.
 8. Imagens dos capítulos usam `loading="lazy"`. Ao gerar o PDF, confira que ele ainda traz todos os prints (o `pdf.js` espera as imagens; na última geração entraram 46 de 46).
+
+## "O que é" e "Como não usar"
+
+Cada seção `tela-*` do Guia tem, além de "Para que serve", "O que dá para fazer" e o exemplo prático, os blocos **O que é** e **Como não usar**. O texto dos dois fica em `o-que-e-e-como-nao-usar.json` (um item por id de tela; nome de botão entre aspas simples vira `span.ui`). Depois de editar o JSON, rode:
+
+```
+node docs/manual/fonte/aplicar-blocos.js
+```
+
+O roteiro troca os blocos no `src/frontend/public/manual/index.html` (pode rodar quantas vezes precisar) e avisa se algum id do JSON não tiver seção. As páginas do grupo **Manual de Uso** do app (`/ajuda/<área>/<tela>`) leem esse mesmo `index.html`.

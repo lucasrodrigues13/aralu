@@ -1,6 +1,8 @@
 # Design system
 
-**Versão 5, 27/11/2026.** O frontend usa o [TailwindAdmin Angular (free)](https://github.com/Tailwind-Admin/free-tailwind-admin-dashboard-template), pasta `tailwind-admin-angular-free`, por inteiro: a mesma base (Tailwind v4 + Angular Material com os overrides do template) e os mesmos padrões de tela dos exemplos dele (Forms, Tables, Badges, Chips, Lists, Menu, Tooltips, Sample page, Dashboard e Login). As cores são as da marca **aralu**. As versões 2 e 3, desenhadas a partir da demo do Apex Dashboard, foram removidas.
+**Versão 6, 30/11/2026.** A interface passou a seguir o manual da marca ([regras-de-design.md](marca/regras-de-design.md)) e os critérios WCAG 2.2 AA: cores, fonte, cantos, alturas, etiqueta, estado vazio e foco estão em `styles/_marca.scss`, que entra por último e vale sobre o template. Onde este documento e as regras da marca divergirem, valem as regras da marca.
+
+O frontend usa o [TailwindAdmin Angular (free)](https://github.com/Tailwind-Admin/free-tailwind-admin-dashboard-template), pasta `tailwind-admin-angular-free`, por inteiro: a mesma base (Tailwind v4 + Angular Material com os overrides do template) e os mesmos padrões de tela dos exemplos dele (Forms, Tables, Badges, Chips, Lists, Menu, Tooltips, Sample page, Dashboard e Login). As cores são as da marca **aralu**. As versões 2 e 3, desenhadas a partir da demo do Apex Dashboard, foram removidas.
 
 Antes de criar um componente, procure o exemplo equivalente no template (`package/src/app/pages/ui-components`, `components` e `layouts`) e copie a marcação. Só o que o template não tem fica em `styles/_aralu.scss`.
 
@@ -21,6 +23,9 @@ Antes de criar um componente, procure o exemplo equivalente no template (`packag
 | `src/globals.css` | `@import "tailwindcss"`, `@theme` do template (cores `primary`, `secondary`, `error`, `success`, `warning`, `info`, `light-*`, `border`, sombras) e as classes `text-*`, `bg-*`, `bg-light-*` |
 | `src/styles/tailwindadmin/` | Cópia de `assets/scss` do template: `_variables`, `override-component/*` (overrides do Material), `theme-variables/*` (claro e escuro), `layouts/*` (sidebar e topbar) e `_container` |
 | `src/styles/_aralu.scss` | Só o que o template não traz: logo, barra inferior do celular, tabela HTML no desenho do `mat-table`, calendário da agenda, modal e aviso |
+| `src/styles/_marca.scss` | Identidade da marca e acessibilidade: tokens de função, página Creme com cartão de contorno, foco visível, alturas de 48/44/40 px, etiqueta com ícone, estado vazio, barra de topo com o caminho, manual dentro do app |
+| `src/app/core/titulo-tela.ts` | Título da aba e da barra de topo por rota (`title` em `app.routes.ts`) |
+| `src/app/shared/mover.ts` | `app-mover`: reordenar sem arrastar ("Mover para cima" / "Mover para baixo") |
 | `src/app/shared/status.ts` | Classes da etiqueta de situação (`STATUS.sucesso`, `alerta`, `erro`, `info`, `primario`, `neutro`) |
 | `src/app/shared/fechar-modal.ts` | `app-fechar-modal`: X do topo de todo modal |
 | `src/app/shared/estado.ts` | `app-estado`: estado vazio, carregando e de erro |
@@ -31,17 +36,19 @@ Antes de criar um componente, procure o exemplo equivalente no template (`packag
 ## 3. Tema e cores
 
 - `TemaService` põe `light-theme` ou `dark-theme` no `<html>`, como o template. Escolha salva em `localStorage` (`aralu-tema`); sem escolha, segue `prefers-color-scheme`.
-- Marca: petróleo `#104c5b` (primária), dourado `#c9a24c` (secundária), creme `#f6f3ec` (`--mat-sys-surface-bright`, o `bg-light` do template). No escuro a primária clareia para `#3a8c9f` e o fundo vai para `#172429`.
-- Estados do template: sucesso `#13deb9`, alerta `#ffae1f`, info `#539bff`. Erro `#c62828` no claro (contraste AA no branco e com texto branco no botão) e `rgb(250 137 107)` no escuro, com texto escuro no botão vermelho (card #113).
-- Chips (`mat-chip-option`) com 37px de altura, como campos e botões (card #112).
-- Fonte **DM Sans** (`@fontsource-variable/dm-sans`), a mesma do template. Ícones: Material Symbols.
-- Raio `--mat-sys-corner-small` = 7px em campo, botão, cartão e menu. Sombra de cartão `--mat-sys-level1`.
+- Marca: Petróleo `#0F4D5C` (primária), Dourado `#A67C2E` (só no logo e no "Tudo em dia"), Creme `#F7F4ED` (fundo da página e `bg-light`). No escuro a primária é Petróleo 300 `#90C8D9` com texto `#071519`, a página é `#071519` e a superfície `#132328`.
+- Estados nas famílias da marca: texto no tom 700 sobre o fundo 50 no claro (sucesso `#03572A`/`#ECF9EF`, alerta `#823D00`/`#FFF2E9`, info `#194685`/`#EDF6FF`, erro `#B02B27`/`#FFF0EE`) e o tom claro de cada família no escuro. Todas as combinações passam de 4,5:1.
+- Texto de apoio (`text-muted`) em Neutro 700 `#38464B` (8,9:1 no Creme). Borda de campo em Neutro 400 `#858A8B` (3:1).
+- Campo e botão com 48px; botão compacto de 40px dentro de tabela, de linha de grupo e de cartão do funil; chips com 40px; botão só de ícone com 44px.
+- Fonte **Red Hat Text** (`@fontsource-variable/red-hat-text`), local. **Playfair Display 500** só na classe `titulo-marca` (título das telas de acesso e "Tudo em dia"). Ícones: Material Symbols (a troca para Phosphor está no card #130).
+- Raio `--mat-sys-corner-small` = 8px em campo, botão, cartão e menu. Cartão com contorno de 1px, sem sombra; sombra só no que flutua.
 
 ## 4. Casca (layout "full" do template)
 
 - `mat-sidenav-container.mainWrapper` com `mat-sidenav.sidebarNav` (270px, borda direita) e `mat-sidenav-content.contentWrapper`.
 - Barra lateral: `.branding` com a assinatura aralu, `mat-nav-list.sidebar-list` com `div[mat-subheader]` por grupo e `a[mat-list-item].menu-list-item` por item. Ativo: `.activeMenu` (fundo primário, texto branco). Item ainda não disponível: `.disabled`. Rodapé no bloco `bg-light-primary` do template, com as iniciais, o e-mail e Sair.
-- Topo: `mat-toolbar.topbar` (70px) com menu (celular), tema e o botão de perfil com `mat-menu` (Perfil, Minha conta, Sair).
+- Topo: `mat-toolbar.topbar` (70px) com menu (celular), o caminho e o título da tela (`h1.titulo-tela`, vindo do `title` da rota), ajuda, tema e o botão de perfil com `mat-menu` (Perfil, Minha conta, Sair). Antes do menu há o link "Pular para o conteúdo".
+- Menu: os 9 tipos de modelo ficam na tela **Modelos** (`/modelos`); o grupo **Manual de Uso** tem "Comece por aqui" e as 8 áreas do manual.
 - Conteúdo: `main.pageWrapper` (padding 24px).
 - Celular (< 960px): a barra lateral vira gaveta por cima e aparece a barra inferior fixa (Hoje · Eventos · + · Dinheiro · Mais), definida em `_aralu.scss`.
 
@@ -91,14 +98,14 @@ Seções secundárias da mesma tela usam o mesmo formato. Blocos dentro de um ca
 </div>
 ```
 
-- Caixa de 37px (override do template). Texto, seleção, data, hora e valor têm a mesma altura; botões também (37px).
+- Caixa de 48px. Texto, seleção, data, hora e valor têm a mesma altura; botões também (48px).
 - Formulário em grade do Tailwind: `grid grid-cols-12 gap-x-6 gap-y-4` com `col-span-*`, ou `grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4` nos modais.
 - `app-campo-data`, `app-campo-hora` e `app-campo-dinheiro` seguem o mesmo formato (rótulo pelo atributo `rotulo`).
 - O controle recebe `aria-label` com o texto do rótulo.
 
 ### 5.3. Barra de filtros
 
-`form.flex.flex-wrap.items-end.gap-4.mb-6`. Todo campo tem rótulo acima. Larguras: busca `sm:w-64` (com lupa `matIconPrefix`), seleção e texto `sm:w-48` (ou menores quando o conteúdo é curto), data `sm:w-40`. Botões no fim: **Filtrar** (`mat-flat-button`) e **Limpar** (`mat-stroked-button`). Como tudo tem 37px e `items-end`, as caixas e os botões ficam alinhados pela base.
+`form.flex.flex-wrap.items-end.gap-4.mb-6`. Todo campo tem rótulo acima. Larguras: busca `sm:w-64` (com lupa `matIconPrefix`), seleção e texto `sm:w-48` (ou menores quando o conteúdo é curto), data `sm:w-40`. Botões no fim: **Filtrar** (`mat-flat-button`) e **Limpar** (`mat-stroked-button`). Como tudo tem 48px e `items-end`, as caixas e os botões ficam alinhados pela base.
 
 Filtro de seleção com lista longa (por exemplo, o serviço prestado em Serviços e Fornecedores) usa campo com busca, em vez de `mat-select`: `input[matInput]` com lupa (`matIconPrefix`) e `mat-autocomplete`, primeira opção **Todos**, "Nenhum … encontrado" quando a busca não acha nada e botão de fechar (`matIconSuffix`) para limpar. A busca ignora maiúsculas e acentos (`servicoCombina` / `normalizarBusca`).
 
@@ -164,7 +171,7 @@ protected readonly pagina = new Paginacao(this.filtrados);
 
 ### 5.6. Etiqueta de situação (exemplo Tables / Badges)
 
-`span` com `STATUS.<tipo>`: `rounded font-semibold px-2 py-1 text-xs` + `bg-light-<cor> text-<cor>`.
+`span` com `STATUS.<tipo>`: classe `etiqueta` (contorno de 1px, cantos de 4px, 12px/600) + `bg-light-<cor> text-<cor>`. O ícone vem do CSS pelo tipo, então a etiqueta é sempre cor + ícone + palavra. Etiqueta montada à mão usa `etiqueta` + as classes de cor.
 
 | Situação | `STATUS` |
 |---|---|
@@ -182,8 +189,8 @@ protected readonly pagina = new Paginacao(this.filtrados);
 ### 5.8. Alerta e estado vazio
 
 - Alerta: `div.flex.items-center.gap-3.rounded.p-4.mb-6.bg-light-<cor>.text-<cor>` com ícone, texto e, se houver, um `mat-stroked-button`.
-- Vazio, carregando e erro: componente `app-estado` (`shared/estado.ts`) com `icone`, `titulo` e `texto`; o botão de ação vai dentro dele. Sem ícone e sem texto mostra só o título em cinza, forma usada em "Carregando…". O vazio só aparece depois da primeira resposta da API: a tela guarda um sinal `carregado` e mostra `app-estado titulo="Carregando…"` até ele ser verdadeiro.
-- Textos: lista sem registro, título "Nenhum cliente ainda" (ou "Nenhuma tarefa ainda") e como `texto` a dica da tela; busca ou filtro sem resultado, título "Nada encontrado" e texto "Mude a busca ou os filtros."; carregando, "Carregando…" (reticências, não três pontos). Não usa `app-estado`: "Nenhum … encontrado" dentro de `mat-autocomplete`, textos dentro de célula ("Sem responsável") e rótulos de grupo.
+- Vazio, carregando e erro: componente `app-estado` (`shared/estado.ts`) com `icone`, `titulo` e `texto`; o botão de ação vai dentro dele. Com ícone ou texto, segue a marca: alinhado à esquerda, ícone de 48px, linha do horizonte, título e uma frase. Sem ícone e sem texto mostra só o título em cinza, forma usada em "Carregando" (sem reticências). O vazio só aparece depois da primeira resposta da API: a tela guarda um sinal `carregado` e mostra `app-estado titulo="Carregando…"` até ele ser verdadeiro.
+- Textos: lista sem registro, título "Nenhum cliente ainda" (ou "Nenhuma tarefa ainda") e como `texto` a dica da tela; busca ou filtro sem resultado, título "Nada encontrado" e texto "Mude a busca ou os filtros."; carregando, "Carregando" (sem reticências). Não usa `app-estado`: "Nenhum … encontrado" dentro de `mat-autocomplete`, textos dentro de célula ("Sem responsável") e rótulos de grupo.
 
 ### 5.9. Escolha entre opções
 
@@ -210,7 +217,7 @@ Override de dialog do template (raio 7px, título 18px/600, padding 20px 24px). 
 
 ### 5.11. Aviso (toast)
 
-`MatSnackBar` com `panelClass: 'aralu-toast'`: superfície do cartão com sombra `level1`, ícone na cor do tipo e X para fechar, abaixo da topbar.
+`MatSnackBar` com `panelClass: 'aralu-toast'`: superfície do cartão com sombra `level1`, ícone na cor do tipo e X para fechar, abaixo da topbar. `toast.desfazer(mensagem, aoDesfazer)` mostra o botão "Desfazer" por 5 s (usado ao concluir tarefa); nunca para erro.
 
 ### 5.12. Calendário da agenda
 
@@ -246,4 +253,10 @@ O cabeçalho inteiro é um `button` com `aria-expanded` e `aria-controls`; a set
 - Contraste mínimo AA para texto; `text-muted` só em texto de apoio.
 - Todo botão só de ícone (`mat-icon-button`, inclusive o "Mais ações" com `more_vert`) leva `aria-label` e `matTooltip` com o mesmo texto: o nome da ação, curto ("Editar", "Excluir comprovante", "Mais ações"). Nada de `title` nativo nesses botões, para não aparecerem dois tooltips. Exceção: alça de arrastar (`cdkDragHandle`) fica só com `aria-label`. Todo controle tem `aria-label` com o texto do rótulo.
 - `aria-label` e `matTooltip` não levam o nome do registro: "Editar", não "Editar Maria".
-- Alvo de toque mínimo de 37px; 44px na barra inferior.
+- Alvo de toque mínimo de 44px (40px no botão compacto de lista densa).
+- Foco visível: anel de 2px a 2px de distância (`--cor-foco`) em link, botão, aba e item de lista.
+- Cada rota tem `title`; a aba mostra "Tela · Aralu" e a barra de topo mostra o título como `h1`. `mat-card-title` leva `role="heading" aria-level="2"`.
+- Reordenar nunca depende só de arrastar: ao lado da alça vai `app-mover` (ou "Mover para cima" / "Mover para baixo" no menu do item).
+- Linha de tabela que abre o registro tem o nome como botão (`link-nome`), para abrir pelo teclado.
+- `th` com `scope="col"`.
+- Valores sempre com "R$" (`gdDinheiro`); nada de reticências em texto de interface.
