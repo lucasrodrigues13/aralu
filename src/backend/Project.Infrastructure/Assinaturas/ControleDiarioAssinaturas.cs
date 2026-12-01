@@ -90,7 +90,7 @@ public sealed class AvisosAssinaturaServico(AppDbContext banco, IEnvioEmail emai
 
         var plano = planos[destino];
         assinatura.PlanoId = destino;
-        assinatura.Valor = Assinatura.ValorCobrado(plano.ValorMensal, assinatura.ValorPersonalizado, assinatura.DescontoPercentual, assinatura.DescontoAte, aplicaEm);
+        assinatura.Valor = assinatura.ValorPara(plano.ValorMensal, aplicaEm);
         assinatura.DescartarTroca();
         assinatura.AtualizadaEm = agora;
         if (await RegistrarAsync(assinatura.ContaId, "DowngradeAplicado", aplicaEm, agora, ct))
@@ -126,17 +126,18 @@ public sealed class AvisosAssinaturaServico(AppDbContext banco, IEnvioEmail emai
         var enviados = 0;
         var link = Link();
 
-        // Trial nos dias 11, 13 e 14 (§6 A7), só para quem ainda não assinou.
+        // Trial nos dias 11, 13 e 14 (§6 A7), só para quem ainda não assinou. Conta pelos dias que faltam (4, 2 e 1),
+        // para valer também no trial estendido pelo Admin ou pelo convite: num trial de 30 dias, sai nos dias 27, 29 e 30.
         if (assinatura.Situacao == SituacaoAssinatura.Trial && assinatura.AsaasSubscriptionId is null && agora < assinatura.TrialTerminaEm)
         {
-            var dia = (int)Math.Floor((agora - assinatura.TrialIniciaEm).TotalDays) + 1;
             var ultimoDia = HorarioBrasil.Data(assinatura.TrialTerminaEm).AddDays(-1);
+            var restantes = ultimoDia.DayNumber - hoje.DayNumber + 1;
             // Só o marco mais recente que já chegou: um aviso atrasado não sai depois do seguinte.
-            if (new[] { 14, 13, 11 }.FirstOrDefault(m => dia >= m) is var marco and > 0
-                && await RegistrarAsync(assinatura.ContaId, $"Trial{marco}", ultimoDia, agora, ct))
+            // O tipo segue o nome antigo (Trial11, Trial13, Trial14): 15 − dias que faltam.
+            if (new[] { 1, 2, 4 }.FirstOrDefault(m => restantes <= m) is var marco and > 0
+                && await RegistrarAsync(assinatura.ContaId, $"Trial{15 - marco}", ultimoDia, agora, ct))
             {
-                    var restantes = ultimoDia.DayNumber - hoje.DayNumber + 1;
-                    await EnviarAosDonosAsync(assinatura.ContaId, EmailsAssinatura.TrialAcabando(restantes, ultimoDia, link), ct);
+                await EnviarAosDonosAsync(assinatura.ContaId, EmailsAssinatura.TrialAcabando(restantes, ultimoDia, link), ct);
                 enviados++;
             }
         }
@@ -154,7 +155,7 @@ public sealed class AvisosAssinaturaServico(AppDbContext banco, IEnvioEmail emai
         }
 
         // Desconto: aviso 7 dias antes do fim (§7).
-        if (assinatura.DescontoPercentual is not null && assinatura.ValorPersonalizado is null && assinatura.DescontoAte is DateOnly fim
+        if (assinatura.TemDesconto && assinatura.ValorPersonalizado is null && assinatura.DescontoAte is DateOnly fim
             && hoje >= fim.AddDays(-7) && hoje <= fim
             && await RegistrarAsync(assinatura.ContaId, "DescontoAcabando", fim, agora, ct))
         {
@@ -172,7 +173,7 @@ public sealed class AvisosAssinaturaServico(AppDbContext banco, IEnvioEmail emai
     private async Task<bool> SincronizarValorAsync(Assinatura assinatura, Plano plano, DateOnly hoje, CancellationToken ct)
     {
         var vencimento = assinatura.ProximoVencimento ?? hoje;
-        var devido = Assinatura.ValorCobrado(plano.ValorMensal, assinatura.ValorPersonalizado, assinatura.DescontoPercentual, assinatura.DescontoAte, vencimento);
+        var devido = assinatura.ValorPara(plano.ValorMensal, vencimento);
         if (devido == assinatura.Valor || assinatura.DescontoAte is not DateOnly fim || vencimento <= fim || assinatura.DowngradePlanoId is not null)
         {
             return false;

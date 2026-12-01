@@ -70,6 +70,7 @@ export const ROTAS_SEM_AJUDA: readonly string[] = [
   'aniversarios',
   'admin',
   'admin/planos',
+  'admin/convites',
   'admin/contas/:contaId',
 ];
 

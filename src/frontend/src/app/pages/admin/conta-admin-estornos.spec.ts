@@ -15,6 +15,7 @@ const conta = (extra: Partial<ContaAssinatura> = {}): ContaAssinatura => ({
   valorCobrado: 149,
   valorPersonalizado: null,
   descontoPercentual: null,
+  descontoValor: null,
   descontoAte: null,
   trialTerminaEm: '2026-12-10T00:00:00-03:00',
   proximoVencimento: null,

@@ -9,7 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { mensagemDeErro } from '../../core/mensagem-erro';
-import { ContaAssinatura, EstornoAdmin, Plano, PlanosClient } from '../../core/planos.client';
+import { ContaAssinatura, EstornoAdmin, Plano, PlanosClient, TipoDesconto, valorComDesconto } from '../../core/planos.client';
 import { ToastService } from '../../core/toast.service';
 
 /** Admin → Contas → conta (SPEC-062 §13): plano, valor, desconto, trial e histórico. Toda ação pede motivo. */
@@ -29,7 +29,13 @@ import { ToastService } from '../../core/toast.service';
             <p><span class="font-semibold">Plano:</span> {{ c.plano }} ({{ c.valorDoPlano | currency: 'BRL' }})</p>
             <p><span class="font-semibold">Valor cobrado:</span> {{ c.valorCobrado | currency: 'BRL' }}</p>
             @if (c.valorPersonalizado !== null) { <p><span class="font-semibold">Valor personalizado:</span> {{ c.valorPersonalizado | currency: 'BRL' }}</p> }
-            @if (c.descontoPercentual !== null) { <p><span class="font-semibold">Desconto:</span> {{ c.descontoPercentual }}% {{ c.descontoAte ? 'até ' + (c.descontoAte | date: 'dd/MM/yyyy') : 'sem data de fim' }}</p> }
+            @if (c.descontoPercentual !== null || c.descontoValor !== null) {
+              <p>
+                <span class="font-semibold">Desconto:</span>
+                {{ c.descontoValor !== null ? (c.descontoValor | currency: 'BRL') : c.descontoPercentual + '%' }}
+                {{ c.descontoAte ? 'até ' + (c.descontoAte | date: 'dd/MM/yyyy') : 'sem data de fim' }}
+              </p>
+            }
             <p><span class="font-semibold">Fim do trial:</span> {{ c.trialTerminaEm | date: 'dd/MM/yyyy' }}</p>
           </div>
 
@@ -60,17 +66,33 @@ import { ToastService } from '../../core/toast.service';
               <button mat-button type="button" (click)="ajustar('valor', { remover: true })">Remover</button>
             </div>
 
-            <div class="flex gap-3 items-center flex-wrap">
-              <mat-form-field appearance="outline" class="w-32">
-                <mat-label>Desconto (%)</mat-label>
-                <input matInput type="number" min="1" max="100" name="percentual" [(ngModel)]="percentual" />
-              </mat-form-field>
-              <mat-form-field appearance="outline" class="flex-1">
-                <mat-label>Até (opcional)</mat-label>
-                <input matInput type="date" name="ate" [(ngModel)]="ate" />
-              </mat-form-field>
-              <button mat-stroked-button type="button" (click)="ajustar('desconto', { percentual, ate: ate || null })">Aplicar</button>
-              <button mat-button type="button" (click)="ajustar('desconto', { remover: true })">Remover</button>
+            <div class="grid gap-1">
+              <div class="flex gap-3 items-center flex-wrap">
+                <mat-form-field appearance="outline" class="w-36">
+                  <mat-label>Desconto em</mat-label>
+                  <mat-select name="tipoDesconto" [(ngModel)]="tipoDesconto" aria-label="Tipo de desconto">
+                    <mat-option value="percentual">%</mat-option>
+                    <mat-option value="valor">R$</mat-option>
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="w-36">
+                  <mat-label>{{ tipoDesconto === 'valor' ? 'Desconto (R$)' : 'Desconto (%)' }}</mat-label>
+                  @if (tipoDesconto === 'valor') {
+                    <input matInput type="number" min="0.01" step="0.01" name="descontoValor" [(ngModel)]="quantoDesconto" />
+                  } @else {
+                    <input matInput type="number" min="1" max="100" name="percentual" [(ngModel)]="quantoDesconto" />
+                  }
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="flex-1">
+                  <mat-label>Até (opcional)</mat-label>
+                  <input matInput type="date" name="ate" [(ngModel)]="ate" />
+                </mat-form-field>
+                <button mat-stroked-button type="button" (click)="aplicarDesconto()">Aplicar</button>
+                <button mat-button type="button" (click)="ajustar('desconto', { remover: true })">Remover</button>
+              </div>
+              @if (previaDesconto(c.valorDoPlano); as previa) {
+                <p class="text-sm text-muted m-0" data-testid="previa-desconto">{{ c.valorDoPlano | currency: 'BRL' }} → {{ previa | currency: 'BRL' }} por mês enquanto o desconto valer.</p>
+              }
             </div>
 
             <div class="flex gap-3 items-center flex-wrap">
@@ -159,7 +181,8 @@ export class ContaAdminPage implements OnInit {
   protected motivo = '';
   protected planoId: string | null = null;
   protected valor: number | null = null;
-  protected percentual: number | null = null;
+  protected tipoDesconto: TipoDesconto = 'percentual';
+  protected quantoDesconto: number | null = null;
   protected ate = '';
   protected trialAte = '';
   private contaId = '';
@@ -183,6 +206,19 @@ export class ContaAdminPage implements OnInit {
       case 'NaoConcluido':
         return { texto: 'Não concluído', classe: base + 'bg-light-error text-error' };
     }
+  }
+
+  protected previaDesconto(valorDoPlano: number): number | null {
+    return valorComDesconto(valorDoPlano, this.tipoDesconto, this.quantoDesconto);
+  }
+
+  /** Desconto em % ou em R$, os dois com a data de fim opcional. */
+  protected aplicarDesconto(): void {
+    const quanto = this.quantoDesconto === null || `${this.quantoDesconto}` === '' ? null : Number(this.quantoDesconto);
+    this.ajustar('desconto', {
+      ...(this.tipoDesconto === 'valor' ? { descontoValor: quanto } : { percentual: quanto }),
+      ate: this.ate || null,
+    });
   }
 
   protected ajustar(tipo: 'plano' | 'valor' | 'desconto' | 'trial', pedido: Record<string, unknown>): void {

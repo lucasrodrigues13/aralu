@@ -22,13 +22,33 @@ export interface UsuarioAdmin {
   papel: string;
 }
 
+/** Condição do link de convite que a tela de cadastro mostra. Sem desconto, `valorComDesconto` e `mesesDeDesconto` vêm nulos. */
+export interface ConviteCadastro {
+  nome: string;
+  plano: string;
+  valorDoPlano: number;
+  diasDeTrial: number;
+  valorComDesconto: number | null;
+  mesesDeDesconto: number | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ContaClient {
   private readonly http = inject(HttpClient);
   private readonly base = inject(API_BASE_URL);
 
-  cadastrar(email: string, senha: string, confirmacao: string, aceiteTermos = false) {
-    return this.http.post<MensagemResposta>(`${this.base}/api/v1/conta/cadastro`, { email, senha, confirmacao, aceiteTermos });
+  cadastrar(email: string, senha: string, confirmacao: string, aceiteTermos = false, convite: string | null = null) {
+    return this.http.post<MensagemResposta>(`${this.base}/api/v1/conta/cadastro`, {
+      email,
+      senha,
+      confirmacao,
+      aceiteTermos,
+      ...(convite ? { convite } : {}),
+    });
+  }
+
+  convite(codigo: string) {
+    return this.http.get<ConviteCadastro>(`${this.base}/api/v1/conta/convites/${encodeURIComponent(codigo)}`);
   }
 
   entrar(email: string, senha: string) {

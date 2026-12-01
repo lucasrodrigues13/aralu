@@ -24,6 +24,7 @@ public sealed record ContaAssinaturaLeitura(
     decimal ValorCobrado,
     decimal? ValorPersonalizado,
     decimal? DescontoPercentual,
+    decimal? DescontoValor,
     DateOnly? DescontoAte,
     DateTimeOffset TrialTerminaEm,
     DateOnly? ProximoVencimento,
@@ -31,7 +32,7 @@ public sealed record ContaAssinaturaLeitura(
     IReadOnlyList<AlteracaoLeitura> Historico,
     IReadOnlyList<EstornoAdminLeitura>? Estornos = null);
 
-public sealed record AjustePedido(Guid? PlanoId, decimal? Valor, decimal? Percentual, DateOnly? Ate, DateOnly? TrialAte, bool? Remover, string? Motivo);
+public sealed record AjustePedido(Guid? PlanoId, decimal? Valor, decimal? Percentual, DateOnly? Ate, DateOnly? TrialAte, bool? Remover, string? Motivo, decimal? DescontoValor = null);
 
 /// <summary>Parte D da SPEC-062: catálogo de planos (RF-118, RF-119) e enquadramento de contas pelo Admin (RF-120, R13).</summary>
 public sealed class PlanosAdminServico(AppDbContext banco, IAsaas asaas, ILogger<PlanosAdminServico> logs)
@@ -52,7 +53,7 @@ public sealed class PlanosAdminServico(AppDbContext banco, IAsaas asaas, ILogger
         var assinatura = await banco.Assinaturas.AsNoTracking().IgnoreQueryFilters().FirstOrDefaultAsync(item => item.ContaId == contaId, ct);
         var planos = await banco.Planos.AsNoTracking().Include(item => item.Recursos).OrderBy(item => item.Ordem).ToListAsync(ct);
         var enquadrada = assinatura is not null
-            && (assinatura.ValorPersonalizado is not null || assinatura.DescontoPercentual is not null
+            && (assinatura.ValorPersonalizado is not null || assinatura.TemDesconto
                 || planos.Any(plano => plano.Id == assinatura.PlanoId && !plano.Padrao));
         return (enquadrada ? planos.Where(plano => plano.Id == assinatura!.PlanoId) : planos.Where(plano => plano.Publico && plano.Ativo))
             .Select(plano => Ler(plano, 0))
@@ -178,9 +179,10 @@ public sealed class PlanosAdminServico(AppDbContext banco, IAsaas asaas, ILogger
             plano.Id,
             plano.Nome,
             plano.ValorMensal,
-            Assinatura.ValorCobrado(plano.ValorMensal, assinatura.ValorPersonalizado, assinatura.DescontoPercentual, assinatura.DescontoAte, assinatura.ProximoVencimento ?? hoje),
+            assinatura.ValorPara(plano.ValorMensal, assinatura.ProximoVencimento ?? hoje),
             assinatura.ValorPersonalizado,
             assinatura.DescontoPercentual,
+            assinatura.DescontoValor,
             assinatura.DescontoAte,
             assinatura.TrialTerminaEm,
             assinatura.ProximoVencimento,
@@ -218,7 +220,7 @@ public sealed class PlanosAdminServico(AppDbContext banco, IAsaas asaas, ILogger
 
         var hoje = HorarioBrasil.Data(agora);
         var planoAtual = await banco.Planos.AsNoTracking().FirstAsync(item => item.Id == assinatura.PlanoId, ct);
-        var valorAntes = Assinatura.ValorCobrado(planoAtual.ValorMensal, assinatura.ValorPersonalizado, assinatura.DescontoPercentual, assinatura.DescontoAte, assinatura.ProximoVencimento ?? hoje);
+        var valorAntes = assinatura.ValorPara(planoAtual.ValorMensal, assinatura.ProximoVencimento ?? hoje);
         var registro = new AlteracaoAssinatura
         {
             Id = Guid.NewGuid(),
@@ -282,15 +284,25 @@ public sealed class PlanosAdminServico(AppDbContext banco, IAsaas asaas, ILogger
             case "Desconto":
                 if (pedido.Remover == true)
                 {
-                    assinatura.DescontoPercentual = null;
-                    assinatura.DescontoAte = null;
+                    assinatura.RemoverDesconto();
                     registro.Detalhe = "Desconto removido.";
                     break;
                 }
 
-                if (pedido.Percentual is not decimal percentual || percentual < 1 || percentual > 100)
+                // Desconto em % ou em R$ (um dos dois), os dois com data de fim opcional.
+                if (pedido.Percentual is not null == pedido.DescontoValor is not null)
+                {
+                    return Resultado<ContaAssinaturaLeitura>.Erro(Codigos.Validacao, "Informe o desconto em % ou em R$.");
+                }
+
+                if (pedido.Percentual is decimal percentual && (percentual < 1 || percentual > 100))
                 {
                     return Resultado<ContaAssinaturaLeitura>.Erro(Codigos.Validacao, "O desconto deve ficar entre 1% e 100%.");
+                }
+
+                if (pedido.DescontoValor is decimal emReais && (emReais <= 0 || emReais > planoAtual.ValorMensal))
+                {
+                    return Resultado<ContaAssinaturaLeitura>.Erro(Codigos.Validacao, $"O desconto em R$ deve ser maior que zero e até o valor do plano (R$ {planoAtual.ValorMensal.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"))}).");
                 }
 
                 if (pedido.Ate is DateOnly ate && ate <= hoje)
@@ -298,9 +310,10 @@ public sealed class PlanosAdminServico(AppDbContext banco, IAsaas asaas, ILogger
                     return Resultado<ContaAssinaturaLeitura>.Erro(Codigos.Validacao, "A data de fim do desconto precisa ser no futuro.");
                 }
 
-                assinatura.DescontoPercentual = percentual;
+                assinatura.DescontoPercentual = pedido.Percentual;
+                assinatura.DescontoValor = pedido.DescontoValor;
                 assinatura.DescontoAte = pedido.Ate;
-                registro.Detalhe = pedido.Ate is DateOnly fim ? $"{percentual:0.##}% até {fim:dd/MM/yyyy}" : $"{percentual:0.##}% sem data de fim";
+                registro.Detalhe = assinatura.DescricaoDesconto();
                 break;
             case "Trial":
                 if (pedido.TrialAte is not DateOnly novoFim || novoFim < hoje)
@@ -322,7 +335,7 @@ public sealed class PlanosAdminServico(AppDbContext banco, IAsaas asaas, ILogger
                 return Resultado<ContaAssinaturaLeitura>.Erro(Codigos.Validacao, "Alteração desconhecida.");
         }
 
-        var valorDepois = Assinatura.ValorCobrado(planoNovo.ValorMensal, assinatura.ValorPersonalizado, assinatura.DescontoPercentual, assinatura.DescontoAte, assinatura.ProximoVencimento ?? hoje);
+        var valorDepois = assinatura.ValorPara(planoNovo.ValorMensal, assinatura.ProximoVencimento ?? hoje);
         registro.ValorNovo = valorDepois;
         assinatura.Valor = valorDepois;
         assinatura.AtualizadaEm = agora;

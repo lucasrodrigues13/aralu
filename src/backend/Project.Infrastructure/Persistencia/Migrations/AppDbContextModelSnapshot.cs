@@ -254,6 +254,9 @@ namespace Project.Infrastructure.Persistencia.Migrations
                     b.Property<Guid>("ContaId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("ConvitePromocionalId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTimeOffset>("CriadaEm")
                         .HasColumnType("timestamp with time zone");
 
@@ -263,6 +266,10 @@ namespace Project.Infrastructure.Persistencia.Migrations
                     b.Property<decimal?>("DescontoPercentual")
                         .HasPrecision(5, 2)
                         .HasColumnType("numeric(5,2)");
+
+                    b.Property<decimal?>("DescontoValor")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
 
                     b.Property<DateOnly?>("DowngradeEm")
                         .HasColumnType("date");
@@ -323,6 +330,8 @@ namespace Project.Infrastructure.Persistencia.Migrations
 
                     b.HasIndex("ContaId")
                         .IsUnique();
+
+                    b.HasIndex("ConvitePromocionalId");
 
                     b.HasIndex("PlanoId");
 
@@ -429,6 +438,67 @@ namespace Project.Infrastructure.Persistencia.Migrations
                     b.HasIndex("ContaId", "Vencimento");
 
                     b.ToTable("CobrancasAssinatura", (string)null);
+                });
+
+            modelBuilder.Entity("Project.Domain.Assinaturas.ConvitePromocional", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Ativo")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset>("AtualizadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateTimeOffset>("CriadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal?>("DescontoPercentual")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<decimal?>("DescontoValor")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<int>("DiasDeTrial")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("LimiteDeUsos")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MesesDeDesconto")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<Guid?>("PlanoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Usos")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly?>("ValidoAte")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique();
+
+                    b.HasIndex("PlanoId");
+
+                    b.ToTable("ConvitesPromocionais", (string)null);
                 });
 
             modelBuilder.Entity("Project.Domain.Assinaturas.DocumentoTrial", b =>
@@ -3974,6 +4044,11 @@ namespace Project.Infrastructure.Persistencia.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Project.Domain.Assinaturas.ConvitePromocional", null)
+                        .WithMany()
+                        .HasForeignKey("ConvitePromocionalId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Project.Domain.Assinaturas.Plano", null)
                         .WithMany()
                         .HasForeignKey("PlanoId")
@@ -4003,6 +4078,14 @@ namespace Project.Infrastructure.Persistencia.Migrations
                         .HasForeignKey("ContaId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Project.Domain.Assinaturas.ConvitePromocional", b =>
+                {
+                    b.HasOne("Project.Domain.Assinaturas.Plano", null)
+                        .WithMany()
+                        .HasForeignKey("PlanoId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Project.Domain.Assinaturas.DocumentoTrial", b =>

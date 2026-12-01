@@ -1,12 +1,14 @@
-import { Component, inject, signal } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatInputModule } from '@angular/material/input';
-import { ContaClient } from '../../core/conta.client';
+import { ContaClient, ConviteCadastro } from '../../core/conta.client';
 import { mensagemDeErro } from '../../core/mensagem-erro';
 import { ToastService } from '../../core/toast.service';
 import { ERRO_SENHA_FRACA, mensagemDeSenhaRecusada, senhaNaoFraca } from '../../core/senha/senha-formulario';
@@ -15,9 +17,27 @@ import { ForcaSenha } from '../../shared/forca-senha';
 
 @Component({
   selector: 'app-cadastro',
-  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule, MatCheckboxModule, CascaAcesso, ForcaSenha],
+  imports: [ReactiveFormsModule, RouterLink, CurrencyPipe, MatFormFieldModule, MatInputModule, MatButtonModule, MatCheckboxModule, CascaAcesso, ForcaSenha],
   template: `
-    <app-casca-acesso titulo="Criar conta" subtitulo="Teste grátis de 14 dias, sem cartão.">
+    <app-casca-acesso titulo="Criar conta" [subtitulo]="subtitulo()">
+      @if (convite(); as c) {
+        <div class="bg-light-primary rounded-md p-4 mb-4" role="status" data-testid="convite">
+          <p class="font-semibold m-0">Convite {{ c.nome }}</p>
+          <p class="m-0 mt-1">
+            Plano {{ c.plano }}, com {{ c.diasDeTrial }} dias de teste grátis, sem cartão.
+            @if (c.valorComDesconto !== null && c.mesesDeDesconto !== null) {
+              Depois, {{ c.valorComDesconto | currency: 'BRL' }}/mês {{ c.mesesDeDesconto === 1 ? 'no primeiro mês' : 'nos ' + c.mesesDeDesconto + ' primeiros meses' }}
+              e {{ c.valorDoPlano | currency: 'BRL' }}/mês a partir daí.
+            } @else {
+              Depois, {{ c.valorDoPlano | currency: 'BRL' }}/mês.
+            }
+          </p>
+        </div>
+      } @else if (conviteIndisponivel()) {
+        <div class="bg-light-warning rounded-md p-4 mb-4" role="status" data-testid="convite-indisponivel">
+          <p class="m-0">Este convite não está mais disponível. Você ainda pode criar a conta com o teste grátis de 14 dias.</p>
+        </div>
+      }
       <form class="grid grid-cols-1 gap-4" [formGroup]="formulario" (ngSubmit)="enviar()">
         <div class="campo">
           <mat-label class="font-semibold mb-2 block">E-mail</mat-label>
@@ -92,12 +112,28 @@ export class CadastroPage {
   protected readonly senhaDigitada = toSignal(this.formulario.controls.senha.valueChanges, { initialValue: '' });
   protected readonly emailDigitado = toSignal(this.formulario.controls.email.valueChanges, { initialValue: '' });
 
+  /** Link de convite (/cadastro?convite=codigo): só é enviado no cadastro quando o servidor confirmou que vale. */
+  private readonly codigoConvite = inject(ActivatedRoute).snapshot.queryParamMap.get('convite')?.trim() || null;
+  protected readonly convite = signal<ConviteCadastro | null>(null);
+  protected readonly conviteIndisponivel = signal(false);
+  protected readonly subtitulo = computed(() => {
+    const c = this.convite();
+    return `Teste grátis de ${c?.diasDeTrial ?? 14} dias, sem cartão.`;
+  });
+
   constructor() {
     // A senha igual ao e-mail é fraca (R3b): quando o e-mail muda, a senha é conferida de novo.
     this.formulario.controls.email.valueChanges.subscribe((valor) => {
       this.emailAtual = valor;
       this.formulario.controls.senha.updateValueAndValidity();
     });
+
+    if (this.codigoConvite) {
+      this.conta.convite(this.codigoConvite).subscribe({
+        next: (convite) => this.convite.set(convite),
+        error: () => this.conviteIndisponivel.set(true),
+      });
+    }
   }
 
   protected enviar(): void {
@@ -115,7 +151,8 @@ export class CadastroPage {
     }
 
     this.enviando.set(true);
-    this.conta.cadastrar(email, senha, confirmacao, true).subscribe({
+    const convite = this.convite() ? this.codigoConvite : null;
+    this.conta.cadastrar(email, senha, confirmacao, true, convite).subscribe({
       next: (resposta) => {
         this.toast.sucesso(resposta.mensagem);
         void this.router.navigateByUrl('/entrar');
@@ -128,6 +165,11 @@ export class CadastroPage {
           this.formulario.controls.senha.setErrors({ servidor: recusada });
           this.formulario.controls.senha.markAsTouched();
           return;
+        }
+        // O convite esgotou entre abrir a tela e enviar: avisa e deixa seguir sem ele.
+        if (erro instanceof HttpErrorResponse && erro.error?.code === 'convite-indisponivel') {
+          this.convite.set(null);
+          this.conviteIndisponivel.set(true);
         }
         this.toast.erro(mensagemDeErro(erro));
       },
