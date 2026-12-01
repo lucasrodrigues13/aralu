@@ -68,9 +68,9 @@ Os nomes de tela e de botão são os da "Padronização de interface" do `penden
 - **Para que serve:** reunir todos os eventos da assessoria, separados por situação, e levar a cada um deles.
 - **O que dá para fazer:**
   - 'Novo evento': cria o evento só com o tipo e o nome (ver [cadastrar e editar evento](#tela-evento-cadastro)).
-  - Abas 'Em andamento', 'Concluído' e 'Cancelado'.
+  - Filtro 'Em andamento', 'Concluído' e 'Cancelado'.
   - Filtros 'Nome', 'Tipo', 'De' / 'Até' e 'Tag'. 'Filtrar' aplica e 'Limpar' desfaz.
-  - 'Estatísticas': os números dos eventos da assessoria.
+  - 'Ver estatísticas', ao lado de 'Novo evento': os números dos eventos da assessoria. 'Voltar para a lista' volta aos eventos.
   - O nome do evento abre o Resumo dele.
   - 'Anexos', 'Equipe escalada' e 'Lembretes de aniversários', no topo, ainda estão em desenvolvimento.
 - **Exemplo prático:** depois do casamento, a Helena conclui o evento da Beatriz e ele passa de 'Em andamento' para 'Concluído'. Para rever os casamentos ao ar livre do ano, ela filtra pela tag "jardim".
