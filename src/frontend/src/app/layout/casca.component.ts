@@ -231,7 +231,7 @@ function semQuery(url: string): string {
           @if (auth.ehAdmin() && auth.contaSelecionada(); as atual) {
             <span class="text-xs text-muted truncate">Operando a conta {{ atual.email }}</span>
           }
-          <button mat-icon-button type="button" class="flex justify-center" aria-label="Buscar (Ctrl+K)" matTooltip="Buscar (Ctrl+K)" aria-keyshortcuts="Control+K" (click)="abrirBusca()">
+          <button mat-icon-button type="button" class="flex justify-center" aria-label="Busca geral (Ctrl+K)" matTooltip="Busca geral (Ctrl+K)" aria-keyshortcuts="Control+K" (click)="abrirBusca()">
             <mat-icon>search</mat-icon>
           </button>
           @if (secaoAjuda(); as secao) {

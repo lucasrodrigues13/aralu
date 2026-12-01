@@ -41,7 +41,7 @@ const MAXIMO_POR_GRUPO = 6;
   selector: 'app-busca-global',
   imports: [MatDialogModule, MatIconModule, FecharModal],
   template: `
-    <h2 mat-dialog-title>Buscar <app-fechar-modal /></h2>
+    <h2 mat-dialog-title>Busca geral <app-fechar-modal /></h2>
     <mat-dialog-content>
       <div class="caixa">
         <mat-icon aria-hidden="true">search</mat-icon>

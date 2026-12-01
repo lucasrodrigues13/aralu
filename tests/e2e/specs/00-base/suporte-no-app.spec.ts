@@ -23,7 +23,8 @@ test.describe('app: suporte por e-mail à mão', () => {
       await expect(item).toHaveAttribute('href', `mailto:${SUPORTE}`);
       // Fica depois de "Minha conta" e antes de "Sair".
       const itens = await page.getByRole('menuitem').allInnerTexts();
-      const nomes = itens.map((texto) => texto.replace(/^\w+\s+/, '').trim());
+      // O ícone não entra mais no texto do item (Phosphor por classe, sem o nome escrito).
+      const nomes = itens.map((texto) => texto.trim());
       expect(nomes.findIndex((n) => n.includes('Falar com o suporte'))).toBe(nomes.findIndex((n) => n.includes('Minha conta')) + 1);
       await page.keyboard.press('Escape');
       await page.evaluate(() => sessionStorage.clear());
