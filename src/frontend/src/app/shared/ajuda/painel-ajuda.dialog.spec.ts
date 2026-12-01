@@ -1,7 +1,8 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { MatDialog } from '@angular/material/dialog';
+import { MAT_DIALOG_DEFAULT_OPTIONS, MatDialog } from '@angular/material/dialog';
+import { appConfig } from '../../app.config';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BotaoAjuda } from './botao-ajuda';
 import { AjudaService } from './painel-ajuda.dialog';
@@ -127,5 +128,39 @@ describe('app-botao-ajuda e modal de ajuda (SPEC-081)', () => {
     const fechar = Array.from(painel()!.querySelectorAll<HTMLButtonElement>('mat-dialog-actions button')).find((b) => b.textContent?.includes('Fechar'))!;
     fechar.click();
     await vi.waitFor(() => expect(painel()).toBeNull());
+  });
+
+  it('Esc dentro do manual (foco no iframe) fecha o modal; outra tecla não (card #118)', async () => {
+    const fixture = botao('tela-eventos');
+    (fixture.nativeElement as HTMLElement).querySelector('button')!.click();
+    fixture.detectChanges();
+    carregar(fixture);
+
+    const documento = quadro().contentDocument!;
+    documento.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
+    fixture.detectChanges();
+    expect(painel()).toBeTruthy();
+
+    documento.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await vi.waitFor(() => expect(painel()).toBeNull());
+  });
+
+  it('com os padrões de modal do app, o modal tem role="dialog" e devolve o foco ao fechar (card #119)', () => {
+    const padrao = appConfig.providers.find(
+      (item): item is { provide: unknown; useValue: Record<string, unknown> } => (item as { provide?: unknown }).provide === MAT_DIALOG_DEFAULT_OPTIONS,
+    )!;
+    expect(padrao.useValue['role']).toBe('dialog');
+    expect(padrao.useValue['restoreFocus']).toBe(true);
+    expect(padrao.useValue['closeOnNavigation']).toBe(false);
+    expect(padrao.useValue['panelClass']).toBe('aralu-dialog');
+
+    TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'ajuda', component: Vazio }]), padrao] });
+    const fixture = TestBed.createComponent(BotaoAjuda);
+    fixture.componentRef.setInput('secao', 'tela-eventos');
+    fixture.detectChanges();
+    (fixture.nativeElement as HTMLElement).querySelector('button')!.click();
+    fixture.detectChanges();
+
+    expect(document.querySelector('mat-dialog-container')!.getAttribute('role')).toBe('dialog');
   });
 });

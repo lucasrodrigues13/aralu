@@ -67,17 +67,22 @@ describe('âncoras do manual (SPEC-080)', () => {
     }
   });
 
-  it('o manual continua sem script, sem evento em elemento e sem recurso externo além das fontes (critério 10)', () => {
+  it('o manual continua sem script, sem evento em elemento e sem nenhum recurso externo, nem fontes (critério 10, card #120)', () => {
     expect(html).not.toMatch(/<script/i);
     expect(html).not.toMatch(/\son[a-z]+\s*=/i);
     const externos = [...html.matchAll(/(?:src|href)="(https?:\/\/[^"]+)"/g)].map((m) => m[1]);
-    expect(externos.filter((u) => !u.startsWith('https://fonts.googleapis.com/'))).toEqual([]);
+    expect(externos).toEqual([]);
+    expect(html).not.toMatch(/url\(\s*['"]?https?:/i);
+    const fontes = [...html.matchAll(/url\((fontes\/[^)]+)\)/g)].map((m) => m[1]);
+    expect(fontes.length).toBe(3);
+    expect(fontes.filter((a) => !existe('public/manual/' + a))).toEqual([]);
   });
 
-  it('todo print dos capítulos usa loading="lazy" e aponta para um arquivo que existe', () => {
+  it('todo print dos capítulos usa loading="lazy", tem texto alternativo e aponta para um arquivo que existe', () => {
     const imgs = [...html.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]).filter((t) => t.includes('shots/'));
     expect(imgs.length).toBeGreaterThan(40);
     expect(imgs.filter((t) => !t.includes('loading="lazy"'))).toEqual([]);
+    expect(imgs.filter((t) => !/\salt="[^"]+"/.test(t))).toEqual([]);
     const arquivos = imgs.map((t) => /src="(shots\/[^"]+)"/.exec(t)![1]);
     const faltando = arquivos.filter((a) => !existe('public/manual/' + a));
     expect(faltando).toEqual([]);

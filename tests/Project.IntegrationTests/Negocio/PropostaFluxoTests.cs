@@ -145,7 +145,8 @@ public class PropostaFluxoTests
         var lead = await Lead(dono, oportunidadeId);
         Assert.Equal("Duvidas", lead.GetProperty("proposta").GetProperty("situacao").GetString());
         Assert.Equal("Inclui o ensaio?", lead.GetProperty("proposta").GetProperty("mensagem").GetString());
-        Assert.Equal(DateTime.UtcNow.ToString("yyyy-MM-dd"), lead.GetProperty("retornarEm").GetString());
+        // Dia de Brasília, como o servidor: em UTC o teste falhava entre 21h e 24h (card #115).
+        Assert.Equal(Project.Application.Comum.Relogio.Hoje.ToString("yyyy-MM-dd"), lead.GetProperty("retornarEm").GetString());
 
         // Recusar com motivo: o lead não é descartado sozinho.
         await Ler(await anonimo.PostAsJsonAsync(resposta, new { tipo = "Recusar", mensagem = "Achei caro" }));

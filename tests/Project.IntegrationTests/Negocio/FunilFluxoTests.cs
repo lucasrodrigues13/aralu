@@ -127,13 +127,17 @@ public class FunilFluxoTests
 
         var contaId = ContaId(dono);
         var publico = _banco.Fabrica.CreateClient();
-        var lead = await Ler(await publico.PostAsJsonAsync($"/api/v1/public/leads/{contaId}", new
+        var criado = await Ler(await publico.PostAsJsonAsync($"/api/v1/public/leads/{contaId}", new
         {
             nome = "Lead site",
             contatoNome = "Bruno",
             telefone = "11988887777",
             email = "bruno@ex.com",
         }));
+
+        // O visitante anônimo recebe só o id (card #121); o resto a assessoria lê autenticada.
+        Assert.Equal(["id"], criado.EnumerateObject().Select(campo => campo.Name));
+        var lead = await Ler(await dono.GetAsync($"/api/v1/oportunidades/{criado.GetProperty("id").GetGuid()}"));
         Assert.Equal("Contato inicial", lead.GetProperty("estagio").GetString());
         Assert.Equal("Lead site", lead.GetProperty("nome").GetString());
     }
@@ -446,7 +450,7 @@ public class FunilFluxoTests
 
         // Lead do formulário público com contato repetido ganha o selo; origem automática.
         var anonimo = _banco.Fabrica.CreateClient();
-        var publico = await Ler(await anonimo.PostAsJsonAsync($"/api/v1/public/leads/{ContaId(dono)}", new
+        var publico = await LerLead(dono, await anonimo.PostAsJsonAsync($"/api/v1/public/leads/{ContaId(dono)}", new
         {
             nome = "Bia de novo",
             contatoNome = "Bia",
@@ -454,7 +458,7 @@ public class FunilFluxoTests
         }));
         Assert.True(publico.GetProperty("contatoRepetido").GetBoolean());
         Assert.Equal("Formulário do site", publico.GetProperty("fonte").GetString());
-        var novo = await Ler(await anonimo.PostAsJsonAsync($"/api/v1/public/leads/{ContaId(dono)}", new
+        var novo = await LerLead(dono, await anonimo.PostAsJsonAsync($"/api/v1/public/leads/{ContaId(dono)}", new
         {
             nome = "Gente nova",
             contatoNome = "Nova",
@@ -647,6 +651,13 @@ public class FunilFluxoTests
         var sessao = await entrada.Content.ReadFromJsonAsync<Sessao>();
         cliente.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", sessao!.Token);
         return cliente;
+    }
+
+    /// <summary>O lead público devolve só o id (card #121); a assessoria lê a oportunidade completa.</summary>
+    private static async Task<JsonElement> LerLead(HttpClient dono, HttpResponseMessage resposta)
+    {
+        var id = (await Ler(resposta)).GetProperty("id").GetGuid();
+        return await Ler(await dono.GetAsync($"/api/v1/oportunidades/{id}"));
     }
 
     private static async Task<JsonElement> Ler(HttpResponseMessage resposta)

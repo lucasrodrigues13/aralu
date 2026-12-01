@@ -1,5 +1,6 @@
 html {
-  --mat-sys-error-fixed-dim: rgba(247, 68, 86, 0.15);
+  // Fundo claro do vermelho (etiqueta de erro): com 12% o texto #c62828 por cima fica em 4,7:1 (card #113).
+  --mat-sys-error-fixed-dim: rgba(198, 40, 40, 0.12);
   --mat-select-container-elevation-shadow: var(--mat-sys-level3);
   --mat-list-list-item-label-text-tracking: 0;
   --mat-slide-toggle-track-height: 28px;

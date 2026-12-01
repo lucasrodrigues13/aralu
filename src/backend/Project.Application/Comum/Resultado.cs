@@ -1,6 +1,7 @@
 namespace Project.Application.Comum;
 
-public sealed record Falha(string Codigo, string Mensagem);
+/// <param name="Motivo">Detalhe para o front quando o código sozinho não basta (ex.: motivo da senha recusada: curta, comum, regras).</param>
+public sealed record Falha(string Codigo, string Mensagem, string? Motivo = null);
 
 public sealed class Resultado<T>
 {
@@ -18,7 +19,7 @@ public sealed class Resultado<T>
 
     public static Resultado<T> Sucesso(T valor) => new(valor, null);
 
-    public static Resultado<T> Erro(string codigo, string mensagem) => new(default, new Falha(codigo, mensagem));
+    public static Resultado<T> Erro(string codigo, string mensagem, string? motivo = null) => new(default, new Falha(codigo, mensagem, motivo));
 }
 
 public static class Codigos
@@ -26,4 +27,5 @@ public static class Codigos
     public const string Validacao = "validacao";
     public const string Indisponivel = "indisponivel";
     public const string Proibido = "proibido";
+    public const string Conflito = "conflito";
 }

@@ -1405,7 +1405,7 @@ public sealed class DadosEf(AppDbContext banco) : IDados
     public Task<Oportunidade?> OportunidadeDoEventoAsync(Guid contaId, Guid eventoId, CancellationToken ct) =>
         OportunidadesCompletas().FirstOrDefaultAsync(item => item.ContaId == contaId && item.EventoId == eventoId, ct);
 
-    public async Task InserirCobrancaAsync(Cliente? clienteNovo, Oportunidade? oportunidadeNova, ContratoFunil contrato, CancellationToken ct)
+    public async Task<bool> InserirCobrancaAsync(Cliente? clienteNovo, Oportunidade? oportunidadeNova, ContratoFunil contrato, CancellationToken ct)
     {
         if (clienteNovo is not null)
         {
@@ -1418,7 +1418,18 @@ public sealed class DadosEf(AppDbContext banco) : IDados
         }
 
         banco.ContratosFunil.Add(contrato);
-        await banco.SaveChangesAsync(ct);
+        try
+        {
+            await banco.SaveChangesAsync(ct);
+            return true;
+        }
+        catch (DbUpdateException erro) when (oportunidadeNova?.EventoId is not null
+            && erro.InnerException is Npgsql.PostgresException { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation, ConstraintName: "IX_Oportunidades_EventoId" })
+        {
+            // Outro pedido criou a oportunidade deste evento ao mesmo tempo (card #122). Nada foi gravado.
+            banco.DescartarAlteracoes();
+            return false;
+        }
     }
 
     public async Task<IReadOnlyDictionary<Guid, string>> NomesOportunidadesAsync(

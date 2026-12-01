@@ -8,7 +8,7 @@ import { carregandoInterceptor } from './core/carregando.interceptor';
 import { routes } from './app.routes';
 import { GD_DATE_FORMATS, GdDateAdapter } from './shared/gd-date-adapter';
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
-import { MAT_DIALOG_DEFAULT_OPTIONS } from '@angular/material/dialog';
+import { MAT_DIALOG_DEFAULT_OPTIONS, MatDialogConfig } from '@angular/material/dialog';
 import { MAT_BUTTON_TOGGLE_DEFAULT_OPTIONS } from '@angular/material/button-toggle';
 import { MAT_TABS_CONFIG } from '@angular/material/tabs';
 import { DIALOG } from './shared/dialog';
@@ -34,8 +34,10 @@ export const appConfig: ApplicationConfig = {
     { provide: MAT_BUTTON_TOGGLE_DEFAULT_OPTIONS, useValue: { hideSingleSelectionIndicator: true, hideMultipleSelectionIndicator: true } },
     // Abas alinhadas à esquerda, sem esticar.
     { provide: MAT_TABS_CONFIG, useValue: { stretchTabs: false, alignTabs: 'start' } },
-    // Todo modal usa a mesma casca (docs/design-system.md).
-    { provide: MAT_DIALOG_DEFAULT_OPTIONS, useValue: { ...DIALOG, hasBackdrop: true } },
+    // Todo modal usa a mesma casca (docs/design-system.md). O valor substitui os padrões do Material inteiros, por isso
+    // parte de new MatDialogConfig(): sem ele o modal perdia role="dialog" e a volta do foco ao fechar (card #119).
+    // closeOnNavigation fica desligado como já era: o Voltar do navegador não fecha o modal nem perde o que foi digitado.
+    { provide: MAT_DIALOG_DEFAULT_OPTIONS, useValue: { ...new MatDialogConfig(), ...DIALOG, hasBackdrop: true, closeOnNavigation: false } },
     // Paginação padrão em português (docs/design-system.md, "Paginação").
     { provide: MatPaginatorIntl, useClass: PaginadorPtBr },
   ],

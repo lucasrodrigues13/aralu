@@ -172,11 +172,13 @@ public sealed partial class AssinaturaServico
                 pendente.Status = "DELETED";
             }
         }
-        catch (ErroAsaas erro)
+        catch (Exception erro) when (erro is ErroAsaas or HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
         {
+            // Asaas fora do ar ou sem resposta também é 502 "asaas" (spec 7.2, card #123), não 500.
             UltimoDiagnostico = Diagnostico(passos);
             banco.DescartarAlteracoes();
-            return Resultado<CancelamentoResposta>.Erro(ErroAsaasCodigo, erro.Message);
+            var mensagem = erro is ErroAsaas ? erro.Message : "Não foi possível falar com o Asaas agora. Tente de novo em alguns minutos.";
+            return Resultado<CancelamentoResposta>.Erro(ErroAsaasCodigo, mensagem);
         }
 
         var comEstorno = plano.Estornar.Count > 0;

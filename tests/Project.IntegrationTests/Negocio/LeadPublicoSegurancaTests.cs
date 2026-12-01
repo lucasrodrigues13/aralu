@@ -58,6 +58,32 @@ public class LeadPublicoSegurancaTests
         Assert.True(await Existe(dono, "Pessoa Real"));
     }
 
+    /// <summary>Card #121: o visitante anônimo recebe só o id; tipo de evento inválido dá 400 com mensagem, não corpo vazio.</summary>
+    [Fact]
+    public async Task Lead_devolve_so_o_id_e_tipo_invalido_responde_400_com_mensagem()
+    {
+        var dono = await Entrar(_banco.Fabrica);
+        var anonimo = _banco.Fabrica.CreateClient();
+        var url = $"/api/v1/public/leads/{ContaId(dono)}";
+
+        var criado = await anonimo.PostAsJsonAsync(url, new { contatoNome = "Visitante Só Id", telefone = "11900002222", iniciadoEm = Ha(10) });
+        Assert.Equal(HttpStatusCode.Created, criado.StatusCode);
+        using (var corpo = JsonDocument.Parse(await criado.Content.ReadAsStringAsync()))
+        {
+            Assert.Equal(["id"], corpo.RootElement.EnumerateObject().Select(campo => campo.Name));
+        }
+
+        foreach (object tipoEvento in new object[] { "Inexistente", 99, true })
+        {
+            var resposta = await anonimo.PostAsJsonAsync(url, new { contatoNome = "Ana", tipoEvento, iniciadoEm = Ha(10) });
+            var texto = await resposta.Content.ReadAsStringAsync();
+            Assert.True(resposta.StatusCode == HttpStatusCode.BadRequest, $"tipoEvento={tipoEvento}: {(int)resposta.StatusCode} {texto}");
+            Assert.False(string.IsNullOrWhiteSpace(texto), $"tipoEvento={tipoEvento}: 400 sem corpo");
+            using var erro = JsonDocument.Parse(texto);
+            Assert.False(string.IsNullOrWhiteSpace(erro.RootElement.GetProperty("message").GetString()));
+        }
+    }
+
     [Fact]
     public async Task Campo_longo_responde_400_e_conta_inexistente_404()
     {

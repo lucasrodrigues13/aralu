@@ -425,7 +425,7 @@ public sealed class EquipeServico(
         var senhaCriada = await usuarios.AddPasswordAsync(usuario, senha);
         if (!senhaCriada.Succeeded)
         {
-            return Resultado<bool>.Erro(Codigos.Validacao, MotivoSenha.Mensagem(senhaCriada.Errors));
+            return Resultado<bool>.Erro(Codigos.Validacao, MotivoSenha.Mensagem(senhaCriada.Errors), MotivoSenha.De(senhaCriada.Errors));
         }
 
         await usuarios.UpdateSecurityStampAsync(usuario);
@@ -495,7 +495,7 @@ public sealed class EquipeServico(
 
         return troca.Errors.Any(erro => erro.Code == nameof(IdentityErrorDescriber.PasswordMismatch))
             ? Resultado<bool>.Erro(Codigos.Validacao, "A senha atual não confere.")
-            : Resultado<bool>.Erro(Codigos.Validacao, MotivoSenha.Mensagem(troca.Errors));
+            : Resultado<bool>.Erro(Codigos.Validacao, MotivoSenha.Mensagem(troca.Errors), MotivoSenha.De(troca.Errors));
     }
 
     public static string PapelDo(TipoMembro tipo) => tipo == TipoMembro.Dono ? Papeis.Organizer : Papeis.Assistant;

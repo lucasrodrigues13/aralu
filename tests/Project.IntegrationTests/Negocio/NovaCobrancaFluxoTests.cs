@@ -301,6 +301,34 @@ public class NovaCobrancaFluxoTests
         Assert.DoesNotContain(_banco.Fabrica.Logs.Linhas, linha => linha.Contains(unico, StringComparison.Ordinal) || linha.Contains("91122-3344", StringComparison.Ordinal) || linha.Contains(celular, StringComparison.Ordinal));
     }
 
+    /// <summary>
+    /// Card #122: valor acima de R$ 21.474.836,47 não estoura (era int); pedidos simultâneos no mesmo evento sem oportunidade
+    /// dão um 201 e o resto 409 com mensagem, sem 500. Card #114: a violação do índice único não vai inteira para o log do EF.
+    /// </summary>
+    [Fact]
+    public async Task Valor_alto_lanca_e_pedidos_simultaneos_no_mesmo_evento_dao_um_201_e_o_resto_409()
+    {
+        var dono = await Entrar();
+        var clienteId = await CriarCliente(dono, "Cliente Valor Alto", "11977776666");
+        var alto = await Ler(await dono.PostAsJsonAsync(Rota, Pedido(clienteId: clienteId, valor: 30_000_000m, parcelas: 3, primeira: "2027-03-10")), HttpStatusCode.Created);
+        Assert.Equal(30_000_000m, alto.GetProperty("parcelas").EnumerateArray().Sum(parcela => parcela.GetProperty("valor").GetDecimal()));
+
+        var eventoId = await CriarEvento(dono, "Simultaneo", new DateOnly(2027, 9, 18));
+        var respostas = await Task.WhenAll(Enumerable.Range(0, 8)
+            .Select(_ => dono.PostAsJsonAsync(Rota, Pedido(clienteId: clienteId, eventoId: eventoId, valor: 5000m, parcelas: 1, primeira: "2027-03-10"))));
+
+        Assert.Single(respostas, resposta => resposta.StatusCode == HttpStatusCode.Created);
+        foreach (var recusada in respostas.Where(resposta => resposta.StatusCode != HttpStatusCode.Created))
+        {
+            Assert.Equal(HttpStatusCode.Conflict, recusada.StatusCode);
+            Assert.Contains("acabou de ser lançada", await recusada.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        }
+
+        var lista = await Ler(await dono.GetAsync("/api/v1/contratos-funil"));
+        Assert.Single(lista.EnumerateArray(), item => item.GetProperty("eventoId").ValueKind == JsonValueKind.String && item.GetProperty("eventoId").GetGuid() == eventoId);
+        Assert.DoesNotContain(_banco.Fabrica.Logs.Entradas, entrada => entrada.Categoria == "Microsoft.EntityFrameworkCore.Update" && entrada.Mensagem.Contains("IX_Oportunidades_EventoId", StringComparison.Ordinal));
+    }
+
     private static object Pedido(
         Guid? clienteId = null,
         object? clienteNovo = null,

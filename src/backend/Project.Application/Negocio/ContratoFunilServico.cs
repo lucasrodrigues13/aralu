@@ -236,7 +236,11 @@ public sealed class ContratoFunilServico(IDados dados, IDadosContrato modelos, I
             parcela.ContratoFunilId = contrato.Id;
         }
 
-        await dados.InserirCobrancaAsync(clienteNovo, oportunidadeNova, contrato, ct);
+        if (!await dados.InserirCobrancaAsync(clienteNovo, oportunidadeNova, contrato, ct))
+        {
+            // Dois pedidos ao mesmo tempo no mesmo evento sem oportunidade (card #122): vale o primeiro, este não grava nada.
+            return Resultado<ContratoFunilLeitura>.Erro(Codigos.Conflito, "Outra cobrança deste evento acabou de ser lançada. Confira a lista antes de lançar de novo.");
+        }
         return Resultado<ContratoFunilLeitura>.Sucesso(Ler(contrato, oportunidade.Nome, oportunidade.EventoId));
     }
 

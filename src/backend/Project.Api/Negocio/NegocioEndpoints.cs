@@ -1402,9 +1402,10 @@ public static class NegocioEndpoints
             return Results.Json(new { id = Guid.NewGuid() }, statusCode: StatusCodes.Status201Created);
         }
 
+        // O visitante é anônimo: devolve só o id, nunca responsável, estágio ou campos internos (card #121).
         var resultado = await servico.CriarLeadPublicoAsync(contaId, pedido, ct);
         return resultado.Ok
-            ? Results.Json(resultado.Valor, statusCode: StatusCodes.Status201Created)
+            ? Results.Json(new { id = resultado.Valor!.Id }, statusCode: StatusCodes.Status201Created)
             : Falha(resultado.Falha!);
     }
 
@@ -1776,6 +1777,7 @@ public static class NegocioEndpoints
             {
                 Codigos.Indisponivel => StatusCodes.Status404NotFound,
                 Codigos.Proibido => StatusCodes.Status403Forbidden,
+                Codigos.Conflito => StatusCodes.Status409Conflict,
                 _ => StatusCodes.Status400BadRequest,
             });
 
