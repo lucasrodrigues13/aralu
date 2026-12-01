@@ -98,6 +98,14 @@ public static class AssinaturaEndpoints
             Resposta(await s.SalvarAsync(null, pedido, Relogio.Agora, ct), StatusCodes.Status201Created));
         admin.MapPut("/planos/{id:guid}", async (Guid id, PlanoPedido pedido, PlanosAdminServico s, CancellationToken ct) =>
             Resposta(await s.SalvarAsync(id, pedido, Relogio.Agora, ct)));
+
+        // Links de cadastro com trial e desconto (ex.: parceiras fundadoras).
+        admin.MapGet("/convites", async (ConvitesPromocionaisServico s, CancellationToken ct) => Results.Ok(await s.ListarAsync(ct)));
+        admin.MapPost("/convites", async (ConvitePedido pedido, ConvitesPromocionaisServico s, CancellationToken ct) =>
+            Resposta(await s.SalvarAsync(null, pedido, Relogio.Agora, ct), StatusCodes.Status201Created));
+        admin.MapPut("/convites/{id:guid}", async (Guid id, ConvitePedido pedido, ConvitesPromocionaisServico s, CancellationToken ct) =>
+            Resposta(await s.SalvarAsync(id, pedido, Relogio.Agora, ct)));
+
         admin.MapGet("/contas/{contaId:guid}/assinatura", async (Guid contaId, PlanosAdminServico s, CancellationToken ct) =>
             await s.ContaAsync(contaId, ct) is { } conta ? Results.Ok(conta) : Results.NotFound());
         admin.MapPost("/contas/{contaId:guid}/assinatura/{tipo}", async (Guid contaId, string tipo, AjustePedido pedido, ClaimsPrincipal u, PlanosAdminServico s, CancellationToken ct) =>

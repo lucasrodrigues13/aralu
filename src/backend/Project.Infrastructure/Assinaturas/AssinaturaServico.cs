@@ -154,7 +154,7 @@ public sealed partial class AssinaturaServico(AppDbContext banco, IAsaas asaas, 
             var jaUsado = await banco.DocumentosTrial.IgnoreQueryFilters().AnyAsync(item => item.DocumentoHash == hash && item.ContaId != contaId, ct);
             var vencimento = assinatura.PrimeiroVencimento(agora, jaUsado);
             var plano = await banco.Planos.AsNoTracking().FirstAsync(item => item.Id == assinatura.PlanoId, ct);
-            var valor = Assinatura.ValorCobrado(plano.ValorMensal, assinatura.ValorPersonalizado, assinatura.DescontoPercentual, assinatura.DescontoAte, vencimento);
+            var valor = assinatura.ValorPara(plano.ValorMensal, vencimento);
 
             if (assinatura.AsaasCustomerId is null)
             {
@@ -247,7 +247,7 @@ public sealed partial class AssinaturaServico(AppDbContext banco, IAsaas asaas, 
         {
             var vencimento = pago.AddDays(1);
             var plano = await banco.Planos.AsNoTracking().FirstAsync(item => item.Id == assinatura.PlanoId, ct);
-            var valor = Assinatura.ValorCobrado(plano.ValorMensal, assinatura.ValorPersonalizado, assinatura.DescontoPercentual, assinatura.DescontoAte, vencimento);
+            var valor = assinatura.ValorPara(plano.ValorMensal, vencimento);
 
             // Volta a recorrência da mesma assinatura no Asaas; só cria outra se a antiga foi removida lá (versão anterior).
             string assinaturaId;

@@ -56,6 +56,27 @@ public class AssinaturaRegraTests
     }
 
     [Fact]
+    public void Desconto_em_reais_vale_ate_a_data_e_nunca_fica_negativo()
+    {
+        var ate = new DateOnly(2027, 3, 31);
+
+        // R$ 79 de desconto em 179 = 100 até 31/03; depois volta a 179. Sem data, vale sempre.
+        Assert.Equal(100m, Assinatura.ValorCobrado(179m, null, null, ate, new DateOnly(2027, 3, 31), descontoValor: 79m));
+        Assert.Equal(179m, Assinatura.ValorCobrado(179m, null, null, ate, new DateOnly(2027, 4, 1), descontoValor: 79m));
+        Assert.Equal(100m, Assinatura.ValorCobrado(179m, null, null, null, new DateOnly(2030, 1, 1), descontoValor: 79m));
+        Assert.Equal(0m, Assinatura.ValorCobrado(179m, null, null, null, new DateOnly(2027, 1, 1), descontoValor: 250m));
+        // O personalizado continua valendo acima de qualquer desconto.
+        Assert.Equal(99m, Assinatura.ValorCobrado(179m, 99m, null, ate, new DateOnly(2027, 1, 1), descontoValor: 79m));
+
+        var assinatura = new Assinatura { DescontoValor = 79m, DescontoAte = ate };
+        Assert.Equal(100m, assinatura.ValorPara(179m, ate));
+        Assert.Equal("R$ 79,00 até 31/03/2027", assinatura.DescricaoDesconto());
+        assinatura.RemoverDesconto();
+        Assert.False(assinatura.TemDesconto);
+        Assert.Null(assinatura.DescontoAte);
+    }
+
+    [Fact]
     public void Primeiro_vencimento_no_trial_e_o_ultimo_dia_e_com_documento_usado_e_hoje()
     {
         var assinatura = Assinatura.NovoTrial(Guid.NewGuid(), Pro, Cadastro);

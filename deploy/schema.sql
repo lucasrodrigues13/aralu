@@ -3577,3 +3577,80 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261201002825_ConvitePromocional') THEN
+    ALTER TABLE "Assinaturas" ADD "ConvitePromocionalId" uuid;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261201002825_ConvitePromocional') THEN
+    ALTER TABLE "Assinaturas" ADD "DescontoValor" numeric(12,2);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261201002825_ConvitePromocional') THEN
+    CREATE TABLE "ConvitesPromocionais" (
+        "Id" uuid NOT NULL,
+        "Codigo" character varying(40) NOT NULL,
+        "Nome" character varying(80) NOT NULL,
+        "PlanoId" uuid,
+        "DiasDeTrial" integer NOT NULL,
+        "DescontoPercentual" numeric(5,2),
+        "DescontoValor" numeric(12,2),
+        "MesesDeDesconto" integer,
+        "LimiteDeUsos" integer,
+        "Usos" integer NOT NULL,
+        "ValidoAte" date,
+        "Ativo" boolean NOT NULL,
+        "CriadoEm" timestamp with time zone NOT NULL,
+        "AtualizadoEm" timestamp with time zone NOT NULL,
+        CONSTRAINT "PK_ConvitesPromocionais" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_ConvitesPromocionais_Planos_PlanoId" FOREIGN KEY ("PlanoId") REFERENCES "Planos" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261201002825_ConvitePromocional') THEN
+    CREATE INDEX "IX_Assinaturas_ConvitePromocionalId" ON "Assinaturas" ("ConvitePromocionalId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261201002825_ConvitePromocional') THEN
+    CREATE UNIQUE INDEX "IX_ConvitesPromocionais_Codigo" ON "ConvitesPromocionais" ("Codigo");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261201002825_ConvitePromocional') THEN
+    CREATE INDEX "IX_ConvitesPromocionais_PlanoId" ON "ConvitesPromocionais" ("PlanoId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261201002825_ConvitePromocional') THEN
+    ALTER TABLE "Assinaturas" ADD CONSTRAINT "FK_Assinaturas_ConvitesPromocionais_ConvitePromocionalId" FOREIGN KEY ("ConvitePromocionalId") REFERENCES "ConvitesPromocionais" ("Id") ON DELETE RESTRICT;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261201002825_ConvitePromocional') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261201002825_ConvitePromocional', '10.0.4');
+    END IF;
+END $EF$;
+COMMIT;
+

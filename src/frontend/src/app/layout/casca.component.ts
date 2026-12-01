@@ -389,6 +389,7 @@ export class CascaComponent implements OnDestroy {
       itens: [
         { rotulo: 'Início Admin', icone: 'admin_panel_settings', rota: '/admin' },
         { rotulo: 'Planos', icone: 'sell', rota: '/admin/planos' },
+        { rotulo: 'Convites', icone: 'card_giftcard', rota: '/admin/convites' },
       ],
     };
     // Admin sem conta escolhida só tem o Início Admin; com conta escolhida vê o menu inteiro dela.

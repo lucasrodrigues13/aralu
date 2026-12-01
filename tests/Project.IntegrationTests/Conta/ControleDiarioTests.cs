@@ -64,6 +64,32 @@ public class ControleDiarioTests
     }
 
     [Fact]
+    public async Task Trial_de_30_dias_avisa_so_nos_ultimos_dias()
+    {
+        var (_, contaId, email) = await EntrarDono();
+        int Avisos() => _banco.Fabrica.Email.Mensagens.Count(item => item.Email == email && item.Assunto is { } a && a.Contains("teste na Aralu"));
+        Task IniciouHaNoTrialDe30(int dias) => Mudar(contaId, item =>
+        {
+            item.TrialIniciaEm = DateTimeOffset.UtcNow.AddDays(-dias).AddMinutes(-1);
+            item.TrialTerminaEm = item.TrialIniciaEm.AddDays(30);
+        });
+
+        // Nos dias 11 a 14 de um trial de 30 (convite ou extensão do Admin), ainda faltam muitos dias: nada sai.
+        await IniciouHaNoTrialDe30(13);
+        await Rodar();
+        Assert.Equal(0, Avisos());
+
+        await IniciouHaNoTrialDe30(26); // 27º dia: faltam 4
+        await Rodar();
+        Assert.Equal(1, Avisos());
+
+        await IniciouHaNoTrialDe30(29); // 30º dia: o último
+        await Rodar();
+        Assert.Equal(2, Avisos());
+        Assert.Contains(_banco.Fabrica.Email.Mensagens, item => item.Email == email && item.Assunto == "Hoje é o último dia do seu teste na Aralu");
+    }
+
+    [Fact]
     public async Task Atraso_avisa_no_1o_e_no_4o_dia_e_bloqueia_no_6o()
     {
         var (_, contaId, email) = await EntrarDono();

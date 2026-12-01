@@ -5,6 +5,7 @@ using Project.Application.Comum;
 using Project.Application.Conta;
 using Microsoft.EntityFrameworkCore;
 using Project.Domain.Equipe;
+using Project.Infrastructure.Assinaturas;
 using Project.Infrastructure.Conta;
 using Project.Infrastructure.Persistencia;
 
@@ -16,6 +17,12 @@ public static class ContaEndpoints
     {
         var conta = app.MapGroup("/api/v1/conta");
         conta.MapPost("/cadastro", Cadastrar).RequireRateLimiting("cadastro");
+        // Condição do link de convite, para a tela de cadastro mostrar antes de criar a conta.
+        conta.MapGet("/convites/{codigo}", async (string codigo, ConvitesPromocionaisServico convites, CancellationToken ct) =>
+            await convites.PublicoAsync(codigo, ct) is { } convite
+                ? Results.Ok(convite)
+                : Erro(StatusCodes.Status404NotFound, "convite-indisponivel", MensagemConviteIndisponivel))
+            .RequireRateLimiting("publico-ip");
         conta.MapPost("/entrar", Entrar).RequireRateLimiting("login");
         conta.MapPost("/confirmar-email", Confirmar);
         conta.MapPost("/reenviar-confirmacao", Reenviar).RequireRateLimiting("reenvio");
@@ -28,6 +35,8 @@ public static class ContaEndpoints
         app.MapGet("/api/v1/admin/area", Area)
             .RequireAuthorization(policy => policy.RequireRole(Papeis.Admin));
     }
+
+    private const string MensagemConviteIndisponivel = "Este convite não está mais disponível. Você ainda pode criar a conta com o teste grátis de 14 dias.";
 
     private static async Task<IResult> Cadastrar(
         CadastroPedido pedido,
@@ -67,9 +76,11 @@ public static class ContaEndpoints
             UserName = endereco,
             Email = endereco,
         };
-        var (resultado, errosDaSenha) = await cadastro.CriarDonoAsync(usuario, senha, ct);
+        var (resultado, errosDaSenha) = await cadastro.CriarDonoAsync(usuario, senha, ct, pedido.Convite);
         switch (resultado)
         {
+            case ResultadoCadastro.ConviteIndisponivel:
+                return Erro(StatusCodes.Status409Conflict, "convite-indisponivel", MensagemConviteIndisponivel);
             case ResultadoCadastro.Duplicado:
                 return Erro(StatusCodes.Status409Conflict, "duplicado", "Já existe conta para este e-mail.");
             case ResultadoCadastro.SenhaInvalida:
@@ -439,7 +450,7 @@ public static class ContaEndpoints
         => Results.Json(new ErroResposta(code, message), statusCode: status);
 }
 
-public sealed record CadastroPedido(string? Email, string? Senha, string? Confirmacao, bool? AceiteTermos = null);
+public sealed record CadastroPedido(string? Email, string? Senha, string? Confirmacao, bool? AceiteTermos = null, string? Convite = null);
 public sealed record LoginPedido(string? Email, string? Senha);
 public sealed record EmailPedido(string? Email);
 public sealed record TokenPedido(string? UsuarioId, string? Token);

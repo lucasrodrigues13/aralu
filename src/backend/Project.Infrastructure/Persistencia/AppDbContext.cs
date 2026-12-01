@@ -49,6 +49,8 @@ public sealed class AppDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<Project.Domain.Assinaturas.AvisoAssinatura> AvisosAssinatura => Set<Project.Domain.Assinaturas.AvisoAssinatura>();
 
+    public DbSet<Project.Domain.Assinaturas.ConvitePromocional> ConvitesPromocionais => Set<Project.Domain.Assinaturas.ConvitePromocional>();
+
     public DbSet<PerfilAssessoria> Perfis => Set<PerfilAssessoria>();
 
     public DbSet<ModeloEvento> Modelos => Set<ModeloEvento>();

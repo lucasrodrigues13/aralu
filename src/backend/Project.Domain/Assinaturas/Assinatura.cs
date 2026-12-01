@@ -40,9 +40,23 @@ public sealed class Assinatura : ITemConta
 
     public decimal? ValorPersonalizado { get; set; }
 
+    /// <summary>Desconto em %. Nunca junto com <see cref="DescontoValor"/>.</summary>
     public decimal? DescontoPercentual { get; set; }
 
+    /// <summary>Desconto em R$ sobre o valor do plano (ex.: 179 − 79 = 100). Nunca junto com <see cref="DescontoPercentual"/>.</summary>
+    public decimal? DescontoValor { get; set; }
+
+    /// <summary>Último vencimento com desconto (% ou R$). Nulo = sem data de fim.</summary>
     public DateOnly? DescontoAte { get; set; }
+
+    public bool TemDesconto => DescontoPercentual is not null || DescontoValor is not null;
+
+    public void RemoverDesconto()
+    {
+        DescontoPercentual = null;
+        DescontoValor = null;
+        DescontoAte = null;
+    }
 
     /// <summary>Valor que o Asaas cobra hoje (plano, personalizado ou com desconto), gravado ao assinar ou ao o Admin mudar.</summary>
     public decimal Valor { get; set; }
@@ -80,6 +94,9 @@ public sealed class Assinatura : ITemConta
     /// Gravada uma vez, no 1º pagamento confirmado, e nunca esvaziada: assinar de novo não abre outro prazo.
     /// </summary>
     public string? CobrancaContratacaoId { get; set; }
+
+    /// <summary>Convite pelo qual a conta se cadastrou, se houver (trial e desconto aplicados no cadastro).</summary>
+    public Guid? ConvitePromocionalId { get; set; }
 
     public bool TemTrocaPendente => UpgradePlanoId is not null || DowngradePlanoId is not null;
 
@@ -126,20 +143,41 @@ public sealed class Assinatura : ITemConta
     };
 
     /// <summary>
-    /// Valor da conta (R10): o personalizado, se houver; senão o do plano, com o desconto enquanto valer.
-    /// Arredondado em centavos (ex.: 30% de 179 = 125,30).
+    /// Valor da conta (R10): o personalizado, se houver; senão o do plano, com o desconto (% ou R$) enquanto valer.
+    /// Arredondado em centavos (ex.: 30% de 179 = 125,30). O desconto em R$ nunca deixa o valor negativo.
     /// </summary>
-    public static decimal ValorCobrado(decimal valorPlano, decimal? personalizado, decimal? descontoPercentual, DateOnly? descontoAte, DateOnly vencimento)
+    public static decimal ValorCobrado(decimal valorPlano, decimal? personalizado, decimal? descontoPercentual, DateOnly? descontoAte, DateOnly vencimento, decimal? descontoValor = null)
     {
         if (personalizado is decimal fixo)
         {
             return fixo;
         }
 
-        var descontoVale = descontoPercentual is > 0 && (descontoAte is null || vencimento <= descontoAte);
-        return descontoVale
-            ? Math.Round(valorPlano * (1 - descontoPercentual!.Value / 100m), 2, MidpointRounding.AwayFromZero)
+        if (descontoAte is DateOnly fim && vencimento > fim)
+        {
+            return valorPlano;
+        }
+
+        if (descontoValor is > 0)
+        {
+            return Math.Max(valorPlano - descontoValor.Value, 0m);
+        }
+
+        return descontoPercentual is > 0
+            ? Math.Round(valorPlano * (1 - descontoPercentual.Value / 100m), 2, MidpointRounding.AwayFromZero)
             : valorPlano;
+    }
+
+    /// <summary>Valor desta conta num vencimento, com o personalizado e o desconto dela.</summary>
+    public decimal ValorPara(decimal valorPlano, DateOnly vencimento) =>
+        ValorCobrado(valorPlano, ValorPersonalizado, DescontoPercentual, DescontoAte, vencimento, DescontoValor);
+
+    /// <summary>Resumo legível do desconto para o histórico: "30% até 31/03/2027" ou "R$ 79,00 sem data de fim".</summary>
+    public string DescricaoDesconto()
+    {
+        var pt = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
+        var quanto = DescontoValor is decimal valor ? $"R$ {valor.ToString("N2", pt)}" : $"{DescontoPercentual?.ToString("0.##", pt)}%";
+        return DescontoAte is DateOnly fim ? $"{quanto} até {fim:dd/MM/yyyy}" : $"{quanto} sem data de fim";
     }
 
     /// <summary>

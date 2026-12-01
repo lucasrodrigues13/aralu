@@ -92,6 +92,42 @@ public class PlanosAdminTests
     }
 
     [Fact]
+    public async Task Desconto_em_reais_com_data_de_fim_vai_ao_asaas_e_troca_com_o_percentual()
+    {
+        var admin = await EntrarAdmin();
+        var (dona, contaId) = await EntrarDono();
+        await Ler(await dona.PostAsJsonAsync("/api/v1/assinatura/assinar", new { documento = "11144477735", nomeCobranca = "X", formaPagamento = "pix" }));
+        var url = $"/api/v1/admin/contas/{contaId}/assinatura/desconto";
+
+        // R$ 79 de desconto no Pro (179) até uma data: R$ 100, e o Asaas recebe o novo valor.
+        var ate = Project.Domain.Comum.HorarioBrasil.Data(DateTimeOffset.UtcNow).AddMonths(5);
+        var conta = await Ler(await admin.PostAsJsonAsync(url, new { descontoValor = 79m, ate, motivo = "Parceira" }));
+        Assert.Equal(100m, conta.GetProperty("valorCobrado").GetDecimal());
+        Assert.Equal(79m, conta.GetProperty("descontoValor").GetDecimal());
+        Assert.Equal(JsonValueKind.Null, conta.GetProperty("descontoPercentual").ValueKind);
+        Assert.Equal(ate, DateOnly.Parse(conta.GetProperty("descontoAte").GetString()!));
+        Assert.Contains(100m, _banco.Fabrica.Asaas.ValoresAtualizados.Values);
+        Assert.Contains("R$ 79,00 até", conta.GetProperty("historico")[0].GetProperty("detalhe").GetString());
+
+        // Trocar para % limpa o desconto em R$ (só um vale por vez).
+        var emPercentual = await Ler(await admin.PostAsJsonAsync(url, new { percentual = 10m, motivo = "Troca" }));
+        Assert.Equal(161.10m, emPercentual.GetProperty("valorCobrado").GetDecimal());
+        Assert.Equal(JsonValueKind.Null, emPercentual.GetProperty("descontoValor").ValueKind);
+        Assert.Equal(JsonValueKind.Null, emPercentual.GetProperty("descontoAte").ValueKind);
+
+        // Os dois juntos, nenhum, zero ou acima do valor do plano: recusado.
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsJsonAsync(url, new { percentual = 10m, descontoValor = 10m, motivo = "x" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsJsonAsync(url, new { motivo = "x" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsJsonAsync(url, new { descontoValor = 0m, motivo = "x" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsJsonAsync(url, new { descontoValor = 180m, motivo = "x" })).StatusCode);
+
+        // Remover tira os dois tipos e a data.
+        var sem = await Ler(await admin.PostAsJsonAsync(url, new { remover = true, motivo = "Fim" }));
+        Assert.Equal(179m, sem.GetProperty("valorCobrado").GetDecimal());
+        Assert.Equal(JsonValueKind.Null, sem.GetProperty("descontoPercentual").ValueKind);
+    }
+
+    [Fact]
     public async Task Plano_padrao_nao_e_desativado_e_dono_nao_acessa_o_admin()
     {
         var admin = await EntrarAdmin();

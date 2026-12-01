@@ -47,6 +47,18 @@ public static class MapaAssinaturas
         assinatura.Property(item => item.Valor).HasPrecision(12, 2);
         assinatura.Property(item => item.ValorPersonalizado).HasPrecision(12, 2);
         assinatura.Property(item => item.DescontoPercentual).HasPrecision(5, 2);
+        assinatura.Property(item => item.DescontoValor).HasPrecision(12, 2);
+        assinatura.HasOne<ConvitePromocional>().WithMany().HasForeignKey(item => item.ConvitePromocionalId).OnDelete(DeleteBehavior.Restrict);
+
+        var convite = modelBuilder.Entity<ConvitePromocional>();
+        convite.ToTable("ConvitesPromocionais");
+        convite.HasIndex(item => item.Codigo).IsUnique();
+        convite.Property(item => item.Codigo).HasMaxLength(40);
+        convite.Property(item => item.Nome).HasMaxLength(80);
+        convite.Property(item => item.DescontoPercentual).HasPrecision(5, 2);
+        convite.Property(item => item.DescontoValor).HasPrecision(12, 2);
+        // O plano do convite (ex.: "Parceiras", não público). Nulo = o plano padrão.
+        convite.HasOne<Plano>().WithMany().HasForeignKey(item => item.PlanoId).OnDelete(DeleteBehavior.Restrict);
         assinatura.Property(item => item.UpgradeValor).HasPrecision(12, 2);
         assinatura.Property(item => item.UpgradeCobrancaId).HasMaxLength(100);
         assinatura.Property(item => item.CobrancaContratacaoId).HasMaxLength(100);
