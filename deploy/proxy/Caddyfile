@@ -1,3 +1,17 @@
+# ── Pré-lançamento ───────────────────────────────────────────────────
+# Até o banco de produção ser zerado, o app fica atrás da tela "Lançamento em breve" (pasta em-breve):
+# ninguém chega ao cadastro e nenhuma requisição chega ao app de produção, então nada de navegação
+# vira chamada ao Asaas. Para reabrir, desfazer as linhas marcadas com REABRIR.
+(em_breve) {
+	header Cache-Control "no-store"
+	header Retry-After "3600"
+	root * /etc/caddy/proxy/em-breve
+	rewrite * /index.html
+	file_server {
+		status 503
+	}
+}
+
 # ── Produção ─────────────────────────────────────────────────────────
 # aralu.com.br é a landing (SPEC-068), servida pelo container "landing" em 127.0.0.1:8091.
 # Links antigos do app (RSVP, proposta, QR...) são redirecionados para app.aralu.com.br
@@ -7,9 +21,11 @@ aralu.com.br {
 	encode zstd gzip
 	header -Server
 
+	# Pré-lançamento: /api fechado (formulários e webhooks não chegam ao app).
+	# REABRIR: voltar para "reverse_proxy 127.0.0.1:8081".
 	@api path /api/*
 	handle @api {
-		reverse_proxy 127.0.0.1:8081
+		respond "Lançamento em breve" 503
 	}
 
 	handle {
@@ -38,7 +54,8 @@ app.aralu.com.br {
 		-Server
 		X-Robots-Tag "noindex, nofollow"
 	}
-	reverse_proxy 127.0.0.1:8081
+	# Pré-lançamento. REABRIR: trocar a linha abaixo por "reverse_proxy 127.0.0.1:8081".
+	import em_breve
 }
 
 # Medição de visitas da landing (Umami, deploy/metricas). Só o painel e o script; fora dos buscadores.

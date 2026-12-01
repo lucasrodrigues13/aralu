@@ -2,6 +2,11 @@
 
 Todas as mudanças relevantes da Aralu, por versão. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento semântico (MAJOR.MINOR.PATCH). O passo a passo está na skill `.claude/skills/versao-release`.
 
+## [1.0.2] - 2026-11-30
+
+### Alterado
+- Pré-lançamento: app.aralu.com.br mostra a tela "Lançamento em breve" e o /api de aralu.com.br responde 503, então ninguém se cadastra em produção nem dispara chamada ao Asaas até o banco ser zerado. A landing continua no ar.
+
 ## [1.0.1] - 2026-11-28
 
 ### Corrigido
