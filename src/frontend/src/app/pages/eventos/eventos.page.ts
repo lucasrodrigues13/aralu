@@ -93,7 +93,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
           (change)="trocarAba($event.value)"
           aria-label="Situação dos eventos"
         >
-          @for (aba of abas; track aba.valor; let indice = $index) {
+          <!-- Só as situações: Estatísticas é outra visão e fica no botão ao lado de "Novo evento". -->
+          @for (aba of abasDeSituacao; track aba.valor; let indice = $index) {
             <mat-button-toggle [value]="indice">{{ aba.rotulo }}</mat-button-toggle>
           }
         </mat-button-toggle-group>
@@ -139,6 +140,10 @@ import { MatTooltipModule } from '@angular/material/tooltip';
         }
           </div>
           <div class="barra-lista-acoes">
+            <button mat-stroked-button type="button" [attr.aria-pressed]="ehEstatisticas()" (click)="alternarEstatisticas()">
+              <mat-icon aria-hidden="true">{{ ehEstatisticas() ? 'arrow_back' : 'analytics' }}</mat-icon>
+              {{ ehEstatisticas() ? 'Voltar para a lista' : 'Ver estatísticas' }}
+            </button>
             <button mat-flat-button type="button" (click)="abrir()"><mat-icon>add</mat-icon> Novo evento</button>
           </div>
         </div>
@@ -349,6 +354,13 @@ export class EventosPage implements OnInit {
   /** Tira o filtro de respostas e fica na aba Em andamento. */
   protected verTodos(): void {
     void this.router.navigate(['/eventos'], { queryParams: { situacao: 'EmAndamento' } });
+  }
+
+  /** As três situações do filtro; Estatísticas continua em `abas` (e em `?situacao=Estatisticas`), fora do grupo. */
+  protected readonly abasDeSituacao = this.abas.filter((aba) => aba.valor !== 'Estatisticas');
+
+  protected alternarEstatisticas(): void {
+    void this.router.navigate(['/eventos'], { queryParams: { situacao: this.ehEstatisticas() ? 'EmAndamento' : 'Estatisticas' } });
   }
 
   protected trocarAba(indice: number): void {

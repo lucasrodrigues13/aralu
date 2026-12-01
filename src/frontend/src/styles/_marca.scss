@@ -596,3 +596,30 @@ html.dark-theme .bg-primary.text-white {
     overflow: visible;
   }
 }
+
+// ---------------------------------------------------------------- Grupos de botões no celular
+// O grupo (situação, visão, período) não rola escondido para o lado: quando as opções não cabem numa linha, elas
+// quebram para a de baixo e todas ficam à vista. As linhas entre as opções vêm do fundo do grupo aparecendo no vão.
+@media (max-width: 599px) {
+  .mat-button-toggle-group-appearance-standard {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px;
+    width: 100%;
+    overflow: hidden;
+    background: var(--mat-sys-outline);
+  }
+
+  .mat-button-toggle-group-appearance-standard .mat-button-toggle {
+    flex: 1 1 auto;
+    border: 0 !important;
+  }
+
+  .mat-button-toggle-group-appearance-standard .mat-button-toggle:not(.mat-button-toggle-checked) {
+    background: var(--mat-sys-surface);
+  }
+
+  .mat-button-toggle-group-appearance-standard .mat-button-toggle-button {
+    width: 100%;
+  }
+}
