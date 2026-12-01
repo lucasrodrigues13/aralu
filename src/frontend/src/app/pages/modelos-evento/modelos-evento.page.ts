@@ -109,7 +109,7 @@ export class CriarModeloDialog {
         </div>
       </div>
       @if (!carregado()) {
-        <app-estado titulo="Carregando…" />
+        <app-estado titulo="Carregando" />
       } @else if (modelos().length === 0) {
         <app-estado [titulo]="busca() ? 'Nada encontrado' : 'Nenhum modelo ainda'" [texto]="busca() ? 'Mude a busca ou os filtros.' : undefined" />
       } @else {

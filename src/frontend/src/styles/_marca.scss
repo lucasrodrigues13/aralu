@@ -285,3 +285,40 @@ html.dark-theme .bg-primary.text-white {
   color: inherit;
   font-weight: inherit;
 }
+
+// Ícone da etiqueta de situação, pelo tipo. O texto alternativo vazio ("/ ''") tira o nome do ícone do leitor de tela:
+// a palavra da etiqueta já diz o estado.
+.etiqueta::before {
+  flex: none;
+  font-family: 'Material Symbols Outlined';
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1;
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  content: 'radio_button_unchecked';
+  content: 'radio_button_unchecked' / '';
+}
+
+.etiqueta-sucesso::before,
+.etiqueta.text-success::before { content: 'check_circle'; content: 'check_circle' / ''; }
+.etiqueta-alerta::before,
+.etiqueta.text-warning::before { content: 'schedule'; content: 'schedule' / ''; }
+.etiqueta-erro::before,
+.etiqueta.text-error::before { content: 'error'; content: 'error' / ''; }
+.etiqueta-info::before,
+.etiqueta.text-info::before { content: 'info'; content: 'info' / ''; }
+.etiqueta-primario::before,
+.etiqueta.text-primary::before { content: 'event'; content: 'event' / ''; }
+
+// Etiqueta que já traz o próprio ícone não ganha o segundo.
+.etiqueta:has(.mat-icon)::before {
+  content: none;
+}
+
+// Cabeçalho de tabela não quebra no meio da palavra ("Praz / o"): só quebra entre palavras.
+.pageWrapper th,
+.aralu-dialog th {
+  overflow-wrap: normal;
+  word-break: keep-all;
+}

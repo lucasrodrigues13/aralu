@@ -30,7 +30,7 @@ type Vinculo = EventoServico['fornecedores'][number];
       </div>
       <div class="px-6 pb-6">
         @if (!evento()) {
-          <p class="text-sm text-muted">Carregando…</p>
+          <p class="text-sm text-muted">Carregando</p>
         } @else if (grupos().length === 0) {
           <p class="text-sm text-muted">
             Nenhum fornecedor neste evento ainda. Adicione serviços e fornecedores na aba Fornecedores para enviar os contratos.

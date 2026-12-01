@@ -223,7 +223,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
             </div>
           }
         } @else if (!carregado()) {
-          <app-estado titulo="Carregando…" />
+          <app-estado titulo="Carregando" />
         } @else if (eventos().length === 0 && soPendentes()) {
           <app-estado icone="how_to_reg" titulo="Nenhum convidado sem resposta" texto="Todos os convidados dos eventos em andamento já responderam." />
         } @else if (eventos().length === 0) {

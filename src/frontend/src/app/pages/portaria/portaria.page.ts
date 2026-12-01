@@ -27,7 +27,7 @@ type StatusConvite = 'Pendente' | 'Parcial' | 'Completo';
   template: `
     <app-pagina-publica [titulo]="titulo()" [subtitulo]="subtitulo()">
       @if (carregando()) {
-        <mat-card class="cardWithShadow"><mat-card-content><app-estado titulo="Carregando…" /></mat-card-content></mat-card>
+        <mat-card class="cardWithShadow"><mat-card-content><app-estado titulo="Carregando" /></mat-card-content></mat-card>
       } @else if (indisponivel()) {
         <mat-card class="cardWithShadow"><mat-card-content>
           <app-estado icone="link_off" titulo="Este link não está mais disponível" texto="Fale com quem organizou o evento." />

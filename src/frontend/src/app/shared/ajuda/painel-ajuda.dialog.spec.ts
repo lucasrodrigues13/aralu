@@ -60,7 +60,7 @@ describe('app-botao-ajuda e modal de ajuda (SPEC-081)', () => {
     expect(painel()!.textContent).toContain('Carregando');
   });
 
-  it('depois do load aplica o hash da seção e some o "Carregando…"', () => {
+  it('depois do load aplica o hash da seção e some o "Carregando"', () => {
     const fixture = botao('tela-evento-cadastro');
     (fixture.nativeElement as HTMLElement).querySelector('button')!.click();
     fixture.detectChanges();

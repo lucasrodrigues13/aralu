@@ -319,7 +319,7 @@ const CLASSE_ETAPA: Record<string, string> = {
                       </span>
                     </span>
                     @if (item.servico.fornecedores.length === 0) {
-                      <span class="inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap bg-light-error text-error">Sem fornecedor</span>
+                      <span class="etiqueta etiqueta-erro bg-light-error text-error">Sem fornecedor</span>
                     } @else {
                       <span [class]="classeEtapa(item.contratados > 0 ? 'Contratado' : 'Orcamento')">
                         {{ item.contratados }} de {{ item.servico.fornecedores.length }} {{ item.servico.fornecedores.length === 1 ? 'contratado' : 'contratados' }}
@@ -530,7 +530,7 @@ export class EventoFornecedoresPage implements OnInit {
   }
 
   protected classeEtapa(etapa: string): string {
-    return `inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap ${CLASSE_ETAPA[etapa] ?? 'bg-light-primary text-primary'}`;
+    return `etiqueta ${CLASSE_ETAPA[etapa] ?? 'bg-light-primary text-primary'}`;
   }
 
   /** Serviços do catálogo da conta (ou um novo); os que já estão no evento vêm bloqueados. */

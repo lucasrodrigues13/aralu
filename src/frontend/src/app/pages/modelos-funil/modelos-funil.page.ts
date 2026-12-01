@@ -226,7 +226,7 @@ export class ModeloFunilDialog {
         </div>
       </div>
       @if (!carregado()) {
-        <app-estado titulo="Carregando…" />
+        <app-estado titulo="Carregando" />
       } @else if (lista().length === 0) {
         <app-estado [titulo]="busca() ? 'Nada encontrado' : vazio" [texto]="busca() ? 'Mude a busca ou os filtros.' : undefined" />
       } @else {

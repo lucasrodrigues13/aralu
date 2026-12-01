@@ -112,7 +112,7 @@ export { cardsPorSituacao } from '../../shared/convite-lista';
                               <li class="flex flex-wrap items-center gap-x-3 gap-y-1">
                                 <span class="font-semibold">{{ pessoa.nome }}</span>
                                 <span [class]="classeSituacao(pessoa.situacaoTela)">{{ pessoa.situacaoTela }}</span>
-                                @if (pessoa.principal) { <span class="inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap bg-light text-muted">Principal</span> }
+                                @if (pessoa.principal) { <span class="etiqueta etiqueta-neutro bg-light text-muted">Principal</span> }
                                 @for (dado of preenchidos(pessoa); track dado) { <span class="text-xs text-muted">{{ dado }}</span> }
                                 @if (pessoa.celular && !pessoa.principal) {
                                   <button mat-button type="button" (click)="principal(item.id, pessoa.id)">Usar este telefone</button>
@@ -230,9 +230,9 @@ export class ConvidadosPage implements OnInit {
 
   protected classeSituacao(situacao: string): string {
     const texto = (situacao ?? '').toLowerCase();
-    if (texto.startsWith('confirm')) return 'inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap bg-light-success text-success';
-    if (texto.startsWith('não') || texto.startsWith('nao') || texto.startsWith('cancel')) return 'inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap bg-light-error text-error';
-    return 'inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap bg-light-warning text-warning';
+    if (texto.startsWith('confirm')) return 'etiqueta etiqueta-sucesso bg-light-success text-success';
+    if (texto.startsWith('não') || texto.startsWith('nao') || texto.startsWith('cancel')) return 'etiqueta etiqueta-erro bg-light-error text-error';
+    return 'etiqueta etiqueta-alerta bg-light-warning text-warning';
   }
 
   protected principal(conviteId: string, convidadoId: string): void {

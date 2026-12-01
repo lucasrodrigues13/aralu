@@ -40,7 +40,7 @@ import { Paginacao } from '../../shared/paginacao';
     <div class="p-6 flex flex-wrap items-center justify-between gap-4">
       <div>
         <mat-card-title role="heading" aria-level="2" class="mb-0">Tarefas</mat-card-title>
-        <mat-card-subtitle>Pendências dos eventos da assessoria.</mat-card-subtitle>
+        <mat-card-subtitle>Tarefas de todos os eventos da assessoria.</mat-card-subtitle>
       </div>
     </div>
     <mat-card-content class="border-t border-border">
@@ -151,7 +151,7 @@ import { Paginacao } from '../../shared/paginacao';
     </mat-button-toggle-group>
     @if (visao() === 'lista') {
         @if (!carregado()) {
-          <app-estado titulo="Carregando…" />
+          <app-estado titulo="Carregando" />
         } @else if (visiveis().length === 0) {
           <app-estado [titulo]="vazio().titulo" [texto]="vazio().texto" />
         } @else {
@@ -231,7 +231,7 @@ import { Paginacao } from '../../shared/paginacao';
         }
     } @else if (visao() === 'situacao') {
       @if (!carregado()) {
-        <app-estado titulo="Carregando…" />
+        <app-estado titulo="Carregando" />
       } @else if (visiveis().length === 0) {
         <app-estado [titulo]="vazio().titulo" [texto]="vazio().texto" />
       } @else {
@@ -248,7 +248,7 @@ import { Paginacao } from '../../shared/paginacao';
       }
     } @else {
       @if (!carregado()) {
-        <app-estado titulo="Carregando…" />
+        <app-estado titulo="Carregando" />
       } @else if (porDia().length === 0) {
         <app-estado [titulo]="vazio().titulo" [texto]="vazio().texto" />
       } @else {
@@ -421,10 +421,10 @@ export class TarefasPage implements OnInit {
   }
 
   protected classeSituacao(situacao: string): string {
-    if (situacao === 'Concluida') return 'inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap bg-light-success text-success';
-    if (situacao === 'Atrasada') return 'inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap bg-light-error text-error';
-    if (situacao === 'EmAndamento') return 'inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap bg-light-info text-info';
-    return 'inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap bg-light-warning text-warning';
+    if (situacao === 'Concluida') return 'etiqueta etiqueta-sucesso bg-light-success text-success';
+    if (situacao === 'Atrasada') return 'etiqueta etiqueta-erro bg-light-error text-error';
+    if (situacao === 'EmAndamento') return 'etiqueta etiqueta-info bg-light-info text-info';
+    return 'etiqueta etiqueta-alerta bg-light-warning text-warning';
   }
 
   protected nomesResponsaveis(tarefa: Tarefa): string {

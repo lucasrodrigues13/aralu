@@ -48,7 +48,7 @@ import { BriefingEditorDialog } from './briefing-editor.dialog';
         </div>
       </div>
       @if (!carregado()) {
-        <app-estado titulo="Carregando…" />
+        <app-estado titulo="Carregando" />
       } @else if (lista().length === 0) {
         <app-estado [titulo]="busca() ? 'Nada encontrado' : 'Nenhum modelo ainda'" [texto]="busca() ? 'Mude a busca ou os filtros.' : undefined" />
       } @else {

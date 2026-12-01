@@ -743,7 +743,7 @@ export class ContratoDialog {
         </div>
       </div>
       @if (!carregado()) {
-        <app-estado titulo="Carregando…" />
+        <app-estado titulo="Carregando" />
       } @else if (visiveis().length === 0) {
         <app-estado [titulo]="contratos().length === 0 ? 'Nenhum modelo ainda' : 'Nada encontrado'" [texto]="contratos().length === 0 ? undefined : 'Mude a busca ou os filtros.'" />
       } @else {

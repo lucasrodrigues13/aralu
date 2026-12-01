@@ -65,7 +65,7 @@ function hojeLocal(): string {
               }
               <mat-autocomplete #listaEventos="matAutocomplete" [displayWith]="nomeDoEvento" (optionSelected)="aoEscolherEvento($event.option.value)">
                 @if (eventosEstado() === 'carregando') {
-                  <mat-option disabled>Carregando…</mat-option>
+                  <mat-option disabled>Carregando</mat-option>
                 } @else if (eventosEstado() === 'erro') {
                   <mat-option disabled>Não foi possível carregar. Feche e abra de novo.</mat-option>
                 } @else {
@@ -88,7 +88,7 @@ function hojeLocal(): string {
               <mat-autocomplete #listaClientes="matAutocomplete" class="painel-com-criar" [displayWith]="nomeDoCliente" (optionSelected)="aoEscolherCliente($event.option.value)">
                 <mat-option class="opcao-criar" [value]="novoCliente"><mat-icon>person_add</mat-icon> Criar novo cliente{{ buscaCliente() ? ': ' + buscaCliente() : '' }}</mat-option>
                 @if (clientesEstado() === 'carregando') {
-                  <mat-option disabled>Carregando…</mat-option>
+                  <mat-option disabled>Carregando</mat-option>
                 } @else if (clientesEstado() === 'erro') {
                   <mat-option disabled>Não foi possível carregar. Feche e abra de novo.</mat-option>
                 } @else {

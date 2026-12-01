@@ -156,7 +156,7 @@ export class ImportacoesDialog implements OnInit {
   }
 
   protected classe(situacao: ImportacaoConvidados['situacao']): string {
-    const base = 'inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap ';
+    const base = 'etiqueta ';
     if (situacao === 'Importado') return base + 'bg-light-success text-success';
     if (situacao === 'Erro') return base + 'bg-light-error text-error';
     return base + 'bg-light-warning text-warning';

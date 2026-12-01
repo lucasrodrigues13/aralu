@@ -145,7 +145,7 @@ export function itensDaPessoa(p: Pick<PessoaEquipe, 'recebePortaria' | 'recebeRo
           <p class="text-xs text-muted">O link vale até o dia seguinte ao evento. Enviar ou copiar de novo reabre um link encerrado.</p>
         }
       } @else {
-        <p class="text-muted">Carregando…</p>
+        <p class="text-muted">Carregando</p>
       }
     </mat-dialog-content>
     <mat-dialog-actions align="end">

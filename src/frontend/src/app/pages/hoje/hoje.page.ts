@@ -77,8 +77,6 @@ export interface Hoje {
 }
 
 const CHAVE_PULADOS = 'aralu-hoje-pulados';
-const DIAS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
-const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
 /** Frase da saudação (SPEC-007 §6.2). */
 export function fraseHoje(n: number): string {
@@ -102,7 +100,7 @@ function lerPulados(): string[] {
     @if (dados(); as d) {
       <mat-card class="cardWithShadow">
         <mat-card-content>
-          <span class="text-sm text-muted capitalize">{{ dataExtenso(d.hoje) }}</span>
+          <span class="text-sm text-muted">{{ dataExtenso(d.hoje) }}</span>
           <h3 class="text-xl font-semibold mt-1">{{ frase(d.tarefasHoje) }}</h3>
         </mat-card-content>
       </mat-card>
@@ -116,11 +114,11 @@ function lerPulados(): string[] {
           <mat-card-content class="border-t border-border">
             <mat-list class="p-0!">
               @for (item of checklist(); track item.id) {
-                <mat-list-item class="px-0!">
-                  <mat-icon matListItemIcon class="text-muted">radio_button_unchecked</mat-icon>
-                  <div matListItemTitle class="flex items-center justify-between gap-2">
-                    <a class="text-primary font-semibold no-underline" [routerLink]="item.rota">{{ item.rotulo }}</a>
-                    <button mat-button type="button" (click)="pular(item.id)">Pular</button>
+                <mat-list-item class="px-0! h-auto! min-h-12">
+                  <mat-icon matListItemIcon class="text-muted" aria-hidden="true">radio_button_unchecked</mat-icon>
+                  <div matListItemTitle class="flex items-center justify-between gap-2 whitespace-normal!">
+                    <a class="text-primary font-semibold no-underline min-w-0" [routerLink]="item.rota">{{ item.rotulo }}</a>
+                    <button mat-button type="button" class="shrink-0" [attr.aria-label]="'Pular: ' + item.rotulo" (click)="pular(item.id)">Pular</button>
                   </div>
                 </mat-list-item>
               }
@@ -542,9 +540,8 @@ export class HojePage implements OnInit {
   }
 
   protected dataExtenso(iso: string): string {
-    const [ano, mes, dia] = iso.split('-').map(Number);
-    const data = new Date(ano, mes - 1, dia);
-    return `${DIAS[data.getDay()]}, ${dia} de ${MESES[mes - 1]}`;
+    // Formato da marca para a interface: "seg., 30/11".
+    return formatarDiaCurto(iso);
   }
 
   protected pular(id: string): void {

@@ -125,7 +125,7 @@ import { Estado } from '../../shared/estado';
             <span class="text-sm text-muted mb-2.5 ml-auto">{{ plural(visiveisEvento().length, 'tarefa encontrada', 'tarefas encontradas') }}</span>
         </div>
         @if (!carregado()) {
-          <app-estado titulo="Carregando…" />
+          <app-estado titulo="Carregando" />
         } @else if (secoesEvento().length === 0) {
           <app-estado [titulo]="tarefas().length === 0 ? 'Nenhuma tarefa ainda' : 'Nada encontrado'" [texto]="tarefas().length === 0 ? undefined : 'Mude a busca ou os filtros.'" />
         } @else {
@@ -204,7 +204,7 @@ import { Estado } from '../../shared/estado';
                           {{ tarefa.prazo ? (tarefa.prazo | gdData) : (tarefa.prazoRelativo != null ? '' : '—') }}
                           @if (tarefa.prazoRelativo != null) { <span class="block text-xs text-muted">{{ prazoRelativoTexto(tarefa.prazoRelativo) }}</span> }
                           @if (prazoBadge(tarefa); as badge) {
-                            <span class="ml-2 inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap" [class]="badge.classe">{{ badge.rotulo }}</span>
+                            <span class="ml-2 etiqueta" [class]="badge.classe">{{ badge.rotulo }}</span>
                           }
                         </td>
                         <td class="campo-servico hidden @3xl:table-cell" data-rotulo="Serviço" [class.vazio]="!tarefa.servico">{{ tarefa.servico ?? '—' }}</td>

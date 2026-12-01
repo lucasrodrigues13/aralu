@@ -194,7 +194,7 @@ export class TarefaFunilDialog implements OnInit {
         </div>
       </div>
       @if (!carregado()) {
-        <app-estado titulo="Carregando…" />
+        <app-estado titulo="Carregando" />
       } @else if (lista().length === 0) {
         <app-estado titulo="Nenhuma tarefa ainda" />
       } @else {

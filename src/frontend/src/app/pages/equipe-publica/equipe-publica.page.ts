@@ -45,7 +45,7 @@ function hora(valor: string | null): string {
     <app-pagina-publica [titulo]="titulo()" [subtitulo]="subtitulo()" [empresa]="painel()?.empresa">
       @switch (etapa()) {
         @case ('carregando') {
-          <mat-card class="cardWithShadow"><mat-card-content><app-estado titulo="Carregando…" /></mat-card-content></mat-card>
+          <mat-card class="cardWithShadow"><mat-card-content><app-estado titulo="Carregando" /></mat-card-content></mat-card>
         }
         @case ('codigo') {
           <app-acesso-link [token]="token" [porta]="porta" rotuloAbrir="Abrir o evento"
@@ -99,7 +99,7 @@ function hora(valor: string | null): string {
                         </li>
                       }
                     </ol>
-                  } @else { <app-estado titulo="Carregando…" /> }
+                  } @else { <app-estado titulo="Carregando" /> }
                 } @else {
                   @if (roteiro(); as r) {
                     <h1>{{ r.nome }}</h1>
@@ -119,7 +119,7 @@ function hora(valor: string | null): string {
                         </li>
                       }
                     </ol>
-                  } @else { <app-estado titulo="Carregando…" /> }
+                  } @else { <app-estado titulo="Carregando" /> }
                 }
                 @if (erro()) { <p class="text-error text-sm" role="alert">{{ erro() }}</p> }
               </mat-card-content></mat-card>

@@ -104,7 +104,7 @@ export type AcaoResumo = 'editar' | 'excluir' | undefined;
       <p class="text-muted text-sm px-6 -mt-2 mb-4">Evento{{ tipoDoEvento() ? ' · ' + tipoDoEvento() : '' }}</p>
       <mat-dialog-content>
         @if (carregando()) {
-          <p class="text-muted">Carregando…</p>
+          <p class="text-muted">Carregando</p>
         } @else if (evento(); as e) {
           <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 m-0 [&_dt]:text-xs [&_dt]:font-semibold [&_dt]:text-muted [&_dd]:m-0 [&_dd]:mt-0.5">
             <div><dt>Data</dt><dd>{{ e.data | gdData }}{{ e.hora ? ' às ' + e.hora.slice(0, 5) : '' }}</dd></div>
@@ -283,7 +283,7 @@ const MAX_NO_DIA = 3;
             <li>
               <button type="button" class="flex w-full items-center gap-3 text-left border-0 bg-transparent p-0 cursor-pointer text-inherit" (click)="resumo(item)">
                 <span
-                  class="agenda-etiqueta inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap"
+                  class="agenda-etiqueta etiqueta"
                   [class.tarefa]="item.origem !== 'compromisso'"
                   [class.evento]="item.deEvento"
                 >

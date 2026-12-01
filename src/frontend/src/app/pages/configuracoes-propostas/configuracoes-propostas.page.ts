@@ -35,7 +35,7 @@ import { ToastService } from '../../core/toast.service';
             <button mat-flat-button type="submit" [disabled]="dias.invalid || salvando()">Salvar</button>
           </form>
         } @else {
-          <p class="text-xs text-muted">Carregando…</p>
+          <p class="text-xs text-muted">Carregando</p>
         }
       </mat-card-content>
     </mat-card>

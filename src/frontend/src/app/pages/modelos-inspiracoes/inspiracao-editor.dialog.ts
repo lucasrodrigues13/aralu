@@ -55,7 +55,7 @@ import { Mover } from '../../shared/mover';
             }
             <button type="button" class="foto adicionar-foto" [disabled]="enviando()" (click)="seletor.click()">
               <mat-icon>{{ enviando() ? 'hourglass_empty' : 'upload' }}</mat-icon>
-              <span>{{ enviando() ? 'Enviando…' : 'Adicionar' }}</span>
+              <span>{{ enviando() ? 'Enviando' : 'Adicionar' }}</span>
             </button>
           </div>
           <input #seletor type="file" hidden multiple accept=".jpg,.jpeg,.png,image/jpeg,image/png" (change)="escolher($event)" />

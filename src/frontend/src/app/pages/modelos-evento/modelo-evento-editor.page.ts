@@ -285,9 +285,9 @@ export class RemoverServicoModeloDialog {
                             }
                           </span>
                           @if (bloco.tarefas.length === 0) {
-                            <span class="inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap bg-light-error text-error">Sem tarefas</span>
+                            <span class="etiqueta etiqueta-erro bg-light-error text-error">Sem tarefas</span>
                           } @else {
-                            <span class="inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap neutro">
+                            <span class="etiqueta neutro">
                               {{ bloco.tarefas.length }} {{ bloco.tarefas.length === 1 ? 'tarefa' : 'tarefas' }}
                             </span>
                           }
@@ -323,7 +323,7 @@ export class RemoverServicoModeloDialog {
                               <span class="text-sm whitespace-nowrap">{{ prazoTexto(tarefa.prazoRelativo) }}</span>
                               <span class="text-sm text-muted">{{ responsaveisTexto(tarefa.responsaveis) }}</span>
                               <span>
-                                @if (tarefa.prioridade === 'Alta') { <span class="inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap alerta">Alta</span> }
+                                @if (tarefa.prioridade === 'Alta') { <span class="etiqueta alerta">Alta</span> }
                               </span>
                               <div class="item-acoes">
                                 <button mat-icon-button type="button" aria-label="Editar" matTooltip="Editar" (click)="editarTarefa(tarefa); $event.stopPropagation()"><mat-icon>edit</mat-icon></button>

@@ -63,7 +63,7 @@ export class AjudaService {
               <a mat-stroked-button [href]="link()" target="_blank" rel="noopener noreferrer"><mat-icon>open_in_new</mat-icon> Abrir em nova aba</a>
             </app-estado>
           } @else {
-            <app-estado titulo="Carregando…" />
+            <app-estado titulo="Carregando" />
           }
         </div>
       }

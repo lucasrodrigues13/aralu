@@ -70,7 +70,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
             </div>
           </div>
           @if (!fornecedoresCarregado()) {
-            <app-estado titulo="Carregando…" />
+            <app-estado titulo="Carregando" />
           } @else if (fornecedoresFiltrados().length === 0) {
             <app-estado [titulo]="servicoForn() || buscaForn() ? 'Nada encontrado' : 'Nenhum fornecedor ainda'" [texto]="servicoForn() || buscaForn() ? 'Mude a busca ou os filtros.' : undefined" />
           } @else {
@@ -117,7 +117,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
             </div>
           </div>
           @if (!servicosCarregado()) {
-            <app-estado titulo="Carregando…" />
+            <app-estado titulo="Carregando" />
           } @else if (servicos().length === 0) {
             <app-estado [titulo]="buscaServ() ? 'Nada encontrado' : 'Nenhum serviço ainda'" [texto]="buscaServ() ? 'Mude a busca ou os filtros.' : undefined" />
           } @else {

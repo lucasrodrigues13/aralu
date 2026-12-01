@@ -8,6 +8,8 @@ export class GdDinheiroPipe implements PipeTransform {
       return '—';
     }
 
-    return numeroParaDinheiro(valor);
+    // Sempre com a moeda (docs/marca/regras-de-design.md, 7.9): "R$ 1.200,00"; negativo "-R$ 1.200,00".
+    const texto = numeroParaDinheiro(valor);
+    return texto.startsWith('-') ? `-R$ ${texto.slice(1)}` : `R$ ${texto}`;
   }
 }

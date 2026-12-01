@@ -48,7 +48,7 @@ const RESPONDIDO: Record<RespostaProposta, { titulo: string; texto: string; icon
     } @else {
     <app-pagina-publica [titulo]="titulo()" [subtitulo]="subtitulo()" [empresa]="disponivel()?.empresa">
       @if (carregando()) {
-        <mat-card class="cardWithShadow"><mat-card-content><app-estado titulo="Carregando…" /></mat-card-content></mat-card>
+        <mat-card class="cardWithShadow"><mat-card-content><app-estado titulo="Carregando" /></mat-card-content></mat-card>
       } @else if (proposta(); as p) {
         @if (p.estado === 'Disponivel') {
           <mat-card class="cardWithShadow"><mat-card-content>

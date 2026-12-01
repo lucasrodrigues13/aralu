@@ -438,7 +438,7 @@ export class PreviaAceiteDialog {
           </div>
           <button mat-stroked-button type="button" [disabled]="enviando() === e.espaco" (click)="entrada.click()">
             <mat-icon>upload</mat-icon>
-            {{ enviando() === e.espaco ? 'Enviando…' : e.varias ? 'Enviar fotos' : fotosDe(e.espaco).length ? 'Trocar' : 'Enviar' }}
+            {{ enviando() === e.espaco ? 'Enviando' : e.varias ? 'Enviar fotos' : fotosDe(e.espaco).length ? 'Trocar' : 'Enviar' }}
           </button>
           <input #entrada type="file" hidden accept="image/jpeg,image/png" [multiple]="e.varias" [attr.aria-label]="'Enviar fotos: ' + e.rotulo" (change)="enviar(e, $event)" />
         </div>

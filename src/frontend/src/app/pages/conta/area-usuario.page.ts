@@ -76,7 +76,7 @@ export class AreaUsuarioPage implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
-  protected readonly status = signal('Carregando…');
+  protected readonly status = signal('Carregando');
   protected readonly erroSenhaFraca = ERRO_SENHA_FRACA;
   protected readonly trocando = signal(false);
   /** E-mail da assistente (de `minhaConta`), para o item "diferente do seu e-mail" da legenda. */

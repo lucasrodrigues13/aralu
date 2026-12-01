@@ -48,7 +48,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
         </div>
       </div>
       @if (!carregado()) {
-        <app-estado titulo="Carregando…" />
+        <app-estado titulo="Carregando" />
       } @else if (clientes().length === 0) {
         <app-estado [titulo]="busca() ? 'Nada encontrado' : 'Nenhum cliente ainda'" [texto]="busca() ? 'Mude a busca ou os filtros.' : undefined" />
       } @else {

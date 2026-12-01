@@ -226,7 +226,7 @@ function hojeLocal(): string {
         </div>
         </div>
         @if (!carregado()) {
-          <app-estado titulo="Carregando…" />
+          <app-estado titulo="Carregando" />
         } @else if (visiveis().length === 0 && semNenhuma()) {
           <app-estado titulo="Nenhuma cobrança ainda" texto="Fechou um cliente fora do funil? Use Nova cobrança para lançar o valor e as parcelas." />
         } @else if (visiveis().length === 0) {

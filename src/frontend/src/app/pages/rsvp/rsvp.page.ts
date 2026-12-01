@@ -20,7 +20,7 @@ import { ToastService } from '../../core/toast.service';
       <mat-card class="cardWithShadow">
         <mat-card-content>
           @if (!carregado()) {
-            <app-estado titulo="Carregando…" />
+            <app-estado titulo="Carregando" />
           } @else if (expirado()) {
             <app-estado icone="event_busy" titulo="Este convite expirou" data-teste="convite-expirado"
               [texto]="'O prazo para confirmar presença terminou' + (prazo() ? ' em ' + (prazo() | gdData) : '') + '. Fale com quem enviou o convite.'" />

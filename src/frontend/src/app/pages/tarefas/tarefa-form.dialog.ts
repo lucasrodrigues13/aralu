@@ -96,7 +96,7 @@ export interface TarefaFormDados {
               <input [attr.aria-label]="'Evento'" matInput required formControlName="evento" placeholder="Busque pelo nome do evento" [matAutocomplete]="autoEvento" [attr.cdkFocusInitial]="focoNoEvento ? '' : null" />
               <mat-autocomplete #autoEvento="matAutocomplete" [displayWith]="nomeDoEvento">
                 @if (!eventosCarregados()) {
-                  <mat-option disabled>Carregando…</mat-option>
+                  <mat-option disabled>Carregando</mat-option>
                 } @else {
                   @for (evento of eventosFiltrados(); track evento.id) {
                     <mat-option [value]="evento">{{ evento.nome }} <span class="block text-xs text-muted">{{ dataDoEvento(evento) }}</span></mat-option>

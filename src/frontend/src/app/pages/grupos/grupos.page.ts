@@ -30,7 +30,7 @@ import { GrupoFormDialog } from './grupo-form.dialog';
           </div>
         </div>
         @if (carregando()) {
-          <app-estado titulo="Carregando…" />
+          <app-estado titulo="Carregando" />
         } @else if (itens().length === 0) {
           <app-estado titulo="Nenhum grupo ainda" texto="Crie um para convidar membros." />
         } @else {

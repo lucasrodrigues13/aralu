@@ -81,7 +81,7 @@ export type AcaoLeitura = 'editar' | 'mudou' | false;
         @if (tarefa().eventoEmAndamento) {
           <label class="enviar-anexo">
             <input type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" (change)="anexar($event)" [disabled]="enviando()" />
-            <span><mat-icon>attach_file</mat-icon> {{ enviando() ? 'Enviando…' : 'Anexar arquivo' }}</span>
+            <span><mat-icon>attach_file</mat-icon> {{ enviando() ? 'Enviando' : 'Anexar arquivo' }}</span>
           </label>
           <p class="block text-xs text-muted">JPG, JPEG, PNG ou PDF de até 5 MB. Fotos são reduzidas sem perder a leitura.</p>
         }
