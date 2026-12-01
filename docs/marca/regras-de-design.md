@@ -226,6 +226,5 @@ Em 30/11/2026 o app foi alinhado ao manual (ver [design-system.md](../design-sys
 
 | Item | App hoje | Manual |
 |---|---|---|
-| Ícones | Material Symbols | Phosphor Icons (card #130) |
 | Barra de topo | 70 px | 56 px |
-| Tabelas no celular | rolagem ou colunas escondidas | um cartão por registro (card #139) |
+| Ícones por tamanho | um peso só (Regular) | Bold em 16 px e Light em 32 e 48 px |

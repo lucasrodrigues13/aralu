@@ -1,7 +1,7 @@
 import { Component, computed, HostListener, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule } from '../../shared/icones';
 import { Inspiracao } from '../../core/negocio.client';
 import { PreviasArquivo } from './previas-arquivo';
 import { FecharModal } from '../../shared/fechar-modal';

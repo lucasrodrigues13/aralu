@@ -1,6 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule } from './icones';
 import { TemaService } from '../core/tema.service';
 import { MatTooltipModule } from '@angular/material/tooltip';
 

@@ -49,7 +49,7 @@ describe('NovoEventoDialog: tipo "Outro" (SPEC-072)', () => {
 
     expect(chips).toHaveLength(6);
     expect(chips.at(-1)).toContain('Outro');
-    expect(chips.at(-1)).toContain('event');
+    expect(Array.from(raiz.querySelectorAll('mat-chip-option')).at(-1)?.querySelector('mat-icon')?.getAttribute('data-icone')).toBe('event');
   });
 
   it('com "Outro" aparece "Qual tipo de evento?" antes do nome, com contador, e só um local, sem padrinhos', () => {

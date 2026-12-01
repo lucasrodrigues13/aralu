@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule } from './icones';
 
 /**
  * Estado vazio, carregando ou de erro de uma lista ou tela, no desenho da marca (docs/marca/regras-de-design.md, 6):

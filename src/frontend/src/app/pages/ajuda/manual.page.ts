@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule } from '../../shared/icones';
 import { ehAncoraDaHistoria } from '../../shared/ajuda/manual-conteudo';
 import { aplicarSecao, urlManual, URL_MANUAL } from '../../shared/ajuda/manual-iframe';
 import { ehSecaoManual } from '../../shared/ajuda/secoes-manual';

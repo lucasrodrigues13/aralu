@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatDialog } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule } from './icones';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Observable, Subscription, timer } from 'rxjs';
 import { ImportacaoConvidados, ROTULO_SITUACAO_IMPORTACAO, temImportacaoEmAndamento } from '../core/importacoes';

@@ -65,7 +65,7 @@ describe('ContratoFunilVerDialog: Salvar em PDF (SPEC-079)', () => {
     expect(botao(f, 'Salvar em PDF')).toBeTruthy();
     expect(botao(f, 'Imprimir')).toBeUndefined();
     expect(botao(f, 'Baixar Word')).toBeUndefined();
-    expect(botao(f, 'Salvar em PDF')!.querySelector('mat-icon')?.textContent?.trim()).toBe('picture_as_pdf');
+    expect(botao(f, 'Salvar em PDF')!.querySelector('mat-icon')?.getAttribute('data-icone')).toBe('picture_as_pdf');
     expect(raiz(f).querySelector('#contrato-pdf-instrucao')?.textContent?.trim()).toBe(INSTRUCAO);
   });
 

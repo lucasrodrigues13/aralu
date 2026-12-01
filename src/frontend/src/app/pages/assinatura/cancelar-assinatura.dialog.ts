@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule } from '../../shared/icones';
 import { AssinaturaClient, CancelarResposta, PreviaCancelamento, registrarNoConsole } from '../../core/assinatura.client';
 import { mensagemDeErro } from '../../core/mensagem-erro';
 import { FecharModal } from '../../shared/fechar-modal';

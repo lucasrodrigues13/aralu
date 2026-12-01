@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule } from '../../shared/icones';
 import { EMAIL_SUPORTE, MAILTO_SUPORTE } from '../../core/suporte';
 import { GRUPOS_MANUAL, rotaDaSecao } from '../../shared/ajuda/manual-conteudo';
 import { SECOES_MANUAL, ehSecaoManual, type SecaoManual } from '../../shared/ajuda/secoes-manual';

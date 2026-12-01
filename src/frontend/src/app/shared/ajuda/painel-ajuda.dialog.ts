@@ -2,7 +2,7 @@ import { Component, computed, DestroyRef, ElementRef, inject, Injectable, signal
 import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule } from '../icones';
 import { DIALOG_PREVIA } from '../dialog';
 import { Estado } from '../estado';
 import { FecharModal } from '../fechar-modal';

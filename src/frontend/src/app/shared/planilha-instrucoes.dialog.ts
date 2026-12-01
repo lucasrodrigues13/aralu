@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule } from './icones';
 import { Observable } from 'rxjs';
 import { mensagemDeErro } from '../core/mensagem-erro';
 import { ToastService } from '../core/toast.service';

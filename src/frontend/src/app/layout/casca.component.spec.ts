@@ -221,7 +221,7 @@ describe('CascaComponent', () => {
       const fixture = montar(true);
       await irPara(fixture, '/eventos');
       const rotulos = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.topbar button')).map((b) => b.getAttribute('aria-label'));
-      expect(rotulos).toEqual(['Abrir menu', 'Ajuda desta tela', 'Usar modo escuro', 'Menu da conta']);
+      expect(rotulos).toEqual(['Abrir menu', 'Busca geral (Ctrl+K)', 'Ajuda desta tela', 'Usar modo escuro', 'Menu da conta']);
     });
   });
 

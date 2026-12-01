@@ -1,11 +1,11 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { Component, computed, DestroyRef, ElementRef, inject, OnDestroy, signal, viewChild } from '@angular/core';
+import { AfterViewInit, Component, computed, DestroyRef, ElementRef, inject, OnDestroy, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule } from '../shared/icones';
 import { MatListModule } from '@angular/material/list';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSidenavModule } from '@angular/material/sidenav';
@@ -17,6 +17,7 @@ import { MAILTO_SUPORTE } from '../core/suporte';
 import { AssinaturaClient, SituacaoAssinatura } from '../core/assinatura.client';
 import { NegocioClient } from '../core/negocio.client';
 import { TemaService } from '../core/tema.service';
+import { TabelasEmCartoes } from '../core/tabelas-em-cartoes';
 import { TituloTela } from '../core/titulo-tela';
 import { NovoEventoDialog } from '../pages/eventos/novo-evento.dialog';
 import { TIPOS_DE_MODELO } from '../pages/modelos/tipos-de-modelo';
@@ -24,7 +25,8 @@ import { secaoDaRota } from '../shared/ajuda/ajuda-por-tela';
 import { GRUPOS_MANUAL } from '../shared/ajuda/manual-conteudo';
 import { BotaoAjuda } from '../shared/ajuda/botao-ajuda';
 import type { SecaoManual } from '../shared/ajuda/secoes-manual';
-import { DIALOG_LARGO } from '../shared/dialog';
+import { BuscaGlobalDialog, DadosBuscaGlobal } from '../shared/busca-global.dialog';
+import { DIALOG, DIALOG_LARGO } from '../shared/dialog';
 import { Marca } from '../shared/marca';
 import { gravarPreferenciaMenu, lerPreferenciaMenu, menuRecolhido, PreferenciaMenu } from './menu-recolhido';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -77,7 +79,8 @@ function semQuery(url: string): string {
  */
 @Component({
   selector: 'app-casca',
-  host: { class: 'block h-full' },
+  // Ctrl+K (ou Cmd+K) abre a busca global de qualquer tela.
+  host: { class: 'block h-full', '(document:keydown.control.k)': 'abrirBusca($event)', '(document:keydown.meta.k)': 'abrirBusca($event)' },
   imports: [RouterOutlet, RouterLink, RouterLinkActive, MatSidenavModule, MatListModule, MatToolbarModule, MatMenuModule, MatButtonModule, MatIconModule, Marca, MatTooltipModule, BotaoAjuda],
   template: `
     <a class="pular-conteudo" href="" (click)="pularParaConteudo($event)">Pular para o conteúdo</a>
@@ -228,6 +231,9 @@ function semQuery(url: string): string {
           @if (auth.ehAdmin() && auth.contaSelecionada(); as atual) {
             <span class="text-xs text-muted truncate">Operando a conta {{ atual.email }}</span>
           }
+          <button mat-icon-button type="button" class="flex justify-center" aria-label="Busca geral (Ctrl+K)" matTooltip="Busca geral (Ctrl+K)" aria-keyshortcuts="Control+K" (click)="abrirBusca()">
+            <mat-icon>search</mat-icon>
+          </button>
           @if (secaoAjuda(); as secao) {
             <app-botao-ajuda [secao]="secao" />
           }
@@ -296,7 +302,14 @@ function semQuery(url: string): string {
     </nav>
   `,
 })
-export class CascaComponent implements OnDestroy {
+export class CascaComponent implements AfterViewInit, OnDestroy {
+  private readonly tabelas = inject(TabelasEmCartoes);
+
+  ngAfterViewInit(): void {
+    // No celular cada linha de tabela vira um cartão; aqui as células ganham o nome da coluna (card #139).
+    this.tabelas.observar(this.conteudo().nativeElement);
+  }
+
   protected readonly mailtoSuporte = MAILTO_SUPORTE;
   protected readonly auth = inject(AuthService);
   protected readonly tema = inject(TemaService);
@@ -353,7 +366,7 @@ export class CascaComponent implements OnDestroy {
     {
       rotulo: 'Principal',
       itens: [
-        { rotulo: 'Hoje', icone: 'today', rota: '/hoje' },
+        { rotulo: 'Hoje', icone: 'home', rota: '/hoje' },
         { rotulo: 'Gestão Financeira', icone: 'account_balance_wallet', rota: '/gestao-financeira', modulo: 'Financeiro' },
       ],
     },
@@ -361,7 +374,7 @@ export class CascaComponent implements OnDestroy {
       rotulo: 'Gestão de Eventos',
       itens: [
         { rotulo: 'Eventos', icone: 'celebration', rota: '/eventos', modulo: 'Eventos' },
-        { rotulo: 'Tarefas', icone: 'task_alt', rota: '/tarefas', modulo: 'Tarefas' },
+        { rotulo: 'Tarefas', icone: 'checklist', rota: '/tarefas', modulo: 'Tarefas' },
         { rotulo: 'Clientes', icone: 'group', rota: '/clientes', modulo: 'Clientes' },
         { rotulo: 'Serviços e Fornecedores', icone: 'storefront', rota: '/fornecedores', modulo: 'Fornecedores' },
       ],
@@ -377,7 +390,7 @@ export class CascaComponent implements OnDestroy {
         { rotulo: 'Oportunidades de RSVP', icone: 'rsvp', rota: '/leads-rsvp', modulo: 'Funil' },
         { rotulo: 'Contratos', icone: 'description', rota: '/contratos-funil', modulo: 'OrcamentosContratos' },
         { rotulo: 'Orçamentos', icone: 'request_quote', rota: '/orcamentos-funil', modulo: 'OrcamentosContratos' },
-        { rotulo: 'Tarefas do Funil', icone: 'checklist', rota: '/tarefas-funil', modulo: 'Funil' },
+        { rotulo: 'Tarefas do Funil', icone: 'fact_check', rota: '/tarefas-funil', modulo: 'Funil' },
         { rotulo: 'Relatórios', icone: 'analytics', rota: '/relatorios-funil', modulo: 'Funil' },
       ],
     },
@@ -554,6 +567,7 @@ export class CascaComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.tabelas.parar();
     if (this.fotoLocal) {
       URL.revokeObjectURL(this.fotoLocal);
     }
@@ -577,6 +591,24 @@ export class CascaComponent implements OnDestroy {
       this.menuAberto.set(false);
     }
   }
+
+  /** Busca global: as telas que a pessoa vê no menu (e os tipos de modelo) mais eventos, clientes e fornecedores. */
+  protected abrirBusca(evento?: Event): void {
+    evento?.preventDefault();
+    if (this.buscaAberta) {
+      return;
+    }
+    const telas = this.grupos().flatMap((grupo) =>
+      grupo.itens.filter((item) => !!item.rota && !item.emBreve).map((item) => ({ rotulo: item.rotulo, grupo: grupo.rotulo, icone: item.icone, rota: item.rota as string })),
+    );
+    this.buscaAberta = true;
+    this.dialog
+      .open<BuscaGlobalDialog, DadosBuscaGlobal>(BuscaGlobalDialog, { ...DIALOG, position: { top: '10vh' }, data: { telas } })
+      .afterClosed()
+      .subscribe(() => (this.buscaAberta = false));
+  }
+
+  private buscaAberta = false;
 
   protected novoEvento(): void {
     this.dialog.open(NovoEventoDialog, DIALOG_LARGO);

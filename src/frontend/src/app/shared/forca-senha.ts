@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule } from './icones';
 import { AvaliacaoSenha, EstadoItem, NivelSenha, avaliarSenha } from '../core/senha/avaliar-senha';
 
 const TEXTO_DO_NIVEL: Record<NivelSenha, string> = {

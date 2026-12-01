@@ -1,10 +1,10 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule } from '../../shared/icones';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
@@ -107,7 +107,17 @@ export class ClientesPage implements OnInit {
   protected readonly pagina = new Paginacao(this.clientes);
   protected readonly colunas = ['nome', 'contato', 'eventos', 'acoes'];
 
+  /** `?busca=nome` (vindo da busca global) já abre a lista filtrada. */
+  private readonly rotaAtual = inject(ActivatedRoute);
+
   ngOnInit(): void {
+    this.rotaAtual.queryParamMap.subscribe((parametros) => {
+      const busca = parametros.get('busca');
+      if (busca !== null && busca !== this.busca()) {
+        this.busca.set(busca.slice(0, 120));
+        this.carregar();
+      }
+    });
     this.carregar();
   }
 

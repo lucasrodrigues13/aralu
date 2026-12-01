@@ -1,7 +1,7 @@
 import { Component, inject, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogRef } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule } from './icones';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 /** X de fechar do topo do modal. Vai dentro do h2[mat-dialog-title]. */
