@@ -50,7 +50,8 @@ public static class ParcelasDaAssessoria
         }
 
         var restante = total - entrada;
-        var centavos = (int)decimal.Round(restante * 100m, 0, MidpointRounding.AwayFromZero);
+        // long: em int, valores acima de R$ 21.474.836,47 estouravam (OverflowException, card #122).
+        var centavos = (long)decimal.Round(restante * 100m, 0, MidpointRounding.AwayFromZero);
         var baseCentavos = centavos / quantidade;
         var sobra = centavos - (baseCentavos * quantidade);
         for (var i = 0; i < quantidade; i++)

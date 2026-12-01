@@ -20,6 +20,17 @@ var builder = WebApplication.CreateBuilder(args);
 // No código, e não em appsettings, para uma variável de ambiente não religar o log por engano.
 builder.Logging.AddFilter("Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware", LogLevel.None);
 
+// Falha do banco (card #114): o EF grava a exceção inteira em nível Error. Só o Warning passa; o handler abaixo registra
+// a falha com código SQL, tabela e restrição (Project.Api.Comum.FalhaDeBanco), sem os valores.
+foreach (var categoria in Project.Api.Comum.FalhaDeBanco.CategoriasComExcecao)
+{
+    builder.Logging.AddFilter(categoria, nivel => nivel == LogLevel.Warning);
+}
+
+// JSON com tipo errado (ex.: número onde vai texto) vira exceção para o handler abaixo responder 400 com mensagem, e não
+// 400 sem corpo (produção) ou 500 (desenvolvimento). Card #121.
+builder.Services.Configure<Microsoft.AspNetCore.Routing.RouteHandlerOptions>(opcoes => opcoes.ThrowOnBadRequest = true);
+
 var segredoJwt = builder.Configuration["Jwt:Secret"];
 if (string.IsNullOrWhiteSpace(segredoJwt) || segredoJwt.Length < 32)
 {
@@ -199,13 +210,36 @@ app.UseExceptionHandler(handler =>
             return;
         }
 
+        if (falha?.Error is BadHttpRequestException pedidoInvalido)
+        {
+            // Corpo ilegível ou com tipo errado: erro de quem chamou, não falha interna. Sem log.
+            contexto.Response.StatusCode = pedidoInvalido.StatusCode;
+            await contexto.Response.WriteAsJsonAsync(new ErroResposta("validacao", "Algum campo veio em formato inválido. Confira e tente de novo."));
+            return;
+        }
+
         var logger = contexto.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("aralu");
-        logger.LogError(
-            "Falha interna {Tipo} ao processar {Metodo} {Caminho} (correlação {IdCorrelacao}).",
-            falha?.Error.GetType().Name,
-            contexto.Request.Method,
-            contexto.Request.Path,
-            contexto.TraceIdentifier);
+        if (Project.Api.Comum.FalhaDeBanco.Resumo(falha?.Error) is { } banco)
+        {
+            logger.LogError(
+                "Falha do banco {Tipo} (SQL {CodigoSql}, tabela {Tabela}, restrição {Restricao}) ao processar {Metodo} {Caminho} (correlação {IdCorrelacao}).",
+                falha?.Error.GetType().Name,
+                banco.CodigoSql,
+                banco.Tabela,
+                banco.Restricao,
+                contexto.Request.Method,
+                contexto.Request.Path,
+                contexto.TraceIdentifier);
+        }
+        else
+        {
+            logger.LogError(
+                "Falha interna {Tipo} ao processar {Metodo} {Caminho} (correlação {IdCorrelacao}).",
+                falha?.Error.GetType().Name,
+                contexto.Request.Method,
+                contexto.Request.Path,
+                contexto.TraceIdentifier);
+        }
         contexto.Response.StatusCode = StatusCodes.Status500InternalServerError;
         await contexto.Response.WriteAsJsonAsync(new ErroResposta("erro", "Não foi possível concluir a ação."));
     });

@@ -35,6 +35,11 @@ interface ItemMenu {
   soDona?: boolean;
   /** Módulo do grupo (SPEC-062 §9): some do menu sem a permissão de ver. */
   modulo?: Modulo;
+  /**
+   * Marca o item só nestes endereços (a própria rota exata ou o começo de outro), no lugar da comparação por prefixo do
+   * routerLinkActive. Para rota que é prefixo de irmãs: /admin não pode acender em /admin/planos (card #125).
+   */
+  ativoEm?: string[];
 }
 
 interface GrupoMenu {
@@ -55,6 +60,10 @@ function lerGruposFechados(): ReadonlySet<string> {
 
 function telaEstreita(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(max-width: 959px)').matches;
+}
+
+function semQuery(url: string): string {
+  return url.split(/[?#]/)[0];
 }
 
 /**
@@ -132,7 +141,8 @@ function telaEstreita(): boolean {
                       animate.enter="item-grupo-entra"
                       animate.leave="item-grupo-sai"
                       [routerLink]="item.rota"
-                      routerLinkActive="activeMenu"
+                      [routerLinkActive]="item.ativoEm ? [] : 'activeMenu'"
+                      [class.activeMenu]="item.ativoEm ? ativoEm(item.ativoEm) : false"
                       [attr.title]="recolhido() ? null : item.rotulo"
                       [matTooltip]="recolhido() ? item.rotulo : ''"
                       matTooltipPosition="right"
@@ -292,6 +302,8 @@ export class CascaComponent implements OnDestroy {
   protected readonly menuAberto = signal(false);
   /** Seção do manual da tela atual (SPEC-081): vem do padrão da rota, nunca da URL. Sem seção, sem (?). */
   protected readonly secaoAjuda = signal<SecaoManual | null>(null);
+  /** Endereço atual sem query nem hash, para os itens com `ativoEm`. */
+  private readonly urlAtual = signal('');
 
   protected readonly empresa = signal('');
   /** Barra de trial (SPEC-062 §13): só durante o teste, com os dias que faltam. */
@@ -387,7 +399,8 @@ export class CascaComponent implements OnDestroy {
     const grupoAdmin: GrupoMenu = {
       rotulo: 'Administração',
       itens: [
-        { rotulo: 'Início Admin', icone: 'admin_panel_settings', rota: '/admin' },
+        // O detalhe da conta abre a partir do Início Admin e fica marcado nele.
+        { rotulo: 'Início Admin', icone: 'admin_panel_settings', rota: '/admin', ativoEm: ['/admin', '/admin/contas/'] },
         { rotulo: 'Planos', icone: 'sell', rota: '/admin/planos' },
         { rotulo: 'Convites', icone: 'card_giftcard', rota: '/admin/convites' },
       ],
@@ -424,12 +437,16 @@ export class CascaComponent implements OnDestroy {
     const destroyRef = inject(DestroyRef);
 
     this.secaoAjuda.set(secaoDaRota(this.router.routerState.snapshot.root));
+    this.urlAtual.set(semQuery(this.router.url));
     this.router.events
       .pipe(
         filter((evento) => evento instanceof NavigationEnd),
         takeUntilDestroyed(destroyRef),
       )
-      .subscribe(() => this.secaoAjuda.set(secaoDaRota(this.router.routerState.snapshot.root)));
+      .subscribe(() => {
+        this.secaoAjuda.set(secaoDaRota(this.router.routerState.snapshot.root));
+        this.urlAtual.set(semQuery(this.router.url));
+      });
 
     if (this.auth.ehAssistente()) {
       this.conta.areaUsuario().subscribe({
@@ -489,6 +506,12 @@ export class CascaComponent implements OnDestroy {
     const proximo = !this.recolhido();
     this.preferencia.set(proximo ? 'sim' : 'nao');
     gravarPreferenciaMenu(proximo);
+  }
+
+  /** Item com `ativoEm`: endereço igual a um que não termina em "/", ou que começa por um que termina em "/". */
+  protected ativoEm(enderecos: string[]): boolean {
+    const url = this.urlAtual();
+    return enderecos.some((endereco) => (endereco.endsWith('/') ? url.startsWith(endereco) : url === endereco));
   }
 
   protected fecharMenu(): void {

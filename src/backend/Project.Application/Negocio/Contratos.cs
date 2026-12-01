@@ -392,9 +392,10 @@ public interface IDados
 
     /// <summary>
     /// Grava a cobrança lançada (SPEC-071) num <c>SaveChanges</c> só: cliente novo, oportunidade nova (ou o vínculo de cliente da
-    /// existente), contrato e parcelas. Falha em qualquer parte não grava nada.
+    /// existente), contrato e parcelas. Falha em qualquer parte não grava nada. Devolve falso quando outro pedido criou a
+    /// oportunidade do mesmo evento ao mesmo tempo (índice único de evento): nada é gravado e quem chamou responde 409.
     /// </summary>
-    Task InserirCobrancaAsync(Cliente? clienteNovo, Oportunidade? oportunidadeNova, ContratoFunil contrato, CancellationToken ct);
+    Task<bool> InserirCobrancaAsync(Cliente? clienteNovo, Oportunidade? oportunidadeNova, ContratoFunil contrato, CancellationToken ct);
 
     Task<IReadOnlyList<Oportunidade>> ListarOportunidadesPorCriacaoAsync(
         Guid contaId,

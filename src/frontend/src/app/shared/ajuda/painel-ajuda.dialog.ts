@@ -121,6 +121,13 @@ export class PainelAjudaDialog {
     this.carregado.set(true);
     this.falhou.set(false);
     aplicarSecao(this.quadro().nativeElement, this.secao());
+    // Depois de clicar no texto o foco fica no iframe e o Esc não chega ao modal (card #118). O manual é da mesma origem,
+    // então o Esc é ouvido no documento dele. Cada carregamento traz um documento novo, por isso o ouvinte é posto aqui.
+    this.quadro().nativeElement.contentDocument?.addEventListener('keydown', (evento) => {
+      if (evento.key === 'Escape' && !this.ref.disableClose) {
+        this.ref.close();
+      }
+    });
   }
 
   protected verNoManual(): void {

@@ -253,7 +253,7 @@ public static class EquipeEndpoints
 
     private static IResult Falha(Falha falha) =>
         Results.Json(
-            new ErroResposta(falha.Codigo, falha.Mensagem),
+            new ErroResposta(falha.Codigo, falha.Mensagem, falha.Motivo),
             statusCode: falha.Codigo switch
             {
                 Codigos.Indisponivel => StatusCodes.Status404NotFound,

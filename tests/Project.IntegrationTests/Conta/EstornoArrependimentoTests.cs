@@ -671,14 +671,23 @@ public partial class AssinaturaAsaasTests
         Assert.DoesNotContain(assinaturaId, Asaas.Canceladas);
     }
 
-    [Fact]
-    public async Task Asaas_recusa_desativar_a_recorrencia_responde_502_e_nada_muda_nem_se_pede_estorno()
+    // Card #123: Asaas fora do ar (sem resposta HTTP) ou em timeout também é 502, não 500.
+    [Theory]
+    [InlineData("recusa")]
+    [InlineData("fora-do-ar")]
+    [InlineData("timeout")]
+    public async Task Asaas_recusa_desativar_a_recorrencia_responde_502_e_nada_muda_nem_se_pede_estorno(string falha)
     {
         await LimparAsaas();
         try
         {
             var (dona, contaId, assinaturaId, pagamentoId) = await Contratada(diasDesdeOPagamento: 2);
-            Asaas.AoCancelar = () => throw new ErroAsaas("Asaas fora do ar.");
+            Asaas.AoCancelar = () => throw (falha switch
+            {
+                "fora-do-ar" => (Exception)new HttpRequestException("Connection refused"),
+                "timeout" => new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout"),
+                _ => new ErroAsaas("Asaas fora do ar."),
+            });
 
             var resposta = await Cancelar(dona, "Estorno");
 

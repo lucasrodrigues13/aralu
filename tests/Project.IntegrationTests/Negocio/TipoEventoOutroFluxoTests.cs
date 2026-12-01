@@ -232,7 +232,7 @@ public class TipoEventoOutroFluxoTests
         };
 
         // Critério 11.
-        var lead = await Ler(await publico.PostAsJsonAsync($"/api/v1/public/leads/{contaId}", Lead("Outro", "Chá revelação")));
+        var lead = await LerLead(dono, await publico.PostAsJsonAsync($"/api/v1/public/leads/{contaId}", Lead("Outro", "Chá revelação")));
         Assert.Equal("Chá revelação Marina", lead.GetProperty("nome").GetString());
         Assert.Equal("Outro", lead.GetProperty("tipoEvento").GetString());
         Assert.Equal("Chá revelação", lead.GetProperty("tipoEventoOutro").GetString());
@@ -243,7 +243,7 @@ public class TipoEventoOutroFluxoTests
         Assert.Equal(HttpStatusCode.BadRequest, (await publico.PostAsJsonAsync($"/api/v1/public/leads/{contaId}", Lead("Outro", new string('a', 41)))).StatusCode);
 
         // Tipo comum: o nome livre é ignorado e o nome da oportunidade segue como hoje.
-        var comum = await Ler(await publico.PostAsJsonAsync($"/api/v1/public/leads/{contaId}", Lead("QuinzeAnos", "Chá revelação")));
+        var comum = await LerLead(dono, await publico.PostAsJsonAsync($"/api/v1/public/leads/{contaId}", Lead("QuinzeAnos", "Chá revelação")));
         Assert.Equal("15 anos Marina", comum.GetProperty("nome").GetString());
         Assert.Equal(JsonValueKind.Null, comum.GetProperty("tipoEventoOutro").ValueKind);
     }
@@ -410,6 +410,13 @@ public class TipoEventoOutroFluxoTests
         var sessao = await entrada.Content.ReadFromJsonAsync<Sessao>();
         cliente.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", sessao!.Token);
         return cliente;
+    }
+
+    /// <summary>O lead público devolve só o id (card #121); a assessoria lê a oportunidade completa.</summary>
+    private static async Task<JsonElement> LerLead(HttpClient dono, HttpResponseMessage resposta)
+    {
+        var id = (await Ler(resposta)).GetProperty("id").GetGuid();
+        return await Ler(await dono.GetAsync($"/api/v1/oportunidades/{id}"));
     }
 
     private static async Task<JsonElement> Ler(HttpResponseMessage resposta)

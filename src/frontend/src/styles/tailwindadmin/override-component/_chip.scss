@@ -4,5 +4,7 @@
 @include mat.chips-overrides(
   (
     focus-state-layer-color: var(--mat-option-focus-state-layer-color),
+    // Mesma altura dos campos e botões (37px, docs/design-system.md); o padrão do Material é 32px (card #112).
+    container-height: 37px,
   )
 );

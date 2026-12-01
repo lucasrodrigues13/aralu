@@ -199,16 +199,16 @@ import { Estado } from '../../shared/estado';
                             </div>
                           </div>
                         </td>
-                        <td class="prazo">
+                        <td class="prazo" data-rotulo="Prazo">
                           {{ tarefa.prazo ? (tarefa.prazo | gdData) : (tarefa.prazoRelativo != null ? '' : '—') }}
                           @if (tarefa.prazoRelativo != null) { <span class="block text-xs text-muted">{{ prazoRelativoTexto(tarefa.prazoRelativo) }}</span> }
                           @if (prazoBadge(tarefa); as badge) {
                             <span class="ml-2 inline-block rounded font-semibold px-2 py-1 text-xs whitespace-nowrap" [class]="badge.classe">{{ badge.rotulo }}</span>
                           }
                         </td>
-                        <td class="hidden @3xl:table-cell">{{ tarefa.servico ?? '—' }}</td>
-                        <td class="hidden @2xl:table-cell">{{ nomesResponsaveis(tarefa) }}</td>
-                        <td class="text-end! whitespace-nowrap" (click)="$event.stopPropagation()">
+                        <td class="campo-servico hidden @3xl:table-cell" data-rotulo="Serviço" [class.vazio]="!tarefa.servico">{{ tarefa.servico ?? '—' }}</td>
+                        <td class="campo-responsaveis hidden @2xl:table-cell" data-rotulo="Responsáveis" [class.vazio]="tarefa.responsaveis.length === 0">{{ nomesResponsaveis(tarefa) }}</td>
+                        <td class="acoes text-end! whitespace-nowrap" (click)="$event.stopPropagation()">
                           @if (tarefa.eventoEmAndamento) {
                             <button mat-icon-button type="button" aria-label="Editar" matTooltip="Editar" (click)="editar(tarefa)"><mat-icon>edit</mat-icon></button>
                           }
@@ -258,6 +258,38 @@ import { Estado } from '../../shared/estado';
     .ponto.info { background: var(--info-color); }
     .ponto.alerta { background: var(--warning-color); }
     td.prazo { white-space: nowrap; }
+
+    /*
+     * Celular (card #111): abaixo de 640px de largura do cartão a tabela vira lista de cartões. Cada tarefa mostra título,
+     * ações, prazo e, quando há, serviço e responsáveis (que na tabela estreita ficavam escondidos). A largura é a do
+     * cartão (@container), como as colunas que já somem pela largura (SPEC-077 D6).
+     */
+    @container (max-width: 639px) {
+      table.agrupada, table.agrupada tbody { display: block; }
+      table.agrupada thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      table.agrupada tr.cabeca-grupo, table.agrupada tr.cabeca-grupo td { display: block; }
+      table.agrupada tr.linha-tarefa {
+        display: grid;
+        grid-template-columns: 32px minmax(0, 1fr) auto;
+        column-gap: 8px;
+        row-gap: 4px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--mat-sys-outline-variant);
+      }
+      table.agrupada tr.linha-tarefa.com-detalhe { border-bottom-color: transparent; }
+      table.agrupada tr.linha-tarefa > td { display: block; min-width: 0; padding: 0; border: 0; }
+      table.agrupada tr.linha-tarefa > td.coluna-expandir { grid-column: 1; grid-row: 1 / span 4; width: auto; }
+      table.agrupada tr.linha-tarefa > td.coluna-tarefa { grid-column: 2; grid-row: 1; }
+      table.agrupada tr.linha-tarefa > td.acoes { grid-column: 3; grid-row: 1; margin: -8px 0; }
+      table.agrupada tr.linha-tarefa > td.prazo,
+      table.agrupada tr.linha-tarefa > td.campo-servico,
+      table.agrupada tr.linha-tarefa > td.campo-responsaveis { grid-column: 2 / 4; font-size: 13px; white-space: normal; }
+      table.agrupada tr.linha-tarefa > td.campo-servico.vazio,
+      table.agrupada tr.linha-tarefa > td.campo-responsaveis.vazio { display: none; }
+      table.agrupada tr.linha-tarefa > td[data-rotulo]::before { content: attr(data-rotulo) ": "; font-weight: 600; }
+      table.agrupada tr.linha-detalhe, table.agrupada tr.linha-detalhe td { display: block; }
+      table.agrupada td.detalhe { padding: 0 0 12px 40px !important; }
+    }
   `,
 })
 export class EventoTarefasComponent implements OnInit {

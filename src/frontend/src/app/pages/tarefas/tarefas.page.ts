@@ -156,7 +156,7 @@ import { Paginacao } from '../../shared/paginacao';
           <app-estado [titulo]="vazio().titulo" [texto]="vazio().texto" />
         } @else {
           <!-- @container: a coluna some pela largura do cartão, não da janela (SPEC-077 D6). -->
-          <div class="relative @container">
+          <div class="relative @container lista-tarefas">
           <table mat-table class="min-w-full" [dataSource]="pagina.itens()" multiTemplateDataRows>
             <ng-container matColumnDef="expandir">
               <th mat-header-cell *matHeaderCellDef class="coluna-expandir"><span class="sr-only">Checklist</span></th>
@@ -197,23 +197,23 @@ import { Paginacao } from '../../shared/paginacao';
             </ng-container>
             <ng-container matColumnDef="evento">
               <th mat-header-cell *matHeaderCellDef class="coluna-evento min-w-24">Evento</th>
-              <td mat-cell *matCellDef="let tarefa" class="coluna-evento min-w-24"><a [routerLink]="['/eventos', tarefa.eventoId]" (click)="$event.stopPropagation()">{{ tarefa.evento }}</a></td>
+              <td mat-cell *matCellDef="let tarefa" class="coluna-evento min-w-24" data-rotulo="Evento"><a [routerLink]="['/eventos', tarefa.eventoId]" (click)="$event.stopPropagation()">{{ tarefa.evento }}</a></td>
             </ng-container>
             <ng-container matColumnDef="prazo">
               <th mat-header-cell *matHeaderCellDef class="whitespace-nowrap">Prazo</th>
-              <td mat-cell *matCellDef="let tarefa" class="whitespace-nowrap">{{ tarefa.prazo | gdData }}</td>
+              <td mat-cell *matCellDef="let tarefa" class="coluna-prazo whitespace-nowrap" data-rotulo="Prazo" [class.vazio]="!tarefa.prazo">{{ tarefa.prazo | gdData }}</td>
             </ng-container>
             <ng-container matColumnDef="situacao">
               <th mat-header-cell *matHeaderCellDef class="whitespace-nowrap">Situação</th>
-              <td mat-cell *matCellDef="let tarefa" class="whitespace-nowrap"><span [class]="classeSituacao(tarefa.situacao)">{{ rotulo(tarefa.situacao) }}</span></td>
+              <td mat-cell *matCellDef="let tarefa" class="coluna-situacao whitespace-nowrap"><span [class]="classeSituacao(tarefa.situacao)">{{ rotulo(tarefa.situacao) }}</span></td>
             </ng-container>
             <ng-container matColumnDef="responsavel">
               <th mat-header-cell *matHeaderCellDef class="hidden @4xl:table-cell">Responsáveis</th>
-              <td mat-cell *matCellDef="let tarefa" class="hidden @4xl:table-cell">{{ nomesResponsaveis(tarefa) }}</td>
+              <td mat-cell *matCellDef="let tarefa" class="coluna-responsaveis hidden @4xl:table-cell" data-rotulo="Responsáveis" [class.vazio]="tarefa.responsaveis.length === 0">{{ nomesResponsaveis(tarefa) }}</td>
             </ng-container>
             <ng-container matColumnDef="acoes">
               <th mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
-              <td mat-cell *matCellDef="let tarefa" class="text-end! whitespace-nowrap" (click)="$event.stopPropagation()">
+              <td mat-cell *matCellDef="let tarefa" class="coluna-acoes text-end! whitespace-nowrap" (click)="$event.stopPropagation()">
                 @if (tarefa.eventoEmAndamento) {
                   <button mat-icon-button type="button" aria-label="Editar" matTooltip="Editar" (click)="editar(tarefa)"><mat-icon>edit</mat-icon></button>
                 }
@@ -304,6 +304,40 @@ import { Paginacao } from '../../shared/paginacao';
     .ponto.info { background: var(--info-color); }
     .ponto.alerta { background: var(--warning-color); }
     td.prazo { white-space: nowrap; }
+
+    /*
+     * Celular (card #111): abaixo de 640px de largura do cartão a lista vira cartões. Cada tarefa mostra título, ações,
+     * evento, prazo, situação e responsáveis (que na tabela estreita ficavam escondidos). O thead e o tbody são criados
+     * pelo mat-table, fora deste template, por isso o ::ng-deep, preso ao .lista-tarefas.
+     */
+    @container (max-width: 639px) {
+      .lista-tarefas ::ng-deep table.mat-mdc-table,
+      .lista-tarefas ::ng-deep table.mat-mdc-table > tbody { display: block; }
+      .lista-tarefas ::ng-deep table.mat-mdc-table > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      tr.mat-mdc-row:not(.linha-detalhe) {
+        display: grid;
+        grid-template-columns: 32px minmax(0, 1fr) auto;
+        column-gap: 8px;
+        row-gap: 4px;
+        height: auto;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--mat-sys-outline-variant);
+      }
+      tr.mat-mdc-row.com-detalhe { border-bottom-color: transparent; }
+      /* !important: o padding das células do mat-table vem com !important do template (_table.scss). */
+      tr.mat-mdc-row:not(.linha-detalhe) > td { display: block; min-width: 0; padding: 0 !important; border: 0; }
+      tr.mat-mdc-row > td.coluna-expandir { grid-column: 1; grid-row: 1 / span 5; width: auto; }
+      tr.mat-mdc-row > td.coluna-tarefa { grid-column: 2; grid-row: 1; }
+      tr.mat-mdc-row > td.coluna-acoes { grid-column: 3; grid-row: 1; margin: -8px 0; }
+      tr.mat-mdc-row > td.coluna-evento,
+      tr.mat-mdc-row > td.coluna-prazo,
+      tr.mat-mdc-row > td.coluna-situacao,
+      tr.mat-mdc-row > td.coluna-responsaveis { grid-column: 2 / 4; font-size: 13px; white-space: normal; }
+      tr.mat-mdc-row > td.vazio { display: none; }
+      tr.mat-mdc-row > td[data-rotulo]::before { content: attr(data-rotulo) ": "; font-weight: 600; }
+      tr.linha-detalhe:not(.fechada), tr.linha-detalhe:not(.fechada) > td { display: block; height: auto; }
+      td.detalhe { padding: 0 0 12px 40px !important; }
+    }
   `,
 })
 export class TarefasPage implements OnInit {

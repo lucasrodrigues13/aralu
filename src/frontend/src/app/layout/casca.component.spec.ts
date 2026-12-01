@@ -20,6 +20,9 @@ const ROTAS_DE_TESTE: Routes = [
   { path: 'sem-acesso', component: Vazio },
   { path: 'ajuda', component: Vazio },
   { path: 'admin/contas/:contaId', component: Vazio },
+  { path: 'admin', component: Vazio },
+  { path: 'admin/planos', component: Vazio },
+  { path: 'admin/convites', component: Vazio },
 ];
 
 function montar(estreita: boolean, assistente = false, financeiro = true): ComponentFixture<CascaComponent> {
@@ -225,5 +228,45 @@ describe('CascaComponent', () => {
 
     expect(topo?.textContent).not.toContain('Novo evento');
     expect(raiz.querySelector('.barra-inferior [aria-label="Novo evento"]')).toBeTruthy();
+  });
+
+  it('no menu do admin só o item da tela atual fica marcado; o detalhe da conta marca o Início Admin (card #125)', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(ROTAS_DE_TESTE),
+        {
+          provide: AuthService,
+          useValue: {
+            email: () => 'admin@aralu.test',
+            ehAdmin: () => true,
+            contaSelecionada: () => null,
+            ehAssistente: () => false,
+            podeVerFinanceiro: () => true,
+            pode: () => true,
+            permissoes: signal(null),
+            sair: () => undefined,
+          },
+        },
+        { provide: ContaClient, useValue: { sair: () => of(undefined), areaUsuario: () => of({ email: 'admin@aralu.test', papeis: [] }) } },
+        { provide: AssistentesClient, useValue: { minhaConta: () => of({ empresa: 'Aralu' }) } },
+        { provide: BreakpointObserver, useValue: { observe: () => of({ matches: false, breakpoints: {} }) } },
+      ],
+    });
+    const fixture = TestBed.createComponent(CascaComponent);
+    fixture.detectChanges();
+    const marcados = () =>
+      Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('a.menu-list-item.activeMenu .hide-menu')).map((item) => item.textContent?.trim());
+
+    for (const [url, esperado] of [
+      ['/admin', 'Início Admin'],
+      ['/admin/planos', 'Planos'],
+      ['/admin/convites', 'Convites'],
+      ['/admin/contas/abc', 'Início Admin'],
+    ]) {
+      await TestBed.inject(Router).navigateByUrl(url);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(marcados(), url).toEqual([esperado]);
+    }
   });
 });

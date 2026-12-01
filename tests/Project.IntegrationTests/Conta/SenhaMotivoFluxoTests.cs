@@ -89,13 +89,19 @@ public class SenhaMotivoFluxoTests
         var link = LinkDoEmail(email, "texto");
         var anonimo = _banco.Fabrica.CreateClient();
 
-        foreach (var (senha, mensagem) in new[] { ("aralu2026!", MensagemR3d), ("12345678ab", MensagemR3e), ("ABCDEFGHIJK1", MensagemR2), (email, "A senha não pode ser igual ao seu e-mail.") })
+        foreach (var (senha, motivo, mensagem) in new[] { ("aralu2026!", "comum", MensagemR3d), ("12345678ab", "comum", MensagemR3e), ("ABCDEFGHIJK1", "regras", MensagemR2), (email, "comum", "A senha não pode ser igual ao seu e-mail.") })
         {
             var resposta = await anonimo.PostAsJsonAsync("/api/v1/conta/aceitar-convite", new { usuarioId = link.UsuarioId, token = link.Token, senha, confirmacao = senha });
             var texto = await resposta.Content.ReadAsStringAsync();
 
             Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
             Assert.Contains(mensagem, texto, StringComparison.Ordinal);
+            // Card #117: o motivo vem preenchido como no cadastro e na redefinição.
+            using (var corpo = JsonDocument.Parse(texto))
+            {
+                Assert.Equal(motivo, corpo.RootElement.GetProperty("motivo").GetString());
+            }
+
             NaoRepete(texto, senha, mensagem);
         }
 
@@ -107,13 +113,19 @@ public class SenhaMotivoFluxoTests
         Assert.Equal(HttpStatusCode.OK, entrada.StatusCode);
         var sessao = await entrada.Content.ReadFromJsonAsync<Sessao>();
         assistente.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", sessao!.Token);
-        foreach (var (nova, mensagem) in new[] { ("aralu2026!", MensagemR3d), ("12345678ab", MensagemR3e), ("ABCDEFGHIJK1", MensagemR2), (email, "A senha não pode ser igual ao seu e-mail.") })
+        foreach (var (nova, motivo, mensagem) in new[] { ("aralu2026!", "comum", MensagemR3d), ("12345678ab", "comum", MensagemR3e), ("ABCDEFGHIJK1", "regras", MensagemR2), (email, "comum", "A senha não pode ser igual ao seu e-mail.") })
         {
             var resposta = await assistente.PostAsJsonAsync("/api/v1/minha-conta/senha", new { atual = Senha, nova });
             var texto = await resposta.Content.ReadAsStringAsync();
 
             Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
             Assert.Contains(mensagem, texto, StringComparison.Ordinal);
+            // Card #117: o motivo vem preenchido como no cadastro e na redefinição.
+            using (var corpo = JsonDocument.Parse(texto))
+            {
+                Assert.Equal(motivo, corpo.RootElement.GetProperty("motivo").GetString());
+            }
+
             NaoRepete(texto, nova, mensagem);
         }
     }
