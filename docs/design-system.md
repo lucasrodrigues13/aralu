@@ -129,6 +129,7 @@ Filtro de seleção com lista longa (por exemplo, o serviço prestado em Serviç
 
 - **Filtro dentro da tela** (situação, visão): `mat-button-toggle-group` com o override do template (raio 7px), sem o visto (`hideSingleSelectionIndicator` em `app.config.ts`), opção escolhida em fundo primário.
 - **Seções** (evento, cadastro com abas): `mat-tab-group` ou `nav[mat-tab-nav-bar]` do Material, alinhadas à esquerda (`MAT_TABS_CONFIG`). As seções do evento ficam num cartão com o botão voltar (`app-evento-abas`).
+- **Abas de navegação de uma tela** (seções do evento, relatórios): `nav[mat-tab-nav-bar]` num cartão próprio no topo (`mat-card.cardWithShadow.overflow-hidden`), com o conteúdo no cartão de baixo, dentro do `mat-tab-nav-panel`. A barra rola com as setas do Material quando não cabe; sempre com `appAbaAtivaVisivel` (`shared/aba-ativa-visivel.ts`), que deixa a aba ativa inteira à vista ao abrir a tela. A aba escolhida fica na URL (rota ou `?parametro=`). Não use `mat-tab-group` abaixo de filtros para trocar de seção.
 
 ### 5.5. Tabela (exemplo Tables)
 
