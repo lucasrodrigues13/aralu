@@ -84,7 +84,7 @@ test.describe('funil: aprovado e desistente para cada tipo de evento', () => {
   test('telas do funil abrem sem erro com os dados criados', async ({ page }) => {
     const erros = vigiarErros(page);
     const sessao = { token: dono.token!, email: donoEmail, papeis: ['Organizer'] };
-    for (const rota of ['/oportunidades', '/orcamentos-funil', '/contratos-funil', '/tarefas-funil', '/relatorios-funil', '/leads-rsvp', '/clientes', '/eventos', '/gestao-financeira', '/hoje']) {
+    for (const rota of ['/oportunidades', '/orcamentos-funil', '/contratos-funil', '/tarefas-funil', '/relatorios/funil', '/relatorios/tarefas', '/leads-rsvp', '/clientes', '/eventos', '/gestao-financeira', '/hoje']) {
       await abrirLogado(page, sessao, rota);
       await expect(page, rota).toHaveURL(new RegExp(rota));
       await page.waitForLoadState('networkidle');

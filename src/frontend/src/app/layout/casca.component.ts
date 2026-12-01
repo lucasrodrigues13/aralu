@@ -391,7 +391,14 @@ export class CascaComponent implements AfterViewInit, OnDestroy {
         { rotulo: 'Contratos', icone: 'description', rota: '/contratos-funil', modulo: 'OrcamentosContratos' },
         { rotulo: 'Orçamentos', icone: 'request_quote', rota: '/orcamentos-funil', modulo: 'OrcamentosContratos' },
         { rotulo: 'Tarefas do Funil', icone: 'fact_check', rota: '/tarefas-funil', modulo: 'Funil' },
-        { rotulo: 'Relatórios', icone: 'analytics', rota: '/relatorios-funil', modulo: 'Funil' },
+      ],
+    },
+    {
+      // SPEC-082 P1: um grupo só para relatórios, um item por assunto.
+      rotulo: 'Relatórios',
+      itens: [
+        { rotulo: 'Relatório de tarefas', icone: 'task_alt', rota: '/relatorios/tarefas', modulo: 'Tarefas' },
+        { rotulo: 'Relatório do funil', icone: 'analytics', rota: '/relatorios/funil', modulo: 'Funil' },
       ],
     },
     {

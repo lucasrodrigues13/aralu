@@ -1,4 +1,3 @@
-using Project.Application.Comum;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Project.Domain.Clientes;
@@ -11,6 +10,7 @@ using Project.Domain.Funil;
 using Project.Domain.Modelos;
 using Project.Domain.Perfil;
 using Project.Domain.Tarefas;
+using Project.Application.Comum;
 using Project.Application.Conta;
 using Project.Infrastructure.Conta;
 
@@ -147,6 +147,7 @@ public sealed class AppDbContext : IdentityDbContext<ApplicationUser>
         await SincronizarPresencasAsync(cancellationToken);
         await PreencherContaAsync(cancellationToken);
         PreencherMembros();
+        MarcarConclusaoDasTarefas();
         return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
     }
 
@@ -177,6 +178,27 @@ public sealed class AppDbContext : IdentityDbContext<ApplicationUser>
                 case ItemChecklistTarefa item:
                     item.ResponsavelMembroId = Membro(item.ResponsavelPapel, item.ResponsavelReferenciaId);
                     break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// SPEC-082 §12.2: a data de conclusão acompanha a situação da tarefa, seja qual for o caminho que a mudou
+    /// (editar, concluir, checklist completa, desfazer, aplicar modelo). Concluída sem data ganha a de agora;
+    /// fora de Concluída, a data some. Concluída que continua concluída mantém a data que já tinha.
+    /// </summary>
+    private void MarcarConclusaoDasTarefas()
+    {
+        foreach (var entrada in ChangeTracker.Entries<Tarefa>().Where(item => item.State is EntityState.Added or EntityState.Modified))
+        {
+            var tarefa = entrada.Entity;
+            if (tarefa.Situacao == SituacaoTarefa.Concluida)
+            {
+                tarefa.ConcluidaEm ??= Relogio.Agora;
+            }
+            else
+            {
+                tarefa.ConcluidaEm = null;
             }
         }
     }

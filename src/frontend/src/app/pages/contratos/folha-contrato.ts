@@ -146,7 +146,7 @@ export function limparCss(css: string): string {
     .replace(/expression\s*\(|behavior\s*:|-moz-binding\s*:/gi, '');
 }
 
-function escaparAtributo(valor: string): string {
+export function escaparAtributo(valor: string): string {
   return valor.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
@@ -177,7 +177,7 @@ function imagensCarregadas(doc: Document): Promise<void> {
  * de pop-up não barrar. Não há `<script>` na janela: o código do app chama `print()` depois que as imagens carregam,
  * e fecha a janela quando a impressão termina ou é cancelada. Devolve `false` se o navegador bloqueou a janela.
  */
-function abrirJanelaDeImpressao(titulo: string, estilos: string, corpo: string, aoFechar?: () => void): boolean {
+export function abrirJanelaDeImpressao(titulo: string, estilos: string, corpo: string, aoFechar?: () => void): boolean {
   const janela = window.open('', '_blank');
   if (!janela) {
     return false;

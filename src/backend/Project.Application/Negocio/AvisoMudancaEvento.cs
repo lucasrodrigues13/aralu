@@ -145,7 +145,7 @@ public static class AvisoMudancaEvento
         _ => null,
     };
 
-    private static LocalEvento Principal(LocalEvento cerimonia, LocalEvento recepcao) =>
+    internal static LocalEvento Principal(LocalEvento cerimonia, LocalEvento recepcao) =>
         Local(recepcao) == ADefinir ? cerimonia : recepcao;
 
     private static string Data(DateOnly? data) => data?.ToString("dd/MM/yyyy", Pt) ?? ADefinir;
@@ -153,7 +153,7 @@ public static class AvisoMudancaEvento
     private static string Hora(TimeOnly? hora) => hora?.ToString("HH:mm", Pt) ?? ADefinir;
 
     /// <summary>"Espaço Jardim, Rua das Flores, 120, Centro, Campinas/SP"; vazio vira "a definir".</summary>
-    private static string Local(LocalEvento local)
+    internal static string Local(LocalEvento local)
     {
         var rua = string.Join(", ", new[] { local.Endereco, local.Numero }.Select(Texto.Limpo).OfType<string>());
         var cidade = string.Join("/", new[] { local.Cidade, local.Estado }.Select(Texto.Limpo).OfType<string>());

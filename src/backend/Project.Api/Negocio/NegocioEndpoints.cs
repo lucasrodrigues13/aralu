@@ -198,6 +198,8 @@ public static class NegocioEndpoints
 
         api.MapGet("/relatorios-funil", RelatoriosFunil).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
         api.MapGet("/relatorios-funil/exportar", ExportarRelatoriosFunil).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
+        api.MapGet("/relatorios/tarefas", RelatorioDeTarefas).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
+        api.MapPost("/relatorios/tarefas/enviar", EnviarRelatorioTarefas).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
 
         MapearBibliotecaSimples(api, "/modelos-servicos-funil", ModelosServicoFunil, CriarModeloServicoFunil, ModeloServicoFunil, AtualizarModeloServicoFunil, ExcluirModeloServicoFunil);
         api.MapPost("/modelos-orcamento-funil/midias", EnviarMidiaAceite).DisableAntiforgery().RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
@@ -1622,6 +1624,42 @@ public static class NegocioEndpoints
         DateOnly? fim,
         CancellationToken ct) =>
         ComConta(usuario, conta => De(servico.ObterAsync(conta, inicio, fim, ct)));
+
+    /// <summary>SPEC-082 §12.3: <c>publico</c> é <c>cliente</c> (padrão) ou <c>interno</c>; valor errado dá 400.</summary>
+    private static Task<IResult> RelatorioDeTarefas(
+        ClaimsPrincipal usuario,
+        RelatorioTarefasServico servico,
+        AppDbContext banco,
+        Guid? eventoId,
+        DateOnly? inicio,
+        DateOnly? fim,
+        string? publico,
+        CancellationToken ct) =>
+        ComConta(usuario, async conta =>
+        {
+            PublicoRelatorio? lido = publico?.Trim().ToLowerInvariant() switch
+            {
+                null or "" or "cliente" => PublicoRelatorio.Cliente,
+                "interno" => PublicoRelatorio.Interno,
+                _ => null,
+            };
+            if (lido is not PublicoRelatorio escolhido)
+            {
+                return Validacao("Público inválido. Use cliente ou interno.");
+            }
+
+            var liberados = await EscopoAssistente.LiberadosAsync(usuario, banco, ct);
+            return await De(servico.ObterAsync(conta, eventoId, inicio, fim, escolhido, Hoje(), liberados, ct));
+        });
+
+    private static Task<IResult> EnviarRelatorioTarefas(
+        EnviarRelatorioTarefas pedido,
+        ClaimsPrincipal usuario,
+        RelatorioTarefasServico servico,
+        AppDbContext banco,
+        CancellationToken ct) =>
+        ComConta(usuario, async conta =>
+            await De(servico.EnviarAsync(conta, pedido, Hoje(), await EscopoAssistente.LiberadosAsync(usuario, banco, ct), ct)));
 
     private static Task<IResult> ExportarRelatoriosFunil(
         ClaimsPrincipal usuario,

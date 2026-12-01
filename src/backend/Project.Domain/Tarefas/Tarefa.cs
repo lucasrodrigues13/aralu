@@ -24,6 +24,12 @@ public sealed class Tarefa : ITemConta
 
     public SituacaoTarefa Situacao { get; set; } = SituacaoTarefa.Pendente;
 
+    /// <summary>
+    /// Quando a tarefa ficou Concluída (SPEC-082 §12.2); nula enquanto não está concluída. O AppDbContext mantém o
+    /// valor ao gravar, em qualquer caminho. Tarefas concluídas antes da SPEC-082 ficam sem data.
+    /// </summary>
+    public DateTimeOffset? ConcluidaEm { get; set; }
+
     public string ResponsavelContaId { get; set; } = "";
 
     public VisibilidadeTarefa Visibilidade { get; set; } = VisibilidadeTarefa.SoEu;

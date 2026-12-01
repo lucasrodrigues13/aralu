@@ -108,7 +108,7 @@ describe('CascaComponent', () => {
   it('ordena os grupos com Modelos e Configurações no fim e põe os modelos do funil em Modelos (SPEC-034)', () => {
     const raiz = montar(false).nativeElement as HTMLElement;
     const grupos = Array.from(raiz.querySelectorAll('.nav-caption .rotulo-grupo')).map((e) => e.textContent?.trim());
-    expect(grupos).toEqual(['Principal', 'Gestão de Eventos', 'Agenda', 'Funil de Vendas', 'Modelos', 'Configurações', 'Manual de Uso']);
+    expect(grupos).toEqual(['Principal', 'Gestão de Eventos', 'Agenda', 'Funil de Vendas', 'Relatórios', 'Modelos', 'Configurações', 'Manual de Uso']);
 
     const itensDe = (rotulo: string) => {
       const itens: string[] = [];
@@ -126,6 +126,9 @@ describe('CascaComponent', () => {
     expect(itensDe('Manual de Uso')[0]).toContain('Comece por aqui');
     expect(itensDe('Funil de Vendas').some((t) => t.includes('Modelos de Serviços') || t.includes('Modelo de Orçamento'))).toBe(false);
     expect(itensDe('Funil de Vendas').some((t) => t.includes('Modelos de contrato'))).toBe(false);
+    // SPEC-082 P1: Relatórios é um grupo próprio, e o relatório do funil saiu do grupo Funil de Vendas.
+    expect(itensDe('Relatórios')).toEqual(['Relatório de tarefas', 'Relatório do funil']);
+    expect(itensDe('Funil de Vendas').some((t) => t.includes('Relatório'))).toBe(false);
   });
 
   it('recolhe grupos e lembra o estado no localStorage ao montar de novo', () => {

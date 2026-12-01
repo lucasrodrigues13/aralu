@@ -6,6 +6,14 @@ Para cada item: o commit, o que mudou, onde está no manual, os prints a refazer
 
 ## Abertas
 
+### Grupo Relatórios e relatório de tarefas para a cliente (01/12/2026, SPEC-082 fase 1)
+
+O menu ganhou o grupo **Relatórios**, com **Relatório de tarefas** (`/relatorios/tarefas`) e **Relatório do funil** (`/relatorios/funil`, antes Funil de Vendas › Relatórios, em `/relatorios-funil`, que redireciona). O Resumo do evento ganhou o botão **Relatório para a cliente**. As abas dos relatórios do funil ficaram num cartão no topo, sem a numeração. Falta:
+
+- **Seção nova do Guia** para o relatório de tarefas (hoje `relatorios/tarefas` está em `ROTAS_SEM_AJUDA`): filtros, prévia, Enviar para a cliente (e-mail e WhatsApp), Copiar para WhatsApp, PDF e planilha; só tarefas Cliente ou Compartilhada na versão para a cliente. Ao criar a seção, tirar a rota de `ROTAS_SEM_AJUDA` e pôr no `AJUDA_POR_ROTA`.
+- **`tela-relatorios-funil`**: a linha "Onde" passa a ser "Relatórios › Relatório do funil"; o print da tela mostra as abas no topo, sem números.
+- **Capítulo 23.4** (Relatórios e estatísticas) e **`tela-evento-resumo`**: citar o botão "Relatório para a cliente".
+
 ### Visual novo e Manual de Uso no menu (30/11/2026, cards #128 a #143)
 
 A interface mudou de cor, fonte e tamanho (manual da marca), o menu ganhou o grupo **Manual de Uso** e a tela **Modelos**, e a barra de topo mostra o título da tela. O texto das seções ganhou os blocos "O que é" e "Como não usar" (`fonte/o-que-e-e-como-nao-usar.json`, aplicado por `fonte/aplicar-blocos.js`). Falta:
