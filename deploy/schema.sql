@@ -3654,3 +3654,21 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261201035858_ConclusaoDaTarefa') THEN
+    ALTER TABLE "Tarefas" ADD "ConcluidaEm" timestamp with time zone;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261201035858_ConclusaoDaTarefa') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261201035858_ConclusaoDaTarefa', '10.0.4');
+    END IF;
+END $EF$;
+COMMIT;
+
