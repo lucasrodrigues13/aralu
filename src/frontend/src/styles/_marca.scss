@@ -1,0 +1,241 @@
+// Identidade da Aralu por cima do template (docs/marca/regras-de-design.md) e os critérios WCAG 2.2 AA.
+// Entra por último em styles.scss: o que está aqui vale sobre os overrides do TailwindAdmin.
+
+// ---------------------------------------------------------------- Tokens de função (08.2)
+html {
+  --cor-fundo-pagina: #f7f4ed;
+  --cor-foco: #2c8096;
+  --cor-marca-estrela: #a67c2e;
+  --cor-icone-vazio: #2c8096;
+  --cor-linha-horizonte: #c2bdb5;
+  --fonte-marca: 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+
+html.dark-theme {
+  --cor-fundo-pagina: #071519;
+  --cor-foco: #90c8d9;
+  --cor-marca-estrela: #e2be6a;
+  --cor-icone-vazio: #90c8d9;
+  --cor-linha-horizonte: #2c8096;
+}
+
+// ---------------------------------------------------------------- Página e cartões
+// O papel (Creme) é o fundo da página; o cartão é branco com contorno de 1px, sem sombra (08).
+.mainWrapper .contentWrapper {
+  background: var(--cor-fundo-pagina);
+}
+
+.mat-mdc-card:not(.shadow-none) {
+  border: 1px solid var(--mat-sys-outline-variant);
+  box-shadow: none !important;
+}
+
+.card-hover:hover {
+  scale: none !important;
+  outline: 1px solid var(--mat-sys-primary);
+}
+
+// ---------------------------------------------------------------- Tipografia
+// Algarismos tabulares em datas e valores (05).
+td,
+th,
+.valor,
+.mat-mdc-cell,
+input[type='text'],
+input[inputmode='decimal'],
+input[inputmode='numeric'] {
+  font-variant-numeric: tabular-nums;
+}
+
+// Playfair só em momentos de marca: título das telas de acesso e o estado "Tudo em dia".
+.titulo-marca {
+  font-family: var(--fonte-marca);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+// ---------------------------------------------------------------- Tamanhos (08): campo e botão 48px, compacto 40px, alvo 44px
+html {
+  --mat-icon-button-state-layer-size: 44px;
+  --mat-form-field-container-text-size: 16px;
+}
+
+.mat-mdc-icon-button.mat-mdc-button-base {
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+}
+
+// Botão compacto de 40px só em lista densa: dentro de tabela, de linha de grupo e de cartão do funil.
+:is(td, .mat-mdc-cell, .grupo-acoes, .lead) .mat-mdc-button-base:not(.mat-mdc-icon-button) {
+  --mat-button-filled-container-height: 40px;
+  --mat-button-outlined-container-height: 40px;
+  --mat-button-text-container-height: 40px;
+  --mat-button-protected-container-height: 40px;
+}
+
+.mat-mdc-menu-item {
+  min-height: 44px;
+}
+
+.mat-mdc-option {
+  min-height: 44px;
+}
+
+// Caixa de seleção e opção: alvo de 44px sem mudar o desenho.
+.mat-mdc-checkbox,
+.mat-mdc-radio-button {
+  --mat-checkbox-state-layer-size: 44px;
+  --mat-radio-state-layer-size: 44px;
+}
+
+// ---------------------------------------------------------------- Foco visível (WCAG 2.4.7, 2.4.13): anel de 2px a 2px
+:is(a, button, [role='button'], [tabindex='0'], summary, .mat-mdc-tab, .mat-mdc-list-item, .mat-mdc-chip-action, .mat-button-toggle-button):focus-visible {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+.mat-button-toggle-button:focus-visible,
+.mat-mdc-list-item:focus-visible,
+.mat-mdc-tab:focus-visible,
+.mat-mdc-menu-item:focus-visible,
+.mat-mdc-option.mat-mdc-option-active {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: -2px;
+}
+
+// Título que recebe o foco pelo código (troca de tela, pular para o conteúdo) não mostra anel.
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+// ---------------------------------------------------------------- Pular para o conteúdo (WCAG 2.4.1)
+.pular-conteudo {
+  position: absolute;
+  left: 16px;
+  top: -64px;
+  z-index: 1000;
+  padding: 12px 16px;
+  border-radius: var(--mat-sys-corner-small);
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pular-conteudo:focus {
+  top: 16px;
+}
+
+// ---------------------------------------------------------------- Modo escuro: texto sobre a cor da marca
+html.dark-theme .bg-primary.text-white {
+  color: var(--mat-sys-on-primary) !important;
+}
+
+// ---------------------------------------------------------------- Etiqueta de situação (08): ícone + palavra, contorno de 1px
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.etiqueta .mat-icon,
+.etiqueta .ph {
+  flex: none;
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
+  line-height: 14px;
+}
+
+// ---------------------------------------------------------------- Estado vazio (06): ícone 48px, linha do horizonte, à esquerda
+.estado {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  max-width: 480px;
+  padding: 32px 0;
+  text-align: left;
+}
+
+.estado-icone {
+  color: var(--cor-icone-vazio);
+  font-size: 48px !important;
+  width: 48px !important;
+  height: 48px !important;
+  line-height: 48px !important;
+}
+
+.estado-horizonte {
+  width: 100%;
+  height: 1px;
+  margin: 4px 0 8px;
+  border: 0;
+  background: var(--cor-linha-horizonte);
+}
+
+.estado-titulo {
+  margin: 0;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+}
+
+.estado-texto {
+  margin: 0;
+  color: var(--mat-sys-surface-container-lowest);
+}
+
+// ---------------------------------------------------------------- Ponto de luz: só no "Tudo em dia"
+.ponto-de-luz {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cor-marca-estrela);
+}
+
+// ---------------------------------------------------------------- Movimento (06): nada passa de 300ms; respeita "reduzir movimento"
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// ---------------------------------------------------------------- Modal no celular: só o corpo rola, o rodapé fica à vista
+@media (max-width: 639px) {
+  .aralu-dialog .mat-mdc-dialog-component-host {
+    max-height: 92dvh;
+  }
+
+  .aralu-dialog .mat-mdc-dialog-content {
+    min-height: 0;
+    overflow-y: auto;
+    scroll-padding-bottom: 16px;
+  }
+
+  .aralu-dialog .mat-mdc-dialog-actions {
+    flex: none;
+    position: sticky;
+    bottom: 0;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    background: var(--mat-dialog-container-color, var(--mat-sys-surface));
+  }
+
+  .aralu-dialog .mat-mdc-dialog-actions .mat-mdc-button-base:not(.mat-mdc-icon-button) {
+    flex: 1 1 auto;
+  }
+}

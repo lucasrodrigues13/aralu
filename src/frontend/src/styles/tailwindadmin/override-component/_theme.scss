@@ -16,13 +16,13 @@ html {
       secondary: $aralu-dourado,
       // Vermelho de erro com contraste AA (5,6:1) no branco e com texto branco no botão (card #113). O modo escuro
       // usa outro tom (theme-variables/_dark-theme-variables.scss).
-      error: #c62828,
+      error: #b02b27,
       on-error: #ffffff,
       body-medium-size: 14px,
       body-large-size: 14px,
-      outline-variant: #d7dde2,
-      level1: "#919eab4d 0px 0px 2px 0px, #919eab1f 0px 12px 24px -4px",
-      level2: rgba(145, 158, 171, 0.12) 0px 1px 16px,
+      outline-variant: #ddd8d0,
+      level1: "0 1px 2px rgb(7 21 25 / 8%), 0 6px 20px rgb(7 21 25 / 12%)",
+      level2: "0 1px 2px rgb(7 21 25 / 8%), 0 6px 20px rgb(7 21 25 / 12%)",
     )
   );
 }

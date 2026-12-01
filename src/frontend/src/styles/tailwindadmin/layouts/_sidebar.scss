@@ -126,11 +126,11 @@ $sidenav-expandido: 288px;
         background-color: var(--mat-sys-primary);
 
         .mdc-list-item__primary-text {
-          color: $white !important;
+          color: var(--mat-sys-on-primary) !important;
         }
 
         .mat-mdc-list-item-icon {
-          color: $white !important;
+          color: var(--mat-sys-on-primary) !important;
         }
       }
 

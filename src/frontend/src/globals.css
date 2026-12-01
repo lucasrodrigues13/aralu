@@ -1,25 +1,46 @@
 @import "tailwindcss";
 
 :root {
-    --font-body: "DM Sans Variable", "DM Sans", sans-serif;
+    --font-body: "Red Hat Text Variable", "Red Hat Text", system-ui, sans-serif;
     --border: var(--mat-sys-outline-variant);
-    --info-color: #539bff;
-    --warning-color: #ffae1f;
-    --success-color: #13deb9;
+    /* Estados da marca: texto no tom 700 sobre o fundo 50 (docs/marca/regras-de-design.md, 4.3). */
+    --info-color: #194685;
+    --warning-color: #823d00;
+    --success-color: #03572a;
 
-    --lightsuccess-color: #13deb940;
-    --lightinfo-color: #8754ec26;
-    --lightwarning-color: #ffad1f40;
+    --lightsuccess-color: #ecf9ef;
+    --lightinfo-color: #edf6ff;
+    --lightwarning-color: #fff2e9;
 
     /* Cores extras dos estágios do funil (CORES_ESTAGIO) */
-    --color-roxo: #8b5cf6;
-    --color-rosa: #ec4899;
-    --color-laranja: #f97316;
-    --color-turquesa: #14b8a6;
-    --color-indigo: #4f46e5;
-    --color-lima: #84cc16;
-    --color-marrom: #a16207;
-    --color-cinza: #64748b;
+    --color-roxo: #6d28d9;
+    --color-rosa: #be185d;
+    --color-laranja: #c2410c;
+    --color-turquesa: #0f766e;
+    --color-indigo: #4338ca;
+    --color-lima: #4d7c0f;
+    --color-marrom: #854d0e;
+    --color-cinza: #475569;
+}
+
+/* Modo escuro: os mesmos estados no tom claro de cada familia. */
+html.dark-theme {
+    --info-color: #97c0fd;
+    --warning-color: #efad80;
+    --success-color: #94cea3;
+
+    --lightsuccess-color: rgb(148 206 163 / 0.16);
+    --lightinfo-color: rgb(151 192 253 / 0.16);
+    --lightwarning-color: rgb(239 173 128 / 0.16);
+
+    --color-roxo: #c4b5fd;
+    --color-rosa: #f9a8d4;
+    --color-laranja: #fdba74;
+    --color-turquesa: #5eead4;
+    --color-indigo: #a5b4fc;
+    --color-lima: #bef264;
+    --color-marrom: #fcd34d;
+    --color-cinza: #cbd5e1;
 }
 
 @theme {

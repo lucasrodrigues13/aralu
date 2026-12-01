@@ -1,24 +1,24 @@
 // TailwindAdmin light-theme, com as cores da marca aralu (petróleo, creme e dourado).
 html {
-  --mat-sys-primary-fixed-dim: rgb(16 76 91 / 0.12);
-  --mat-sys-secondary-fixed-dim: rgb(201 162 76 / 0.18);
+  --mat-sys-primary-fixed-dim: rgb(15 77 92 / 0.12);
+  --mat-sys-secondary-fixed-dim: rgb(166 124 46 / 0.16);
 }
 
 html.light-theme {
   color-scheme: light;
-  --mat-sys-corner-small: 7px;
+  --mat-sys-corner-small: 8px;
   --mat-sys-background: #fff;
-  --mat-sys-surface-bright: #f6f3ec;
+  --mat-sys-surface-bright: #f7f4ed;
   --mat-sys-surface: #fff;
   --mat-sys-surface-container: #fff;
   --mat-sys-surface-container-low: #fff;
-  --mat-sys-surface-container-lowest: #5f6f74;
-  --mat-sys-on-background: #22343a;
-  --mat-sys-on-surface: #22343a;
-  --mat-sys-outline: #d7dde2;
-  --mat-sys-outline-variant: #e5e9ec;
-  --mat-form-field-outlined-hover-outline-color: #d7dde2;
-  --mat-checkbox-unselected-hover-state-layer-color: #d7dde2;
+  --mat-sys-surface-container-lowest: #38464b;
+  --mat-sys-on-background: #132328;
+  --mat-sys-on-surface: #132328;
+  --mat-sys-outline: #858a8b;
+  --mat-sys-outline-variant: #ddd8d0;
+  --mat-form-field-outlined-hover-outline-color: #38464b;
+  --mat-checkbox-unselected-hover-state-layer-color: #ddd8d0;
   --mat-menu-item-hover-state-layer-color: var(--mat-sys-primary-fixed-dim);
   --mat-button-toggle-state-layer-color: var(--mat-sys-primary-fixed-dim);
   --mat-option-focus-state-layer-color: var(--mat-sys-primary-fixed-dim);

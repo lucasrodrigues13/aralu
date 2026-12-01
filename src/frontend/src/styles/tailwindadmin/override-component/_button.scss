@@ -24,7 +24,7 @@ html {
   .mat-mdc-button-base.bg-light-error:hover,
   .mat-mdc-button-base.bg-light-warning:hover,
   .mat-mdc-button-base.bg-light-success:hover {
-    color: $white !important;
+    color: var(--mat-sys-on-primary) !important;
   }
 
   .mat-mdc-button-base.bg-light-primary {

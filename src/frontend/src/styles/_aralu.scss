@@ -84,23 +84,23 @@ app-campo-dinheiro .mat-mdc-form-field {
 }
 
 .mat-mdc-form-field-icon-suffix .mat-mdc-icon-button {
-  --mat-icon-button-state-layer-size: 32px;
-  width: 32px;
-  height: 32px;
-  padding: 4px;
+  --mat-icon-button-state-layer-size: 44px;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
 }
 
 textarea.mat-mdc-input-element {
   resize: vertical;
 }
 
-// Botões e campos com a mesma altura do campo do template (37px)
+// Botões e campos com 48px (docs/marca/regras-de-design.md, 8). O compacto de 40px fica em _marca.scss.
 html {
-  --mat-button-filled-container-height: 37px;
-  --mat-button-outlined-container-height: 37px;
-  --mat-button-text-container-height: 37px;
-  --mat-button-protected-container-height: 37px;
-  --mat-button-toggle-height: 37px;
+  --mat-button-filled-container-height: 48px;
+  --mat-button-outlined-container-height: 48px;
+  --mat-button-text-container-height: 48px;
+  --mat-button-protected-container-height: 48px;
+  --mat-button-toggle-height: 48px;
 }
 
 .mat-mdc-button-base .mat-icon {
@@ -130,7 +130,7 @@ html {
 }
 
 .arquivo input[type='file']::file-selector-button {
-  height: 37px;
+  height: 48px;
   margin-right: 12px;
   padding: 0 15px;
   border: 1px solid var(--mat-sys-outline);
@@ -194,7 +194,7 @@ html {
 .input-busca {
   width: 100%;
   box-sizing: border-box;
-  height: 37px;
+  height: 48px;
   padding: 0 12px;
   border: 1px solid var(--mat-sys-outline);
   border-radius: var(--mat-sys-corner-small);
@@ -203,8 +203,9 @@ html {
   font: inherit;
 }
 
-.input-busca:focus {
-  outline: none;
+.input-busca:focus-visible {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 2px;
   border-color: var(--mat-sys-primary);
 }
 
@@ -226,7 +227,7 @@ html {
 
 .mat-button-toggle-appearance-standard .mat-button-toggle-label-content {
   padding: 0 16px;
-  line-height: 37px;
+  line-height: 48px;
 }
 
 // ---------------------------------------------------------------- Barra de lista
@@ -668,7 +669,7 @@ body:has(app-pagina-publica) app-tema.tema-fixo {
     border: 0;
     background: none;
     font: inherit;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
     color: var(--mat-sys-surface-container-lowest);
     cursor: pointer;
@@ -741,7 +742,8 @@ body:has(app-pagina-publica) app-tema.tema-fixo {
 }
 
 .calendario-dia.fora .calendario-numero {
-  opacity: 0.4;
+  color: var(--mat-sys-surface-container-lowest);
+  font-weight: 400;
 }
 
 .calendario-dia.hoje .calendario-numero {
@@ -761,7 +763,6 @@ body:has(app-pagina-publica) app-tema.tema-fixo {
   background: transparent;
   color: var(--mat-sys-surface-container-lowest);
   cursor: pointer;
-  opacity: 0.5;
 }
 
 .calendario-mais .mat-icon {
@@ -789,23 +790,32 @@ body:has(app-pagina-publica) app-tema.tema-fixo {
   border: 0;
   border-radius: 4px;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  line-height: 15px;
+  line-height: 16px;
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;
 }
 
-/* Cores da agenda: evento roxo, tarefa verde, compromisso azul. */
+/* Cores da agenda nas famílias da marca: evento petróleo, tarefa verde, compromisso azul. Texto 700 sobre fundo 50. */
 :root {
-  --agenda-evento: #8754ec;
-  --agenda-evento-fundo: #8754ec26;
-  --agenda-tarefa: #0e9f6e;
-  --agenda-tarefa-fundo: #13deb933;
-  --agenda-compromisso: #2f80ed;
-  --agenda-compromisso-fundo: #539bff26;
+  --agenda-evento: #0f4d5c;
+  --agenda-evento-fundo: #ddf1f7;
+  --agenda-tarefa: #03572a;
+  --agenda-tarefa-fundo: #ecf9ef;
+  --agenda-compromisso: #194685;
+  --agenda-compromisso-fundo: #edf6ff;
+}
+
+html.dark-theme {
+  --agenda-evento: #90c8d9;
+  --agenda-evento-fundo: rgb(144 200 217 / 0.16);
+  --agenda-tarefa: #94cea3;
+  --agenda-tarefa-fundo: rgb(148 206 163 / 0.16);
+  --agenda-compromisso: #97c0fd;
+  --agenda-compromisso-fundo: rgb(151 192 253 / 0.16);
 }
 
 .calendario-item,
@@ -828,7 +838,6 @@ body:has(app-pagina-publica) app-tema.tema-fixo {
 
 .calendario-item.concluida {
   text-decoration: line-through;
-  opacity: 0.6;
 }
 
 .calendario-item:hover {
@@ -837,7 +846,7 @@ body:has(app-pagina-publica) app-tema.tema-fixo {
 
 .calendario-hora {
   margin-right: 4px;
-  opacity: 0.7;
+  font-weight: 400;
 }
 
 .calendario-resto {
