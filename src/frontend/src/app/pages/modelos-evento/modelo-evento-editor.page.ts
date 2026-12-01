@@ -130,7 +130,7 @@ export class RemoverServicoModeloDialog {
         <div class="flex items-center gap-2">
           <a mat-icon-button routerLink="/modelos-evento" (click)="voltar($event)" aria-label="Voltar para modelos de evento" matTooltip="Voltar para modelos de evento"><mat-icon>arrow_back</mat-icon></a>
           <div>
-            <mat-card-title class="mb-0">Editar modelo</mat-card-title>
+            <mat-card-title role="heading" aria-level="2" class="mb-0">Editar modelo</mat-card-title>
             <mat-card-subtitle>Serviços, tarefas e vínculos do modelo.@if (alterado()) { <strong> · Alterações não salvas</strong> }</mat-card-subtitle>
           </div>
         </div>

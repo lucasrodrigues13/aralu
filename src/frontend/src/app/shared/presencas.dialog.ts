@@ -16,7 +16,7 @@ import { FecharModal } from './fechar-modal';
         <p>Ninguém confirmou ainda.</p>
       } @else {
         <table class="tabela">
-          <thead><tr><th>Id</th><th>Convidado</th><th>Convite</th><th>Confirmou em</th><th>Compareceu</th></tr></thead>
+          <thead><tr><th scope="col">Id</th><th scope="col">Convidado</th><th scope="col">Convite</th><th scope="col">Confirmou em</th><th scope="col">Compareceu</th></tr></thead>
           <tbody>
             @for (item of presencas; track item.id) {
               <tr>

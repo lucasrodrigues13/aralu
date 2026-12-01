@@ -42,7 +42,7 @@ function numero(valor: unknown): number | null {
     <mat-card class="cardWithShadow">
       <div class="p-6 flex items-center justify-between gap-3">
         <div>
-          <mat-card-title class="mb-0">Convites</mat-card-title>
+          <mat-card-title role="heading" aria-level="2" class="mb-0">Convites</mat-card-title>
           <mat-card-subtitle>Links de cadastro com plano, teste estendido e desconto nos primeiros meses.</mat-card-subtitle>
         </div>
         <button mat-flat-button type="button" (click)="novo()">Novo convite</button>
@@ -54,11 +54,11 @@ function numero(valor: unknown): number | null {
           <table class="tabela">
             <thead>
               <tr>
-                <th>Convite</th>
-                <th>Condição</th>
-                <th class="whitespace-nowrap">Cadastros</th>
-                <th>Situação</th>
-                <th class="text-end! whitespace-nowrap">Ações</th>
+                <th scope="col">Convite</th>
+                <th scope="col">Condição</th>
+                <th scope="col" class="whitespace-nowrap">Cadastros</th>
+                <th scope="col">Situação</th>
+                <th scope="col" class="text-end! whitespace-nowrap">Ações</th>
               </tr>
             </thead>
             <tbody>

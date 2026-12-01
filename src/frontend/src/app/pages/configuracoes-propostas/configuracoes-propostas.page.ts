@@ -15,7 +15,7 @@ import { ToastService } from '../../core/toast.service';
   template: `
     <mat-card class="cardWithShadow">
       <div class="p-6">
-        <mat-card-title class="mb-0">Propostas</mat-card-title>
+        <mat-card-title role="heading" aria-level="2" class="mb-0">Propostas</mat-card-title>
         <mat-card-subtitle>Por quanto tempo a proposta enviada ao lead vale.</mat-card-subtitle>
       </div>
       <mat-card-content class="border-t border-border pt-6">

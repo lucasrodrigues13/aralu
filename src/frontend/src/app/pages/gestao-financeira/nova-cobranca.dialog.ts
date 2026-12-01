@@ -186,7 +186,7 @@ function hojeLocal(): string {
           <mat-card-content>
             @if (parcelas(); as lista) {
               <table class="tabela">
-                <thead><tr><th>Parcela</th><th>Vencimento</th><th class="text-end!">Valor</th></tr></thead>
+                <thead><tr><th scope="col">Parcela</th><th scope="col">Vencimento</th><th scope="col" class="text-end!">Valor</th></tr></thead>
                 <tbody>
                   @for (parcela of lista; track parcela.numero) {
                     <tr>

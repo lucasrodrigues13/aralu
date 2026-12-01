@@ -37,12 +37,12 @@ import { Estado } from '../../shared/estado';
             <table class="tabela">
               <thead>
                 <tr>
-                  <th>Parcela</th>
-                  <th>Vencimento</th>
-                  <th class="text-end!">Valor</th>
-                  <th class="text-end!">Recebido</th>
-                  <th>Situação</th>
-                  <th class="text-end! whitespace-nowrap">Ações</th>
+                  <th scope="col">Parcela</th>
+                  <th scope="col">Vencimento</th>
+                  <th scope="col" class="text-end!">Valor</th>
+                  <th scope="col" class="text-end!">Recebido</th>
+                  <th scope="col">Situação</th>
+                  <th scope="col" class="text-end! whitespace-nowrap">Ações</th>
                 </tr>
               </thead>
               <tbody>

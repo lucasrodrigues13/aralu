@@ -20,7 +20,7 @@ import { ToastService } from '../../core/toast.service';
     <mat-card class="cardWithShadow">
       <div class="p-6">
         <a routerLink="/admin" class="text-sm">← Início Admin</a>
-        <mat-card-title class="mb-0 mt-2">Assinatura da conta</mat-card-title>
+        <mat-card-title role="heading" aria-level="2" class="mb-0 mt-2">Assinatura da conta</mat-card-title>
       </div>
       <mat-card-content class="border-t border-border pt-6">
         @if (conta(); as c) {
@@ -116,12 +116,12 @@ import { ToastService } from '../../core/toast.service';
               <table class="tabela">
                 <thead>
                   <tr>
-                    <th>Pedido em</th>
-                    <th>Cobrança</th>
-                    <th class="text-end">Valor</th>
-                    <th>Situação</th>
-                    <th>Tentativas</th>
-                    <th>Último erro</th>
+                    <th scope="col">Pedido em</th>
+                    <th scope="col">Cobrança</th>
+                    <th scope="col" class="text-end">Valor</th>
+                    <th scope="col">Situação</th>
+                    <th scope="col">Tentativas</th>
+                    <th scope="col">Último erro</th>
                   </tr>
                 </thead>
                 <tbody>

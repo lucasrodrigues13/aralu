@@ -18,9 +18,10 @@ import { FecharModal } from '../../shared/fechar-modal';
 import { Estado } from '../../shared/estado';
 
 /** Editor de roteiro em mestre e detalhe, no mesmo desenho do editor de briefing. */
+import { Mover } from '../../shared/mover';
 @Component({
   selector: 'app-roteiro-editor-dialog',
-  imports: [FecharModal, 
+  imports: [FecharModal, Mover, 
     ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule,
     MatMenuModule, MatTooltipModule, CdkDropList, CdkDrag, CdkDragHandle, CampoHoraComponent, Estado],
   template: `
@@ -59,7 +60,9 @@ import { Estado } from '../../shared/estado';
                   </mat-form-field>
                   <button mat-icon-button type="button" aria-label="Ações do momento" matTooltip="Ações do momento" [matMenuTriggerFor]="menuSecao"><mat-icon>more_vert</mat-icon></button>
                   <mat-menu #menuSecao="matMenu" xPosition="before">
-                    <button mat-menu-item type="button" (click)="removerSecao(selecionada())"><mat-icon>delete</mat-icon> Remover momento</button>
+                    <button mat-menu-item type="button" [disabled]="selecionada() === 0" (click)="moverSecao($any({ previousIndex: selecionada(), currentIndex: selecionada() - 1 }))"><mat-icon>arrow_upward</mat-icon> Mover para cima</button>
+                      <button mat-menu-item type="button" [disabled]="selecionada() >= secoes.length - 1" (click)="moverSecao($any({ previousIndex: selecionada(), currentIndex: selecionada() + 1 }))"><mat-icon>arrow_downward</mat-icon> Mover para baixo</button>
+                      <button mat-menu-item type="button" (click)="removerSecao(selecionada())"><mat-icon>delete</mat-icon> Remover momento</button>
                   </mat-menu>
                 </div>
                 <div class="linha mt-3">
@@ -76,6 +79,7 @@ import { Estado } from '../../shared/estado';
                     @for (item of itensDe(selecionada()).controls; track item; let j = $index) {
                       <div class="item" cdkDrag [formGroupName]="j">
                         <mat-icon class="alca" cdkDragHandle aria-label="Arrastar para reordenar">drag_indicator</mat-icon>
+                        <app-mover [indice]="j" [total]="itensDe(selecionada()).length" (mover)="moverItem($any($event))" />
                         <span class="numero">{{ j + 1 }}</span>
                         <mat-form-field appearance="outline" class="grow" subscriptSizing="dynamic">
                           <input #campoItem [attr.aria-label]="'Item ' + (j + 1)" matInput formControlName="texto" placeholder="Descreva o item"

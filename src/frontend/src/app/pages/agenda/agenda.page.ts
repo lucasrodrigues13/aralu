@@ -202,7 +202,7 @@ const MAX_NO_DIA = 3;
     <mat-card class="cardWithShadow">
       <div class="p-6 flex flex-wrap items-center justify-between gap-4">
       <div>
-        <mat-card-title class="mb-0">Minha agenda</mat-card-title>
+        <mat-card-title role="heading" aria-level="2" class="mb-0">Minha agenda</mat-card-title>
         <mat-card-subtitle>Eventos, compromissos e tarefas da conta.</mat-card-subtitle>
       </div>
       <button mat-flat-button type="button" (click)="novo()"><mat-icon>add</mat-icon> Novo compromisso</button>

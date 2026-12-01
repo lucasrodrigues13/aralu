@@ -25,7 +25,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     <mat-card class="cardWithShadow">
       <div class="p-6">
         <div>
-        <mat-card-title class="mb-0">Clientes</mat-card-title>
+        <mat-card-title role="heading" aria-level="2" class="mb-0">Clientes</mat-card-title>
         <mat-card-subtitle>Contatos da assessoria e os eventos vinculados.</mat-card-subtitle>
         </div>
       </div>
@@ -54,21 +54,21 @@ import { MatTooltipModule } from '@angular/material/tooltip';
       } @else {
         <table mat-table class="min-w-full" [dataSource]="pagina.itens()">
           <ng-container matColumnDef="nome">
-            <th mat-header-cell *matHeaderCellDef>Cliente</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Cliente</th>
             <td mat-cell *matCellDef="let cliente">
               <button type="button" class="link-nome" (click)="abrir(cliente)">{{ cliente.nome }}</button>
               <span class="block text-xs text-muted">{{ rotulo(cliente.papel) }}</span>
             </td>
           </ng-container>
           <ng-container matColumnDef="contato">
-            <th mat-header-cell *matHeaderCellDef>Contato</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Contato</th>
             <td mat-cell *matCellDef="let cliente">
               {{ cliente.email }}
               <span class="block text-xs text-muted">{{ cliente.ddi }} {{ cliente.celular }}</span>
             </td>
           </ng-container>
           <ng-container matColumnDef="eventos">
-            <th mat-header-cell *matHeaderCellDef>Eventos</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Eventos</th>
             <td mat-cell *matCellDef="let cliente">
               @if (cliente.eventos.length === 0) {
                 Nenhum evento vinculado
@@ -80,7 +80,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
             </td>
           </ng-container>
           <ng-container matColumnDef="acoes">
-            <th mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
             <td mat-cell *matCellDef="let cliente" class="text-end! whitespace-nowrap">
               <button mat-icon-button type="button" aria-label="Editar" matTooltip="Editar" (click)="abrir(cliente)"><mat-icon>edit</mat-icon></button>
               <button mat-icon-button type="button" aria-label="Excluir" matTooltip="Excluir" (click)="excluir(cliente)"><mat-icon>delete</mat-icon></button>

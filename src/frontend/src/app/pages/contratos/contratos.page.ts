@@ -60,7 +60,7 @@ export interface ContratoPedido {
       </p>
       <table class="tabela">
         <thead>
-          <tr><th>Tag</th><th>O que representa</th><th>De onde puxa o valor</th><th>Exemplo</th></tr>
+          <tr><th scope="col">Tag</th><th scope="col">O que representa</th><th scope="col">De onde puxa o valor</th><th scope="col">Exemplo</th></tr>
         </thead>
         <tbody>
           @for (campo of dados.campos; track campo.marca) {
@@ -237,7 +237,7 @@ export class AjudaTextoDialog {
       </ol>
       <table class="tabela">
         <thead>
-          <tr><th>Tag para colar no Word</th><th>O que representa</th><th>De onde puxa o valor</th><th>Exemplo</th></tr>
+          <tr><th scope="col">Tag para colar no Word</th><th scope="col">O que representa</th><th scope="col">De onde puxa o valor</th><th scope="col">Exemplo</th></tr>
         </thead>
         <tbody>
           @for (campo of dados.campos; track campo.marca) {
@@ -723,7 +723,7 @@ export class ContratoDialog {
     <mat-card class="cardWithShadow">
       <div class="p-6">
         <div>
-        <mat-card-title class="mb-0">Modelos de Contrato</mat-card-title>
+        <mat-card-title role="heading" aria-level="2" class="mb-0">Modelos de Contrato</mat-card-title>
         <mat-card-subtitle>Modelos dos contratos que você envia aos clientes, para orçamentos aprovados. Os campos puxam os dados do contratante, do evento, do orçamento aprovado e da sua empresa.</mat-card-subtitle>
         </div>
       </div>
@@ -748,7 +748,7 @@ export class ContratoDialog {
         <app-estado [titulo]="contratos().length === 0 ? 'Nenhum modelo ainda' : 'Nada encontrado'" [texto]="contratos().length === 0 ? undefined : 'Mude a busca ou os filtros.'" />
       } @else {
         <table class="tabela">
-          <thead><tr><th>Nome</th><th>Tipo</th><th>Atualizado em</th><th class="text-end! whitespace-nowrap">Ações</th></tr></thead>
+          <thead><tr><th scope="col">Nome</th><th scope="col">Tipo</th><th scope="col">Atualizado em</th><th scope="col" class="text-end! whitespace-nowrap">Ações</th></tr></thead>
           <tbody>
             @for (contrato of visiveis(); track contrato.id) {
               <tr>

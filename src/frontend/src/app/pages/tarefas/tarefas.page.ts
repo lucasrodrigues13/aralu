@@ -39,7 +39,7 @@ import { Paginacao } from '../../shared/paginacao';
     <mat-card class="cardWithShadow">
     <div class="p-6 flex flex-wrap items-center justify-between gap-4">
       <div>
-        <mat-card-title class="mb-0">Tarefas</mat-card-title>
+        <mat-card-title role="heading" aria-level="2" class="mb-0">Tarefas</mat-card-title>
         <mat-card-subtitle>Pendências dos eventos da assessoria.</mat-card-subtitle>
       </div>
     </div>
@@ -73,7 +73,7 @@ import { Paginacao } from '../../shared/paginacao';
           <div class="relative overflow-auto mt-4">
             <table class="tabela">
               <thead>
-                <tr><th class="max-sm:px-1! [overflow-wrap:break-word]!">Evento</th><th class="max-sm:px-1! [overflow-wrap:break-word]!">Vencimento</th><th class="max-sm:px-1! text-end! [overflow-wrap:break-word]!">Valor</th></tr>
+                <tr><th scope="col" class="max-sm:px-1! [overflow-wrap:break-word]!">Evento</th><th scope="col" class="max-sm:px-1! [overflow-wrap:break-word]!">Vencimento</th><th scope="col" class="max-sm:px-1! text-end! [overflow-wrap:break-word]!">Valor</th></tr>
               </thead>
               <tbody>
                 @for (item of pagamentos.parcelas; track $index) {
@@ -159,7 +159,7 @@ import { Paginacao } from '../../shared/paginacao';
           <div class="relative @container lista-tarefas">
           <table mat-table class="min-w-full" [dataSource]="pagina.itens()" multiTemplateDataRows>
             <ng-container matColumnDef="expandir">
-              <th mat-header-cell *matHeaderCellDef class="coluna-expandir"><span class="sr-only">Checklist</span></th>
+              <th scope="col" mat-header-cell *matHeaderCellDef class="coluna-expandir"><span class="sr-only">Checklist</span></th>
               <td mat-cell *matCellDef="let tarefa" class="coluna-expandir" (click)="$event.stopPropagation()">
                 @if (tarefa.checklist.length > 0) {
                   <button
@@ -185,9 +185,9 @@ import { Paginacao } from '../../shared/paginacao';
               </td>
             </ng-container>
             <ng-container matColumnDef="titulo">
-              <th mat-header-cell *matHeaderCellDef class="coluna-tarefa min-w-56">Tarefa</th>
+              <th scope="col" mat-header-cell *matHeaderCellDef class="coluna-tarefa min-w-56">Tarefa</th>
               <td mat-cell *matCellDef="let tarefa" class="coluna-tarefa min-w-56">
-                {{ tarefa.titulo }}
+                <button type="button" class="link-nome neutro" (click)="$event.stopPropagation(); ler(tarefa)">{{ tarefa.titulo }}</button>
                 @if (tarefa.checklist.length > 0) {
                   <span class="block text-xs text-muted">
                     <span class="progresso"><mat-icon>checklist</mat-icon>{{ progresso(tarefa).feitos }}/{{ progresso(tarefa).total }}</span>
@@ -196,23 +196,23 @@ import { Paginacao } from '../../shared/paginacao';
               </td>
             </ng-container>
             <ng-container matColumnDef="evento">
-              <th mat-header-cell *matHeaderCellDef class="coluna-evento min-w-24">Evento</th>
+              <th scope="col" mat-header-cell *matHeaderCellDef class="coluna-evento min-w-24">Evento</th>
               <td mat-cell *matCellDef="let tarefa" class="coluna-evento min-w-24" data-rotulo="Evento"><a [routerLink]="['/eventos', tarefa.eventoId]" (click)="$event.stopPropagation()">{{ tarefa.evento }}</a></td>
             </ng-container>
             <ng-container matColumnDef="prazo">
-              <th mat-header-cell *matHeaderCellDef class="whitespace-nowrap">Prazo</th>
+              <th scope="col" mat-header-cell *matHeaderCellDef class="whitespace-nowrap">Prazo</th>
               <td mat-cell *matCellDef="let tarefa" class="coluna-prazo whitespace-nowrap" data-rotulo="Prazo" [class.vazio]="!tarefa.prazo">{{ tarefa.prazo | gdData }}</td>
             </ng-container>
             <ng-container matColumnDef="situacao">
-              <th mat-header-cell *matHeaderCellDef class="whitespace-nowrap">Situação</th>
+              <th scope="col" mat-header-cell *matHeaderCellDef class="whitespace-nowrap">Situação</th>
               <td mat-cell *matCellDef="let tarefa" class="coluna-situacao whitespace-nowrap"><span [class]="classeSituacao(tarefa.situacao)">{{ rotulo(tarefa.situacao) }}</span></td>
             </ng-container>
             <ng-container matColumnDef="responsavel">
-              <th mat-header-cell *matHeaderCellDef class="hidden @4xl:table-cell">Responsáveis</th>
+              <th scope="col" mat-header-cell *matHeaderCellDef class="hidden @4xl:table-cell">Responsáveis</th>
               <td mat-cell *matCellDef="let tarefa" class="coluna-responsaveis hidden @4xl:table-cell" data-rotulo="Responsáveis" [class.vazio]="tarefa.responsaveis.length === 0">{{ nomesResponsaveis(tarefa) }}</td>
             </ng-container>
             <ng-container matColumnDef="acoes">
-              <th mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
+              <th scope="col" mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
               <td mat-cell *matCellDef="let tarefa" class="coluna-acoes text-end! whitespace-nowrap" (click)="$event.stopPropagation()">
                 @if (tarefa.eventoEmAndamento) {
                   <button mat-icon-button type="button" aria-label="Editar" matTooltip="Editar" (click)="editar(tarefa)"><mat-icon>edit</mat-icon></button>
@@ -238,7 +238,7 @@ import { Paginacao } from '../../shared/paginacao';
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           @for (coluna of situacoes; track coluna.valor) {
             <mat-card class="border! border-border! shadow-none mb-0!"><mat-card-content>
-              <mat-card-title class="mb-2">{{ coluna.rotulo }}</mat-card-title>
+              <mat-card-title role="heading" aria-level="2" class="mb-2">{{ coluna.rotulo }}</mat-card-title>
               @for (tarefa of daSituacao(coluna.valor); track tarefa.id) {
                 <button type="button" class="cartao" (click)="ler(tarefa)">{{ tarefa.titulo }} @if (tarefa.prazo) { — {{ tarefa.prazo | gdData }} }</button>
               }
@@ -255,7 +255,7 @@ import { Paginacao } from '../../shared/paginacao';
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           @for (coluna of porDia(); track coluna.id) {
             <mat-card class="border! border-border! shadow-none mb-0!"><mat-card-content>
-              <mat-card-title class="mb-2">{{ coluna.id === 'sem-prazo' ? coluna.rotulo : (coluna.rotulo | gdData) }}</mat-card-title>
+              <mat-card-title role="heading" aria-level="2" class="mb-2">{{ coluna.id === 'sem-prazo' ? coluna.rotulo : (coluna.rotulo | gdData) }}</mat-card-title>
               @for (tarefa of coluna.tarefas; track tarefa.id) {
                 <button type="button" class="cartao" (click)="ler(tarefa)">
                   {{ tarefa.titulo }}

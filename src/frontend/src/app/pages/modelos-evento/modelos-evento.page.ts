@@ -82,7 +82,7 @@ export class CriarModeloDialog {
     <mat-card class="cardWithShadow">
       <div class="p-6">
         <div>
-        <mat-card-title class="mb-0">Modelos de evento</mat-card-title>
+        <mat-card-title role="heading" aria-level="2" class="mb-0">Modelos de evento</mat-card-title>
         <mat-card-subtitle>Biblioteca de modelos para criar eventos.</mat-card-subtitle>
         </div>
       </div>
@@ -115,21 +115,21 @@ export class CriarModeloDialog {
       } @else {
         <table mat-table class="min-w-full" [dataSource]="modelos()">
           <ng-container matColumnDef="nome">
-            <th mat-header-cell *matHeaderCellDef>Nome</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Nome</th>
             <td mat-cell *matCellDef="let m">
               <a class="link-nome" [routerLink]="['/modelos-evento', m.id]">{{ m.nome }}</a>
             </td>
           </ng-container>
           <ng-container matColumnDef="tipo">
-            <th mat-header-cell *matHeaderCellDef>Tipo</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Tipo</th>
             <td mat-cell *matCellDef="let m">{{ rotuloTipo(m.tipo) }}</td>
           </ng-container>
           <ng-container matColumnDef="pacote">
-            <th mat-header-cell *matHeaderCellDef>Serviços · Tarefas</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Serviços · Tarefas</th>
             <td mat-cell *matCellDef="let m">{{ m.servicos.length }} serviços · {{ m.tarefas.length }} tarefas</td>
           </ng-container>
           <ng-container matColumnDef="acoes">
-            <th mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
             <td mat-cell *matCellDef="let m" class="text-end! whitespace-nowrap">
               <a mat-icon-button aria-label="Editar" matTooltip="Editar" [routerLink]="['/modelos-evento', m.id]"><mat-icon>edit</mat-icon></a>
               <button mat-icon-button type="button" aria-label="Clonar" matTooltip="Clonar" (click)="clonar(m)"><mat-icon>content_copy</mat-icon></button>

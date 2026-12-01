@@ -82,7 +82,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 
     <mat-card class="cardWithShadow">
       <div class="p-6">
-        <mat-card-title class="mb-0">Eventos</mat-card-title>
+        <mat-card-title role="heading" aria-level="2" class="mb-0">Eventos</mat-card-title>
         <mat-card-subtitle>Acompanhe os eventos da assessoria.</mat-card-subtitle>
       </div>
       <mat-card-content class="border-t border-border">
@@ -158,7 +158,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
               }
             </div>
             <mat-card class="border! border-border! shadow-none">
-              <div class="p-4"><mat-card-title>Eventos por mês (ano atual)</mat-card-title></div>
+              <div class="p-4"><mat-card-title role="heading" aria-level="2">Eventos por mês (ano atual)</mat-card-title></div>
               <mat-card-content class="border-t border-border">
                 <div class="flex gap-2 items-end h-36">
                   @for (mes of stats.eventosPorMes; track mes.mes) {
@@ -173,15 +173,15 @@ import { MatTooltipModule } from '@angular/material/tooltip';
             </mat-card>
             <div class="grid grid-cols-12 gap-6">
               <mat-card class="border! border-border! shadow-none mb-0! col-span-12 lg:col-span-4">
-                <div class="p-4"><mat-card-title>Ranking de orçamento</mat-card-title></div>
+                <div class="p-4"><mat-card-title role="heading" aria-level="2">Ranking de orçamento</mat-card-title></div>
                 <mat-card-content class="border-t border-border">
                   @if (stats.rankingOrcamento.length === 0) {
                     <app-estado titulo="Sem dados" />
                   } @else {
                     <table mat-table [dataSource]="stats.rankingOrcamento" class="min-w-full">
-                      <ng-container matColumnDef="posicao"><th mat-header-cell *matHeaderCellDef class="font-semibold text-sm pl-0!">#</th><td mat-cell *matCellDef="let r" class="pl-0!">{{ r.posicao }}</td></ng-container>
-                      <ng-container matColumnDef="servico"><th mat-header-cell *matHeaderCellDef class="font-semibold text-sm">Serviço</th><td mat-cell *matCellDef="let r">{{ r.servico }}</td></ng-container>
-                      <ng-container matColumnDef="percentual"><th mat-header-cell *matHeaderCellDef class="font-semibold text-sm text-end!">%</th><td mat-cell *matCellDef="let r" class="text-end!">{{ r.percentual }}%</td></ng-container>
+                      <ng-container matColumnDef="posicao"><th scope="col" mat-header-cell *matHeaderCellDef class="font-semibold text-sm pl-0!">#</th><td mat-cell *matCellDef="let r" class="pl-0!">{{ r.posicao }}</td></ng-container>
+                      <ng-container matColumnDef="servico"><th scope="col" mat-header-cell *matHeaderCellDef class="font-semibold text-sm">Serviço</th><td mat-cell *matCellDef="let r">{{ r.servico }}</td></ng-container>
+                      <ng-container matColumnDef="percentual"><th scope="col" mat-header-cell *matHeaderCellDef class="font-semibold text-sm text-end!">%</th><td mat-cell *matCellDef="let r" class="text-end!">{{ r.percentual }}%</td></ng-container>
                       <tr mat-header-row *matHeaderRowDef="colsOrc"></tr>
                       <tr mat-row *matRowDef="let row; columns: colsOrc"></tr>
                     </table>
@@ -189,15 +189,15 @@ import { MatTooltipModule } from '@angular/material/tooltip';
                 </mat-card-content>
               </mat-card>
               <mat-card class="border! border-border! shadow-none mb-0! col-span-12 lg:col-span-4">
-                <div class="p-4"><mat-card-title>Fornecedores mais contratados</mat-card-title></div>
+                <div class="p-4"><mat-card-title role="heading" aria-level="2">Fornecedores mais contratados</mat-card-title></div>
                 <mat-card-content class="border-t border-border">
                   @if (stats.rankingFornecedores.length === 0) {
                     <app-estado titulo="Sem dados" />
                   } @else {
                     <table mat-table [dataSource]="stats.rankingFornecedores" class="min-w-full">
-                      <ng-container matColumnDef="posicao"><th mat-header-cell *matHeaderCellDef class="font-semibold text-sm pl-0!">#</th><td mat-cell *matCellDef="let r" class="pl-0!">{{ r.posicao }}</td></ng-container>
-                      <ng-container matColumnDef="fornecedor"><th mat-header-cell *matHeaderCellDef class="font-semibold text-sm">Fornecedor</th><td mat-cell *matCellDef="let r">{{ r.fornecedor }}</td></ng-container>
-                      <ng-container matColumnDef="quantidade"><th mat-header-cell *matHeaderCellDef class="font-semibold text-sm text-end!">Qtd</th><td mat-cell *matCellDef="let r" class="text-end!">{{ r.quantidade }}</td></ng-container>
+                      <ng-container matColumnDef="posicao"><th scope="col" mat-header-cell *matHeaderCellDef class="font-semibold text-sm pl-0!">#</th><td mat-cell *matCellDef="let r" class="pl-0!">{{ r.posicao }}</td></ng-container>
+                      <ng-container matColumnDef="fornecedor"><th scope="col" mat-header-cell *matHeaderCellDef class="font-semibold text-sm">Fornecedor</th><td mat-cell *matCellDef="let r">{{ r.fornecedor }}</td></ng-container>
+                      <ng-container matColumnDef="quantidade"><th scope="col" mat-header-cell *matHeaderCellDef class="font-semibold text-sm text-end!">Qtd</th><td mat-cell *matCellDef="let r" class="text-end!">{{ r.quantidade }}</td></ng-container>
                       <tr mat-header-row *matHeaderRowDef="colsForn"></tr>
                       <tr mat-row *matRowDef="let row; columns: colsForn"></tr>
                     </table>
@@ -205,15 +205,15 @@ import { MatTooltipModule } from '@angular/material/tooltip';
                 </mat-card-content>
               </mat-card>
               <mat-card class="border! border-border! shadow-none mb-0! col-span-12 lg:col-span-4">
-                <div class="p-4"><mat-card-title>Serviços mais utilizados</mat-card-title></div>
+                <div class="p-4"><mat-card-title role="heading" aria-level="2">Serviços mais utilizados</mat-card-title></div>
                 <mat-card-content class="border-t border-border">
                   @if (stats.rankingServicos.length === 0) {
                     <app-estado titulo="Sem dados" />
                   } @else {
                     <table mat-table [dataSource]="stats.rankingServicos" class="min-w-full">
-                      <ng-container matColumnDef="posicao"><th mat-header-cell *matHeaderCellDef class="font-semibold text-sm pl-0!">#</th><td mat-cell *matCellDef="let r" class="pl-0!">{{ r.posicao }}</td></ng-container>
-                      <ng-container matColumnDef="servico"><th mat-header-cell *matHeaderCellDef class="font-semibold text-sm">Serviço</th><td mat-cell *matCellDef="let r">{{ r.servico }}</td></ng-container>
-                      <ng-container matColumnDef="quantidade"><th mat-header-cell *matHeaderCellDef class="font-semibold text-sm text-end!">Qtd</th><td mat-cell *matCellDef="let r" class="text-end!">{{ r.quantidade }}</td></ng-container>
+                      <ng-container matColumnDef="posicao"><th scope="col" mat-header-cell *matHeaderCellDef class="font-semibold text-sm pl-0!">#</th><td mat-cell *matCellDef="let r" class="pl-0!">{{ r.posicao }}</td></ng-container>
+                      <ng-container matColumnDef="servico"><th scope="col" mat-header-cell *matHeaderCellDef class="font-semibold text-sm">Serviço</th><td mat-cell *matCellDef="let r">{{ r.servico }}</td></ng-container>
+                      <ng-container matColumnDef="quantidade"><th scope="col" mat-header-cell *matHeaderCellDef class="font-semibold text-sm text-end!">Qtd</th><td mat-cell *matCellDef="let r" class="text-end!">{{ r.quantidade }}</td></ng-container>
                       <tr mat-header-row *matHeaderRowDef="colsServ"></tr>
                       <tr mat-row *matRowDef="let row; columns: colsServ"></tr>
                     </table>
@@ -232,14 +232,14 @@ import { MatTooltipModule } from '@angular/material/tooltip';
           <div class="relative">
             <table mat-table [dataSource]="pagina.itens()" class="min-w-full">
               <ng-container matColumnDef="nome">
-                <th mat-header-cell *matHeaderCellDef class="font-semibold text-sm pl-0!">Evento</th>
+                <th scope="col" mat-header-cell *matHeaderCellDef class="font-semibold text-sm pl-0!">Evento</th>
                 <td mat-cell *matCellDef="let evento" class="pl-0! whitespace-nowrap">
                   <a class="link-nome" [routerLink]="['/eventos', evento.id]">{{ evento.nome }}</a>
                   <span class="block text-xs text-muted whitespace-normal">{{ textoDoTipo(evento.tipo, evento.tipoOutro) }}</span>
                 </td>
               </ng-container>
               <ng-container matColumnDef="data">
-                <th mat-header-cell *matHeaderCellDef class="font-semibold text-sm">Data</th>
+                <th scope="col" mat-header-cell *matHeaderCellDef class="font-semibold text-sm">Data</th>
                 <td mat-cell *matCellDef="let evento" class="whitespace-nowrap">
                   {{ evento.data | gdData }}
                   @if (evento.diasRestantes !== null && evento.diasRestantes >= 0) {
@@ -248,13 +248,13 @@ import { MatTooltipModule } from '@angular/material/tooltip';
                 </td>
               </ng-container>
               <ng-container matColumnDef="semResposta">
-                <th mat-header-cell *matHeaderCellDef class="font-semibold text-sm text-end!">Sem resposta</th>
+                <th scope="col" mat-header-cell *matHeaderCellDef class="font-semibold text-sm text-end!">Sem resposta</th>
                 <td mat-cell *matCellDef="let evento" class="text-end! whitespace-nowrap">
                   <a [routerLink]="['/eventos', evento.id, 'convidados']" [queryParams]="{ situacao: 'Pendente' }" [attr.aria-label]="(evento.convidadosSemResposta ?? 0) + ' convidados sem resposta'">{{ evento.convidadosSemResposta ?? 0 }}</a>
                 </td>
               </ng-container>
               <ng-container matColumnDef="situacao">
-                <th mat-header-cell *matHeaderCellDef class="font-semibold text-sm">Situação</th>
+                <th scope="col" mat-header-cell *matHeaderCellDef class="font-semibold text-sm">Situação</th>
                 <td mat-cell *matCellDef="let evento" class="whitespace-nowrap"><span [class]="classe(evento.situacao)">{{ rotuloSituacao(evento.situacao) }}</span>
                   @if (evento.contratoPendente) {
                     <span class="ml-2 inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs bg-light-warning text-warning" matTooltip="O contrato do cliente ainda não foi marcado como assinado">
@@ -264,15 +264,15 @@ import { MatTooltipModule } from '@angular/material/tooltip';
                 </td>
               </ng-container>
               <ng-container matColumnDef="tarefas">
-                <th mat-header-cell *matHeaderCellDef class="font-semibold text-sm">Tarefas</th>
+                <th scope="col" mat-header-cell *matHeaderCellDef class="font-semibold text-sm">Tarefas</th>
                 <td mat-cell *matCellDef="let evento" class="whitespace-nowrap">{{ evento.tarefasConcluidas }} de {{ evento.tarefas }}</td>
               </ng-container>
               <ng-container matColumnDef="convidados">
-                <th mat-header-cell *matHeaderCellDef class="font-semibold text-sm">Convidados</th>
+                <th scope="col" mat-header-cell *matHeaderCellDef class="font-semibold text-sm">Convidados</th>
                 <td mat-cell *matCellDef="let evento" class="whitespace-nowrap">{{ evento.convidadosConfirmados }} de {{ evento.convidados }}</td>
               </ng-container>
               <ng-container matColumnDef="acoes">
-                <th mat-header-cell *matHeaderCellDef class="font-semibold text-sm text-end! pr-0!">Ações</th>
+                <th scope="col" mat-header-cell *matHeaderCellDef class="font-semibold text-sm text-end! pr-0!">Ações</th>
                 <td mat-cell *matCellDef="let evento" class="text-end! whitespace-nowrap pr-0!">
                   <button mat-icon-button type="button" aria-label="Editar" matTooltip="Editar" (click)="editar(evento.id)"><mat-icon>edit</mat-icon></button>
                   <button mat-icon-button type="button" aria-label="Excluir" matTooltip="Excluir" (click)="excluir()"><mat-icon>delete</mat-icon></button>

@@ -239,3 +239,49 @@ html.dark-theme .bg-primary.text-white {
     flex: 1 1 auto;
   }
 }
+
+// ---------------------------------------------------------------- Barra de topo: onde a pessoa está
+.caminho-tela {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.caminho-pai {
+  flex: none;
+  color: var(--mat-sys-surface-container-lowest);
+}
+
+.caminho-seta {
+  flex: none;
+  color: var(--mat-sys-surface-container-lowest);
+}
+
+.titulo-tela {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--mat-sys-on-background);
+}
+
+@media (max-width: 959px) {
+  .caminho-pai,
+  .caminho-seta {
+    display: none;
+  }
+}
+
+// Nome clicável que mantém a cor e o peso do texto (título da tarefa): abre o registro pelo teclado (WCAG 2.1.1).
+.link-nome.neutro {
+  color: inherit;
+  font-weight: inherit;
+}

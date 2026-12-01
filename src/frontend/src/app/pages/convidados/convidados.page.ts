@@ -32,7 +32,7 @@ export { cardsPorSituacao } from '../../shared/convite-lista';
     @if (!eventoId()) {
       <mat-card class="cardWithShadow">
         <mat-card-content>
-          <mat-card-title>Convidados</mat-card-title>
+          <mat-card-title role="heading" aria-level="2">Convidados</mat-card-title>
           <mat-card-subtitle>A lista fica dentro do evento. Abra um evento e use a aba Convidados.</mat-card-subtitle>
         </mat-card-content>
       </mat-card>
@@ -67,10 +67,10 @@ export { cardsPorSituacao } from '../../shared/convite-lista';
               <table class="tabela">
                 <thead>
                   <tr>
-                    <th>Convite</th>
-                    <th>Telefone</th>
-                    <th>Convidados</th>
-                    <th class="text-end! whitespace-nowrap">Ações</th>
+                    <th scope="col">Convite</th>
+                    <th scope="col">Telefone</th>
+                    <th scope="col">Convidados</th>
+                    <th scope="col" class="text-end! whitespace-nowrap">Ações</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -132,7 +132,7 @@ export { cardsPorSituacao } from '../../shared/convite-lista';
             <div class="relative">
               <table class="tabela">
                 <thead>
-                  <tr><th>Convidado</th><th>Convite</th><th>Situação</th><th>Mesa</th></tr>
+                  <tr><th scope="col">Convidado</th><th scope="col">Convite</th><th scope="col">Situação</th><th scope="col">Mesa</th></tr>
                 </thead>
                 <tbody>
                   @for (item of dados.convites; track item.id) {

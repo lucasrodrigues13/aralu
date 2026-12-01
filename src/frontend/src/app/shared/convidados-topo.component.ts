@@ -38,7 +38,7 @@ import { MascaraDirective } from './mascara.directive';
     <mat-card class="cardWithShadow">
       <div class="p-6">
         <div>
-          <mat-card-title class="mb-0">Convites e convidados</mat-card-title>
+          <mat-card-title role="heading" aria-level="2" class="mb-0">Convites e convidados</mat-card-title>
           <mat-card-subtitle>Lista do evento e o RSVP de cada convite.</mat-card-subtitle>
           <p class="text-sm text-muted mt-1 mb-0" data-teste="prazo-rsvp">
             @if (prazoRsvp(); as prazo) {

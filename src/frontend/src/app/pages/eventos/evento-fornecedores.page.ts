@@ -200,7 +200,7 @@ const CLASSE_ETAPA: Record<string, string> = {
     <app-evento-abas [eventoId]="id" />
     <mat-card class="cardWithShadow">
     <div class="p-6">
-      <mat-card-title class="mb-0">Fornecedores</mat-card-title>
+      <mat-card-title role="heading" aria-level="2" class="mb-0">Fornecedores</mat-card-title>
       <mat-card-subtitle>{{ evento()?.nome }} · serviços, fornecedores e contratos.</mat-card-subtitle>
     </div>
     @if (graficos(); as g) {

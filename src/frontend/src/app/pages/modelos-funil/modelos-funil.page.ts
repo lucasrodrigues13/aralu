@@ -206,7 +206,7 @@ export class ModeloFunilDialog {
     <mat-card class="cardWithShadow">
       <div class="p-6">
         <div>
-        <mat-card-title class="mb-0">{{ titulo }}</mat-card-title>
+        <mat-card-title role="heading" aria-level="2" class="mb-0">{{ titulo }}</mat-card-title>
         <mat-card-subtitle>{{ apoio }}</mat-card-subtitle>
         </div>
       </div>
@@ -232,15 +232,15 @@ export class ModeloFunilDialog {
       } @else {
         <table mat-table class="min-w-full" [dataSource]="lista()">
           <ng-container matColumnDef="nome">
-            <th mat-header-cell *matHeaderCellDef>Nome</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Nome</th>
             <td mat-cell *matCellDef="let item"><button type="button" class="link-nome" (click)="abrir(item)">{{ item.nome }}</button></td>
           </ng-container>
           <ng-container matColumnDef="detalhe">
-            <th mat-header-cell *matHeaderCellDef>Detalhe</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Detalhe</th>
             <td mat-cell *matCellDef="let item"><span class="block text-xs text-muted">{{ detalhe(item) }}</span></td>
           </ng-container>
           <ng-container matColumnDef="acoes">
-            <th mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
             <td mat-cell *matCellDef="let item" class="text-end! whitespace-nowrap">
               <button mat-icon-button aria-label="Editar" matTooltip="Editar" type="button" (click)="abrir(item)"><mat-icon>edit</mat-icon></button>
               <button mat-icon-button aria-label="Excluir" matTooltip="Excluir" type="button" (click)="excluir(item)"><mat-icon>delete</mat-icon></button>

@@ -731,7 +731,7 @@ export function textoDias(dias: number): string {
   template: `
     <mat-card class="cardWithShadow">
       <div class="p-6">
-        <mat-card-title class="mb-0">Oportunidades</mat-card-title>
+        <mat-card-title role="heading" aria-level="2" class="mb-0">Oportunidades</mat-card-title>
         <mat-card-subtitle>
           {{ emAberto().qtd }} {{ emAberto().qtd === 1 ? 'lead em aberto' : 'leads em aberto' }}
           · {{ emAberto().valor | gdDinheiro }} em negociação
@@ -989,7 +989,8 @@ matTooltip="Ações do lead"
       cursor: pointer;
       transition: box-shadow 0.15s ease, transform 0.15s ease;
     }
-    .lead:hover, .lead:focus-visible { box-shadow: 0 6px 18px rgb(0 0 0 / 0.08); transform: translateY(-1px); outline: none; }
+    .lead:hover { box-shadow: 0 6px 18px rgb(0 0 0 / 0.08); transform: translateY(-1px); }
+    .lead:focus-visible { outline: 2px solid var(--cor-foco); outline-offset: 2px; }
     .lead.cdk-drag-preview { box-shadow: 0 12px 28px rgb(0 0 0 / 0.18); transform: rotate(2deg); }
     .lead.cdk-drag-placeholder { opacity: 0.35; }
     .cdk-drag-animating { transition: transform 200ms ease; }

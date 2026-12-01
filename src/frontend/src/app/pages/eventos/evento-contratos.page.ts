@@ -25,7 +25,7 @@ type Vinculo = EventoServico['fornecedores'][number];
     <app-evento-abas [eventoId]="id" />
     <mat-card class="cardWithShadow">
       <div class="p-6">
-        <mat-card-title class="mb-0">Contratos</mat-card-title>
+        <mat-card-title role="heading" aria-level="2" class="mb-0">Contratos</mat-card-title>
         <mat-card-subtitle>{{ evento()?.nome }} · contratos com fornecedores enviados para o sistema.</mat-card-subtitle>
       </div>
       <div class="px-6 pb-6">

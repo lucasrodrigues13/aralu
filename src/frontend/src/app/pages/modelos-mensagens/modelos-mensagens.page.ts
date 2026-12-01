@@ -61,7 +61,7 @@ const TAGS_MENSAGEM: { marca: string; rotulo: string }[] = [
         Clique no texto onde o dado deve entrar, abra "Inserir tags no cursor", marque uma ou mais e feche a lista: elas entram na posição do cursor, na ordem da lista.
       </p>
       <table class="tabela">
-        <thead><tr><th>Tag</th><th>O que representa</th></tr></thead>
+        <thead><tr><th scope="col">Tag</th><th scope="col">O que representa</th></tr></thead>
         <tbody>
           @for (tag of tags; track tag.marca) { <tr><td><code>{{ tag.marca }}</code></td><td>{{ tag.rotulo }}</td></tr> }
         </tbody>
@@ -182,7 +182,7 @@ export class MensagemEditorDialog {
     <mat-card class="cardWithShadow">
       <div class="p-6">
         <div>
-        <mat-card-title class="mb-0">Modelos de mensagens</mat-card-title>
+        <mat-card-title role="heading" aria-level="2" class="mb-0">Modelos de mensagens</mat-card-title>
         <mat-card-subtitle>Textos com parâmetros para RSVP e convites.</mat-card-subtitle>
         </div>
       </div>
@@ -211,15 +211,15 @@ export class MensagemEditorDialog {
       } @else {
         <table mat-table class="min-w-full" [dataSource]="lista()">
           <ng-container matColumnDef="nome">
-            <th mat-header-cell *matHeaderCellDef>Nome</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Nome</th>
             <td mat-cell *matCellDef="let item"><button type="button" class="link-nome" (click)="abrir(item)">{{ item.nome }}</button></td>
           </ng-container>
           <ng-container matColumnDef="texto">
-            <th mat-header-cell *matHeaderCellDef>Texto</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Texto</th>
             <td mat-cell *matCellDef="let item"><span class="block text-xs text-muted">{{ item.texto }}</span></td>
           </ng-container>
           <ng-container matColumnDef="acoes">
-            <th mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
             <td mat-cell *matCellDef="let item" class="text-end! whitespace-nowrap">
               <button mat-icon-button type="button" aria-label="Editar" matTooltip="Editar" (click)="abrir(item)"><mat-icon>edit</mat-icon></button>
               <button mat-icon-button type="button" aria-label="Clonar" matTooltip="Clonar" (click)="clonar(item)"><mat-icon>content_copy</mat-icon></button>

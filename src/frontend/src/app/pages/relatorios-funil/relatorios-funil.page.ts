@@ -20,7 +20,7 @@ import { Estado } from '../../shared/estado';
   template: `
     <mat-card class="cardWithShadow">
       <div class="p-6 flex flex-wrap items-center justify-between gap-4">
-      <div><mat-card-title class="mb-0">Relatórios do funil</mat-card-title><mat-card-subtitle>Catálogo de métricas comerciais da conta.</mat-card-subtitle></div>
+      <div><mat-card-title role="heading" aria-level="2" class="mb-0">Relatórios do funil</mat-card-title><mat-card-subtitle>Catálogo de métricas comerciais da conta.</mat-card-subtitle></div>
       <button mat-stroked-button type="button" (click)="exportar()"><mat-icon>download</mat-icon> Exportar</button>
     </div>
       <mat-card-content class="border-t border-border">
@@ -40,15 +40,15 @@ import { Estado } from '../../shared/estado';
               } @else {
                 <table mat-table class="min-w-full" [dataSource]="bloco.linhas">
                   <ng-container matColumnDef="chave">
-                    <th mat-header-cell *matHeaderCellDef>Item</th>
+                    <th scope="col" mat-header-cell *matHeaderCellDef>Item</th>
                     <td mat-cell *matCellDef="let item">{{ item.chave }}</td>
                   </ng-container>
                   <ng-container matColumnDef="quantidade">
-                    <th mat-header-cell *matHeaderCellDef>Qtd</th>
+                    <th scope="col" mat-header-cell *matHeaderCellDef>Qtd</th>
                     <td mat-cell *matCellDef="let item">{{ item.quantidade }}</td>
                   </ng-container>
                   <ng-container matColumnDef="valor">
-                    <th mat-header-cell *matHeaderCellDef>Valor</th>
+                    <th scope="col" mat-header-cell *matHeaderCellDef>Valor</th>
                     <td mat-cell *matCellDef="let item">{{ item.valor | gdDinheiro }}</td>
                   </ng-container>
                   <tr mat-header-row *matHeaderRowDef="colunas"></tr>

@@ -110,7 +110,7 @@ function lerPulados(): string[] {
       @if (checklist().length > 0) {
         <mat-card class="cardWithShadow">
           <div class="p-6 flex items-center justify-between gap-4">
-            <mat-card-title class="mb-0">Configure sua conta</mat-card-title>
+            <mat-card-title role="heading" aria-level="2" class="mb-0">Configure sua conta</mat-card-title>
             <button mat-button type="button" (click)="pularTudo()">Pular tudo</button>
           </div>
           <mat-card-content class="border-t border-border">
@@ -197,7 +197,7 @@ function lerPulados(): string[] {
       <div class="grid grid-cols-12 gap-6">
         <mat-card class="cardWithShadow col-span-12 lg:col-span-4">
           <mat-card-content>
-            <mat-card-title>Próximo evento</mat-card-title>
+            <mat-card-title role="heading" aria-level="2">Próximo evento</mat-card-title>
             @if (d.proximoEvento; as p) {
               <div class="mt-6">
                 <a [routerLink]="['/eventos', p.id]" class="text-lg font-semibold no-underline">{{ p.nome }}</a>
@@ -215,7 +215,7 @@ function lerPulados(): string[] {
         @if (auth.podeVerFinanceiro()) {
         <mat-card class="cardWithShadow col-span-12 lg:col-span-8" id="cobrancas">
           <mat-card-content>
-            <mat-card-title>Cobranças a fazer</mat-card-title>
+            <mat-card-title role="heading" aria-level="2">Cobranças a fazer</mat-card-title>
             <mat-card-subtitle>Parcelas dos contratos com clientes vencidas ou vencendo nos próximos 7 dias</mat-card-subtitle>
             @if (d.cobrancas.length === 0) {
               <app-estado titulo="Nenhuma parcela vencida ou a vencer" texto="Considera os próximos 7 dias." />
@@ -223,7 +223,7 @@ function lerPulados(): string[] {
               <div class="relative mt-4">
                 <table class="tabela">
                   <thead>
-                    <tr><th>Contrato</th><th>Parcela</th><th class="text-end!">Saldo</th><th class="text-end!">Situação</th></tr>
+                    <tr><th scope="col">Contrato</th><th scope="col">Parcela</th><th scope="col" class="text-end!">Saldo</th><th scope="col" class="text-end!">Situação</th></tr>
                   </thead>
                   <tbody>
                     @for (item of d.cobrancas; track $index) {
@@ -248,7 +248,7 @@ function lerPulados(): string[] {
       @if (d.pagamentosFornecedores; as pagamentos) {
         <mat-card class="cardWithShadow" id="pagar-fornecedores">
           <mat-card-content>
-            <mat-card-title tabindex="-1" class="outline-none">Pagar a fornecedores</mat-card-title>
+            <mat-card-title role="heading" aria-level="2" tabindex="-1" class="outline-none">Pagar a fornecedores</mat-card-title>
             <mat-card-subtitle>Parcelas a fornecedores que vencem de hoje até {{ diaCurto(pagamentos.ate) }}. Marque como pago no Financeiro do evento.</mat-card-subtitle>
             @if (pagamentos.parcelas.length === 0) {
               <app-estado titulo="Nenhum pagamento a fornecedor" [texto]="'Considera de hoje até ' + diaCurto(pagamentos.ate) + '.'" />
@@ -256,7 +256,7 @@ function lerPulados(): string[] {
               <div class="relative mt-4">
                 <table class="tabela">
                   <thead>
-                    <tr><th>Evento</th><th>Vencimento</th><th class="text-end!">Valor</th></tr>
+                    <tr><th scope="col">Evento</th><th scope="col">Vencimento</th><th scope="col" class="text-end!">Valor</th></tr>
                   </thead>
                   <tbody>
                     @for (item of pagamentos.parcelas; track $index) {
@@ -283,7 +283,7 @@ function lerPulados(): string[] {
 
       <mat-card class="cardWithShadow">
         <mat-card-content>
-          <mat-card-title>Carteira</mat-card-title>
+          <mat-card-title role="heading" aria-level="2">Carteira</mat-card-title>
           <mat-card-subtitle>Eventos em andamento</mat-card-subtitle>
           @if (d.carteira.length === 0) {
             <app-estado titulo="Nenhum evento em andamento" />
@@ -291,7 +291,7 @@ function lerPulados(): string[] {
             <div class="relative mt-4">
               <table class="tabela">
                 <thead>
-                  <tr><th>Evento</th><th>Data</th><th>Tarefas feitas</th><th>Responderam</th><th>Atenção</th></tr>
+                  <tr><th scope="col">Evento</th><th scope="col">Data</th><th scope="col">Tarefas feitas</th><th scope="col">Responderam</th><th scope="col">Atenção</th></tr>
                 </thead>
                 <tbody>
                   @for (linha of d.carteira; track linha.id) {
@@ -326,12 +326,12 @@ function lerPulados(): string[] {
       @if ((d.tarefasSemResponsavelAtivo ?? []).length > 0) {
         <mat-card class="cardWithShadow" id="pendencias">
           <mat-card-content>
-            <mat-card-title>Tarefas sem responsável</mat-card-title>
+            <mat-card-title role="heading" aria-level="2">Tarefas sem responsável</mat-card-title>
             <mat-card-subtitle>Tarefas abertas de assistentes que foram removidas</mat-card-subtitle>
             <div class="relative mt-4">
               <table class="tabela">
                 <thead>
-                  <tr><th>Tarefa</th><th>Prazo</th><th>Era de</th><th>Novo responsável</th></tr>
+                  <tr><th scope="col">Tarefa</th><th scope="col">Prazo</th><th scope="col">Era de</th><th scope="col">Novo responsável</th></tr>
                 </thead>
                 <tbody>
                   @for (t of d.tarefasSemResponsavelAtivo; track t.origem + t.id) {
@@ -366,7 +366,7 @@ function lerPulados(): string[] {
 
       <mat-card class="cardWithShadow" id="retornos">
         <mat-card-content>
-          <mat-card-title>Retornos do funil</mat-card-title>
+          <mat-card-title role="heading" aria-level="2">Retornos do funil</mat-card-title>
           <mat-card-subtitle>Leads para retornar hoje ou com retorno atrasado</mat-card-subtitle>
           @if (d.retornosFunil.length === 0) {
             <app-estado titulo="Nenhum lead para retornar hoje" />
@@ -374,7 +374,7 @@ function lerPulados(): string[] {
             <div class="relative mt-4">
               <table class="tabela">
                 <thead>
-                  <tr><th>Lead</th><th>Estágio</th><th class="text-end!">Situação</th></tr>
+                  <tr><th scope="col">Lead</th><th scope="col">Estágio</th><th scope="col" class="text-end!">Situação</th></tr>
                 </thead>
                 <tbody>
                   @for (r of d.retornosFunil; track r.id) {
@@ -398,7 +398,7 @@ function lerPulados(): string[] {
 
       <mat-card class="cardWithShadow">
         <mat-card-content>
-          <mat-card-title>Funil de vendas</mat-card-title>
+          <mat-card-title role="heading" aria-level="2">Funil de vendas</mat-card-title>
           <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-6 mt-6">
             @for (estagio of d.funil; track estagio.estagio) {
               @let cor = estagio.cor || 'primary';

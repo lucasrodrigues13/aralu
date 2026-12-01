@@ -23,7 +23,7 @@ import { InspiracaoVisualizarDialog } from './inspiracao-visualizar.dialog';
     <mat-card class="cardWithShadow">
       <div class="p-6">
         <div>
-        <mat-card-title class="mb-0">Modelos de inspirações</mat-card-title>
+        <mat-card-title role="heading" aria-level="2" class="mb-0">Modelos de inspirações</mat-card-title>
         <mat-card-subtitle>Galerias de referência para eventos.</mat-card-subtitle>
         </div>
       </div>
@@ -52,14 +52,14 @@ import { InspiracaoVisualizarDialog } from './inspiracao-visualizar.dialog';
       } @else {
         <table mat-table class="min-w-full" [dataSource]="lista()">
           <ng-container matColumnDef="nome">
-            <th mat-header-cell *matHeaderCellDef>Nome</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Nome</th>
             <td mat-cell *matCellDef="let item">
               <button type="button" class="link-nome" (click)="visualizar(item)">{{ item.nome }}</button>
               <span class="text-muted"> - {{ item.itens.length }} item(ns)</span>
             </td>
           </ng-container>
           <ng-container matColumnDef="acoes">
-            <th mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
             <td mat-cell *matCellDef="let item" class="text-end! whitespace-nowrap">
               <button mat-icon-button type="button" aria-label="Editar" matTooltip="Editar" (click)="abrir(item)"><mat-icon>edit</mat-icon></button>
               <button mat-icon-button type="button" aria-label="Clonar" matTooltip="Clonar" (click)="clonar(item)"><mat-icon>content_copy</mat-icon></button>

@@ -239,7 +239,7 @@ export class ContratoFunilVerDialog {
   template: `
     <mat-card class="cardWithShadow">
       <div class="p-6">
-        <div><mat-card-title class="mb-0">Contratos</mat-card-title><mat-card-subtitle>Contratos comerciais do funil.</mat-card-subtitle></div>
+        <div><mat-card-title role="heading" aria-level="2" class="mb-0">Contratos</mat-card-title><mat-card-subtitle>Contratos comerciais do funil.</mat-card-subtitle></div>
       </div>
       <mat-card-content class="border-t border-border">
       <div class="barra-lista">
@@ -268,15 +268,15 @@ export class ContratoFunilVerDialog {
       } @else {
         <table mat-table class="min-w-full" [dataSource]="pagina.itens()">
           <ng-container matColumnDef="oportunidade">
-            <th mat-header-cell *matHeaderCellDef>Oportunidade</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Oportunidade</th>
             <td mat-cell *matCellDef="let item"><button type="button" class="link-nome" (click)="ver(item)">{{ item.oportunidadeNome }}</button></td>
           </ng-container>
           <ng-container matColumnDef="criadoEm">
-            <th mat-header-cell *matHeaderCellDef>Criado em</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Criado em</th>
             <td mat-cell *matCellDef="let item">{{ item.criadoEm | gdData }}</td>
           </ng-container>
           <ng-container matColumnDef="envio">
-            <th mat-header-cell *matHeaderCellDef>Situação</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Situação</th>
             <td mat-cell *matCellDef="let item">
               @if (item.assinadoEm) {
                 <span class="text-sm">Assinado em {{ item.assinadoEm | gdData }}</span>
@@ -291,7 +291,7 @@ export class ContratoFunilVerDialog {
             </td>
           </ng-container>
           <ng-container matColumnDef="acoes">
-            <th mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
             <td mat-cell *matCellDef="let item" class="text-end! whitespace-nowrap">
               <button mat-icon-button type="button" aria-label="Ver contrato" matTooltip="Ver contrato" (click)="ver(item)"><mat-icon>visibility</mat-icon></button>
               @if (item.situacao === 'EmAndamento' && !item.documentoArquivoId) {

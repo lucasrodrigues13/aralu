@@ -36,7 +36,7 @@ import { Estado } from '../../shared/estado';
     <mat-card class="cardWithShadow" id="tarefas-do-evento">
     <div class="p-6 flex flex-wrap items-center justify-between gap-4">
       <div>
-        <mat-card-title class="mb-0">Tarefas do evento</mat-card-title>
+        <mat-card-title role="heading" aria-level="2" class="mb-0">Tarefas do evento</mat-card-title>
         <mat-card-subtitle>Tudo o que falta fazer, por prazo.</mat-card-subtitle>
       </div>
     </div>
@@ -138,12 +138,12 @@ import { Estado } from '../../shared/estado';
             <table class="tabela agrupada">
               <thead>
                 <tr>
-                  <th class="coluna-expandir"><span class="sr-only">Checklist</span></th>
-                  <th class="coluna-tarefa min-w-56">Tarefa</th>
-                  <th class="whitespace-nowrap">Prazo</th>
-                  <th class="hidden @3xl:table-cell">Serviço</th>
-                  <th class="hidden @2xl:table-cell">Responsáveis</th>
-                  <th class="text-end! whitespace-nowrap">Ações</th>
+                  <th scope="col" class="coluna-expandir"><span class="sr-only">Checklist</span></th>
+                  <th scope="col" class="coluna-tarefa min-w-56">Tarefa</th>
+                  <th scope="col" class="whitespace-nowrap">Prazo</th>
+                  <th scope="col" class="hidden @3xl:table-cell">Serviço</th>
+                  <th scope="col" class="hidden @2xl:table-cell">Responsáveis</th>
+                  <th scope="col" class="text-end! whitespace-nowrap">Ações</th>
                 </tr>
               </thead>
               @for (secao of secoesEvento(); track secao.id) {
@@ -189,8 +189,9 @@ import { Estado } from '../../shared/estado';
                               (change)="concluir(tarefa, $event.checked)"
                             />
                             <span class="ponto" [class]="'ponto ' + corSituacao(tarefa.situacao)" [title]="rotulo(tarefa.situacao)"></span>
+                            <span class="sr-only">{{ rotulo(tarefa.situacao) }}:</span>
                             <div class="texto-tarefa">
-                              {{ tarefa.titulo }}
+                              <button type="button" class="link-nome neutro" (click)="$event.stopPropagation(); ler(tarefa)">{{ tarefa.titulo }}</button>
                               @if (tarefa.checklist.length > 0) {
                                 <span class="block text-xs text-muted">
                                   <span class="progresso"><mat-icon>checklist</mat-icon>{{ progresso(tarefa).feitos }}/{{ progresso(tarefa).total }}</span>

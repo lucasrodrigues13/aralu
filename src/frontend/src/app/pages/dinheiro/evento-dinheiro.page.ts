@@ -41,7 +41,7 @@ import { Estado } from '../../shared/estado';
       <mat-card class="cardWithShadow">
         <div class="p-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <mat-card-title class="mb-0">Financeiro</mat-card-title>
+            <mat-card-title role="heading" aria-level="2" class="mb-0">Financeiro</mat-card-title>
             <mat-card-subtitle>
               <span class="block">{{ nomeEvento() }} · fornecedores: contratado {{ d.contratado | gdDinheiro }} · pago {{ d.pago | gdDinheiro }} · a pagar {{ d.contratado - d.pago | gdDinheiro }}</span>
               <span class="block">

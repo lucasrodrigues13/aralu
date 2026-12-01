@@ -19,7 +19,7 @@ import { GrupoFormDialog } from './grupo-form.dialog';
   template: `
     <mat-card class="cardWithShadow">
       <div class="p-6">
-        <mat-card-title class="mb-0">Grupos de acesso</mat-card-title>
+        <mat-card-title role="heading" aria-level="2" class="mb-0">Grupos de acesso</mat-card-title>
         <mat-card-subtitle>O que cada membro da equipe vê e faz. O Dono não pertence a grupo: pode tudo.</mat-card-subtitle>
       </div>
       <mat-card-content class="border-t border-border">
@@ -37,11 +37,11 @@ import { GrupoFormDialog } from './grupo-form.dialog';
           <table class="tabela">
             <thead>
               <tr>
-                <th>Grupo</th>
-                <th>Membros</th>
-                <th>Eventos</th>
-                <th>Módulos que vê</th>
-                <th class="text-end! whitespace-nowrap">Ações</th>
+                <th scope="col">Grupo</th>
+                <th scope="col">Membros</th>
+                <th scope="col">Eventos</th>
+                <th scope="col">Módulos que vê</th>
+                <th scope="col" class="text-end! whitespace-nowrap">Ações</th>
               </tr>
             </thead>
             <tbody>

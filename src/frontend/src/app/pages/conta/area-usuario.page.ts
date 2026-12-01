@@ -24,7 +24,7 @@ import { MascaraDirective } from '../../shared/mascara.directive';
   template: `
     <mat-card>
       <mat-card-header>
-        <mat-card-title>{{ auth.ehAssistente() ? 'Minha conta' : 'Área do usuário' }}</mat-card-title>
+        <mat-card-title role="heading" aria-level="2">{{ auth.ehAssistente() ? 'Minha conta' : 'Área do usuário' }}</mat-card-title>
       </mat-card-header>
       <mat-card-content>
         <p>{{ status() }}</p>

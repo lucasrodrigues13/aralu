@@ -11,7 +11,7 @@ import { CarregandoService } from '../core/carregando.service';
   selector: 'app-carregando-overlay',
   imports: [MatProgressSpinnerModule],
   template: `
-    <div #overlay popover="manual" class="carregando-overlay" role="alert" aria-busy="true" aria-live="polite" aria-label="Carregando">
+    <div #overlay popover="manual" class="carregando-overlay" role="status" [attr.aria-busy]="carregando.visivel()" aria-live="polite" [attr.aria-label]="carregando.visivel() ? 'Carregando' : null">
       @if (carregando.visivel()) {
         <mat-progress-spinner mode="indeterminate" diameter="56" />
       }

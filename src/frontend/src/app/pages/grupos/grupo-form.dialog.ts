@@ -42,10 +42,10 @@ export interface GrupoFormDados {
           <table class="tabela">
             <thead>
               <tr>
-                <th>Módulo</th>
-                <th class="text-center!">Ver</th>
-                <th class="text-center!">Editar</th>
-                <th class="text-center!">Excluir</th>
+                <th scope="col">Módulo</th>
+                <th scope="col" class="text-center!">Ver</th>
+                <th scope="col" class="text-center!">Editar</th>
+                <th scope="col" class="text-center!">Excluir</th>
               </tr>
             </thead>
             <tbody>

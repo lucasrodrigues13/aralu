@@ -29,7 +29,7 @@ import { ESTILOS_LEGAL } from './legal.estilos';
         <div class="rolagem">
           <table>
             <thead>
-              <tr><th>Dados</th><th>Para quê</th><th>Base legal</th></tr>
+              <tr><th scope="col">Dados</th><th scope="col">Para quê</th><th scope="col">Base legal</th></tr>
             </thead>
             <tbody>
               <tr><td>Nome, e-mail e senha (guardada de forma irreversível) de quem cria a conta e dos membros</td><td>Criar a conta, autenticar e enviar avisos do serviço</td><td>Execução de contrato</td></tr>

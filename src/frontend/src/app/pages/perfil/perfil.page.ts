@@ -55,7 +55,7 @@ import { aplicarMascara } from '../../shared/mascaras';
 
         <div class="col-span-12 lg:col-span-6">
           <mat-card class="cardWithShadow h-full">
-            <div class="p-6"><mat-card-title class="mb-0">Recebimentos</mat-card-title></div>
+            <div class="p-6"><mat-card-title role="heading" aria-level="2" class="mb-0">Recebimentos</mat-card-title></div>
             <mat-card-content class="border-t border-border">
               <div class="campo">
                 <mat-label class="font-semibold mb-2 block">Chave Pix</mat-label>
@@ -71,7 +71,7 @@ import { aplicarMascara } from '../../shared/mascaras';
         <div class="col-span-12 lg:col-span-6">
           <mat-card class="cardWithShadow h-full">
             <div class="p-6">
-              <mat-card-title class="mb-0">Informações pessoais</mat-card-title>
+              <mat-card-title role="heading" aria-level="2" class="mb-0">Informações pessoais</mat-card-title>
               <mat-card-subtitle>Dados da assessoria.</mat-card-subtitle>
             </div>
             <mat-card-content class="border-t border-border">
@@ -114,7 +114,7 @@ import { aplicarMascara } from '../../shared/mascaras';
 
         <div class="col-span-12 lg:col-span-6">
           <mat-card class="cardWithShadow h-full">
-            <div class="p-6"><mat-card-title class="mb-0">Endereço</mat-card-title></div>
+            <div class="p-6"><mat-card-title role="heading" aria-level="2" class="mb-0">Endereço</mat-card-title></div>
             <mat-card-content class="border-t border-border">
               <div class="grid grid-cols-12 gap-x-6 gap-y-4">
                 <div class="campo col-span-12 md:col-span-6">

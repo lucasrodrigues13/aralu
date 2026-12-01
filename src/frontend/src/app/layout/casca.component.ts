@@ -1,5 +1,5 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { Component, computed, DestroyRef, inject, OnDestroy, signal } from '@angular/core';
+import { Component, computed, DestroyRef, ElementRef, inject, OnDestroy, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
@@ -17,6 +17,7 @@ import { MAILTO_SUPORTE } from '../core/suporte';
 import { AssinaturaClient, SituacaoAssinatura } from '../core/assinatura.client';
 import { NegocioClient } from '../core/negocio.client';
 import { TemaService } from '../core/tema.service';
+import { TituloTela } from '../core/titulo-tela';
 import { NovoEventoDialog } from '../pages/eventos/novo-evento.dialog';
 import { secaoDaRota } from '../shared/ajuda/ajuda-por-tela';
 import { BotaoAjuda } from '../shared/ajuda/botao-ajuda';
@@ -75,6 +76,7 @@ function semQuery(url: string): string {
   host: { class: 'block h-full' },
   imports: [RouterOutlet, RouterLink, RouterLinkActive, MatSidenavModule, MatListModule, MatToolbarModule, MatMenuModule, MatButtonModule, MatIconModule, Marca, MatTooltipModule, BotaoAjuda],
   template: `
+    <a class="pular-conteudo" href="" (click)="pularParaConteudo($event)">Pular para o conteúdo</a>
     <mat-sidenav-container class="mainWrapper" autosize>
       <mat-sidenav
         class="sidebarNav"
@@ -211,7 +213,14 @@ function semQuery(url: string): string {
               <mat-icon>menu</mat-icon>
             </button>
           }
-          <span class="flex-auto"></span>
+          <!-- Onde a pessoa está: grupo ou tela-mãe e o título da tela, que é o h1 (WCAG 1.3.1, 2.4.6). -->
+          <div class="caminho-tela">
+            @if (caminhoPai(); as pai) {
+              <span class="caminho-pai">{{ pai }}</span>
+              <mat-icon class="caminho-seta" aria-hidden="true">chevron_right</mat-icon>
+            }
+            <h1 #tituloTela class="titulo-tela" tabindex="-1">{{ tela.detalhe() || tela.titulo() }}</h1>
+          </div>
           @if (auth.ehAdmin() && auth.contaSelecionada(); as atual) {
             <span class="text-xs text-muted truncate">Operando a conta {{ atual.email }}</span>
           }
@@ -266,7 +275,7 @@ function semQuery(url: string): string {
             }
           </div>
         }
-        <main class="pageWrapper">
+        <main #conteudo id="conteudo" class="pageWrapper" tabindex="-1">
           <router-outlet />
         </main>
       </mat-sidenav-content>
@@ -287,6 +296,9 @@ export class CascaComponent implements OnDestroy {
   protected readonly mailtoSuporte = MAILTO_SUPORTE;
   protected readonly auth = inject(AuthService);
   protected readonly tema = inject(TemaService);
+  protected readonly tela = inject(TituloTela);
+  private readonly conteudo = viewChild.required<ElementRef<HTMLElement>>('conteudo');
+  private readonly tituloTela = viewChild.required<ElementRef<HTMLElement>>('tituloTela');
   private readonly conta = inject(ContaClient);
   private readonly assistentes = inject(AssistentesClient);
   private readonly negocio = inject(NegocioClient);
@@ -420,6 +432,26 @@ export class CascaComponent implements OnDestroy {
       .filter((grupo) => grupo.itens.length > 0);
   });
 
+  /** Grupo do menu (ou a tela-mãe, numa tela de detalhe) mostrado antes do título na barra de topo. */
+  protected readonly caminhoPai = computed(() => {
+    const url = this.urlAtual();
+    const titulo = this.tela.titulo();
+    let melhor: { grupo: string; item: ItemMenu } | null = null;
+    for (const grupo of this.grupos()) {
+      for (const item of grupo.itens) {
+        if (!item.rota || !(url === item.rota || url.startsWith(item.rota + '/'))) continue;
+        if (!melhor || item.rota.length > (melhor.item.rota?.length ?? 0)) melhor = { grupo: grupo.rotulo, item };
+      }
+    }
+    if (!melhor) return '';
+    return melhor.item.rotulo === titulo && !this.tela.detalhe() ? melhor.grupo : melhor.item.rotulo;
+  });
+
+  protected pularParaConteudo(evento: Event): void {
+    evento.preventDefault();
+    this.conteudo().nativeElement.focus();
+  }
+
   protected readonly iniciais = computed(() => {
     const nome = this.nomeDisplay();
     if (nome) return nome.slice(0, 2).toUpperCase();
@@ -445,7 +477,12 @@ export class CascaComponent implements OnDestroy {
       )
       .subscribe(() => {
         this.secaoAjuda.set(secaoDaRota(this.router.routerState.snapshot.root));
+        const anterior = this.urlAtual();
         this.urlAtual.set(semQuery(this.router.url));
+        // Trocou de tela: o foco vai para o título, para o leitor de tela anunciar onde a pessoa chegou.
+        if (anterior && anterior !== this.urlAtual()) {
+          queueMicrotask(() => this.tituloTela().nativeElement.focus({ preventScroll: true }));
+        }
       });
 
     if (this.auth.ehAssistente()) {

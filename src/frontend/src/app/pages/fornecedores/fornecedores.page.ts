@@ -28,7 +28,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
   template: `
     <mat-card class="cardWithShadow">
       <div class="p-6">
-        <mat-card-title class="mb-0">Serviços e Fornecedores</mat-card-title>
+        <mat-card-title role="heading" aria-level="2" class="mb-0">Serviços e Fornecedores</mat-card-title>
         <mat-card-subtitle>Catálogo da conta e lista de serviços.</mat-card-subtitle>
       </div>
       <mat-card-content class="border-t border-border">
@@ -76,18 +76,18 @@ import { MatTooltipModule } from '@angular/material/tooltip';
           } @else {
             <table mat-table class="min-w-full" [dataSource]="paginaForn.itens()">
               <ng-container matColumnDef="nome">
-                <th mat-header-cell *matHeaderCellDef>Nome</th>
+                <th scope="col" mat-header-cell *matHeaderCellDef>Nome</th>
                 <td mat-cell *matCellDef="let item">
                   <button type="button" class="link-nome" (click)="abrirFornecedor(item)">{{ item.nome }}</button>
                   <span class="block text-xs text-muted">{{ item.completo ? 'Completo' : 'Incompleto' }}</span>
                 </td>
               </ng-container>
               <ng-container matColumnDef="servicos">
-                <th mat-header-cell *matHeaderCellDef>Serviços</th>
+                <th scope="col" mat-header-cell *matHeaderCellDef>Serviços</th>
                 <td mat-cell *matCellDef="let item">{{ item.servicos.join(', ') || '—' }}</td>
               </ng-container>
               <ng-container matColumnDef="acoes">
-                <th mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
+                <th scope="col" mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
                 <td mat-cell *matCellDef="let item" class="text-end! whitespace-nowrap">
                   <button mat-icon-button type="button" aria-label="Editar" matTooltip="Editar" (click)="abrirFornecedor(item)"><mat-icon>edit</mat-icon></button>
                   <button mat-icon-button type="button" aria-label="Excluir" matTooltip="Excluir" (click)="excluirFornecedor(item)"><mat-icon>delete</mat-icon></button>
@@ -123,14 +123,14 @@ import { MatTooltipModule } from '@angular/material/tooltip';
           } @else {
             <table mat-table class="min-w-full" [dataSource]="paginaServ.itens()">
               <ng-container matColumnDef="nome">
-                <th mat-header-cell *matHeaderCellDef>Nome</th>
+                <th scope="col" mat-header-cell *matHeaderCellDef>Nome</th>
                 <td mat-cell *matCellDef="let item">
                   {{ item.nome }}
                   @if (item.padrao) { <span class="block text-xs text-muted">Padrão</span> }
                 </td>
               </ng-container>
               <ng-container matColumnDef="acoes">
-                <th mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
+                <th scope="col" mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
                 <td mat-cell *matCellDef="let item" class="text-end! whitespace-nowrap">
                   <button mat-icon-button type="button" aria-label="Excluir" matTooltip="Excluir" (click)="excluirServico(item)"><mat-icon>delete</mat-icon></button>
                 </td>

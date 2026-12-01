@@ -159,7 +159,7 @@ export class TarefaFunilDialog implements OnInit {
   template: `
     <mat-card class="cardWithShadow">
       <div class="p-6">
-        <div><mat-card-title class="mb-0">Tarefas do funil</mat-card-title><mat-card-subtitle>Reuniões, ligações, e-mails e tarefas comerciais.</mat-card-subtitle></div>
+        <div><mat-card-title role="heading" aria-level="2" class="mb-0">Tarefas do funil</mat-card-title><mat-card-subtitle>Reuniões, ligações, e-mails e tarefas comerciais.</mat-card-subtitle></div>
       </div>
       <mat-card-content class="border-t border-border">
       <div class="barra-lista">
@@ -200,26 +200,26 @@ export class TarefaFunilDialog implements OnInit {
       } @else {
         <table mat-table class="min-w-full" [dataSource]="pagina.itens()">
           <ng-container matColumnDef="titulo">
-            <th mat-header-cell *matHeaderCellDef>Título</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Título</th>
             <td mat-cell *matCellDef="let item">
               <button type="button" class="link-nome" (click)="abrir(item)">{{ item.titulo }}</button><span class="block text-xs text-muted">{{ item.oportunidadeNome }}</span>
               @if (item.observacao) { <div class="observacao text-sm mt-1" [innerHTML]="html(item.observacao)"></div> }
             </td>
           </ng-container>
           <ng-container matColumnDef="tipo">
-            <th mat-header-cell *matHeaderCellDef>Tipo</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Tipo</th>
             <td mat-cell *matCellDef="let item">{{ item.tipo }}</td>
           </ng-container>
           <ng-container matColumnDef="responsaveis">
-            <th mat-header-cell *matHeaderCellDef>Responsáveis</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Responsáveis</th>
             <td mat-cell *matCellDef="let item">{{ nomes(item) }}</td>
           </ng-container>
           <ng-container matColumnDef="prazo">
-            <th mat-header-cell *matHeaderCellDef>Prazo</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef>Prazo</th>
             <td mat-cell *matCellDef="let item">{{ item.prazo | gdData }}</td>
           </ng-container>
           <ng-container matColumnDef="acoes">
-            <th mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
+            <th scope="col" mat-header-cell *matHeaderCellDef class="text-end! whitespace-nowrap">Ações</th>
             <td mat-cell *matCellDef="let item" class="text-end! whitespace-nowrap">
               <button mat-icon-button aria-label="Editar" matTooltip="Editar" type="button" (click)="abrir(item)"><mat-icon>edit</mat-icon></button>
               @if (!item.completa) {
