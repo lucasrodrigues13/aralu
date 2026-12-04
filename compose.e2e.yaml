@@ -94,7 +94,6 @@ services:
       RateLimit__ReenvioPorHora: "10000"
       RateLimit__PublicoPorMinuto: "10000"
       RateLimit__LeadsPorContaPorHora: "10000"
-      RateLimit__ClonesDeModeloGlobalPorMinuto: "10000"
       ForwardedHeaders__KnownNetworks__0: 172.16.0.0/12
       ForwardedHeaders__KnownNetworks__1: 10.0.0.0/8
       ForwardedHeaders__KnownNetworks__2: 192.168.0.0/16

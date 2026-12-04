@@ -15,11 +15,10 @@ import { DIALOG, DIALOG_EM_MASSA, DIALOG_PEQUENO } from '../../shared/dialog';
 import { Estado } from '../../shared/estado';
 import { InspiracaoEditorDialog } from './inspiracao-editor.dialog';
 import { InspiracaoVisualizarDialog } from './inspiracao-visualizar.dialog';
-import { ModelosGlobais } from '../modelos/modelos-globais';
 
 @Component({
   selector: 'app-modelos-inspiracoes',
-  imports: [ModelosGlobais, MatCardModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule, MatTableModule, MatTooltipModule, Estado],
+  imports: [MatCardModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule, MatTableModule, MatTooltipModule, Estado],
   template: `
     <mat-card class="cardWithShadow">
       <div class="p-6">
@@ -29,7 +28,6 @@ import { ModelosGlobais } from '../modelos/modelos-globais';
         </div>
       </div>
       <mat-card-content class="border-t border-border">
-      <app-modelos-globais tipo="inspiracao" (clonado)="carregar()" />
       <div class="barra-lista">
         <div class="barra-lista-filtros">
           <div class="campo w-full sm:w-64">
@@ -140,7 +138,7 @@ export class ModelosInspiracoesPage implements OnInit {
     });
   }
 
-  protected carregar(): void {
+  private carregar(): void {
     this.negocio.inspiracoes(this.busca()).subscribe({
       next: (lista) => { this.lista.set(lista); this.carregado.set(true); },
       error: (erro: unknown) => { this.carregado.set(true); this.toast.erro(mensagemDeErro(erro)); },

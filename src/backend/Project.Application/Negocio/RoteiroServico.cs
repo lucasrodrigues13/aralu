@@ -91,19 +91,11 @@ public sealed class RoteiroServico(IDados dados)
             return Resultado<RoteiroLeitura>.Erro(Codigos.Indisponivel, "Indisponível.");
         }
 
-        var copia = Copiar(origem, contaId, origem.Nome + " (cópia)");
-        await dados.InserirRoteiroAsync(copia, ct);
-        return Resultado<RoteiroLeitura>.Sucesso(Ler(copia));
-    }
-
-    /// <summary>Cópia completa, com ids novos, para a conta dada. Usada pelo clone da própria conta e pelo clone de modelo global (SPEC-084).</summary>
-    public static ModeloRoteiro Copiar(ModeloRoteiro origem, Guid contaId, string nome)
-    {
         var copia = new ModeloRoteiro
         {
             Id = Guid.NewGuid(),
             ContaId = contaId,
-            Nome = nome,
+            Nome = origem.Nome + " (cópia)",
         };
         foreach (var secao in origem.Secoes.OrderBy(item => item.Ordem))
         {
@@ -131,7 +123,8 @@ public sealed class RoteiroServico(IDados dados)
             copia.Secoes.Add(nova);
         }
 
-        return copia;
+        await dados.InserirRoteiroAsync(copia, ct);
+        return Resultado<RoteiroLeitura>.Sucesso(Ler(copia));
     }
 
     public async Task<Resultado<bool>> ExcluirAsync(Guid contaId, Guid id, CancellationToken ct)

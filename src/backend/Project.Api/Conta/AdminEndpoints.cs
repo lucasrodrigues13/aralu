@@ -65,9 +65,7 @@ public static class AdminEndpoints
     /// </summary>
     private static async Task<IResult> ListarUsuarios(Project.Infrastructure.Persistencia.AppDbContext banco, CancellationToken ct)
     {
-        // A conta vitrine (SPEC-084) não é assinante: o Admin chega a ela por "Modelos globais", não por esta lista.
         var contas = await banco.Contas.AsNoTracking()
-            .Where(conta => !conta.Vitrine)
             .Join(banco.Users, conta => conta.DonoUsuarioId, usuario => usuario.Id, (conta, usuario) => new { id = conta.Id.ToString(), email = usuario.Email, papel = Papeis.Organizer })
             .ToListAsync(ct);
         return Results.Ok(contas.OrderBy(item => item.email, StringComparer.OrdinalIgnoreCase));

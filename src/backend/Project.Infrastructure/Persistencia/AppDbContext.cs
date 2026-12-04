@@ -35,8 +35,6 @@ public sealed class AppDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<ContaAssessoria> Contas => Set<ContaAssessoria>();
 
-    public DbSet<ModeloGlobal> ModelosGlobais => Set<ModeloGlobal>();
-
     public DbSet<Project.Domain.Assinaturas.Plano> Planos => Set<Project.Domain.Assinaturas.Plano>();
 
     public DbSet<Project.Domain.Assinaturas.Assinatura> Assinaturas => Set<Project.Domain.Assinaturas.Assinatura>();
@@ -150,40 +148,7 @@ public sealed class AppDbContext : IdentityDbContext<ApplicationUser>
         await PreencherContaAsync(cancellationToken);
         PreencherMembros();
         MarcarConclusaoDasTarefas();
-        await DespublicarModelosExcluidosAsync(cancellationToken);
         return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
-    }
-
-    /// <summary>
-    /// SPEC-084 regra 5: modelo excluído sai do catálogo de modelos globais na mesma gravação.
-    /// O catálogo não tem chave estrangeira para as nove tabelas de modelo, então a limpeza é feita aqui.
-    /// </summary>
-    private async Task DespublicarModelosExcluidosAsync(CancellationToken ct)
-    {
-        var excluidos = ChangeTracker.Entries()
-            .Where(entrada => entrada.State == EntityState.Deleted)
-            .Select(entrada => entrada.Entity switch
-            {
-                ModeloEvento item => item.Id,
-                Project.Domain.Contratos.ContratoConta item => item.Id,
-                ModeloBriefing item => item.Id,
-                ModeloRoteiro item => item.Id,
-                ModeloCronograma item => item.Id,
-                ModeloInspiracao item => item.Id,
-                ModeloMensagem item => item.Id,
-                ModeloServicoFunil item => item.Id,
-                ModeloOrcamentoFunil item => item.Id,
-                _ => (Guid?)null,
-            })
-            .OfType<Guid>()
-            .ToArray();
-        if (excluidos.Length == 0)
-        {
-            return;
-        }
-
-        var publicados = await ModelosGlobais.Where(item => excluidos.Contains(item.ModeloId)).ToListAsync(ct);
-        ModelosGlobais.RemoveRange(publicados);
     }
 
     /// <summary>

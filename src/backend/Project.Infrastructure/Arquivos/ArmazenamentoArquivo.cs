@@ -146,85 +146,20 @@ public sealed class ArmazenamentoArquivo(
     public async Task<ArquivoAberto?> AbrirAsync(Guid id, Guid contaId, CancellationToken ct)
     {
         var registro = await banco.Arquivos.AsNoTracking().FirstOrDefaultAsync(arquivo => arquivo.Id == id && arquivo.ContaId == contaId, ct);
-        return Abrir(registro);
-    }
-
-    public async Task<ArquivoAberto?> AbrirDeOutraContaAsync(Guid id, Guid contaId, CancellationToken ct)
-    {
-        var registro = await banco.Arquivos.AsNoTracking().IgnoreQueryFilters().FirstOrDefaultAsync(arquivo => arquivo.Id == id && arquivo.ContaId == contaId, ct);
-        return Abrir(registro);
-    }
-
-    private ArquivoAberto? Abrir(ArquivoRegistro? registro)
-    {
-        if (registro is null || CaminhoFisico(registro) is not string completo || !File.Exists(completo))
-        {
-            return null;
-        }
-
-        var fluxo = new FileStream(completo, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, useAsync: true);
-        return new ArquivoAberto(registro.NomeOriginal, registro.TipoConteudo, fluxo);
-    }
-
-    /// <summary>Caminho no disco, ou nulo se o registro aponta para fora da raiz do armazenamento.</summary>
-    private string? CaminhoFisico(ArquivoRegistro registro)
-    {
-        if (registro.CaminhoRelativo.Contains("..", StringComparison.Ordinal))
+        if (registro is null || registro.CaminhoRelativo.Contains("..", StringComparison.Ordinal))
         {
             return null;
         }
 
         var raiz = Raiz();
         var completo = Path.GetFullPath(Path.Combine(raiz, registro.CaminhoRelativo.Replace('/', Path.DirectorySeparatorChar)));
-        return completo.StartsWith(raiz, StringComparison.OrdinalIgnoreCase) ? completo : null;
-    }
-
-    public async Task<ArquivoGuardado?> CopiarParaContaAsync(Guid id, Guid contaOrigem, Guid contaDestino, CancellationToken ct)
-    {
-        var origem = await banco.Arquivos.AsNoTracking().IgnoreQueryFilters()
-            .FirstOrDefaultAsync(arquivo => arquivo.Id == id && arquivo.ContaId == contaOrigem, ct);
-        if (origem is null || CaminhoFisico(origem) is not string caminhoOrigem || !File.Exists(caminhoOrigem))
+        if (!completo.StartsWith(raiz, StringComparison.OrdinalIgnoreCase) || !File.Exists(completo))
         {
             return null;
         }
 
-        // Mesma pasta e mesma extensão do original, com outro nome físico: cada conta tem o próprio arquivo.
-        var pasta = Path.GetDirectoryName(origem.CaminhoRelativo.Replace('/', Path.DirectorySeparatorChar)) ?? "";
-        var relativo = Path.Combine(pasta, $"{Guid.NewGuid():N}{Path.GetExtension(caminhoOrigem)}");
-        var destino = Path.GetFullPath(Path.Combine(Raiz(), relativo));
-        await using (var leitura = new FileStream(caminhoOrigem, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, useAsync: true))
-        await using (var escrita = new FileStream(destino, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true))
-        {
-            await leitura.CopyToAsync(escrita, ct);
-        }
-
-        var registro = new ArquivoRegistro
-        {
-            Id = Guid.NewGuid(),
-            ContaId = contaDestino,
-            NomeOriginal = origem.NomeOriginal,
-            TipoConteudo = origem.TipoConteudo,
-            Tamanho = origem.Tamanho,
-            CaminhoRelativo = relativo.Replace('\\', '/'),
-        };
-        banco.Arquivos.Add(registro);
-        return new ArquivoGuardado(registro.Id, registro.NomeOriginal, registro.TipoConteudo);
-    }
-
-    public void DesfazerCopia(Guid id)
-    {
-        var entrada = banco.ChangeTracker.Entries<ArquivoRegistro>().FirstOrDefault(item => item.Entity.Id == id);
-        if (entrada is null || entrada.State != EntityState.Added)
-        {
-            return;
-        }
-
-        if (CaminhoFisico(entrada.Entity) is string completo)
-        {
-            ApagarSilencioso(completo);
-        }
-
-        entrada.State = EntityState.Detached;
+        var fluxo = new FileStream(completo, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, useAsync: true);
+        return new ArquivoAberto(registro.NomeOriginal, registro.TipoConteudo, fluxo);
     }
 
     public async Task DescartarAsync(Guid id, CancellationToken ct)
