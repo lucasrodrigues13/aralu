@@ -24,8 +24,9 @@ public sealed class PlanilhaTarefasExcel : IPlanilhaTarefasModelo
         for (var i = 0; i < PlanilhaTarefasModelo.Colunas.Length; i++)
         {
             aba.Cell(1, i + 1).Value = PlanilhaTarefasModelo.Colunas[i];
-            aba.Cell(1, i + 1).Style.Font.Bold = true;
         }
+
+        Planilhas.EstiloPlanilhaAralu.CabecalhoModelo(aba, PlanilhaTarefasModelo.Colunas.Length);
 
         for (var linha = 0; linha < PlanilhaTarefasModelo.Exemplos.Length; linha++)
         {

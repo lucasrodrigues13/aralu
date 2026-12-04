@@ -1,29 +1,28 @@
+using System.Globalization;
 using ClosedXML.Excel;
 using Project.Application.Negocio;
+using Project.Domain.Comum;
+using static Project.Infrastructure.Planilhas.EstiloPlanilhaAralu;
 
 namespace Project.Infrastructure.Eventos;
 
-/// <summary>Planejamento de budget em Excel (SPEC-029 §6.6, RF-097).</summary>
+/// <summary>Planejamento de budget em Excel (SPEC-029 §6.6, RF-097), no estilo do aralu.</summary>
 public sealed class PlanilhaBudgetExcel : IPlanilhaBudget
 {
-    private const string FormatoReal = "\"R$\" #,##0.00";
+    private static readonly CultureInfo Pt = CultureInfo.GetCultureInfo("pt-BR");
 
     public byte[] Gerar(string evento, decimal budget, IReadOnlyList<LinhaPlanilhaBudget> linhas)
     {
-        using var livro = new XLWorkbook();
+        using var livro = NovoLivro();
         var aba = livro.AddWorksheet("Orçamento");
-        aba.Cell(1, 1).Value = evento;
-        aba.Cell(1, 1).Style.Font.Bold = true;
-        aba.Cell(2, 1).Value = "Orçamento do evento";
-        aba.Cell(2, 2).Value = budget;
-        aba.Cell(2, 2).Style.NumberFormat.Format = FormatoReal;
+        var emitido = HorarioBrasil.Data(DateTimeOffset.UtcNow).ToString("dd/MM/yyyy", Pt);
+        Titulo(aba, $"Orçamento · {evento}", $"Orçamento do evento: {budget.ToString("C", Pt)} · emitido em {emitido}", 3);
+        Cabecalho(aba, LinhaCabecalho, ["Serviço", "Estimado", "Contratado"]);
+        aba.Column(1).Width = 40;
+        aba.Column(2).Width = 18;
+        aba.Column(3).Width = 18;
 
-        aba.Cell(4, 1).Value = "Serviço";
-        aba.Cell(4, 2).Value = "Estimado";
-        aba.Cell(4, 3).Value = "Contratado";
-        aba.Range(4, 1, 4, 3).Style.Font.Bold = true;
-
-        var linha = 5;
+        var linha = LinhaCabecalho + 1;
         foreach (var item in linhas)
         {
             aba.Cell(linha, 1).Value = item.Servico;
@@ -32,12 +31,26 @@ public sealed class PlanilhaBudgetExcel : IPlanilhaBudget
             linha++;
         }
 
+        var ultima = linha - 1;
+        if (linhas.Count == 0)
+        {
+            Vazio(aba, linha, "Nenhum serviço no evento.");
+            ultima = linha;
+            linha++;
+        }
+        else
+        {
+            Corpo(aba, LinhaCabecalho + 1, ultima, 3);
+        }
+
         aba.Cell(linha, 1).Value = "Total";
-        aba.Cell(linha, 1).Style.Font.Bold = true;
         aba.Cell(linha, 2).Value = linhas.Sum(item => item.Estimado);
         aba.Cell(linha, 3).Value = linhas.Sum(item => item.Contratado);
-        aba.Range(5, 2, linha, 3).Style.NumberFormat.Format = FormatoReal;
-        aba.Columns().AdjustToContents();
+        Total(aba, linha, 3);
+
+        aba.Range(LinhaCabecalho + 1, 2, linha, 3).Style.NumberFormat.Format = FormatoReal;
+        aba.Range(LinhaCabecalho, 2, linha, 3).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+        Finalizar(aba, LinhaCabecalho, ultima, 3);
 
         using var memoria = new MemoryStream();
         livro.SaveAs(memoria);

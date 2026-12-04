@@ -123,6 +123,14 @@ public class FunilFluxoTests
 
         var relatorio = await Ler(await dono.GetAsync("/api/v1/relatorios-funil?inicio=2030-01-01&fim=2030-12-31"));
         Assert.True(relatorio.GetProperty("fechadosPerdidos").GetArrayLength() >= 2);
+        var exportado = await dono.GetAsync("/api/v1/relatorios-funil/exportar?inicio=2030-01-01&fim=2030-12-31");
+        Assert.Equal(HttpStatusCode.OK, exportado.StatusCode);
+        using (var livro = new ClosedXML.Excel.XLWorkbook(await exportado.Content.ReadAsStreamAsync()))
+        {
+            Assert.Equal(9, livro.Worksheets.Count);
+            Assert.Equal("Fechados", livro.Worksheet("Fechados x perdidos").Cell(5, 1).GetString());
+        }
+
         Assert.Equal(HttpStatusCode.NotFound, (await outra.GetAsync($"/api/v1/oportunidades/{oportunidadeId}")).StatusCode);
 
         var contaId = ContaId(dono);

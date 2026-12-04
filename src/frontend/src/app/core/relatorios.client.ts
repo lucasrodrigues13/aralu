@@ -86,16 +86,25 @@ export interface EnviarRelatorioTarefas {
   recado: string | null;
 }
 
+function parametros(pedido: PedidoRelatorioTarefas): HttpParams {
+  let params = new HttpParams().set('publico', pedido.publico === 'Interno' ? 'interno' : 'cliente');
+  if (pedido.eventoId) params = params.set('eventoId', pedido.eventoId);
+  if (pedido.inicio && pedido.fim) params = params.set('inicio', pedido.inicio).set('fim', pedido.fim);
+  return params;
+}
+
 @Injectable({ providedIn: 'root' })
 export class RelatoriosClient {
   private readonly http = inject(HttpClient);
   private readonly base = inject(API_BASE_URL);
 
   tarefas(pedido: PedidoRelatorioTarefas) {
-    let params = new HttpParams().set('publico', pedido.publico === 'Interno' ? 'interno' : 'cliente');
-    if (pedido.eventoId) params = params.set('eventoId', pedido.eventoId);
-    if (pedido.inicio && pedido.fim) params = params.set('inicio', pedido.inicio).set('fim', pedido.fim);
-    return this.http.get<RelatorioTarefas>(`${this.base}/api/v1/relatorios/tarefas`, { params });
+    return this.http.get<RelatorioTarefas>(`${this.base}/api/v1/relatorios/tarefas`, { params: parametros(pedido) });
+  }
+
+  /** A lista completa em .xlsx, com a identidade do aralu. */
+  planilhaTarefas(pedido: PedidoRelatorioTarefas) {
+    return this.http.get(`${this.base}/api/v1/relatorios/tarefas/exportar`, { params: parametros(pedido), responseType: 'blob' });
   }
 
   enviarTarefas(pedido: EnviarRelatorioTarefas) {

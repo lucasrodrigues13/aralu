@@ -29,8 +29,7 @@ public sealed class PlanilhaExcel : IPlanilhaConvites
             aba.Cell(1, i + 1).Value = PlanilhaConvites.Colunas[i];
         }
 
-        aba.Row(1).Style.Font.Bold = true;
-        aba.SheetView.FreezeRows(1);
+        Planilhas.EstiloPlanilhaAralu.CabecalhoModelo(aba, PlanilhaConvites.Colunas.Length);
         aba.Cell(1, 1).CreateComment().AddText(PlanilhaConvites.Orientacao);
 
         for (var linha = 0; linha < PlanilhaConvites.Exemplo.Length; linha++)
@@ -67,8 +66,7 @@ public sealed class PlanilhaExcel : IPlanilhaConvites
             instrucoes.Cell(i + 1, 1).Value = textos[i];
         }
 
-        instrucoes.Cell(1, 1).Style.Font.Bold = true;
-        instrucoes.Column(1).Width = 120;
+        Planilhas.EstiloPlanilhaAralu.Instrucoes(instrucoes, textos.Length);
 
         using var memoria = new MemoryStream();
         livro.SaveAs(memoria);

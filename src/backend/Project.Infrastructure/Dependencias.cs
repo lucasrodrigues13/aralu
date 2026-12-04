@@ -78,6 +78,7 @@ public static class Dependencias
         services.AddScoped<HojeServico>();
         services.AddScoped<IEnvioEmail, MailKitEnvioEmail>();
         services.AddSingleton<IPlanilhaBudget, Eventos.PlanilhaBudgetExcel>();
+        services.AddSingleton<IPlanilhaRelatorios, Planilhas.PlanilhaRelatoriosExcel>();
         services.AddScoped<EventoServico>();
         services.AddScoped<TarefaServico>();
         services.AddScoped<ClienteServico>();

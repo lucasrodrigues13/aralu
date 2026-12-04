@@ -45,8 +45,7 @@ public sealed class PlanilhaFornecedoresExcel : IPlanilhaFornecedores
             instrucoes.Cell(i + 1, 1).Value = textos[i];
         }
 
-        instrucoes.Cell(1, 1).Style.Font.Bold = true;
-        instrucoes.Column(1).Width = 120;
+        Planilhas.EstiloPlanilhaAralu.Instrucoes(instrucoes, textos.Length);
 
         using var memoria = new MemoryStream();
         livro.SaveAs(memoria);
@@ -61,8 +60,7 @@ public sealed class PlanilhaFornecedoresExcel : IPlanilhaFornecedores
             aba.Cell(1, i + 1).Value = colunas[i];
         }
 
-        aba.Row(1).Style.Font.Bold = true;
-        aba.SheetView.FreezeRows(1);
+        Planilhas.EstiloPlanilhaAralu.CabecalhoModelo(aba, colunas.Length);
         for (var linha = 0; linha < exemplos.Length; linha++)
         {
             for (var coluna = 0; coluna < exemplos[linha].Length; coluna++)

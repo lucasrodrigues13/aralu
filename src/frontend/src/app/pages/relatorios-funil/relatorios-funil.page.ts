@@ -154,7 +154,7 @@ export class RelatoriosFunilPage implements OnInit {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'relatorios-funil.csv';
+        a.download = `relatorios-funil-${inicio}-a-${fim}.xlsx`;
         a.click();
         URL.revokeObjectURL(url);
       },

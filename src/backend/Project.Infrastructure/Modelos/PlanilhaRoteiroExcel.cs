@@ -28,8 +28,7 @@ public sealed class PlanilhaRoteiroExcel : IPlanilhaRoteiro
             aba.Cell(1, i + 1).Value = PlanilhaRoteiro.Colunas[i];
         }
 
-        aba.Row(1).Style.Font.Bold = true;
-        aba.SheetView.FreezeRows(1);
+        Planilhas.EstiloPlanilhaAralu.CabecalhoModelo(aba, PlanilhaRoteiro.Colunas.Length);
         aba.Column(2).Style.NumberFormat.Format = "@";
         var exemplos = PlanilhaRoteiro.Exemplos;
         for (var linha = 0; linha < exemplos.Length; linha++)
@@ -60,8 +59,7 @@ public sealed class PlanilhaRoteiroExcel : IPlanilhaRoteiro
             instrucoes.Cell(i + 1, 1).Value = textos[i];
         }
 
-        instrucoes.Cell(1, 1).Style.Font.Bold = true;
-        instrucoes.Column(1).Width = 120;
+        Planilhas.EstiloPlanilhaAralu.Instrucoes(instrucoes, textos.Length);
 
         using var memoria = new MemoryStream();
         livro.SaveAs(memoria);

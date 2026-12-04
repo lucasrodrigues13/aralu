@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RelatorioTarefas, TarefaDoRelatorio } from '../../core/relatorios.client';
-import { csvDaLista, deslocar, linkWhatsApp, mesDe, nomeDoArquivo, rotuloPeriodo, semanaDe, textoWhatsApp } from './relatorio-tarefas';
+import { deslocar, linkWhatsApp, mesDe, nomeDoArquivo, rotuloPeriodo, semanaDe, textoWhatsApp } from './relatorio-tarefas';
 
 const tarefa = (extra: Partial<TarefaDoRelatorio>): TarefaDoRelatorio => ({
   id: crypto.randomUUID(),
@@ -94,22 +94,7 @@ describe('relatório de tarefas: texto do WhatsApp (P8)', () => {
   });
 });
 
-describe('relatório de tarefas: planilha e nome do arquivo', () => {
-  it('CSV com ponto e vírgula, aspas onde precisa e a data da conclusão em Brasília', () => {
-    const csv = csvDaLista(
-      relatorio({
-        todas: [
-          tarefa({ titulo: 'Fechar; buffet', prazo: '2026-12-10', prioridade: 'Alta', checklistFeitos: 1, checklistTotal: 3 }),
-          tarefa({ titulo: 'Local', situacao: 'Concluida', concluidaEm: '2026-12-02T01:30:00Z' }),
-        ],
-      }),
-    ).split('\r\n');
-
-    expect(csv[0]).toBe('Evento;Tarefa;Situação;Prazo;Responsáveis;Prioridade;Checklist;Serviço ou etapa;Concluída em;Descrição');
-    expect(csv[1]).toBe('Ana & Bia;"Fechar; buffet";Pendente;10/12/2026;Equipe da assessoria;Alta;1/3;;;');
-    expect(csv[2]).toBe('Ana & Bia;Local;Concluída;;Equipe da assessoria;Média;;;01/12/2026;');
-  });
-
+describe('relatório de tarefas: nome do arquivo', () => {
   it('nome do arquivo sem acento nem símbolo', () => {
     expect(nomeDoArquivo(relatorio())).toBe('relatorio-tarefas-ana-e-bia-2026-11-30');
     expect(nomeDoArquivo(relatorio({ evento: null, inicio: null }))).toBe('relatorio-tarefas-todos-os-eventos');

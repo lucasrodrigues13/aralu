@@ -28,8 +28,7 @@ public sealed class PlanilhaCronogramaExcel : IPlanilhaCronograma
             aba.Cell(1, i + 1).Value = PlanilhaCronograma.Colunas[i];
         }
 
-        aba.Row(1).Style.Font.Bold = true;
-        aba.SheetView.FreezeRows(1);
+        Planilhas.EstiloPlanilhaAralu.CabecalhoModelo(aba, PlanilhaCronograma.Colunas.Length);
         aba.Column(3).Style.NumberFormat.Format = "@";
         aba.Column(4).Style.NumberFormat.Format = "@";
         aba.Column(5).CreateDataValidation().List("\"Organizador,Assistente,Cliente\"");
@@ -63,8 +62,7 @@ public sealed class PlanilhaCronogramaExcel : IPlanilhaCronograma
             instrucoes.Cell(i + 1, 1).Value = textos[i];
         }
 
-        instrucoes.Cell(1, 1).Style.Font.Bold = true;
-        instrucoes.Column(1).Width = 120;
+        Planilhas.EstiloPlanilhaAralu.Instrucoes(instrucoes, textos.Length);
 
         using var memoria = new MemoryStream();
         livro.SaveAs(memoria);

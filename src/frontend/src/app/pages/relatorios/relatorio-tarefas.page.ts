@@ -24,7 +24,6 @@ import { normalizarBusca } from '../fornecedores/busca-servico';
 import { EnviarRelatorioDialog } from './enviar-relatorio.dialog';
 import { FolhaRelatorioComponent } from './folha-relatorio.component';
 import {
-  csvDaLista,
   deslocar,
   mesDe,
   nomeDoArquivo,
@@ -287,17 +286,23 @@ export class RelatorioTarefasPage implements OnInit {
     }
   }
 
+  /** Planilha .xlsx gerada no servidor, com o mesmo evento, período e público do relatório na tela. */
   protected exportar(): void {
     const atual = this.relatorio();
     if (!atual) return;
-    // BOM para o Excel abrir os acentos certos.
-    const blob = new Blob(['﻿' + csvDaLista(atual)], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${nomeDoArquivo(atual)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    this.relatorios
+      .planilhaTarefas({ eventoId: atual.evento?.id ?? null, inicio: atual.inicio, fim: atual.fim, publico: atual.publico })
+      .subscribe({
+        next: (blob) => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${nomeDoArquivo(atual)}.xlsx`;
+          a.click();
+          URL.revokeObjectURL(url);
+        },
+        error: (erro: unknown) => this.toast.erro(mensagemDeErro(erro)),
+      });
   }
 
   private carregar(): void {

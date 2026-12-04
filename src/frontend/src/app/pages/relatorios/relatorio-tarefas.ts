@@ -130,29 +130,6 @@ export function linkWhatsApp(numero: string, texto: string): string {
   return `https://wa.me/${numero.replace(/\D/g, '')}?text=${encodeURIComponent(texto)}`;
 }
 
-/** CSV (separado por ponto e vírgula, como o Excel em português abre) da lista completa. */
-export function csvDaLista(relatorio: RelatorioTarefas): string {
-  const celula = (valor: string | number | null | undefined) => {
-    const texto = String(valor ?? '');
-    return /[";\n\r]/.test(texto) ? `"${texto.replace(/"/g, '""')}"` : texto;
-  };
-  const cabecalho = ['Evento', 'Tarefa', 'Situação', 'Prazo', 'Responsáveis', 'Prioridade', 'Checklist', 'Serviço ou etapa', 'Concluída em', 'Descrição'];
-  const prioridade = { Baixa: 'Baixa', Media: 'Média', Alta: 'Alta' } as const;
-  const linhas = relatorio.todas.map((item) => [
-    item.evento,
-    item.titulo,
-    situacaoDaTarefa(item),
-    dataBr(item.prazo),
-    item.responsaveis.join(', '),
-    prioridade[item.prioridade],
-    item.checklistTotal ? `${item.checklistFeitos}/${item.checklistTotal}` : '',
-    item.servico ?? item.etapa,
-    dataDaConclusao(item.concluidaEm),
-    item.descricao,
-  ]);
-  return [cabecalho, ...linhas].map((linha) => linha.map(celula).join(';')).join('\r\n');
-}
-
 /** Nome do arquivo da planilha e do PDF: "relatorio-tarefas-ana-e-bia-2026-11-30". */
 export function nomeDoArquivo(relatorio: RelatorioTarefas): string {
   const base = (relatorio.evento?.nome ?? 'todos-os-eventos')

@@ -89,6 +89,19 @@ public class RelatorioTarefasFluxoTests
         var inteiro = await Ler(await dono.GetAsync($"/api/v1/relatorios/tarefas?eventoId={eventoId}"));
         Assert.Equal(JsonValueKind.Null, inteiro.GetProperty("inicio").ValueKind);
         Assert.Equal(4, inteiro.GetProperty("todas").GetArrayLength());
+
+        // Planilha: a mesma lista da cliente, em .xlsx, com o cabeçalho na linha 4.
+        var resposta = await dono.GetAsync($"/api/v1/relatorios/tarefas/exportar?eventoId={eventoId}");
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+        Assert.Equal("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", resposta.Content.Headers.ContentType?.MediaType);
+        using var livro = new ClosedXML.Excel.XLWorkbook(await resposta.Content.ReadAsStreamAsync());
+        var aba = livro.Worksheet("Tarefas");
+        Assert.Equal("Relatório de tarefas · Ana & Bia", aba.Cell(1, 1).GetString());
+        Assert.Equal("Tarefa", aba.Cell(4, 2).GetString());
+        var titulos = Enumerable.Range(5, 4).Select(linha => aba.Cell(linha, 2).GetString()).ToArray();
+        Assert.DoesNotContain("Conferir margem", titulos);
+        Assert.Equal("Total · 4 tarefas", aba.Cell(9, 1).GetString());
+        Assert.Equal(HttpStatusCode.BadRequest, (await dono.GetAsync($"/api/v1/relatorios/tarefas/exportar?eventoId={eventoId}&publico=todos")).StatusCode);
     }
 
     [Fact]

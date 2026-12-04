@@ -21,6 +21,7 @@ namespace Project.Api.Negocio;
 public static class NegocioEndpoints
 {
     private static readonly string[] SoOrganizer = [Papeis.Organizer];
+    private const string TipoXlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
     public static void Mapear(WebApplication app)
     {
@@ -206,6 +207,7 @@ public static class NegocioEndpoints
         api.MapGet("/relatorios-funil", RelatoriosFunil).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
         api.MapGet("/relatorios-funil/exportar", ExportarRelatoriosFunil).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
         api.MapGet("/relatorios/tarefas", RelatorioDeTarefas).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
+        api.MapGet("/relatorios/tarefas/exportar", ExportarRelatorioDeTarefas).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
         api.MapPost("/relatorios/tarefas/enviar", EnviarRelatorioTarefas).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
 
         MapearBibliotecaSimples(api, "/modelos-servicos-funil", ModelosServicoFunil, CriarModeloServicoFunil, ModeloServicoFunil, AtualizarModeloServicoFunil, ExcluirModeloServicoFunil);
@@ -1680,13 +1682,7 @@ public static class NegocioEndpoints
         CancellationToken ct) =>
         ComConta(usuario, async conta =>
         {
-            PublicoRelatorio? lido = publico?.Trim().ToLowerInvariant() switch
-            {
-                null or "" or "cliente" => PublicoRelatorio.Cliente,
-                "interno" => PublicoRelatorio.Interno,
-                _ => null,
-            };
-            if (lido is not PublicoRelatorio escolhido)
+            if (LerPublico(publico) is not PublicoRelatorio escolhido)
             {
                 return Validacao("Público inválido. Use cliente ou interno.");
             }
@@ -1694,6 +1690,38 @@ public static class NegocioEndpoints
             var liberados = await EscopoAssistente.LiberadosAsync(usuario, banco, ct);
             return await De(servico.ObterAsync(conta, eventoId, inicio, fim, escolhido, Hoje(), liberados, ct));
         });
+
+    /// <summary>A mesma lista do relatório de tarefas, em .xlsx com a identidade do aralu.</summary>
+    private static Task<IResult> ExportarRelatorioDeTarefas(
+        ClaimsPrincipal usuario,
+        RelatorioTarefasServico servico,
+        IPlanilhaRelatorios planilha,
+        AppDbContext banco,
+        Guid? eventoId,
+        DateOnly? inicio,
+        DateOnly? fim,
+        string? publico,
+        CancellationToken ct) =>
+        ComConta(usuario, async conta =>
+        {
+            if (LerPublico(publico) is not PublicoRelatorio escolhido)
+            {
+                return Validacao("Público inválido. Use cliente ou interno.");
+            }
+
+            var liberados = await EscopoAssistente.LiberadosAsync(usuario, banco, ct);
+            var resultado = await servico.ObterAsync(conta, eventoId, inicio, fim, escolhido, Hoje(), liberados, ct);
+            return resultado.Ok && resultado.Valor is not null
+                ? Results.File(planilha.Tarefas(resultado.Valor), TipoXlsx, "relatorio-tarefas.xlsx")
+                : Falha(resultado.Falha!);
+        });
+
+    private static PublicoRelatorio? LerPublico(string? publico) => publico?.Trim().ToLowerInvariant() switch
+    {
+        null or "" or "cliente" => PublicoRelatorio.Cliente,
+        "interno" => PublicoRelatorio.Interno,
+        _ => null,
+    };
 
     private static Task<IResult> EnviarRelatorioTarefas(
         EnviarRelatorioTarefas pedido,
@@ -1704,9 +1732,11 @@ public static class NegocioEndpoints
         ComConta(usuario, async conta =>
             await De(servico.EnviarAsync(conta, pedido, Hoje(), await EscopoAssistente.LiberadosAsync(usuario, banco, ct), ct)));
 
+    /// <summary>Relatórios do funil em .xlsx, um por aba.</summary>
     private static Task<IResult> ExportarRelatoriosFunil(
         ClaimsPrincipal usuario,
         RelatorioFunilServico servico,
+        IPlanilhaRelatorios planilha,
         DateOnly? inicio,
         DateOnly? fim,
         CancellationToken ct) =>
@@ -1718,37 +1748,8 @@ public static class NegocioEndpoints
                 return Falha(resultado.Falha!);
             }
 
-            var catalogo = resultado.Valor;
-            var linhas = new List<string> { "Relatorio;Chave;Quantidade;Valor" };
-            void Add(string nome, IEnumerable<LinhaRelatorioFunil> itens)
-            {
-                foreach (var item in itens)
-                {
-                    linhas.Add($"{EscaparCsv(nome)};{EscaparCsv(item.Chave)};{item.Quantidade};{item.Valor}");
-                }
-            }
-
-            Add("Fechados x perdidos", catalogo.FechadosPerdidos);
-            Add("Por fonte", catalogo.PorFonte);
-            Add("Por serviço", catalogo.PorServicoProduto);
-            Add("Por estágio", catalogo.PorEstagio);
-            foreach (var item in catalogo.PorRegiao)
-            {
-                linhas.Add($"Por região;{EscaparCsv(item.Uf + "/" + item.Cidade)};{item.Quantidade};{item.Valor}");
-            }
-
-            Add("Por responsável", catalogo.PorResponsavel);
-            Add("Por data prevista", catalogo.PorDataPrevista);
-            Add("Por motivos", catalogo.PorMotivosDescarte);
-            var rsvp = catalogo.OportunidadesRsvp;
-            linhas.Add($"RSVP;Visualizações;{rsvp.Visualizacoes};0");
-            linhas.Add($"RSVP;Cliques;{rsvp.CliquesBotao};0");
-            linhas.Add($"RSVP;Contatados;{rsvp.Contatados};0");
-            linhas.Add($"RSVP;Descartados;{rsvp.Descartados};0");
-            linhas.Add($"RSVP;Geradas;{rsvp.Geradas};0");
-            linhas.Add($"RSVP;Conversão;{rsvp.Conversao};0");
-            linhas.Add($"RSVP;Conversões anteriores;{rsvp.ConversoesAnteriores};0");
-            return Results.Text(string.Join("\n", linhas), "text/csv");
+            var conteudo = planilha.Funil(resultado.Valor, inicio!.Value, fim!.Value, Hoje());
+            return Results.File(conteudo, TipoXlsx, "relatorios-funil.xlsx");
         });
 
     private static Task<IResult> ModelosServicoFunil(ClaimsPrincipal usuario, ModeloServicoFunilServico servico, string? nome, CancellationToken ct) =>

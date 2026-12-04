@@ -28,8 +28,7 @@ public sealed class PlanilhaBriefingExcel : IPlanilhaBriefing
             aba.Cell(1, i + 1).Value = PlanilhaBriefing.Colunas[i];
         }
 
-        aba.Row(1).Style.Font.Bold = true;
-        aba.SheetView.FreezeRows(1);
+        Planilhas.EstiloPlanilhaAralu.CabecalhoModelo(aba, PlanilhaBriefing.Colunas.Length);
         var exemplos = PlanilhaBriefing.Exemplos;
         for (var linha = 0; linha < exemplos.Length; linha++)
         {
@@ -60,8 +59,7 @@ public sealed class PlanilhaBriefingExcel : IPlanilhaBriefing
             instrucoes.Cell(i + 1, 1).Value = textos[i];
         }
 
-        instrucoes.Cell(1, 1).Style.Font.Bold = true;
-        instrucoes.Column(1).Width = 120;
+        Planilhas.EstiloPlanilhaAralu.Instrucoes(instrucoes, textos.Length);
 
         using var memoria = new MemoryStream();
         livro.SaveAs(memoria);
