@@ -75,19 +75,11 @@ public sealed class InspiracaoServico(IDados dados)
             return Resultado<InspiracaoLeitura>.Erro(Codigos.Indisponivel, "Indisponível.");
         }
 
-        var copia = Copiar(origem, contaId, origem.Nome + " (cópia)");
-        await dados.InserirInspiracaoAsync(copia, ct);
-        return Resultado<InspiracaoLeitura>.Sucesso(Ler(copia));
-    }
-
-    /// <summary>Cópia completa, com ids novos, para a conta dada. Usada pelo clone da própria conta e pelo clone de modelo global (SPEC-084). <paramref name="arquivo"/> troca cada arquivo pelo da conta de destino; sem ele, o arquivo é o mesmo (clone na própria conta).</summary>
-    public static ModeloInspiracao Copiar(ModeloInspiracao origem, Guid contaId, string nome, Func<Guid, Guid?>? arquivo = null)
-    {
         var copia = new ModeloInspiracao
         {
             Id = Guid.NewGuid(),
             ContaId = contaId,
-            Nome = nome,
+            Nome = origem.Nome + " (cópia)",
         };
         foreach (var item in origem.Itens.OrderBy(valor => valor.Ordem))
         {
@@ -95,13 +87,14 @@ public sealed class InspiracaoServico(IDados dados)
             {
                 Id = Guid.NewGuid(),
                 GaleriaId = copia.Id,
-                ArquivoId = item.ArquivoId is Guid arquivoId && arquivo is not null ? arquivo(arquivoId) : item.ArquivoId,
+                ArquivoId = item.ArquivoId,
                 Url = item.Url,
                 Ordem = item.Ordem,
             });
         }
 
-        return copia;
+        await dados.InserirInspiracaoAsync(copia, ct);
+        return Resultado<InspiracaoLeitura>.Sucesso(Ler(copia));
     }
 
     public async Task<Resultado<bool>> ExcluirAsync(Guid contaId, Guid id, CancellationToken ct)
@@ -147,7 +140,7 @@ public sealed class InspiracaoServico(IDados dados)
         return Resultado<ModeloInspiracao>.Sucesso(modelo);
     }
 
-    public static InspiracaoLeitura Ler(ModeloInspiracao modelo) => new(
+    private static InspiracaoLeitura Ler(ModeloInspiracao modelo) => new(
         modelo.Id,
         modelo.Nome,
         modelo.Itens.OrderBy(item => item.Ordem)

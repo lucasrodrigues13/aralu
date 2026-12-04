@@ -3907,3 +3907,35 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204225257_RemoveModelosGlobais') THEN
+    DROP TABLE "ModelosGlobais";
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204225257_RemoveModelosGlobais') THEN
+    DROP INDEX "IX_Contas_Vitrine";
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204225257_RemoveModelosGlobais') THEN
+    ALTER TABLE "Contas" DROP COLUMN "Vitrine";
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204225257_RemoveModelosGlobais') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261204225257_RemoveModelosGlobais', '10.0.4');
+    END IF;
+END $EF$;
+COMMIT;
+

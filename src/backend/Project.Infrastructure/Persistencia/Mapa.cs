@@ -24,16 +24,6 @@ public static class Mapa
         var conta = modelBuilder.Entity<ContaAssessoria>();
         conta.ToTable("Contas");
         conta.HasOne<ApplicationUser>().WithMany().HasForeignKey(item => item.DonoUsuarioId).OnDelete(DeleteBehavior.Restrict);
-        // SPEC-084: no máximo uma conta vitrine.
-        conta.HasIndex(item => item.Vitrine).IsUnique().HasFilter("\"Vitrine\"");
-
-        var global = modelBuilder.Entity<ModeloGlobal>();
-        global.ToTable("ModelosGlobais");
-        global.Property(item => item.Tipo).HasConversion<string>().HasMaxLength(20);
-        global.Property(item => item.Descricao).HasMaxLength(ModeloGlobal.DescricaoMaxima);
-        global.HasIndex(item => new { item.Tipo, item.ModeloId }).IsUnique();
-        global.HasIndex(item => item.ModeloId);
-        global.HasOne<ApplicationUser>().WithMany().HasForeignKey(item => item.PublicadoPorUsuarioId).OnDelete(DeleteBehavior.Restrict);
 
         var comConta = modelBuilder.Model.GetEntityTypes()
             .Where(tipo => !tipo.IsOwned() && tipo.ClrType != typeof(ContaAssessoria))

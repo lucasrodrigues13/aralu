@@ -5,8 +5,6 @@ Todas as mudanças relevantes da Aralu, por versão. Formato baseado em [Keep a 
 ## [2.0.0] - 2026-12-04
 
 ### Adicionado
-- Modelos Aralu: modelos prontos da plataforma em cada tela de modelo (evento, contrato, briefing, roteiro, cronograma, inspirações, mensagens, serviços e orçamento). A assinante vê em somente leitura e copia para a conta dela com "Usar este modelo"; a cópia é dela e o original não muda (SPEC-084).
-- Admin: tela Modelos globais, para criar, publicar e despublicar os modelos da plataforma (SPEC-084).
 - Etapas nas tarefas do modelo de evento e do evento, com a visão por serviço na aba de tarefas (SPEC-083).
 - Relatórios: grupo Relatórios no menu, relatório de tarefas para a cliente e planilhas .xlsx com a identidade visual (SPEC-082).
 - Manual de Uso no menu e botão de ajuda em cada tela, que abre o manual na seção da tela (SPEC-080, 081).

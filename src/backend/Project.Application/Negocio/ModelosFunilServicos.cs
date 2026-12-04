@@ -147,17 +147,7 @@ public sealed class ModeloServicoFunilServico(IDados dados)
         });
     }
 
-    /// <summary>Cópia do modelo de serviço para a conta dada (SPEC-084).</summary>
-    public static ModeloServicoFunil Copiar(ModeloServicoFunil origem, Guid contaId, string nome) => new()
-    {
-        Id = Guid.NewGuid(),
-        ContaId = contaId,
-        Nome = nome,
-        Descricao = origem.Descricao,
-        Valor = origem.Valor,
-    };
-
-    public static ModeloServicoFunilLeitura Ler(ModeloServicoFunil item) =>
+    private static ModeloServicoFunilLeitura Ler(ModeloServicoFunil item) =>
         new(item.Id, item.Nome, item.Descricao, item.Valor);
 }
 
@@ -307,31 +297,7 @@ public sealed class ModeloOrcamentoFunilServico(IDados dados)
     private static bool CorValida(string cor) =>
         cor.Length is 4 or 7 && cor.StartsWith('#') && cor[1..].All(c => Uri.IsHexDigit(c));
 
-    /// <summary>
-    /// Cópia do modelo de orçamento para a conta dada (SPEC-084). <paramref name="arquivo"/> troca cada foto da página de
-    /// aceite pela cópia na conta de destino; foto sem cópia não vem. Os textos passam de novo pela limpeza de HTML.
-    /// </summary>
-    public static ModeloOrcamentoFunil Copiar(ModeloOrcamentoFunil origem, Guid contaId, string nome, Func<Guid, Guid?> arquivo)
-    {
-        var extras = ExtrasAceite.Ler(origem.ExtrasAceite);
-        var midias = extras.Midias
-            .Select(midia => arquivo(midia.ArquivoId) is Guid novo ? midia with { ArquivoId = novo } : null)
-            .OfType<MidiaAceite>()
-            .ToArray();
-        return new ModeloOrcamentoFunil
-        {
-            Id = Guid.NewGuid(),
-            ContaId = contaId,
-            Nome = nome,
-            Texto = HtmlSeguro.LimparRico(origem.Texto) ?? "",
-            CorPrimaria = origem.CorPrimaria,
-            CorSecundaria = origem.CorSecundaria,
-            HtmlAceite = HtmlSeguro.SanitizarPagina(origem.HtmlAceite) is { Length: > 0 } html ? html : null,
-            ExtrasAceite = new ExtrasAceite(midias, extras.Depoimentos).Gravar(),
-        };
-    }
-
-    public static ModeloOrcamentoFunilLeitura Ler(ModeloOrcamentoFunil item)
+    private static ModeloOrcamentoFunilLeitura Ler(ModeloOrcamentoFunil item)
     {
         var extras = ExtrasAceite.Ler(item.ExtrasAceite);
         return new(item.Id, item.Nome, item.Texto, item.CorPrimaria, item.CorSecundaria, ParametrosOrcamento.Lista, item.HtmlAceite, extras.Midias, extras.Depoimentos);

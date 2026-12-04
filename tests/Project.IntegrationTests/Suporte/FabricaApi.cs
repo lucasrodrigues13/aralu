@@ -96,7 +96,6 @@ public sealed class FabricaApi : WebApplicationFactory<Program>
 
         builder.UseSetting("RateLimit:PublicoPorMinuto", _publicoPorMinuto.ToString());
         builder.UseSetting("RateLimit:LeadsPorContaPorHora", _leadsPorContaPorHora.ToString());
-        builder.UseSetting("RateLimit:ClonesDeModeloGlobalPorMinuto", "100000");
         builder.UseSetting("Swagger:Enabled", "false");
         builder.UseSetting("Asaas:WebhookToken", AsaasDeTeste.TokenWebhook);
         builder.UseSetting("Asaas:SaqueToken", AsaasDeTeste.TokenSaque);

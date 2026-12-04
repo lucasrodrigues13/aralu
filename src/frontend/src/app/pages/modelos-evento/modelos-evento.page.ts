@@ -18,7 +18,6 @@ import { ImportarTarefasModeloDialog } from './importar-tarefas-modelo.dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { FecharModal } from '../../shared/fechar-modal';
 import { Estado } from '../../shared/estado';
-import { ModelosGlobais } from '../modelos/modelos-globais';
 
 @Component({
   selector: 'app-criar-modelo-dialog',
@@ -78,7 +77,7 @@ export class CriarModeloDialog {
 
 @Component({
   selector: 'app-modelos-evento',
-  imports: [ModelosGlobais, MatCardModule, RouterLink, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule, MatTableModule, MatTooltipModule, Estado],
+  imports: [MatCardModule, RouterLink, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule, MatTableModule, MatTooltipModule, Estado],
   template: `
     <mat-card class="cardWithShadow">
       <div class="p-6">
@@ -88,7 +87,6 @@ export class CriarModeloDialog {
         </div>
       </div>
       <mat-card-content class="border-t border-border">
-      <app-modelos-globais tipo="evento" (clonado)="carregar()" />
       <div class="barra-lista">
         <div class="barra-lista-filtros">
           <div class="campo w-full sm:w-64">
@@ -216,7 +214,7 @@ export class ModelosEventoPage implements OnInit {
     });
   }
 
-  protected carregar(): void {
+  private carregar(): void {
     this.negocio.modelos(this.busca()).subscribe({
       next: (lista) => { this.modelos.set(lista); this.carregado.set(true); },
       error: (erro: unknown) => { this.carregado.set(true); this.toast.erro(mensagemDeErro(erro)); },

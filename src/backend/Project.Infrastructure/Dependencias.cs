@@ -74,7 +74,6 @@ public static class Dependencias
         services.AddScoped<PortariaServico>();
         services.AddScoped<IDadosContrato, DadosContratoEf>();
         services.AddScoped<ContratoServico>();
-        services.AddScoped<ModelosGlobaisServico>();
         services.AddScoped<IDadosHoje, DadosHojeEf>();
         services.AddScoped<HojeServico>();
         services.AddScoped<IEnvioEmail, MailKitEnvioEmail>();
@@ -128,7 +127,6 @@ public static class Dependencias
         services.AddScoped<IEmailSender<ApplicationUser>, MailKitEmailSender>();
         services.AddScoped<GarantiaDePapeis>();
         services.AddScoped<BootstrapAdministrador>();
-        services.AddScoped<BootstrapContaVitrine>();
 
         return services;
     }

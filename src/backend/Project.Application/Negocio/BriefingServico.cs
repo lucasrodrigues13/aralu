@@ -102,19 +102,11 @@ public sealed class BriefingServico(IDados dados)
             return Resultado<BriefingLeitura>.Erro(Codigos.Indisponivel, "Indisponível.");
         }
 
-        var copia = Copiar(origem, contaId, origem.Nome + " (cópia)");
-        await dados.InserirBriefingAsync(copia, ct);
-        return Resultado<BriefingLeitura>.Sucesso(Ler(copia));
-    }
-
-    /// <summary>Cópia completa, com ids novos, para a conta dada. Usada pelo clone da própria conta e pelo clone de modelo global (SPEC-084). A cópia nunca nasce como padrão.</summary>
-    public static ModeloBriefing Copiar(ModeloBriefing origem, Guid contaId, string nome)
-    {
         var copia = new ModeloBriefing
         {
             Id = Guid.NewGuid(),
             ContaId = contaId,
-            Nome = nome,
+            Nome = origem.Nome + " (cópia)",
             Origem = origem.Origem,
             Padrao = false,
             CriadoEm = Relogio.Agora,
@@ -145,7 +137,8 @@ public sealed class BriefingServico(IDados dados)
             copia.Secoes.Add(nova);
         }
 
-        return copia;
+        await dados.InserirBriefingAsync(copia, ct);
+        return Resultado<BriefingLeitura>.Sucesso(Ler(copia));
     }
 
     public async Task<Resultado<bool>> ExcluirAsync(Guid contaId, Guid id, CancellationToken ct)
@@ -227,7 +220,7 @@ public sealed class BriefingServico(IDados dados)
         return Resultado<ModeloBriefing>.Sucesso(modelo);
     }
 
-    public static BriefingLeitura Ler(ModeloBriefing modelo) => new(
+    private static BriefingLeitura Ler(ModeloBriefing modelo) => new(
         modelo.Id,
         modelo.Nome,
         modelo.Origem,
