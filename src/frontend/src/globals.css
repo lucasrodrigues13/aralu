@@ -191,3 +191,18 @@ html.dark-theme {
         background-color: var(--color-light-warning) !important;
     }
 }
+
+/*
+ * Fundo dos cards de número da tela Hoje. No modo claro, o tom 50 dos estados (--light*-color)
+ * quase some contra a página branca; aqui o fundo é a própria cor do estado a 12%, a mesma
+ * receita do petróleo em bg-light-primary. No modo escuro fica o fundo de sempre.
+ */
+.bg-cartao-error { background-color: var(--color-light-error) !important; }
+.bg-cartao-info { background-color: var(--color-light-info) !important; }
+.bg-cartao-warning { background-color: var(--color-light-warning) !important; }
+.bg-cartao-success { background-color: var(--color-light-success) !important; }
+
+html:not(.dark-theme) .bg-cartao-error { background-color: color-mix(in srgb, var(--color-error) 12%, transparent) !important; }
+html:not(.dark-theme) .bg-cartao-info { background-color: color-mix(in srgb, var(--color-info) 12%, transparent) !important; }
+html:not(.dark-theme) .bg-cartao-warning { background-color: color-mix(in srgb, var(--color-warning) 12%, transparent) !important; }
+html:not(.dark-theme) .bg-cartao-success { background-color: color-mix(in srgb, var(--color-success) 12%, transparent) !important; }

@@ -138,7 +138,7 @@ function lerPulados(): string[] {
           </mat-card>
         </a>
         <a class="block no-underline" routerLink="/tarefas" [queryParams]="{ periodo: 'atrasadas' }">
-          <mat-card class="shadow-none text-center mb-0! h-full bg-light-error card-hover">
+          <mat-card class="shadow-none text-center mb-0! h-full bg-cartao-error card-hover">
             <mat-card-content>
               <mat-icon class="text-error">schedule</mat-icon>
               <h4 class="text-sm font-semibold text-error mt-2!">Tarefas atrasadas</h4>
@@ -147,7 +147,7 @@ function lerPulados(): string[] {
           </mat-card>
         </a>
         <a class="block no-underline" routerLink="/tarefas" [queryParams]="{ periodo: '7-dias' }">
-          <mat-card class="shadow-none text-center mb-0! h-full bg-light-info card-hover">
+          <mat-card class="shadow-none text-center mb-0! h-full bg-cartao-info card-hover">
             <mat-card-content>
               <mat-icon class="text-info">date_range</mat-icon>
               <h4 class="text-sm font-semibold text-info mt-2!">Tarefas dos próximos 7 dias</h4>
@@ -158,7 +158,7 @@ function lerPulados(): string[] {
         </a>
         @if (auth.podeVerFinanceiro()) {
         <a class="block no-underline" routerLink="/gestao-financeira" [queryParams]="{ filtro: 'cobrancas' }">
-          <mat-card class="shadow-none text-center mb-0! h-full bg-light-warning card-hover">
+          <mat-card class="shadow-none text-center mb-0! h-full bg-cartao-warning card-hover">
             <mat-card-content>
               <mat-icon class="text-warning">request_quote</mat-icon>
               <h4 class="text-sm font-semibold text-warning mt-2!">Cobranças a fazer</h4>
@@ -180,7 +180,7 @@ function lerPulados(): string[] {
         </a>
         @if (d.pagamentosFornecedores) {
         <a class="block no-underline" routerLink="/hoje" fragment="pagar-fornecedores" (click)="irParaPagamentos($event)">
-          <mat-card class="shadow-none text-center mb-0! h-full bg-light-success card-hover">
+          <mat-card class="shadow-none text-center mb-0! h-full bg-cartao-success card-hover">
             <mat-card-content>
               <mat-icon class="text-success">payments</mat-icon>
               <h4 class="text-sm font-semibold text-success mt-2!">Pagar a fornecedores</h4>
