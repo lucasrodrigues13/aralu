@@ -115,6 +115,8 @@ public static class Mapa
         modelo.Property(item => item.Tipo).HasConversion<string>();
         modelo.HasMany(item => item.Servicos).WithOne().HasForeignKey(servico => servico.ModeloId).OnDelete(DeleteBehavior.Cascade);
         modelo.HasMany(item => item.Tarefas).WithOne().HasForeignKey(tarefa => tarefa.ModeloId).OnDelete(DeleteBehavior.Cascade);
+        modelo.HasMany(item => item.Etapas).WithOne().HasForeignKey(etapa => etapa.ModeloId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<EtapaModelo>().Property(etapa => etapa.Nome).HasMaxLength(EtapaModelo.NomeMaximo);
         modelo.HasMany(item => item.Vinculos).WithOne().HasForeignKey(vinculo => vinculo.ModeloId).OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<ServicoModelo>().Property(servico => servico.ValorEstimado).HasPrecision(12, 2);
@@ -124,6 +126,8 @@ public static class Mapa
         tarefaModelo.Property(item => item.Prioridade).HasConversion<string>();
         tarefaModelo.Property(item => item.Visibilidade).HasConversion<string>();
         tarefaModelo.HasOne<ServicoModelo>().WithMany().HasForeignKey(item => item.ServicoModeloId).OnDelete(DeleteBehavior.SetNull);
+        tarefaModelo.HasOne<EtapaModelo>().WithMany().HasForeignKey(item => item.EtapaModeloId).OnDelete(DeleteBehavior.SetNull);
+        tarefaModelo.ToTable(tabela => tabela.HasCheckConstraint("CK_TarefaModelo_ServicoOuEtapa", "\"ServicoModeloId\" IS NULL OR \"EtapaModeloId\" IS NULL"));
         tarefaModelo.HasMany(item => item.Checklist).WithOne().HasForeignKey(item => item.TarefaModeloId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<ItemChecklistTarefaModelo>().ToTable("ItensChecklistTarefaModelo");
         modelBuilder.Entity<ItemChecklistTarefaModelo>().Property(item => item.ResponsavelPapel).HasConversion<string>();
@@ -140,6 +144,10 @@ public static class Mapa
         evento.HasMany(item => item.Tags).WithMany(tag => tag.Eventos);
         evento.HasOne<ModeloRoteiro>().WithMany().HasForeignKey(item => item.RoteiroId).OnDelete(DeleteBehavior.SetNull);
         evento.HasOne<ModeloCronograma>().WithMany().HasForeignKey(item => item.CronogramaId).OnDelete(DeleteBehavior.SetNull);
+
+        var etapaEvento = modelBuilder.Entity<EtapaEvento>();
+        etapaEvento.Property(etapa => etapa.Nome).HasMaxLength(EtapaModelo.NomeMaximo);
+        etapaEvento.HasOne<Evento>().WithMany().HasForeignKey(etapa => etapa.EventoId).OnDelete(DeleteBehavior.Cascade);
 
         var servicoEvento = modelBuilder.Entity<ServicoEvento>();
         servicoEvento.Ignore(servico => servico.ContratosAtivos);
@@ -194,6 +202,8 @@ public static class Mapa
         tarefa.Property(item => item.Prioridade).HasConversion<string>();
         tarefa.HasOne<Evento>().WithMany().HasForeignKey(item => item.EventoId).OnDelete(DeleteBehavior.Cascade);
         tarefa.HasOne<ServicoEvento>().WithMany().HasForeignKey(item => item.ServicoEventoId).OnDelete(DeleteBehavior.SetNull);
+        tarefa.HasOne<EtapaEvento>().WithMany().HasForeignKey(item => item.EtapaEventoId).OnDelete(DeleteBehavior.SetNull);
+        tarefa.ToTable(tabela => tabela.HasCheckConstraint("CK_Tarefas_ServicoOuEtapa", "\"ServicoEventoId\" IS NULL OR \"EtapaEventoId\" IS NULL"));
         tarefa.HasMany(item => item.Responsaveis).WithOne().HasForeignKey(item => item.TarefaId).OnDelete(DeleteBehavior.Cascade);
         tarefa.HasMany(item => item.Checklist).WithOne().HasForeignKey(item => item.TarefaId).OnDelete(DeleteBehavior.Cascade);
         tarefa.HasMany(item => item.Comentarios).WithOne().HasForeignKey(item => item.TarefaId).OnDelete(DeleteBehavior.Cascade);

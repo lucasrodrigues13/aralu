@@ -136,7 +136,7 @@ export function csvDaLista(relatorio: RelatorioTarefas): string {
     const texto = String(valor ?? '');
     return /[";\n\r]/.test(texto) ? `"${texto.replace(/"/g, '""')}"` : texto;
   };
-  const cabecalho = ['Evento', 'Tarefa', 'Situação', 'Prazo', 'Responsáveis', 'Prioridade', 'Checklist', 'Serviço', 'Concluída em', 'Descrição'];
+  const cabecalho = ['Evento', 'Tarefa', 'Situação', 'Prazo', 'Responsáveis', 'Prioridade', 'Checklist', 'Serviço ou etapa', 'Concluída em', 'Descrição'];
   const prioridade = { Baixa: 'Baixa', Media: 'Média', Alta: 'Alta' } as const;
   const linhas = relatorio.todas.map((item) => [
     item.evento,
@@ -146,7 +146,7 @@ export function csvDaLista(relatorio: RelatorioTarefas): string {
     item.responsaveis.join(', '),
     prioridade[item.prioridade],
     item.checklistTotal ? `${item.checklistFeitos}/${item.checklistTotal}` : '',
-    item.servico,
+    item.servico ?? item.etapa,
     dataDaConclusao(item.concluidaEm),
     item.descricao,
   ]);

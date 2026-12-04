@@ -16,6 +16,8 @@ export interface TarefaDoRelatorio {
   atrasada: boolean;
   prioridade: 'Baixa' | 'Media' | 'Alta';
   servico: string | null;
+  /** Etapa do evento (SPEC-083), quando a tarefa é de etapa e não de serviço. */
+  etapa?: string | null;
   responsaveis: string[];
   checklistFeitos: number;
   checklistTotal: number;

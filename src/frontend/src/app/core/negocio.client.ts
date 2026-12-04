@@ -52,9 +52,25 @@ export interface ItemChecklistModelo {
 }
 
 /** Tarefa do modelo: mesmo formato da tarefa do evento, sem data exata (SPEC-012 v3 §8.2). */
+/** Etapa do modelo (SPEC-083): grupo de tarefas com nome livre, no mesmo nível do serviço. */
+export interface EtapaModelo {
+  id: string;
+  nome: string;
+  ordem: number;
+}
+
+/** Etapa do evento (SPEC-083): cópia da etapa do modelo, editável sem mexer nele. */
+export interface EtapaEvento {
+  id: string;
+  nome: string;
+  ordem: number;
+}
+
 export interface TarefaModelo {
   id: string;
   servicoModeloId: string | null;
+  /** Etapa do modelo (SPEC-083); nunca junto com o serviço. */
+  etapaModeloId?: string | null;
   titulo: string;
   descricao: string | null;
   /** Dias em relação à data do evento: negativo = antes, 0 = no dia, positivo = depois. */
@@ -95,6 +111,8 @@ export interface PreviaAplicarModelo {
   servicosExistentes: number;
   eventoSemData: boolean;
   resumo: string;
+  etapasNovas?: number;
+  etapasExistentes?: number;
 }
 
 export interface PreviaSalvarComoModelo {
@@ -104,6 +122,7 @@ export interface PreviaSalvarComoModelo {
   tarefasSemPrazo: number;
   eventoSemData: boolean;
   resumo: string;
+  etapas?: number;
 }
 
 export interface VinculoModelo {
@@ -128,6 +147,8 @@ export interface Modelo {
   tarefas: TarefaModelo[];
   permissoes: PermissoesModelo;
   vinculos: VinculoModelo[];
+  /** Etapas do modelo (SPEC-083), na ordem. */
+  etapas?: EtapaModelo[];
 }
 
 export interface EstatisticasEventos {
@@ -450,6 +471,9 @@ export interface Tarefa {
   visibilidade: string;
   servicoEventoId: string | null;
   servico: string | null;
+  /** Etapa do evento (SPEC-083); nunca junto com o serviço. */
+  etapaEventoId?: string | null;
+  etapa?: string | null;
   responsaveis: ResponsavelTarefa[];
   checklist: ItemChecklistTarefa[];
   comentarios: ComentarioTarefa[];
@@ -1138,6 +1162,22 @@ export class NegocioClient {
 
   tarefasDoEvento(id: string) {
     return this.http.get<Tarefa[]>(`${this.base}/api/v1/eventos/${id}/tarefas`);
+  }
+
+  etapasDoEvento(eventoId: string) {
+    return this.http.get<EtapaEvento[]>(`${this.base}/api/v1/eventos/${eventoId}/etapas`);
+  }
+
+  criarEtapaEvento(eventoId: string, nome: string) {
+    return this.http.post<EtapaEvento>(`${this.base}/api/v1/eventos/${eventoId}/etapas`, { nome });
+  }
+
+  renomearEtapaEvento(eventoId: string, etapaId: string, nome: string) {
+    return this.http.put<EtapaEvento>(`${this.base}/api/v1/eventos/${eventoId}/etapas/${etapaId}`, { nome });
+  }
+
+  removerEtapaEvento(eventoId: string, etapaId: string) {
+    return this.http.delete<boolean>(`${this.base}/api/v1/eventos/${eventoId}/etapas/${etapaId}`);
   }
 
   criarTarefa(eventoId: string, pedido: unknown) {

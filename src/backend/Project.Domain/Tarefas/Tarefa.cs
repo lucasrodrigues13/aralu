@@ -38,6 +38,9 @@ public sealed class Tarefa : ITemConta
 
     public Guid? ServicoEventoId { get; set; }
 
+    /// <summary>Etapa do evento (SPEC-083). Nunca junto com <see cref="ServicoEventoId"/>.</summary>
+    public Guid? EtapaEventoId { get; set; }
+
     public List<ResponsavelTarefa> Responsaveis { get; set; } = [];
 
     public List<ItemChecklistTarefa> Checklist { get; set; } = [];

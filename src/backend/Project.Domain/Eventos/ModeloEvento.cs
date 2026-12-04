@@ -27,6 +27,8 @@ public sealed class ModeloEvento : ITemConta
 
     public List<TarefaModelo> Tarefas { get; set; } = [];
 
+    public List<EtapaModelo> Etapas { get; set; } = [];
+
     public List<VinculoModeloEvento> Vinculos { get; set; } = [];
 }
 
@@ -47,6 +49,24 @@ public sealed class ServicoModelo : ITemConta
     public decimal? ValorEstimado { get; set; }
 }
 
+/// <summary>
+/// Etapa do modelo (SPEC-083): grupo de tarefas com nome livre, no mesmo nível do serviço. Só nome e ordem.
+/// </summary>
+public sealed class EtapaModelo : ITemConta
+{
+    public const int NomeMaximo = 200;
+
+    public Guid Id { get; set; }
+
+    public Guid ContaId { get; set; }
+
+    public Guid ModeloId { get; set; }
+
+    public string Nome { get; set; } = "";
+
+    public int Ordem { get; set; }
+}
+
 /// <summary>Tarefa do modelo: mesmo formato da tarefa do evento, sem data exata, situação, comentários e anexos (SPEC-012 v3 §8.2).</summary>
 public sealed class TarefaModelo : ITemConta
 {
@@ -56,8 +76,11 @@ public sealed class TarefaModelo : ITemConta
 
     public Guid ModeloId { get; set; }
 
-    /// <summary>Serviço do mesmo modelo. Nulo = "Sem serviço".</summary>
+    /// <summary>Serviço do mesmo modelo. Nulo = "Sem serviço" ou tarefa de etapa.</summary>
     public Guid? ServicoModeloId { get; set; }
+
+    /// <summary>Etapa do mesmo modelo (SPEC-083). Nunca junto com <see cref="ServicoModeloId"/>.</summary>
+    public Guid? EtapaModeloId { get; set; }
 
     public string Titulo { get; set; } = "";
 

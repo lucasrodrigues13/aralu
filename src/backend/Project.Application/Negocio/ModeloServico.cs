@@ -8,6 +8,9 @@ namespace Project.Application.Negocio;
 /// <summary>Serviço do modelo (SPEC-012 v3 §8.4). <c>NoCadastro</c> falso = o serviço saiu do cadastro da conta.</summary>
 public sealed record ServicoModeloLeitura(Guid Id, Guid? ServicoContaId, string Nome, decimal? ValorEstimado, bool NoCadastro);
 
+/// <summary>Etapa do modelo (SPEC-083): grupo de tarefas com nome livre, no mesmo nível do serviço.</summary>
+public sealed record EtapaModeloLeitura(Guid Id, string Nome, int Ordem);
+
 public sealed record ItemChecklistModeloLeitura(Guid Id, string Texto, int? PrazoRelativo, PapelResponsavel? ResponsavelPapel);
 
 public sealed record TarefaModeloLeitura(
@@ -19,7 +22,8 @@ public sealed record TarefaModeloLeitura(
     PrioridadeTarefa Prioridade,
     VisibilidadeTarefa Visibilidade,
     IReadOnlyList<PapelResponsavel> Responsaveis,
-    IReadOnlyList<ItemChecklistModeloLeitura> Checklist);
+    IReadOnlyList<ItemChecklistModeloLeitura> Checklist,
+    Guid? EtapaModeloId = null);
 
 public sealed record VinculoModeloLeitura(Guid Id, TipoVinculoModelo Tipo, Guid BibliotecaId);
 
@@ -37,7 +41,8 @@ public sealed record ModeloLeitura(
     IReadOnlyList<ServicoModeloLeitura> Servicos,
     IReadOnlyList<TarefaModeloLeitura> Tarefas,
     PermissoesModeloLeitura Permissoes,
-    IReadOnlyList<VinculoModeloLeitura> Vinculos);
+    IReadOnlyList<VinculoModeloLeitura> Vinculos,
+    IReadOnlyList<EtapaModeloLeitura> Etapas);
 
 public sealed record NovoModelo(string? Nome, TipoEvento? Tipo, IReadOnlyList<string>? Servicos, IReadOnlyList<string>? Tarefas);
 
@@ -47,6 +52,12 @@ public sealed record NovoModelo(string? Nome, TipoEvento? Tipo, IReadOnlyList<st
 /// é cadastrado.
 /// </summary>
 public sealed record ServicoModeloPedido(string? Chave, Guid? ServicoContaId, string? Nome, decimal? ValorEstimado);
+
+/// <summary>
+/// Etapa no pedido de gravação (SPEC-083). <c>Chave</c> é como as tarefas do mesmo pedido apontam para ela (o id atual
+/// ou um valor provisório da tela). A ordem é a do pedido.
+/// </summary>
+public sealed record EtapaModeloPedido(string? Chave, string? Nome);
 
 public sealed record ItemChecklistModeloPedido(string? Texto, int? PrazoRelativo, PapelResponsavel? ResponsavelPapel);
 
@@ -58,7 +69,8 @@ public sealed record TarefaModeloPedido(
     PrioridadeTarefa? Prioridade,
     VisibilidadeTarefa? Visibilidade,
     IReadOnlyList<PapelResponsavel>? Responsaveis,
-    IReadOnlyList<ItemChecklistModeloPedido>? Checklist);
+    IReadOnlyList<ItemChecklistModeloPedido>? Checklist,
+    string? EtapaChave = null);
 
 public sealed record VinculoModeloPedido(TipoVinculoModelo? Tipo, Guid? BibliotecaId);
 
@@ -75,11 +87,14 @@ public sealed record AtualizarModelo(
     PermissoesModeloPedido? Permissoes,
     IReadOnlyList<ServicoModeloPedido>? Servicos,
     IReadOnlyList<TarefaModeloPedido>? Tarefas,
-    IReadOnlyList<VinculoModeloPedido>? Vinculos);
+    IReadOnlyList<VinculoModeloPedido>? Vinculos,
+    IReadOnlyList<EtapaModeloPedido>? Etapas = null);
 
 public sealed class ModeloServico(IDados dados)
 {
     public const int MaximoTitulo = 200;
+
+    public const string ServicoEEtapa = "A tarefa fica em um serviço ou em uma etapa, não nos dois.";
 
     /// <summary>Papéis que podem ser escolhidos hoje (SPEC-012 v3 §8.3). "Equipe" fica reservado.</summary>
     public static bool PapelEscolhivel(PapelResponsavel papel) =>
@@ -200,15 +215,36 @@ public sealed class ModeloServico(IDados dados)
             }
         }
 
+        // Etapas (SPEC-083): só nome e ordem; a chave do pedido aponta para a etapa gravada.
+        var etapaPorChave = new Dictionary<string, Guid>(StringComparer.Ordinal);
+        var ordemEtapa = 0;
+        foreach (var etapa in pedido.Etapas ?? [])
+        {
+            var etapaGravada = new EtapaModelo
+            {
+                Id = Guid.NewGuid(),
+                ModeloId = modeloId,
+                Nome = Domain.Comum.Texto.Limpo(etapa.Nome)!,
+                Ordem = ordemEtapa++,
+            };
+            atualizado.Etapas.Add(etapaGravada);
+            if (Domain.Comum.Texto.Limpo(etapa.Chave) is string chaveDaEtapa)
+            {
+                etapaPorChave[chaveDaEtapa] = etapaGravada.Id;
+            }
+        }
+
         foreach (var tarefa in pedido.Tarefas ?? [])
         {
             var tarefaId = Guid.NewGuid();
             var chave = Domain.Comum.Texto.Limpo(tarefa.ServicoChave);
+            var chaveEtapa = Domain.Comum.Texto.Limpo(tarefa.EtapaChave);
             var entidade = new TarefaModelo
             {
                 Id = tarefaId,
                 ModeloId = modeloId,
                 ServicoModeloId = chave is not null && porChave.TryGetValue(chave, out var servicoId) ? servicoId : null,
+                EtapaModeloId = chaveEtapa is not null && etapaPorChave.TryGetValue(chaveEtapa, out var etapaId) ? etapaId : null,
                 Titulo = Cortar(Domain.Comum.Texto.Limpo(tarefa.Titulo)!),
                 Descricao = Domain.Comum.Texto.Limpo(tarefa.Descricao),
                 PrazoRelativo = tarefa.PrazoRelativo,
@@ -285,9 +321,20 @@ public sealed class ModeloServico(IDados dados)
             });
         }
 
+        foreach (var etapa in origem.Etapas.OrderBy(item => item.Ordem))
+        {
+            var novoId = Guid.NewGuid();
+            novosIds[etapa.Id] = novoId;
+            copia.Etapas.Add(new EtapaModelo { Id = novoId, ModeloId = copia.Id, Nome = etapa.Nome, Ordem = etapa.Ordem });
+        }
+
         foreach (var tarefa in origem.Tarefas)
         {
-            copia.Tarefas.Add(CopiarTarefa(tarefa, copia.Id, tarefa.ServicoModeloId is Guid antigo && novosIds.TryGetValue(antigo, out var novo) ? novo : null));
+            copia.Tarefas.Add(CopiarTarefa(
+                tarefa,
+                copia.Id,
+                tarefa.ServicoModeloId is Guid antigo && novosIds.TryGetValue(antigo, out var novo) ? novo : null,
+                tarefa.EtapaModeloId is Guid etapaAntiga && novosIds.TryGetValue(etapaAntiga, out var etapaNova) ? etapaNova : null));
         }
 
         foreach (var vinculo in origem.Vinculos)
@@ -336,7 +383,7 @@ public sealed class ModeloServico(IDados dados)
         return novo;
     }
 
-    internal static TarefaModelo CopiarTarefa(TarefaModelo tarefa, Guid modeloId, Guid? servicoModeloId)
+    internal static TarefaModelo CopiarTarefa(TarefaModelo tarefa, Guid modeloId, Guid? servicoModeloId, Guid? etapaModeloId = null)
     {
         var id = Guid.NewGuid();
         return new TarefaModelo
@@ -344,6 +391,7 @@ public sealed class ModeloServico(IDados dados)
             Id = id,
             ModeloId = modeloId,
             ServicoModeloId = servicoModeloId,
+            EtapaModeloId = servicoModeloId is null ? etapaModeloId : null,
             Titulo = tarefa.Titulo,
             Descricao = tarefa.Descricao,
             PrazoRelativo = tarefa.PrazoRelativo,
@@ -391,11 +439,40 @@ public sealed class ModeloServico(IDados dados)
             }
         }
 
+        // Etapa (SPEC-083): nome obrigatório e único no modelo, sem diferenciar maiúsculas.
+        var nomesDeEtapa = new HashSet<string>();
+        foreach (var etapa in pedido.Etapas ?? [])
+        {
+            var nomeEtapa = Domain.Comum.Texto.Limpo(etapa.Nome);
+            if (nomeEtapa is null)
+            {
+                return "Informe o nome da etapa.";
+            }
+
+            if (nomeEtapa.Length > EtapaModelo.NomeMaximo)
+            {
+                return $"Use até {EtapaModelo.NomeMaximo} caracteres no nome da etapa.";
+            }
+
+            if (!nomesDeEtapa.Add(Domain.Comum.Texto.ChaveComparacao(nomeEtapa)))
+            {
+                return $"Já existe uma etapa chamada \"{nomeEtapa}\" neste modelo.";
+            }
+        }
+
+        var chavesDeServico = (pedido.Servicos ?? []).Select(servico => Domain.Comum.Texto.Limpo(servico.Chave)).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var chavesDeEtapa = (pedido.Etapas ?? []).Select(etapa => Domain.Comum.Texto.Limpo(etapa.Chave)).OfType<string>().ToHashSet(StringComparer.Ordinal);
         foreach (var tarefa in pedido.Tarefas ?? [])
         {
             if (Domain.Comum.Texto.Limpo(tarefa.Titulo) is null)
             {
                 return "Informe o título da tarefa.";
+            }
+
+            if (Domain.Comum.Texto.Limpo(tarefa.ServicoChave) is string noServico && chavesDeServico.Contains(noServico)
+                && Domain.Comum.Texto.Limpo(tarefa.EtapaChave) is string naEtapa && chavesDeEtapa.Contains(naEtapa))
+            {
+                return ServicoEEtapa;
             }
 
             if (!PrazosRelativos.Valido(tarefa.PrazoRelativo))
@@ -480,14 +557,20 @@ public sealed class ModeloServico(IDados dados)
             tarefa.Checklist
                 .OrderBy(item => item.Ordem)
                 .Select(item => new ItemChecklistModeloLeitura(item.Id, item.Texto, item.PrazoRelativo, item.ResponsavelPapel))
-                .ToArray())).ToArray(),
+                .ToArray(),
+            tarefa.EtapaModeloId)).ToArray(),
         new PermissoesModeloLeitura(
             modelo.PermiteGerais,
             modelo.PermitePlanejamento,
             modelo.PermiteTarefas,
             modelo.PermiteServicosFornecedores,
             modelo.PermiteConvites),
-        modelo.Vinculos.Select(vinculo => new VinculoModeloLeitura(vinculo.Id, vinculo.Tipo, vinculo.BibliotecaId)).ToArray());
+        modelo.Vinculos.Select(vinculo => new VinculoModeloLeitura(vinculo.Id, vinculo.Tipo, vinculo.BibliotecaId)).ToArray(),
+        modelo.Etapas
+            .OrderBy(etapa => etapa.Ordem)
+            .ThenBy(etapa => etapa.Nome, StringComparer.CurrentCultureIgnoreCase)
+            .Select(etapa => new EtapaModeloLeitura(etapa.Id, etapa.Nome, etapa.Ordem))
+            .ToArray());
 
     private static IEnumerable<string> Nomes(IReadOnlyList<string>? valores) =>
         (valores ?? []).Select(Domain.Comum.Texto.Limpo).OfType<string>();

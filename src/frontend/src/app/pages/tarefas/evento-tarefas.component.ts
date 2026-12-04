@@ -12,7 +12,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { AssistentesClient } from '../../core/assistentes.client';
 import { AuthService } from '../../core/auth.service';
 import { mensagemDeErro } from '../../core/mensagem-erro';
-import { NegocioClient, SITUACOES_TAREFA, Tarefa } from '../../core/negocio.client';
+import { EtapaEvento, NegocioClient, SITUACOES_TAREFA, Tarefa } from '../../core/negocio.client';
 import { ToastService } from '../../core/toast.service';
 import { ConfirmaDialog } from '../../shared/confirma-dialog';
 import { DIALOG, DIALOG_EM_MASSA, DIALOG_PEQUENO } from '../../shared/dialog';
@@ -20,7 +20,8 @@ import { GdDataPipe } from '../../shared/gd-data.pipe';
 import { chaveResponsavel, opcoesResponsavel, OpcaoResponsavel, rotuloResponsavel } from '../../shared/responsaveis';
 import { AplicarModeloDialog } from '../eventos/aplicar-modelo.dialog';
 import { ChecklistTarefaComponent, progressoChecklist } from './checklist-tarefa';
-import { secoesAteEvento } from './grupo-tarefa';
+import { EtapaNomeDados, EtapaNomeDialog } from './etapa-nome.dialog';
+import { blocosPorServico, chaveDoBloco, FILTRO_SEM_GRUPO, ordenarPorPrazo, secoesAteEvento, tarefaNoGrupo, TipoBloco, valorDaEtapa } from './grupo-tarefa';
 import { TarefaFormDialog } from './tarefa-form.dialog';
 import { AdicionarTarefasEmMassaDialog } from './adicionar-tarefas-em-massa.dialog';
 import { exibirPrazoRelativo } from '../../shared/prazo-modelo';
@@ -28,7 +29,25 @@ import { TarefaLeituraDialog } from './tarefa-leitura.dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Estado } from '../../shared/estado';
 
-/** Tarefas do evento dentro do Resumo (SPEC-051): lista agrupada pela distância até o evento, com todas as ações (SPEC-003 v4). */
+type ModoAgrupamento = 'servico' | 'prazo';
+
+/** Onde o navegador guarda a visão escolhida na aba (SPEC-083). */
+const CHAVE_MODO = 'aralu.tarefas-evento.modo';
+
+/** Grupo da lista: uma faixa de prazo ("2 semanas antes") ou um bloco de serviço, etapa ou "Sem serviço". */
+interface SecaoDaAba {
+  id: string;
+  rotulo: string;
+  tipo: 'prazo' | TipoBloco;
+  servicoId: string | null;
+  etapa: EtapaEvento | null;
+  tarefas: Tarefa[];
+}
+
+/**
+ * Tarefas do evento dentro do Resumo (SPEC-051), com todas as ações (SPEC-003 v4). Duas visões (SPEC-083): por tempo
+ * faltante (a lista agrupada pela distância até o evento) e por serviço (um bloco por serviço e por etapa do evento).
+ */
 @Component({
   selector: 'app-evento-tarefas',
   imports: [ExpandirTodosComponent, MatMenuModule, MatCardModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatCheckboxModule, GdDataPipe, ChecklistTarefaComponent, MatTooltipModule, Estado],
@@ -37,7 +56,7 @@ import { Estado } from '../../shared/estado';
     <div class="p-6 flex flex-wrap items-center justify-between gap-4">
       <div>
         <mat-card-title role="heading" aria-level="2" class="mb-0">Tarefas do evento</mat-card-title>
-        <mat-card-subtitle>Tudo o que falta fazer, por prazo.</mat-card-subtitle>
+        <mat-card-subtitle>Tudo o que falta fazer, por prazo ou por serviço e etapa.</mat-card-subtitle>
       </div>
     </div>
     <mat-card-content class="border-t border-border">
@@ -53,6 +72,10 @@ import { Estado } from '../../shared/estado';
               <mat-icon>library_add</mat-icon>
               Adicionar em massa
             </button>
+            <button mat-stroked-button type="button" (click)="adicionarEtapa()">
+              <mat-icon>flag</mat-icon>
+              Adicionar etapa
+            </button>
           </div>
           <div class="sm:hidden">
             <button mat-icon-button type="button" aria-label="Mais ações" matTooltip="Mais ações" [matMenuTriggerFor]="maisAcoes">
@@ -61,6 +84,7 @@ import { Estado } from '../../shared/estado';
             <mat-menu #maisAcoes="matMenu" xPosition="before">
               <button mat-menu-item type="button" (click)="aplicarModelo()"><mat-icon>playlist_add</mat-icon> Aplicar modelo</button>
               <button mat-menu-item type="button" (click)="emMassa()"><mat-icon>library_add</mat-icon> Adicionar em massa</button>
+              <button mat-menu-item type="button" (click)="adicionarEtapa()"><mat-icon>flag</mat-icon> Adicionar etapa</button>
             </mat-menu>
           </div>
           <button mat-flat-button type="button" (click)="nova()">
@@ -103,14 +127,19 @@ import { Estado } from '../../shared/estado';
                 </mat-select>
               </mat-form-field>
             </div>
-            @if (servicos().length > 0) {
+            @if (servicos().length > 0 || etapas().length > 0) {
               <div class="campo w-full sm:w-48">
                 <mat-label class="font-semibold mb-2 block">Serviço</mat-label>
                 <mat-form-field appearance="outline" class="w-full">
                   <mat-select [value]="servicoEvento()" (valueChange)="servicoEvento.set($event)" aria-label="Serviço">
                     <mat-option value="">Todos</mat-option>
-                    <mat-option value="-">Sem serviço</mat-option>
+                    <mat-option [value]="semGrupo">Sem serviço</mat-option>
                     @for (servico of servicos(); track servico.id) { <mat-option [value]="servico.id">{{ servico.nome }}</mat-option> }
+                    @if (etapas().length > 0) {
+                      <mat-optgroup label="Etapas">
+                        @for (etapa of etapas(); track etapa.id) { <mat-option [value]="valorDaEtapa(etapa.id)">{{ etapa.nome }}</mat-option> }
+                      </mat-optgroup>
+                    }
                   </mat-select>
                 </mat-form-field>
               </div>
@@ -124,13 +153,18 @@ import { Estado } from '../../shared/estado';
             }
             <span class="text-sm text-muted mb-2.5 ml-auto">{{ plural(visiveisEvento().length, 'tarefa encontrada', 'tarefas encontradas') }}</span>
         </div>
+        <div class="modo-agrupamento" role="radiogroup" aria-label="Agrupar tarefas por" [class.prazo]="modo() === 'prazo'">
+          <span class="marcador" aria-hidden="true"></span>
+          <button type="button" role="radio" [attr.aria-checked]="modo() === 'servico'" (click)="trocarModo('servico')"><mat-icon>category</mat-icon> Por serviço</button>
+          <button type="button" role="radio" [attr.aria-checked]="modo() === 'prazo'" (click)="trocarModo('prazo')"><mat-icon>schedule</mat-icon> Por tempo faltante</button>
+        </div>
         @if (!carregado()) {
           <app-estado titulo="Carregando" />
         } @else if (secoesEvento().length === 0) {
           <app-estado [titulo]="tarefas().length === 0 ? 'Nenhuma tarefa ainda' : 'Nada encontrado'" [texto]="tarefas().length === 0 ? undefined : 'Mude a busca ou os filtros.'" />
         } @else {
           <app-expandir-todos [abertos]="todosGruposAbertos()" (alternar)="alternarTodosGrupos()">
-            {{ secoesEvento().length }} {{ secoesEvento().length === 1 ? 'grupo' : 'grupos' }} ·
+            {{ resumoSecoes() }} ·
             {{ plural(visiveisEvento().length, 'tarefa', 'tarefas') }}
           </app-expandir-todos>
           <!-- @container: as colunas somem pela largura do cartão, não da janela, e respondem ao menu expandido ou recolhido (SPEC-077 D6). -->
@@ -141,7 +175,7 @@ import { Estado } from '../../shared/estado';
                   <th scope="col" class="coluna-expandir"><span class="sr-only">Checklist</span></th>
                   <th scope="col" class="coluna-tarefa min-w-56">Tarefa</th>
                   <th scope="col" class="whitespace-nowrap">Prazo</th>
-                  <th scope="col" class="hidden @3xl:table-cell">Serviço</th>
+                  <th scope="col" class="hidden @3xl:table-cell">Serviço ou etapa</th>
                   <th scope="col" class="hidden @2xl:table-cell">Responsáveis</th>
                   <th scope="col" class="text-end! whitespace-nowrap">Ações</th>
                 </tr>
@@ -150,15 +184,48 @@ import { Estado } from '../../shared/estado';
                 <tbody>
                   <tr class="cabeca-grupo grupo" [class.aberto]="!grupoFechado(secao.id)" (click)="alternarGrupo(secao.id)">
                     <td colspan="6">
-                      <button type="button" class="grupo-cabecalho" [attr.aria-expanded]="!grupoFechado(secao.id)">
-                        <mat-icon class="seta">expand_more</mat-icon>
-                        <span class="grupo-texto nome-grupo">{{ secao.rotulo }}</span>
-                        <span class="contagem-grupo">
-                          {{ plural(secao.tarefas.length, 'tarefa', 'tarefas') }}
-                        </span>
-                      </button>
+                      @if (secao.tipo === 'prazo') {
+                        <button type="button" class="grupo-cabecalho" [attr.aria-expanded]="!grupoFechado(secao.id)">
+                          <mat-icon class="seta">expand_more</mat-icon>
+                          <span class="grupo-texto nome-grupo">{{ secao.rotulo }}</span>
+                          <span class="contagem-grupo">
+                            {{ plural(secao.tarefas.length, 'tarefa', 'tarefas') }}
+                          </span>
+                        </button>
+                      } @else {
+                        <!-- Bloco de serviço, etapa ou "Sem serviço" (SPEC-083): as ações ficam ao lado do botão de recolher. -->
+                        <div class="grupo-cabecalho com-acoes">
+                          <button type="button" class="grupo-alternar" [attr.aria-expanded]="!grupoFechado(secao.id)">
+                            <mat-icon class="seta">expand_more</mat-icon>
+                            <span class="grupo-texto">
+                              <span class="nome-grupo">{{ secao.rotulo }}</span>
+                              @if (secao.etapa) { <span class="etiqueta neutro ml-2">Etapa</span> }
+                            </span>
+                            <span class="contagem-grupo">
+                              {{ plural(secao.tarefas.length, 'tarefa', 'tarefas') }}
+                            </span>
+                          </button>
+                          @if (podeEditar()) {
+                            <div class="grupo-acoes" (click)="$event.stopPropagation()">
+                              <button mat-stroked-button type="button" [attr.aria-label]="'Nova tarefa em ' + secao.rotulo" (click)="nova(secao)"><mat-icon>add</mat-icon> Tarefa</button>
+                              @if (secao.etapa; as etapa) {
+                                <button mat-icon-button type="button" aria-label="Ações da etapa" matTooltip="Ações da etapa" [matMenuTriggerFor]="menuEtapa"><mat-icon>more_vert</mat-icon></button>
+                                <mat-menu #menuEtapa="matMenu" xPosition="before">
+                                  <button mat-menu-item type="button" (click)="renomearEtapa(etapa)"><mat-icon>edit</mat-icon> Renomear</button>
+                                  <button mat-menu-item type="button" (click)="removerEtapa(etapa)"><mat-icon>delete</mat-icon> Remover</button>
+                                </mat-menu>
+                              }
+                            </div>
+                          }
+                        </div>
+                      }
                     </td>
                   </tr>
+                  @if (!grupoFechado(secao.id) && secao.tarefas.length === 0) {
+                    <tr class="linha-vazia">
+                      <td colspan="6" class="text-sm text-muted">{{ secao.etapa ? 'Nenhuma tarefa nesta etapa.' : 'Nenhuma tarefa neste serviço.' }}</td>
+                    </tr>
+                  }
                   @if (!grupoFechado(secao.id)) {
                     @for (tarefa of secao.tarefas; track tarefa.id) {
                       <tr class="linha-tarefa" [class.com-detalhe]="aberta(tarefa)" (click)="ler(tarefa)">
@@ -207,7 +274,7 @@ import { Estado } from '../../shared/estado';
                             <span class="ml-2 etiqueta" [class]="badge.classe">{{ badge.rotulo }}</span>
                           }
                         </td>
-                        <td class="campo-servico hidden @3xl:table-cell" data-rotulo="Serviço" [class.vazio]="!tarefa.servico">{{ tarefa.servico ?? '—' }}</td>
+                        <td class="campo-servico hidden @3xl:table-cell" [attr.data-rotulo]="tarefa.servico || !tarefa.etapa ? 'Serviço' : 'Etapa'" [class.vazio]="!tarefa.servico && !tarefa.etapa">{{ tarefa.servico ?? tarefa.etapa ?? '—' }}</td>
                         <td class="campo-responsaveis hidden @2xl:table-cell" data-rotulo="Responsáveis" [class.vazio]="tarefa.responsaveis.length === 0">{{ nomesResponsaveis(tarefa) }}</td>
                         <td class="acoes text-end! whitespace-nowrap" (click)="$event.stopPropagation()">
                           @if (tarefa.eventoEmAndamento) {
@@ -248,6 +315,10 @@ import { Estado } from '../../shared/estado';
     td.detalhe { padding: 0 0 12px 40px !important; }
     .agrupada tr.cabeca-grupo td { padding: 0 !important; background: color-mix(in oklab, var(--mat-sys-surface-bright) 60%, transparent); border-bottom: 1px solid var(--mat-sys-outline-variant); }
     .agrupada tr.cabeca-grupo:hover td { background: var(--mat-sys-surface-bright) !important; }
+    tr.linha-vazia { cursor: default; }
+    tr.linha-vazia td { padding-left: 52px !important; }
+    tr.linha-vazia:hover td { background: transparent !important; }
+    .agrupada tr.cabeca-grupo .grupo-cabecalho.com-acoes { cursor: pointer; }
     .nome-grupo { font-size: 13px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; }
     .contagem-grupo { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--mat-sys-surface-container-lowest); }
     .titulo-tarefa { display: flex; align-items: flex-start; gap: 10px; }
@@ -289,6 +360,8 @@ import { Estado } from '../../shared/estado';
       table.agrupada tr.linha-tarefa > td.campo-responsaveis.vazio { display: none; }
       table.agrupada tr.linha-tarefa > td[data-rotulo]::before { content: attr(data-rotulo) ": "; font-weight: 600; }
       table.agrupada tr.linha-detalhe, table.agrupada tr.linha-detalhe td { display: block; }
+      table.agrupada tr.linha-vazia, table.agrupada tr.linha-vazia td { display: block; }
+      table.agrupada tr.linha-vazia td { padding: 12px 0 12px 40px !important; border-bottom: 1px solid var(--mat-sys-outline-variant); }
       table.agrupada td.detalhe { padding: 0 0 12px 40px !important; }
     }
   `,
@@ -315,6 +388,14 @@ export class EventoTarefasComponent implements OnInit {
   protected readonly servicoEvento = signal('');
   protected readonly soChecklist = signal(false);
   private readonly gruposFechados = signal<ReadonlySet<string>>(new Set());
+  /** Blocos abertos na visão por serviço, que começa com todos recolhidos (como no editor de modelo). */
+  private readonly blocosAbertos = signal<ReadonlySet<string>>(new Set());
+  /** Visão da lista (SPEC-083): por tempo faltante é a inicial; a escolha fica guardada no navegador. */
+  protected readonly modo = signal<ModoAgrupamento>(modoGuardado());
+  protected readonly etapas = signal<EtapaEvento[]>([]);
+  private readonly servicosDoEvento = signal<{ id: string; nome: string }[]>([]);
+  protected readonly semGrupo = FILTRO_SEM_GRUPO;
+  protected readonly valorDaEtapa = valorDaEtapa;
   protected readonly visiveisEvento = computed(() => {
     const termo = this.buscaEvento().trim().toLocaleLowerCase('pt');
     const servico = this.servicoEvento();
@@ -323,14 +404,30 @@ export class EventoTarefasComponent implements OnInit {
       (!termo || tarefa.titulo.toLocaleLowerCase('pt').includes(termo))
       && (!this.situacaoEvento() || tarefa.situacao === this.situacaoEvento())
       && (!this.responsavelEvento() || tarefa.responsaveis.some((item) => chaveResponsavel(item) === this.responsavelEvento()))
-      && (!servico || (servico === '-' ? !tarefa.servicoEventoId : tarefa.servicoEventoId === servico))
+      && tarefaNoGrupo(tarefa, servico)
       && (!this.soChecklist() || tarefa.checklist.length > 0));
   });
-  protected readonly secoesEvento = computed(() => secoesAteEvento(this.visiveisEvento(), this.dataEvento()));
+  protected readonly secoesEvento = computed<SecaoDaAba[]>(() => {
+    if (this.modo() === 'prazo') {
+      return secoesAteEvento(this.visiveisEvento(), this.dataEvento())
+        .map((secao) => ({ ...secao, tipo: 'prazo' as const, servicoId: null, etapa: null }));
+    }
+    // Por serviço: serviços na ordem do evento, etapas na ordem de criação e "Sem serviço" por último. Sem filtro, o
+    // serviço e a etapa sem tarefa aparecem mesmo assim; filtrando, só fica o bloco com tarefa encontrada.
+    return blocosPorServico(ordenarPorPrazo(this.visiveisEvento()), this.servicos(), this.etapas(), {
+      idDoServico: (servico) => servico.id,
+      nomeDoServico: (servico) => servico.nome,
+      idDaEtapa: (etapa) => etapa.id,
+      nomeDaEtapa: (etapa) => etapa.nome,
+      grupoDaTarefa: (tarefa) => ({ servicoId: tarefa.servicoEventoId, etapaId: tarefa.etapaEventoId }),
+      ocultarVazios: this.temFiltro(),
+    }).map((bloco) => ({ id: bloco.chave, rotulo: bloco.nome, tipo: bloco.tipo, servicoId: bloco.servico?.id ?? null, etapa: bloco.etapa, tarefas: bloco.tarefas }));
+  });
+  /** Serviços do evento, na ordem dele; os que só aparecem nas tarefas entram no fim. */
   protected readonly servicos = computed(() => {
-    const vistos = new Map<string, string>();
+    const vistos = new Map<string, string>(this.servicosDoEvento().map((servico) => [servico.id, servico.nome]));
     for (const tarefa of this.tarefas()) {
-      if (tarefa.servicoEventoId && tarefa.servico) vistos.set(tarefa.servicoEventoId, tarefa.servico);
+      if (tarefa.servicoEventoId && tarefa.servico && !vistos.has(tarefa.servicoEventoId)) vistos.set(tarefa.servicoEventoId, tarefa.servico);
     }
     return [...vistos.entries()].map(([id, nome]) => ({ id, nome }));
   });
@@ -342,14 +439,23 @@ export class EventoTarefasComponent implements OnInit {
       next: (nomes) => this.papeis.set(opcoesResponsavel(nomes, this.auth.ehAssistente() ? 'Dona da conta' : 'Eu', nomes.map((item) => `Assistente:${item.id}`))),
       error: () => undefined,
     });
+    this.carregar();
+  }
+
+  /** O evento diz se dá para editar, a data (visão por tempo faltante) e os serviços (visão por serviço). */
+  private carregarEvento(): void {
     this.negocio.evento(this.eventoId()).subscribe({
       next: (evento) => {
         this.podeEditar.set(evento.situacao === 'EmAndamento');
         this.dataEvento.set(evento.data ?? null);
+        this.servicosDoEvento.set((evento.servicos ?? []).map((servico) => ({ id: servico.id, nome: servico.nome })));
       },
       error: () => this.podeEditar.set(false),
     });
-    this.carregar();
+    this.negocio.etapasDoEvento(this.eventoId()).subscribe({
+      next: (etapas) => this.etapas.set(etapas),
+      error: () => undefined,
+    });
   }
 
   /** Refaz a lista (o Resumo chama depois de aplicar um modelo). */
@@ -405,21 +511,103 @@ export class EventoTarefasComponent implements OnInit {
     return 'alerta';
   }
 
-  protected readonly todosGruposAbertos = computed(() => this.secoesEvento().every((secao) => !this.gruposFechados().has(secao.id)));
+  protected readonly todosGruposAbertos = computed(() => this.secoesEvento().every((secao) => !this.grupoFechado(secao.id)));
 
   protected alternarTodosGrupos(): void {
-    this.gruposFechados.set(this.todosGruposAbertos() ? new Set(this.secoesEvento().map((secao) => secao.id)) : new Set());
+    const ids = this.secoesEvento().map((secao) => secao.id);
+    if (this.modo() === 'servico') this.blocosAbertos.set(this.todosGruposAbertos() ? new Set() : new Set(ids));
+    else this.gruposFechados.set(this.todosGruposAbertos() ? new Set(ids) : new Set());
   }
 
+  /** Por tempo faltante os grupos começam abertos; por serviço, recolhidos, e abrem sozinhos enquanto há filtro. */
   protected grupoFechado(id: string): boolean {
+    if (this.modo() === 'servico') return !this.temFiltro() && !this.blocosAbertos().has(id);
     return this.gruposFechados().has(id);
   }
 
   protected alternarGrupo(id: string): void {
-    this.gruposFechados.update((atual) => {
+    (this.modo() === 'servico' ? this.blocosAbertos : this.gruposFechados).update((atual) => {
       const proximo = new Set(atual);
       if (!proximo.delete(id)) proximo.add(id);
       return proximo;
+    });
+  }
+
+  protected trocarModo(modo: ModoAgrupamento): void {
+    if (this.modo() === modo) return;
+    this.modo.set(modo);
+    try {
+      localStorage.setItem(CHAVE_MODO, modo);
+    } catch {
+      // Sem armazenamento (navegação privada): a escolha vale só para esta visita.
+    }
+  }
+
+  /** "2 serviços · 1 etapa" (ou os grupos de prazo) no cabeçalho da lista. */
+  protected resumoSecoes(): string {
+    const secoes = this.secoesEvento();
+    if (this.modo() === 'prazo') return this.plural(secoes.length, 'grupo', 'grupos');
+    const etapas = secoes.filter((secao) => secao.tipo === 'etapa').length;
+    const servicos = secoes.filter((secao) => secao.tipo === 'servico').length;
+    return [servicos > 0 || etapas === 0 ? this.plural(servicos, 'serviço', 'serviços') : '', etapas > 0 ? this.plural(etapas, 'etapa', 'etapas') : '']
+      .filter((parte) => parte).join(' · ');
+  }
+
+  // ---------------------------------------------------------------- Etapas do evento (SPEC-083)
+
+  protected adicionarEtapa(): void {
+    this.pedirNomeDaEtapa({ existentes: this.etapas().map((etapa) => etapa.nome) }, (nome) => {
+      this.negocio.criarEtapaEvento(this.eventoId(), nome).subscribe({
+        next: (etapa) => {
+          this.etapas.update((lista) => [...lista, etapa]);
+          // A etapa só aparece como bloco na visão por serviço.
+          this.trocarModo('servico');
+          this.blocosAbertos.update((atual) => new Set(atual).add(chaveDoBloco('etapa', etapa.id)));
+          this.toast.sucesso('Etapa adicionada.');
+        },
+        error: (erro: unknown) => this.toast.erro(mensagemDeErro(erro)),
+      });
+    });
+  }
+
+  protected renomearEtapa(etapa: EtapaEvento): void {
+    const outras = this.etapas().filter((item) => item.id !== etapa.id).map((item) => item.nome);
+    this.pedirNomeDaEtapa({ nome: etapa.nome, existentes: outras }, (nome) => {
+      this.negocio.renomearEtapaEvento(this.eventoId(), etapa.id, nome).subscribe({
+        next: () => {
+          this.toast.sucesso('Etapa renomeada.');
+          this.carregar();
+        },
+        error: (erro: unknown) => this.toast.erro(mensagemDeErro(erro)),
+      });
+    });
+  }
+
+  /** Remover a etapa nunca exclui tarefa: as dela ficam em "Sem serviço". */
+  protected removerEtapa(etapa: EtapaEvento): void {
+    const quantas = this.tarefas().filter((tarefa) => tarefa.etapaEventoId === etapa.id).length;
+    const destino = quantas === 0
+      ? 'Ela não tem tarefas.'
+      : `${quantas === 1 ? 'A tarefa dela fica' : `As ${quantas} tarefas dela ficam`} em Sem serviço; nenhuma tarefa é excluída.`;
+    this.dialog.open(ConfirmaDialog, {
+      ...DIALOG_PEQUENO,
+      data: { titulo: 'Remover etapa', texto: `Remover a etapa "${etapa.nome}"? ${destino}`, confirmar: 'Remover', destrutivo: true },
+    }).afterClosed().subscribe((confirmou) => {
+      if (!confirmou) return;
+      this.negocio.removerEtapaEvento(this.eventoId(), etapa.id).subscribe({
+        next: () => {
+          if (this.servicoEvento() === valorDaEtapa(etapa.id)) this.servicoEvento.set('');
+          this.toast.sucesso('Etapa removida.');
+          this.carregar();
+        },
+        error: (erro: unknown) => this.toast.erro(mensagemDeErro(erro)),
+      });
+    });
+  }
+
+  private pedirNomeDaEtapa(dados: EtapaNomeDados, aoConfirmar: (nome: string) => void): void {
+    this.dialog.open(EtapaNomeDialog, { ...DIALOG_PEQUENO, data: dados }).afterClosed().subscribe((nome?: string) => {
+      if (nome) aoConfirmar(nome);
     });
   }
 
@@ -473,9 +661,15 @@ export class EventoTarefasComponent implements OnInit {
     return exibirPrazoRelativo(dias);
   }
 
-  protected nova(): void {
-    this.dialog.open(TarefaFormDialog, { ...DIALOG, data: { eventoId: this.eventoId() } }).afterClosed().subscribe((salvo) => {
-      if (salvo) this.carregar();
+  /** Nova tarefa; pelo "+ Tarefa" de um bloco, o formulário já abre apontando para o serviço ou a etapa dele. */
+  protected nova(secao?: SecaoDaAba): void {
+    const data: { eventoId: string; servicoEventoId?: string; etapaEventoId?: string } = { eventoId: this.eventoId() };
+    if (secao?.servicoId) data.servicoEventoId = secao.servicoId;
+    if (secao?.etapa) data.etapaEventoId = secao.etapa.id;
+    this.dialog.open(TarefaFormDialog, { ...DIALOG, data }).afterClosed().subscribe((salvo) => {
+      if (!salvo) return;
+      if (secao && secao.tipo !== 'prazo') this.blocosAbertos.update((atual) => new Set(atual).add(secao.id));
+      this.carregar();
     });
   }
 
@@ -516,6 +710,8 @@ export class EventoTarefasComponent implements OnInit {
   }
 
   private carregar(): void {
+    // Serviços e etapas mudam junto com as tarefas (aplicar modelo, cadastrar serviço pelo formulário).
+    this.carregarEvento();
     this.negocio.tarefasDoEvento(this.eventoId()).subscribe({
       next: (tarefas) => {
         this.tarefas.set(tarefas);
@@ -524,6 +720,14 @@ export class EventoTarefasComponent implements OnInit {
       },
       error: (erro: unknown) => { this.carregado.set(true); this.toast.erro(mensagemDeErro(erro)); },
     });
+  }
+}
+
+function modoGuardado(): ModoAgrupamento {
+  try {
+    return localStorage.getItem(CHAVE_MODO) === 'servico' ? 'servico' : 'prazo';
+  } catch {
+    return 'prazo';
   }
 }
 

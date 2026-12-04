@@ -105,7 +105,7 @@ describe('relatório de tarefas: planilha e nome do arquivo', () => {
       }),
     ).split('\r\n');
 
-    expect(csv[0]).toBe('Evento;Tarefa;Situação;Prazo;Responsáveis;Prioridade;Checklist;Serviço;Concluída em;Descrição');
+    expect(csv[0]).toBe('Evento;Tarefa;Situação;Prazo;Responsáveis;Prioridade;Checklist;Serviço ou etapa;Concluída em;Descrição');
     expect(csv[1]).toBe('Ana & Bia;"Fechar; buffet";Pendente;10/12/2026;Equipe da assessoria;Alta;1/3;;;');
     expect(csv[2]).toBe('Ana & Bia;Local;Concluída;;Equipe da assessoria;Média;;;01/12/2026;');
   });

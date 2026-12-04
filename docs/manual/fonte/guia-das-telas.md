@@ -95,7 +95,7 @@ Os nomes de tela e de botão são os da "Padronização de interface" do `penden
 - **O que dá para fazer:**
   - Atalhos 'Todas', 'Atrasadas', 'Hoje' e 'Próximos 7 dias': com um período escolhido, a lista mostra só tarefas não concluídas de eventos em andamento.
   - 'Nova tarefa', ao lado dos atalhos: cria a tarefa escolhendo o evento na própria janela.
-  - Filtros 'Situação', 'Evento', 'Responsável', 'Serviço', 'Prazo de' / 'Prazo até' e 'Tag'.
+  - Filtros 'Situação', 'Evento', 'Responsável', 'Serviço' (lista também as etapas), 'Prazo de' / 'Prazo até' e 'Tag'.
   - Visões 'Lista', 'Quadro por situação' e 'Quadro por dia'. No Quadro por dia, cada cartão mostra o evento e a etiqueta 'Atrasada', quando for o caso.
   - Abrir a checklist de uma tarefa e marcar os itens na própria lista.
   - O nome do evento leva ao Resumo dele.
@@ -112,7 +112,7 @@ Os nomes de tela e de botão são os da "Padronização de interface" do `penden
   - 'Prazo', num toque: 'Sem prazo', 'Hoje', 'Amanhã', 'Outra data' ou 'Relativo ao evento' (quantidade, unidade e antes ou depois). O prazo relativo acompanha a data do evento.
   - 'Responsável', num toque: 'Eu', 'Cliente', 'Eu e cliente', 'Assistentes' ou 'Escolher' (pessoas pelo nome). Para quem é da equipe, aparece também 'Dona da conta'.
   - 'Visibilidade': com Cliente entre os responsáveis, "Só eu" não pode ser usada, e a janela troca para "Cliente" mostrando o motivo.
-  - 'Prioridade', 'Situação' (na edição), 'Serviço' (a tarefa ligada a um serviço é concluída sozinha quando o fornecedor é contratado) e 'Descrição'.
+  - 'Prioridade', 'Situação' (na edição), 'Serviço ou etapa' (um ou outro; a tarefa ligada a um serviço é concluída sozinha quando o fornecedor é contratado, e a etapa só agrupa) e 'Descrição'.
   - 'Checklist': 'Adicionar item', cada um com data e responsável próprios.
   - 'Criar tarefa' ou, na edição, 'Salvar tarefa'. O mesmo formulário serve para as tarefas do modelo de evento, só com prazo relativo.
 - **Exemplo prático:** a Beatriz ainda não escolheu o vestido. A Helena cria "Escolher vestido da noiva", com 'Eu' como responsável, prioridade Alta e a checklist dos ateliês Maria Bonita, Seda Pura e Véu de Noiva.
@@ -153,7 +153,9 @@ Os nomes de tela e de botão são os da "Padronização de interface" do `penden
   - Cabeçalho com o nome, o tipo, a data e quantos dias faltam. 'Editar' abre o cadastro do evento. 'Relatório para a cliente' abre o Relatório de tarefas já com este evento.
   - Alertas, como "N tarefas atrasadas", com 'Ver tarefas'.
   - Cartões de tarefas, convidados, serviços contratados, orçamento e cliente.
-  - 'Tarefas do evento': 'Aplicar modelo', 'Adicionar em massa' e 'Nova tarefa', numa barra que fica fixa ao rolar a lista (no celular, 'Nova tarefa' e 'Mais ações'); a checklist de cada tarefa; 'Buscar', 'Situação', 'Responsável' e 'Só com checklist'.
+  - 'Tarefas do evento': 'Aplicar modelo', 'Adicionar em massa' e 'Nova tarefa', numa barra que fica fixa ao rolar a lista (no celular, 'Nova tarefa' e 'Mais ações'); a checklist de cada tarefa; 'Buscar', 'Situação', 'Responsável', 'Serviço' (lista também as etapas) e 'Só com checklist'.
+  - O seletor 'Por serviço' | 'Por tempo faltante' troca a visão da lista. 'Por tempo faltante' é a lista agrupada pelo prazo e é a visão inicial. 'Por serviço' mostra um bloco para cada serviço e cada etapa do evento (os sem tarefa também), com "Sem serviço" por último e '+ Tarefa' em cada bloco. O navegador lembra a escolha.
+  - 'Adicionar etapa' cria um grupo de tarefas com nome livre. No menu ⋮ da etapa, 'Renomear' e 'Remover': as tarefas da etapa removida ficam em "Sem serviço"; nenhuma é excluída.
   - Menu 'Mais': 'Aplicar modelo', 'Link do cliente', 'Equipe de apoio', 'Salvar como modelo', 'Concluir evento' e 'Cancelar evento'.
   - Abas 'Convidados', 'Fornecedores', 'Financeiro' e 'Contratos'.
 - **Exemplo prático:** o casamento foi fechado seis meses antes, e duas tarefas do modelo já nascem atrasadas: o Resumo mostra o alerta. A Helena cria "Escolher vestido da noiva" com a checklist dos três ateliês e marca cada item depois da visita com a Beatriz.
@@ -162,7 +164,7 @@ Os nomes de tela e de botão são os da "Padronização de interface" do `penden
 ### `tela-evento-aplicar-modelo` · Função: aplicar modelo
 
 - **Para que serve:** trazer para o evento, de uma vez, os serviços e as tarefas de um modelo, com os prazos contados a partir da data do evento.
-- **O que dá para fazer:** 'Aplicar modelo' (em Tarefas do evento ou em 'Mais'). A janela mostra quantos serviços e tarefas são novos e quantos o evento já tem; os que já existem são ignorados.
+- **O que dá para fazer:** 'Aplicar modelo' (em Tarefas do evento ou em 'Mais'). A janela mostra quantos serviços, etapas e tarefas são novos e quantos o evento já tem; os que já existem são ignorados (a etapa de mesmo nome é reaproveitada).
 - **Exemplo prático:** no casamento da Beatriz, a Helena aplica "Casamento completo" e chegam 5 serviços e 7 tarefas. Se a data mudar, os prazos acompanham. Aplicar de novo só acrescenta o que ainda falta.
 - **Passo a passo completo:** [15.2, Aplicar o modelo](#cap-15-2).
 
@@ -380,6 +382,8 @@ Os nomes de tela e de botão são os da "Padronização de interface" do `penden
 - **Para que serve:** montar o modelo: os serviços com valor estimado, as tarefas com prazo contado a partir da data do evento e os modelos de apoio.
 - **O que dá para fazer:**
   - Aba 'Serviços e tarefas': 'Adicionar serviços', 'Adicionar tarefa' dentro de cada serviço, 'Nova tarefa' sem serviço e 'Adicionar em massa'. No menu ⋮ do serviço, 'Valor estimado'.
+  - 'Adicionar etapa' cria um grupo de tarefas com nome livre (por exemplo, "Reta final"), ao lado dos serviços: um bloco com a etiqueta "Etapa", '+ Tarefa' e, no menu ⋮, 'Renomear' e 'Remover'. As tarefas da etapa removida ficam em "Sem serviço". Cada tarefa fica em um serviço ou em uma etapa, nunca nos dois.
+  - O seletor 'Por serviço' | 'Por tempo faltante' troca a visão; por tempo faltante, o nome do serviço ou da etapa aparece embaixo da tarefa.
   - Abas 'Briefings', 'Roteiros', 'Inspirações e RSVP' e 'Mensagens': 'Adicionar…' vincula os modelos.
   - 'Salvar' no cabeçalho. Enquanto não salvar, aparece "Alterações não salvas". 'Clonar' e 'Excluir' também ficam aqui.
 - **Exemplo prático:** em "Casamento completo", a Helena põe o Buffet com R$ 45.000,00 estimados e a tarefa "Fechar buffet" para 10 meses antes do evento. Ela cola "Confirmar horários com fornecedores" e "Montar mapa de mesas" de uma vez em 'Adicionar em massa'.

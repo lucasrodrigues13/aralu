@@ -6,6 +6,15 @@ Para cada item: o commit, o que mudou, onde está no manual, os prints a refazer
 
 ## Abertas
 
+### Etapas nas tarefas (SPEC-083, 03/12/2026)
+
+O texto do manual (capítulos 5 e 16 e as seções do Guia) já fala das etapas, do seletor "Por serviço | Por tempo faltante" na aba de tarefas do evento e do campo "Serviço ou etapa". Falta:
+
+- **Prints a refazer:** `13c-modelo-evento-tarefas` (botão "Adicionar etapa" e um bloco de etapa), `32b-evento-resumo-final` (seletor de visão e "Adicionar etapa" na barra) e `35a-nova-tarefa-checklist` (campo "Serviço ou etapa").
+- **Print novo, se o capítulo 16 ganhar um:** a aba de tarefas do evento na visão "Por serviço", com um serviço e uma etapa abertos.
+- **Seções do Guia:** `tela-evento-resumo`, `tela-evento-aplicar-modelo`, `tela-modelo-evento-editor`, `tela-tarefa-cadastro` e `tela-tarefas`.
+- **PDF:** gerar de novo pelo `pdf.js`.
+
 ### Visual novo e Manual de Uso no menu (30/11/2026, cards #128 a #143)
 
 A interface mudou de cor, fonte e tamanho (manual da marca), o menu ganhou o grupo **Manual de Uso** e a tela **Modelos**, e a barra de topo mostra o título da tela. O texto das seções ganhou os blocos "O que é" e "Como não usar" (`fonte/o-que-e-e-como-nao-usar.json`, aplicado por `fonte/aplicar-blocos.js`). Falta:

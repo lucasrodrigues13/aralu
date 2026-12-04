@@ -1538,6 +1538,64 @@ namespace Project.Infrastructure.Persistencia.Migrations
                     b.ToTable("Compromissos");
                 });
 
+            modelBuilder.Entity("Project.Domain.Eventos.EtapaEvento", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ContaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("EventoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Ordem")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContaId");
+
+                    b.HasIndex("EventoId");
+
+                    b.ToTable("EtapaEvento");
+                });
+
+            modelBuilder.Entity("Project.Domain.Eventos.EtapaModelo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ContaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ModeloId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Ordem")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContaId");
+
+                    b.HasIndex("ModeloId");
+
+                    b.ToTable("EtapaModelo");
+                });
+
             modelBuilder.Entity("Project.Domain.Eventos.Evento", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2066,6 +2124,9 @@ namespace Project.Infrastructure.Persistencia.Migrations
                     b.Property<string>("Descricao")
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("EtapaModeloId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("ModeloId")
                         .HasColumnType("uuid");
 
@@ -2095,11 +2156,16 @@ namespace Project.Infrastructure.Persistencia.Migrations
 
                     b.HasIndex("ContaId");
 
+                    b.HasIndex("EtapaModeloId");
+
                     b.HasIndex("ModeloId");
 
                     b.HasIndex("ServicoModeloId");
 
-                    b.ToTable("TarefaModelo");
+                    b.ToTable("TarefaModelo", t =>
+                        {
+                            t.HasCheckConstraint("CK_TarefaModelo_ServicoOuEtapa", "\"ServicoModeloId\" IS NULL OR \"EtapaModeloId\" IS NULL");
+                        });
                 });
 
             modelBuilder.Entity("Project.Domain.Eventos.VinculoModeloEvento", b =>
@@ -3817,6 +3883,9 @@ namespace Project.Infrastructure.Persistencia.Migrations
                     b.Property<string>("Descricao")
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("EtapaEventoId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("EventoId")
                         .HasColumnType("uuid");
 
@@ -3851,13 +3920,18 @@ namespace Project.Infrastructure.Persistencia.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("EtapaEventoId");
+
                     b.HasIndex("EventoId");
 
                     b.HasIndex("ServicoEventoId");
 
                     b.HasIndex("ContaId", "Prazo");
 
-                    b.ToTable("Tarefas");
+                    b.ToTable("Tarefas", t =>
+                        {
+                            t.HasCheckConstraint("CK_Tarefas_ServicoOuEtapa", "\"ServicoEventoId\" IS NULL OR \"EtapaEventoId\" IS NULL");
+                        });
                 });
 
             modelBuilder.Entity("Project.Infrastructure.Conta.ApplicationUser", b =>
@@ -4467,6 +4541,36 @@ namespace Project.Infrastructure.Persistencia.Migrations
                         .OnDelete(DeleteBehavior.Cascade);
                 });
 
+            modelBuilder.Entity("Project.Domain.Eventos.EtapaEvento", b =>
+                {
+                    b.HasOne("Project.Domain.Equipe.ContaAssessoria", null)
+                        .WithMany()
+                        .HasForeignKey("ContaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Project.Domain.Eventos.Evento", null)
+                        .WithMany()
+                        .HasForeignKey("EventoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Project.Domain.Eventos.EtapaModelo", b =>
+                {
+                    b.HasOne("Project.Domain.Equipe.ContaAssessoria", null)
+                        .WithMany()
+                        .HasForeignKey("ContaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Project.Domain.Eventos.ModeloEvento", null)
+                        .WithMany("Etapas")
+                        .HasForeignKey("ModeloId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Project.Domain.Eventos.Evento", b =>
                 {
                     b.HasOne("Project.Domain.Equipe.ContaAssessoria", null)
@@ -4757,6 +4861,11 @@ namespace Project.Infrastructure.Persistencia.Migrations
                         .HasForeignKey("ContaId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Project.Domain.Eventos.EtapaModelo", null)
+                        .WithMany()
+                        .HasForeignKey("EtapaModeloId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("Project.Domain.Eventos.ModeloEvento", null)
                         .WithMany("Tarefas")
@@ -5409,6 +5518,11 @@ namespace Project.Infrastructure.Persistencia.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Project.Domain.Eventos.EtapaEvento", null)
+                        .WithMany()
+                        .HasForeignKey("EtapaEventoId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Project.Domain.Eventos.Evento", null)
                         .WithMany()
                         .HasForeignKey("EventoId")
@@ -5467,6 +5581,8 @@ namespace Project.Infrastructure.Persistencia.Migrations
 
             modelBuilder.Entity("Project.Domain.Eventos.ModeloEvento", b =>
                 {
+                    b.Navigation("Etapas");
+
                     b.Navigation("Servicos");
 
                     b.Navigation("Tarefas");

@@ -98,6 +98,23 @@ public sealed class TagConta : ITemConta
     public List<Evento> Eventos { get; set; } = [];
 }
 
+/// <summary>
+/// Etapa do evento (SPEC-083): grupo de tarefas com nome livre, no mesmo nível do serviço. Só nome e ordem;
+/// cópia da etapa do modelo, editável sem mexer nele.
+/// </summary>
+public sealed class EtapaEvento : ITemConta
+{
+    public Guid Id { get; set; }
+
+    public Guid ContaId { get; set; }
+
+    public Guid EventoId { get; set; }
+
+    public string Nome { get; set; } = "";
+
+    public int Ordem { get; set; }
+}
+
 public sealed class ServicoEvento : ITemConta
 {
     public Guid Id { get; set; }

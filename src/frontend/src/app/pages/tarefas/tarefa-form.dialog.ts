@@ -48,10 +48,13 @@ import { SeletorServicoComponent } from '../../shared/seletor-servico.component'
 import { AJUDA_POR_MODAL } from '../../shared/ajuda/ajuda-por-tela';
 import { BotaoAjuda } from '../../shared/ajuda/botao-ajuda';
 import { FecharModal } from '../../shared/fechar-modal';
+import { etapaDoValor, valorDaEtapa } from './grupo-tarefa';
 
 /** Tarefa do modelo como o editor guarda (SPEC-012 v3 §8.2): o serviço é o id do cadastro. */
 export interface TarefaModeloEdicao {
   servicoContaId: string;
+  /** Etapa do modelo (SPEC-083), pela chave que o editor usa; nunca junto com o serviço. */
+  etapaChave?: string | null;
   titulo: string;
   descricao: string | null;
   prazoRelativo: number | null;
@@ -67,11 +70,23 @@ export interface TarefaFormDados {
   /** Mostra o campo Evento (SPEC-075 D6): só eventos em andamento. */
   escolherEvento?: boolean;
   tarefa?: Tarefa;
+  /** Tarefa nova já apontando para um serviço do evento (o "+ Tarefa" do bloco, SPEC-083). */
+  servicoEventoId?: string;
+  /** Tarefa nova já apontando para uma etapa do evento (SPEC-083). */
+  etapaEventoId?: string;
   /**
    * Modo modelo (SPEC-012 v3 §8.2): sem data exata, sem situação e responsáveis só por papel. Não grava: fecha
    * devolvendo a `TarefaModeloEdicao`, que o editor do modelo guarda até o Salvar.
    */
-  modelo?: { tarefa: TarefaModeloEdicao | null; servicoContaId?: string; servicosDoModelo: string[] };
+  modelo?: {
+    tarefa: TarefaModeloEdicao | null;
+    servicoContaId?: string;
+    servicosDoModelo: string[];
+    /** Etapas do modelo (SPEC-083): o id é a chave que o editor usa. */
+    etapas?: { id: string; nome: string }[];
+    /** Tarefa nova já apontando para uma etapa do modelo. */
+    etapaChave?: string;
+  };
 }
 
 /** Formulário da tarefa: o mesmo no evento e no modelo (SPEC-003 v5 §6.1, SPEC-012 v3 §6.3). */
@@ -209,11 +224,11 @@ export interface TarefaFormDados {
         </div>
 
         <div class="campo">
-          <mat-label class="font-semibold mb-2 block">Serviço</mat-label>
+          <mat-label class="font-semibold mb-2 block">Serviço ou etapa</mat-label>
           @if (escolherEvento && semEventoEscolhido()) {
-            <p class="text-xs text-muted mt-0 mb-0">Escolha o evento para ver os serviços dele.</p>
+            <p class="text-xs text-muted mt-0 mb-0">Escolha o evento para ver os serviços e as etapas dele.</p>
           } @else {
-            <app-seletor-servico formControlName="servicoContaId" [destaque]="destaque()" [rotuloDestaque]="emModelo ? 'Neste modelo' : 'Neste evento'" (criado)="aoCriarServico($event)" />
+            <app-seletor-servico formControlName="servicoContaId" rotulo="Serviço ou etapa" [etapas]="etapas()" [destaque]="destaque()" [rotuloDestaque]="emModelo ? 'Neste modelo' : 'Neste evento'" (criado)="aoCriarServico($event)" />
           }
         </div>
         <div class="campo">
@@ -325,6 +340,8 @@ export class TarefaFormDialog implements OnInit {
     this.emModelo ? PAPEIS_RESPONSAVEL_MODELO : opcoesResponsavel([], this.auth.ehAssistente() ? 'Dona da conta' : 'Eu'),
   );
   protected readonly destaque = signal<string[]>(this.dados.modelo?.servicosDoModelo ?? []);
+  /** Etapas do modelo ou do evento, listadas no campo "Serviço ou etapa" (SPEC-083). */
+  protected readonly etapas = signal<{ id: string; nome: string }[]>(this.dados.modelo?.etapas ?? []);
   protected readonly eventosEmAndamento = signal<EventoResumo[]>([]);
   protected readonly eventosCarregados = signal(false);
   private readonly textoBusca = signal('');
@@ -411,10 +428,16 @@ export class TarefaFormDialog implements OnInit {
         this.dataEvento.set(evento.data ?? null);
         this.servicosDoEvento = evento.servicos;
         this.destaque.set(evento.servicos.map((servico) => servico.servicoContaId).filter((id): id is string => !!id));
-        const atual = evento.servicos.find((servico) => servico.id === this.dados.tarefa?.servicoEventoId);
+        const atual = evento.servicos.find((servico) => servico.id === (this.dados.tarefa ? this.dados.tarefa.servicoEventoId : this.dados.servicoEventoId));
         if (atual?.servicoContaId && !this.formulario.controls.servicoContaId.value) {
           this.formulario.controls.servicoContaId.setValue(atual.servicoContaId);
         }
+      },
+      error: () => undefined,
+    });
+    this.negocio.etapasDoEvento(eventoId).subscribe({
+      next: (etapas) => {
+        if (this.eventoId() === eventoId) this.etapas.set(etapas);
       },
       error: () => undefined,
     });
@@ -468,6 +491,7 @@ export class TarefaFormDialog implements OnInit {
     this.servicosDoEvento = [];
     this.dataEvento.set(null);
     this.destaque.set([]);
+    this.etapas.set([]);
     this.formulario.controls.servicoContaId.setValue('');
     if (!id && this.atalho() === 'relativo') this.aoEscolherAtalho('semPrazo');
     this.carregarEvento(id);
@@ -565,9 +589,12 @@ export class TarefaFormDialog implements OnInit {
       responsavel: item.responsavel || null,
     }));
 
+    // O campo "Serviço ou etapa" guarda um ou outro: escolher a etapa deixa a tarefa sem serviço (SPEC-083).
+    const etapaEscolhida = etapaDoValor(valor.servicoContaId);
     if (this.emModelo) {
       this.ref.close({
-        servicoContaId: valor.servicoContaId,
+        servicoContaId: etapaEscolhida ? '' : valor.servicoContaId,
+        etapaChave: etapaEscolhida,
         titulo: valor.titulo.trim(),
         descricao: valor.descricao.trim() || null,
         prazoRelativo,
@@ -580,7 +607,7 @@ export class TarefaFormDialog implements OnInit {
     }
 
     this.salvando.set(true);
-    this.servicoDoEvento(valor.servicoContaId).subscribe({
+    this.servicoDoEvento(etapaEscolhida ? '' : valor.servicoContaId).subscribe({
       next: (servicoEventoId) => {
         const pedido = {
           titulo: valor.titulo,
@@ -591,6 +618,7 @@ export class TarefaFormDialog implements OnInit {
           prioridade: valor.prioridade,
           visibilidade: valor.visibilidade,
           servicoEventoId,
+          etapaEventoId: etapaEscolhida,
           atualizarServico: true,
           responsaveis: valor.responsaveis.map((chave) => pedidoResponsavel(chave)),
           checklist: itens.map((item) => ({
@@ -674,7 +702,7 @@ export class TarefaFormDialog implements OnInit {
       evento: this.fb.control<EventoResumo | string>({ value: '', disabled: !this.escolherEvento }, { nonNullable: true, validators: [eventoEscolhido] }),
       titulo: [modelo?.titulo ?? tarefa?.titulo ?? '', [Validators.required, Validators.pattern(/\S/)]],
       descricao: modelo?.descricao ?? tarefa?.descricao ?? '',
-      servicoContaId: modelo?.servicoContaId ?? this.dados.modelo?.servicoContaId ?? '',
+      servicoContaId: this.grupoInicial(),
       tipoPrazo: tipo,
       quantidade: this.fb.control<number | null>(decomposto.quantidade),
       unidade: decomposto.unidade as UnidadePrazo,
@@ -686,6 +714,17 @@ export class TarefaFormDialog implements OnInit {
       visibilidade: modelo?.visibilidade ?? tarefa?.visibilidade ?? 'SoEu',
       checklist: this.fb.array(itens),
     });
+  }
+
+  /** Valor inicial do campo "Serviço ou etapa": a etapa (da tarefa ou do bloco de onde veio o "+ Tarefa") ou o serviço do cadastro. */
+  private grupoInicial(): string {
+    const modelo = this.dados.modelo;
+    if (modelo) {
+      if (modelo.tarefa) return modelo.tarefa.etapaChave ? valorDaEtapa(modelo.tarefa.etapaChave) : modelo.tarefa.servicoContaId;
+      return modelo.etapaChave ? valorDaEtapa(modelo.etapaChave) : modelo.servicoContaId ?? '';
+    }
+    const etapa = this.dados.tarefa ? this.dados.tarefa.etapaEventoId : this.dados.etapaEventoId;
+    return etapa ? valorDaEtapa(etapa) : '';
   }
 
   private focarPrimeiroInvalido(): void {

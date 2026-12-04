@@ -11,13 +11,15 @@ import { NegocioClient, ServicoConta } from '../core/negocio.client';
 import { NOVO_SERVICO, incluirServico, servicoCombina } from '../pages/fornecedores/busca-servico';
 import { NovoServicoDialog } from '../pages/fornecedores/novo-servico.dialog';
 import { DIALOG_PEQUENO } from './dialog';
+import { etapaDoValor, normalizarTexto, valorDaEtapa } from '../pages/tarefas/grupo-tarefa';
 
 const SEM_SERVICO = '__sem-servico__';
 
 /**
  * Seletor de serviço do cadastro da conta (SPEC-012 v3 §8.4): lista com busca e "+ Adicionar serviço", como na tela
  * de fornecedor (SPEC-018, card #27). O valor é o id do serviço do cadastro ('' = sem serviço). Os serviços de
- * `destaque` (os que já estão no modelo ou no evento) aparecem primeiro.
+ * `destaque` (os que já estão no modelo ou no evento) aparecem primeiro. Com `etapas` (SPEC-083), lista também as
+ * etapas do modelo ou do evento; o valor de uma etapa é `valorDaEtapa(id)`.
  */
 @Component({
   selector: 'app-seletor-servico',
@@ -52,6 +54,13 @@ const SEM_SERVICO = '__sem-servico__';
               }
             </mat-optgroup>
           }
+          @if ($first && etapasVisiveis().length > 0) {
+            <mat-optgroup label="Etapas">
+              @for (etapa of etapasVisiveis(); track etapa.id) {
+                <mat-option [value]="valorEtapa(etapa.id)">{{ etapa.nome }}</mat-option>
+              }
+            </mat-optgroup>
+          }
         }
         @if (vazio()) {
           <mat-option disabled>Nenhum serviço encontrado</mat-option>
@@ -72,6 +81,8 @@ export class SeletorServicoComponent implements ControlValueAccessor, OnInit {
   readonly compacto = input(false);
   /** Catálogo já carregado por quem usa (evita uma chamada por linha da grade). Sem ele, o seletor carrega. */
   readonly catalogo = input<ServicoConta[] | null>(null);
+  /** Etapas do modelo ou do evento (SPEC-083), listadas junto com os serviços. */
+  readonly etapas = input<{ id: string; nome: string }[]>([]);
   /** Avisa quando um serviço novo foi cadastrado pelo "+ Adicionar serviço". */
   readonly criado = output<ServicoConta>();
 
@@ -100,7 +111,14 @@ export class SeletorServicoComponent implements ControlValueAccessor, OnInit {
     ];
   });
 
-  protected readonly vazio = computed(() => this.grupos().every((grupo) => grupo.servicos.length === 0));
+  protected readonly etapasVisiveis = computed(() => {
+    const termo = normalizarTexto(this.termo());
+    return this.etapas().filter((etapa) => !termo || normalizarTexto(etapa.nome).includes(termo));
+  });
+
+  protected readonly valorEtapa = valorDaEtapa;
+
+  protected readonly vazio = computed(() => this.grupos().every((grupo) => grupo.servicos.length === 0) && this.etapasVisiveis().length === 0);
 
   protected focado = false;
 
@@ -108,6 +126,7 @@ export class SeletorServicoComponent implements ControlValueAccessor, OnInit {
     // Cadastro que chega depois do valor: o nome aparece assim que a lista existir (sem atrapalhar quem está digitando).
     effect(() => {
       this.todos();
+      this.etapas();
       untracked(() => {
         if (!this.focado) this.texto.set(this.nomeDe(this.valor()));
       });
@@ -148,6 +167,8 @@ export class SeletorServicoComponent implements ControlValueAccessor, OnInit {
 
   /** Nome do serviço do cadastro pelo id (para quem usa o seletor mostrar o nome). */
   nomeDe(id: string): string {
+    const etapa = etapaDoValor(id);
+    if (etapa) return this.etapas().find((item) => item.id === etapa)?.nome ?? '';
     return this.todos().find((servico) => servico.id === id)?.nome ?? '';
   }
 
