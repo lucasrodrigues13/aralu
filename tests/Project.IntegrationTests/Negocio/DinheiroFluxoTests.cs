@@ -32,21 +32,27 @@ public class DinheiroFluxoTests
         var orcamentoId = orcamento.GetProperty("id").GetGuid();
         var urlParcelas = $"/api/v1/orcamentos-funil/{orcamentoId}/parcelas";
 
-        Assert.Equal(HttpStatusCode.BadRequest, (await dono.PutAsJsonAsync(urlParcelas, new { quantidadeParcelas = 0, primeiraParcela = "2027-01-10" })).StatusCode);
+        // Datas relativas a hoje: a entrada vence dentro da semana, então o recebimento parcial fica "Parcial", não "Atrasada".
+        var hoje = Project.Domain.Comum.HorarioBrasil.Data(DateTimeOffset.UtcNow);
+        var dataEntrada = hoje.AddDays(5).ToString("yyyy-MM-dd");
+        var primeiraParcela = hoje.AddDays(40).ToString("yyyy-MM-dd");
+        var dataRecebimento = hoje.ToString("yyyy-MM-dd");
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await dono.PutAsJsonAsync(urlParcelas, new { quantidadeParcelas = 0, primeiraParcela })).StatusCode);
         var comParcelas = await Ler(await dono.PutAsJsonAsync(urlParcelas, new
         {
             quantidadeParcelas = 3,
-            primeiraParcela = "2027-01-10",
+            primeiraParcela,
             comEntrada = true,
             baseEntrada = "Valor",
             valorEntrada = 3000,
-            dataEntrada = "2026-12-01",
+            dataEntrada,
         }));
         var doOrcamento = comParcelas.GetProperty("parcelas");
         Assert.Equal(4, doOrcamento.GetArrayLength());
         Assert.True(doOrcamento[0].GetProperty("entrada").GetBoolean());
         Assert.Equal(2000m, doOrcamento[1].GetProperty("valor").GetDecimal());
-        Assert.Equal(HttpStatusCode.NotFound, (await outra.PutAsJsonAsync(urlParcelas, new { quantidadeParcelas = 1, primeiraParcela = "2027-01-10" })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await outra.PutAsJsonAsync(urlParcelas, new { quantidadeParcelas = 1, primeiraParcela })).StatusCode);
 
         // Sem orçamento aceito, o contrato não é gerado (SPEC-050).
         Assert.Equal(HttpStatusCode.BadRequest, (await dono.PostAsJsonAsync("/api/v1/contratos-funil", new { oportunidadeId, conteudo = "Contrato" })).StatusCode);
@@ -61,10 +67,10 @@ public class DinheiroFluxoTests
         var entradaId = parcelas[0].GetProperty("id").GetGuid();
         var urlRecebimento = $"/api/v1/contratos-funil/{contratoId}/parcelas/{entradaId}/recebimentos";
 
-        var demais = await dono.PostAsJsonAsync(urlRecebimento, new { valor = 3500, forma = "Pix", data = "2026-12-01" });
+        var demais = await dono.PostAsJsonAsync(urlRecebimento, new { valor = 3500, forma = "Pix", data = dataRecebimento });
         Assert.Equal(HttpStatusCode.BadRequest, demais.StatusCode);
 
-        var parcial = await Ler(await dono.PostAsJsonAsync(urlRecebimento, new { valor = 1000, forma = "Pix", data = "2026-12-01" }));
+        var parcial = await Ler(await dono.PostAsJsonAsync(urlRecebimento, new { valor = 1000, forma = "Pix", data = dataRecebimento }));
         Assert.Equal(1000m, parcial.GetProperty("recebido").GetDecimal());
         Assert.Equal(8000m, parcial.GetProperty("saldo").GetDecimal());
         Assert.Equal("Parcial", parcial.GetProperty("parcelas")[0].GetProperty("situacao").GetString());
@@ -73,9 +79,9 @@ public class DinheiroFluxoTests
         var desfeito = await Ler(await dono.DeleteAsync($"{urlRecebimento}/ultimo"));
         Assert.Equal(0m, desfeito.GetProperty("recebido").GetDecimal());
         Assert.Equal(HttpStatusCode.BadRequest, (await dono.DeleteAsync($"{urlRecebimento}/ultimo")).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await outra.PostAsJsonAsync(urlRecebimento, new { valor = 10, forma = "Pix", data = "2026-12-01" })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await outra.PostAsJsonAsync(urlRecebimento, new { valor = 10, forma = "Pix", data = dataRecebimento })).StatusCode);
 
-        // A tela Hoje cobra a entrada, que está vencida desde 01/12/2026 ou dentro da semana, conforme a data de hoje.
+        // A tela Hoje cobra a entrada, que vence dentro da semana.
         var painel = await Ler(await dono.GetAsync("/api/v1/hoje"));
         Assert.All(painel.GetProperty("cobrancas").EnumerateArray(), item => Assert.Equal(contratoId, item.GetProperty("contratoId").GetGuid()));
     }
@@ -606,7 +612,11 @@ public class DinheiroFluxoTests
 
     private static JsonElement Pagamento(JsonElement dinheiro) => dinheiro.GetProperty("pagamentosFornecedores").EnumerateArray().Single();
 
-    /// <summary>Evento com um serviço contratado (valor 4000, em <paramref name="parcelas"/> parcelas a partir de 10/12/2026).</summary>
+    /// <summary>Primeira parcela uma semana depois de hoje, para nenhuma nascer vencida conforme o dia em que o teste roda.</summary>
+    private static string PrimeiraParcela() =>
+        Project.Domain.Comum.HorarioBrasil.Data(DateTimeOffset.UtcNow).AddDays(7).ToString("yyyy-MM-dd");
+
+    /// <summary>Evento com um serviço contratado (valor 4000, em <paramref name="parcelas"/> parcelas a partir de uma semana depois de hoje).</summary>
     private static async Task<(Guid EventoId, Guid ServicoId, Guid PagamentoId)> EventoComFornecedorContratado(HttpClient dono, int parcelas)
     {
         var evento = await Ler(await dono.PostAsJsonAsync("/api/v1/eventos", new { tipo = "Casamento", primeiroNome = "Gil", segundoNome = "Ana" }));
@@ -637,7 +647,7 @@ public class DinheiroFluxoTests
         {
             Assert.Equal(HttpStatusCode.OK, (await dono.PutAsJsonAsync(
                 $"/api/v1/eventos/{eventoId}/dinheiro/pagamentos/{vinculoId}/parcelamento",
-                new { quantidadeParcelas = parcelas, primeiraParcela = "2026-12-10", comEntrada = false })).StatusCode);
+                new { quantidadeParcelas = parcelas, primeiraParcela = PrimeiraParcela(), comEntrada = false })).StatusCode);
         }
 
         return (eventoId, servicoId, vinculoId);
