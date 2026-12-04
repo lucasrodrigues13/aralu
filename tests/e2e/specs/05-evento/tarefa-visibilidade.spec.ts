@@ -163,7 +163,8 @@ test.describe('tarefas: visibilidade com Cliente responsável e criação rápid
     await entrarPelaTela(page, donoEmail, SENHA_PADRAO);
     await page.goto(`/eventos/${eventoId}`);
     await page.getByText(titulo).first().click();
-    await page.getByRole('button', { name: 'Editar' }).click();
+    // O título abre o detalhe da tarefa; o "Editar" é o do modal, não os da lista por trás.
+    await page.getByRole('dialog').getByRole('button', { name: 'Editar' }).click();
     const dialogo = modal(page);
     const responsavel = dialogo.getByRole('listbox', { name: 'Responsável' });
     await expect(responsavel.getByRole('option', { name: 'Assistentes' })).toBeVisible();
@@ -230,6 +231,8 @@ test.describe('tarefas: visibilidade com Cliente responsável e criação rápid
     await entrarPelaTela(page, donoEmail, SENHA_PADRAO);
     await page.goto('/tarefas');
     await expect(page.getByText('Enviar briefing').first()).toBeVisible();
+    // Os filtros de /tarefas ficam recolhidos: abre antes de escolher o evento.
+    await page.getByRole('button', { name: /^Filtros/ }).click();
     await page.locator('.campo').filter({ hasText: 'Evento' }).first().getByRole('combobox').click();
     await page.getByRole('option', { name: nomeEvento }).click();
     await page.getByRole('button', { name: 'Nova tarefa' }).click();
