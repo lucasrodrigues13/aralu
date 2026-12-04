@@ -38,7 +38,7 @@ Usuário autenticado, SPEC-001. Para aplicar um modelo ou salvar como modelo, o 
 
 ### 6.2. Editor do modelo
 
-1. Cabeçalho: voltar, nome, tipo e as ações Clonar, Excluir e Salvar.
+1. Cabeçalho: voltar, nome, tipo e as ações Clonar e Excluir. **Não há Salvar** (decisão do dono, 03/12/2026): cada alteração de serviço, etapa, tarefa ou vínculo grava o modelo na hora; nome e tipo gravam quando a digitação para. O cabeçalho mostra "Salvando", "Alterações salvas", "Não foi possível salvar" (com **Tentar de novo**) ou "Informe o nome do modelo para salvar". Excluir tarefa oferece **Desfazer** no aviso. Sair da tela espera a gravação em andamento e só pergunta se sobrou alteração não gravada.
 2. Abas: **Serviços e tarefas**, Briefings, Roteiros, Inspirações, RSVP e Mensagens. As abas Checklist e Tarefas **deixam de existir**.
 3. Todas as abas seguem o padrão de lista do sistema (como Convidados e Fornecedores): cabeçalho da aba com título, subtítulo e resumo; barra com filtros à esquerda e ações à direita, fixa no topo ao rolar; e a lista em caixa com bordas.
 

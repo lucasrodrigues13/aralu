@@ -86,6 +86,8 @@ export interface TarefaFormDados {
     etapas?: { id: string; nome: string }[];
     /** Tarefa nova já apontando para uma etapa do modelo. */
     etapaChave?: string;
+    /** "+ Adicionar etapa" do campo: o editor do modelo cria a etapa e devolve a chave dela. */
+    criarEtapa?: (nome: string) => { id: string; nome: string };
   };
 }
 
@@ -136,7 +138,7 @@ export interface TarefaFormDados {
           <mat-label class="font-semibold mb-2 block">Prazo</mat-label>
           <mat-chip-listbox #listaPrazo aria-label="Prazo" [value]="atalho()" (change)="aoEscolherAtalho($event.value)">
             @for (opcao of atalhos(); track opcao.valor) {
-              <mat-chip-option class="text-sm" [value]="opcao.valor" [disabled]="opcao.valor === 'relativo' && semEventoEscolhido()">{{ opcao.rotulo }}</mat-chip-option>
+              <mat-chip-option class="text-sm" [value]="opcao.valor" [disabled]="opcao.valor === 'relativo' && !emModelo && semEventoEscolhido()">{{ opcao.rotulo }}</mat-chip-option>
             }
           </mat-chip-listbox>
           @if (escolherEvento && semEventoEscolhido()) {
@@ -228,7 +230,7 @@ export interface TarefaFormDados {
           @if (escolherEvento && semEventoEscolhido()) {
             <p class="text-xs text-muted mt-0 mb-0">Escolha o evento para ver os serviços e as etapas dele.</p>
           } @else {
-            <app-seletor-servico formControlName="servicoContaId" rotulo="Serviço ou etapa" [etapas]="etapas()" [destaque]="destaque()" [rotuloDestaque]="emModelo ? 'Neste modelo' : 'Neste evento'" (criado)="aoCriarServico($event)" />
+            <app-seletor-servico formControlName="servicoContaId" rotulo="Serviço ou etapa" [etapas]="etapas()" [permiteEtapa]="permiteEtapa" (etapaPedida)="aoPedirEtapa($event)" [destaque]="destaque()" [rotuloDestaque]="emModelo ? 'Neste modelo' : 'Neste evento'" (criado)="aoCriarServico($event)" />
           }
         </div>
         <div class="campo">
@@ -342,6 +344,7 @@ export class TarefaFormDialog implements OnInit {
   protected readonly destaque = signal<string[]>(this.dados.modelo?.servicosDoModelo ?? []);
   /** Etapas do modelo ou do evento, listadas no campo "Serviço ou etapa" (SPEC-083). */
   protected readonly etapas = signal<{ id: string; nome: string }[]>(this.dados.modelo?.etapas ?? []);
+  protected readonly permiteEtapa = !this.dados.modelo || !!this.dados.modelo.criarEtapa;
   protected readonly eventosEmAndamento = signal<EventoResumo[]>([]);
   protected readonly eventosCarregados = signal(false);
   private readonly textoBusca = signal('');
@@ -549,6 +552,28 @@ export class TarefaFormDialog implements OnInit {
 
   protected aoCriarServico(servico: ServicoConta): void {
     this.nomesCriados.set(servico.id, servico.nome);
+  }
+
+  /** "+ Adicionar etapa" do campo "Serviço ou etapa": cria a etapa (no evento, já grava) e a escolhe para a tarefa. */
+  protected aoPedirEtapa(nome: string): void {
+    const usar = (etapa: { id: string; nome: string }) => {
+      this.etapas.update((lista) => [...lista.filter((item) => item.id !== etapa.id), { id: etapa.id, nome: etapa.nome }]);
+      this.formulario.controls.servicoContaId.setValue(valorDaEtapa(etapa.id));
+    };
+    if (this.emModelo) {
+      const etapa = this.dados.modelo?.criarEtapa?.(nome);
+      if (etapa) usar(etapa);
+      return;
+    }
+    const eventoId = this.eventoId();
+    this.negocio.criarEtapaEvento(eventoId, nome).subscribe({
+      next: (etapa) => {
+        if (this.eventoId() !== eventoId) return;
+        usar(etapa);
+        this.toast.sucesso('Etapa adicionada.');
+      },
+      error: (erro: unknown) => this.toast.erro(mensagemDeErro(erro)),
+    });
   }
 
   protected adicionarItem(): void {

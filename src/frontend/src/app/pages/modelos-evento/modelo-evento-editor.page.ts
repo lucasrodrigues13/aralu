@@ -1,5 +1,6 @@
 import { ExpandirTodosComponent } from '../../shared/expandir-todos.component';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -12,7 +13,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { map } from 'rxjs';
+import { Observable, debounceTime, filter, map, of, switchMap, take } from 'rxjs';
 import { mensagemDeErro } from '../../core/mensagem-erro';
 import {
   Briefing,
@@ -128,21 +129,32 @@ export class RemoverServicoModeloDialog {
 /** Editor do modelo de evento (SPEC-012 v3 §6.2 e §6.3). */
 @Component({
   selector: 'app-modelo-evento-editor',
+  host: { '(window:beforeunload)': 'aoFecharAba($event)' },
   imports: [ExpandirTodosComponent, MatCardModule, ReactiveFormsModule, RouterLink, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTabsModule, MatIconModule, MatMenuModule, MatTooltipModule, NgTemplateOutlet, GdDinheiroPipe, Estado],
   template: `
     <mat-card class="cardWithShadow">
       <div class="p-6 flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-2">
-          <a mat-icon-button routerLink="/modelos-evento" (click)="voltar($event)" aria-label="Voltar para modelos de evento" matTooltip="Voltar para modelos de evento"><mat-icon>arrow_back</mat-icon></a>
+          <a mat-icon-button routerLink="/modelos-evento" aria-label="Voltar para modelos de evento" matTooltip="Voltar para modelos de evento"><mat-icon>arrow_back</mat-icon></a>
           <div>
             <mat-card-title role="heading" aria-level="2" class="mb-0">Editar modelo</mat-card-title>
-            <mat-card-subtitle>Serviços, etapas, tarefas e vínculos do modelo.@if (alterado()) { <strong> · Alterações não salvas</strong> }</mat-card-subtitle>
+            <mat-card-subtitle>Serviços, etapas, tarefas e vínculos do modelo. As alterações são salvas sozinhas.</mat-card-subtitle>
           </div>
         </div>
         <div class="flex flex-wrap gap-2">
           <button mat-stroked-button type="button" (click)="clonar()"><mat-icon>content_copy</mat-icon> Clonar</button>
           <button mat-stroked-button type="button" (click)="excluir()"><mat-icon>delete</mat-icon> Excluir</button>
-          <button mat-flat-button type="button" (click)="salvar()">Salvar</button>
+          <span class="inline-flex items-center gap-1 text-sm" [class.text-error]="gravacao() === 'erro' || gravacao() === 'pendente'" [class.text-muted]="gravacao() === 'salvo' || gravacao() === 'salvando'" role="status" aria-live="polite">
+            @switch (gravacao()) {
+              @case ('salvando') { <mat-icon>schedule</mat-icon> Salvando }
+              @case ('erro') { <mat-icon>error</mat-icon> Não foi possível salvar }
+              @case ('pendente') { <mat-icon>error</mat-icon> Informe o nome do modelo para salvar }
+              @default { <mat-icon>check_circle</mat-icon> Alterações salvas }
+            }
+          </span>
+          @if (gravacao() === 'erro') {
+            <button mat-flat-button type="button" (click)="gravar()">Tentar de novo</button>
+          }
         </div>
       </div>
       <mat-card-content class="border-t border-border">
@@ -420,7 +432,15 @@ export class ModeloEventoEditorPage implements OnInit {
   protected readonly tarefas = signal<TarefaEdicao[]>([]);
   protected readonly busca = signal('');
   protected readonly responsavel = signal('');
+  /** Há alteração na tela que ainda não chegou ao servidor (esperando gravar, gravando ou com erro). */
   protected readonly alterado = signal(false);
+  /** Salvamento automático: o que o cabeçalho mostra. 'pendente' = falta o nome do modelo. */
+  protected readonly gravacao = signal<'salvo' | 'salvando' | 'erro' | 'pendente'>('salvo');
+  private readonly gravacao$ = toObservable(this.gravacao);
+  private readonly destruir = inject(DestroyRef);
+  private gravando = false;
+  /** Conta as alterações: a resposta de uma gravação só vale como "salvo" se nada mudou depois do envio. */
+  private versao = 0;
   private readonly abertos = signal<Set<string>>(new Set());
 
   protected readonly form = this.fb.group({
@@ -498,8 +518,14 @@ export class ModeloEventoEditorPage implements OnInit {
     this.negocio.inspiracoes().subscribe({ next: (lista) => this.inspiracoes.set(lista) });
     this.negocio.mensagens().subscribe({ next: (lista) => this.mensagens.set(lista) });
     this.negocio.servicosConta().subscribe({ next: (lista) => this.catalogo.set(lista) });
-    this.form.valueChanges.subscribe(() => {
-      if (this.form.dirty) this.alterado.set(true);
+    // Nome e tipo: marcam a alteração na hora e gravam quando a digitação para.
+    this.form.valueChanges.pipe(takeUntilDestroyed(this.destruir)).subscribe(() => {
+      if (!this.form.dirty) return;
+      this.versao++;
+      this.alterado.set(true);
+    });
+    this.form.valueChanges.pipe(debounceTime(800), takeUntilDestroyed(this.destruir)).subscribe(() => {
+      if (this.alterado()) this.gravar();
     });
     this.carregar();
   }
@@ -675,6 +701,16 @@ export class ModeloEventoEditorPage implements OnInit {
   protected removerTarefa(tarefa: TarefaEdicao): void {
     this.tarefas.update((lista) => lista.filter((item) => item.chave !== tarefa.chave));
     this.marcarAlterado();
+    // A remoção já foi gravada: o aviso oferece desfazer (a tarefa volta sem grupo se o dela saiu do modelo).
+    this.toast.desfazer('Tarefa excluída', () => {
+      if (this.tarefas().some((item) => item.chave === tarefa.chave)) return;
+      this.tarefas.update((lista) => [...lista, {
+        ...tarefa,
+        servicoChave: this.servicos().some((servico) => servico.chave === tarefa.servicoChave) ? tarefa.servicoChave : null,
+        etapaChave: this.etapas().some((etapa) => etapa.chave === tarefa.etapaChave) ? tarefa.etapaChave : null,
+      }]);
+      this.marcarAlterado();
+    });
   }
 
   protected emMassa(): void {
@@ -685,7 +721,7 @@ export class ModeloEventoEditorPage implements OnInit {
         const novas = resultado.tarefas.map((tarefa) => this.paraEdicao(tarefa));
         this.tarefas.update((lista) => [...lista, ...novas]);
         const quantas = resultado.tarefas.length;
-        this.toast.sucesso(`${quantas} ${quantas === 1 ? 'tarefa adicionada' : 'tarefas adicionadas'}. Salve o modelo para gravar.`);
+        this.toast.sucesso(`${quantas} ${quantas === 1 ? 'tarefa adicionada' : 'tarefas adicionadas'}.`);
         this.marcarAlterado();
       });
   }
@@ -695,7 +731,23 @@ export class ModeloEventoEditorPage implements OnInit {
     const etapas = this.etapas().map((etapa) => ({ id: etapa.chave, nome: etapa.nome }));
     this.dialog.open(TarefaFormDialog, {
       ...DIALOG,
-      data: { eventoId: '', modelo: { tarefa: edicao, servicoContaId, servicosDoModelo: this.idsNoModelo(), etapas, etapaChave } },
+      data: {
+        eventoId: '',
+        modelo: {
+          tarefa: edicao,
+          servicoContaId,
+          servicosDoModelo: this.idsNoModelo(),
+          etapas,
+          etapaChave,
+          // "+ Adicionar etapa" do campo "Serviço ou etapa": a etapa entra no modelo na hora, como pelo botão da tela.
+          criarEtapa: (nome: string) => {
+            const etapa: EtapaEdicao = { chave: this.novaChave(), nome };
+            this.etapas.update((lista) => [...lista, etapa]);
+            this.marcarAlterado();
+            return { id: etapa.chave, nome };
+          },
+        },
+      },
     }).afterClosed().subscribe((resultado?: boolean | TarefaModeloEdicao) => {
       if (!resultado || resultado === true) return;
       // O formulário já recarrega o cadastro; o serviço escolhido pode ter sido cadastrado agora.
@@ -762,8 +814,11 @@ export class ModeloEventoEditorPage implements OnInit {
     return `nova-${++this.sequencia}`;
   }
 
+  /** Toda alteração de serviço, etapa, tarefa ou vínculo passa por aqui e já é gravada. */
   private marcarAlterado(): void {
+    this.versao++;
     this.alterado.set(true);
+    this.gravar();
   }
 
   // ---------------------------------------------------------------- Vínculos
@@ -816,12 +871,21 @@ export class ModeloEventoEditorPage implements OnInit {
 
   // ---------------------------------------------------------------- Gravar
 
-  protected salvar(): void {
+  /**
+   * Salvamento automático: grava o modelo inteiro a cada alteração. Uma gravação por vez; o que mudar durante o
+   * envio vai na seguinte. A resposta não é reaplicada na tela: a API regrava tudo a partir do pedido e as chaves
+   * daqui só ligam tarefa a serviço ou etapa dentro do próprio pedido.
+   */
+  protected gravar(): void {
+    if (this.gravando) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.toast.erro('Informe o nome do modelo.');
+      this.gravacao.set('pendente');
       return;
     }
+    const enviada = this.versao;
+    this.gravando = true;
+    this.gravacao.set('salvando');
     const valor = this.form.getRawValue();
     const vinculos = Object.entries(this.vinculosMap()).flatMap(([tipo, ids]) => ids.map((bibliotecaId) => ({ tipo, bibliotecaId })));
     this.negocio.atualizarModelo(this.id, {
@@ -848,23 +912,47 @@ export class ModeloEventoEditorPage implements OnInit {
       })),
       vinculos,
     }).subscribe({
-      next: (modelo) => {
-        this.aplicar(modelo);
-        this.toast.sucesso('Modelo salvo.');
+      next: () => {
+        this.gravando = false;
+        // Mudou algo durante o envio: grava de novo com o estado atual.
+        if (this.versao !== enviada) {
+          this.gravar();
+          return;
+        }
+        this.alterado.set(false);
+        this.gravacao.set('salvo');
       },
-      error: (erro: unknown) => this.toast.erro(mensagemDeErro(erro)),
+      error: (erro: unknown) => {
+        this.gravando = false;
+        this.gravacao.set('erro');
+        this.toast.erro(mensagemDeErro(erro));
+      },
     });
   }
 
-  protected voltar(evento: Event): void {
-    if (!this.alterado()) return;
-    evento.preventDefault();
-    this.dialog.open(ConfirmaDialog, {
-      ...DIALOG_PEQUENO,
-      data: { titulo: 'Sair sem salvar', texto: 'Há alterações não salvas no modelo. Sair assim mesmo?', confirmar: 'Sair' },
-    }).afterClosed().subscribe((confirmou) => {
-      if (confirmou) void this.router.navigate(['/modelos-evento']);
-    });
+  /**
+   * Sair do editor (voltar, menu, busca, voltar do navegador): espera a gravação em andamento terminar e só
+   * pergunta se sobrou alteração que não deu para gravar (`alteracoesNaoSalvasGuard`).
+   */
+  podeSair(): boolean | Observable<boolean> {
+    if (!this.alterado()) return true;
+    // Nome ou tipo recém-digitados ainda esperando a pausa: grava já.
+    this.gravar();
+    return this.gravacao$.pipe(
+      filter((estado) => estado !== 'salvando'),
+      take(1),
+      switchMap((estado) => estado === 'salvo'
+        ? of(true)
+        : this.dialog.open(ConfirmaDialog, {
+          ...DIALOG_PEQUENO,
+          data: { titulo: 'Sair sem salvar', texto: 'As últimas alterações do modelo não foram salvas. Sair assim mesmo?', confirmar: 'Sair' },
+        }).afterClosed().pipe(map((confirmou) => !!confirmou))),
+    );
+  }
+
+  /** Fechar ou recarregar a aba com alterações não salvas: o navegador pergunta antes. */
+  protected aoFecharAba(evento: BeforeUnloadEvent): void {
+    if (this.alterado()) evento.preventDefault();
   }
 
   protected clonar(): void {
@@ -885,6 +973,7 @@ export class ModeloEventoEditorPage implements OnInit {
       if (!confirmou) return;
       this.negocio.excluirModelo(this.id).subscribe({
         next: () => {
+          this.alterado.set(false);
           this.toast.sucesso('Modelo excluído.');
           void this.router.navigate(['/modelos-evento']);
         },
@@ -927,6 +1016,7 @@ export class ModeloEventoEditorPage implements OnInit {
     for (const vinculo of modelo.vinculos) (mapa[vinculo.tipo] ??= []).push(vinculo.bibliotecaId);
     this.vinculosMap.set(mapa);
     this.alterado.set(false);
+    this.gravacao.set('salvo');
   }
 }
 

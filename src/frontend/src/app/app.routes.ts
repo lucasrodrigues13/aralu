@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { alteracoesNaoSalvasGuard } from './core/alteracoes-nao-salvas.guard';
 import { adminGuard, authGuard, donaGuard, financeiroGuard, moduloGuard } from './core/auth.guard';
 
 export const routes: Routes = [
@@ -91,7 +92,7 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/modelos-evento/modelos-evento.page').then((m) => m.ModelosEventoPage),
       },
       {
-        path: 'modelos-evento/:id', title: 'Modelo de evento', canActivate: [moduloGuard('Modelos')],
+        path: 'modelos-evento/:id', title: 'Modelo de evento', canActivate: [moduloGuard('Modelos')], canDeactivate: [alteracoesNaoSalvasGuard],
         loadComponent: () => import('./pages/modelos-evento/modelo-evento-editor.page').then((m) => m.ModeloEventoEditorPage),
       },
       {

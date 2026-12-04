@@ -667,7 +667,11 @@ export class EventoTarefasComponent implements OnInit {
     if (secao?.servicoId) data.servicoEventoId = secao.servicoId;
     if (secao?.etapa) data.etapaEventoId = secao.etapa.id;
     this.dialog.open(TarefaFormDialog, { ...DIALOG, data }).afterClosed().subscribe((salvo) => {
-      if (!salvo) return;
+      // Mesmo cancelando, o formulário pode ter criado uma etapa ("+ Adicionar etapa").
+      if (!salvo) {
+        this.carregarEvento();
+        return;
+      }
       if (secao && secao.tipo !== 'prazo') this.blocosAbertos.update((atual) => new Set(atual).add(secao.id));
       this.carregar();
     });
@@ -682,7 +686,9 @@ export class EventoTarefasComponent implements OnInit {
 
   protected editar(tarefa: Tarefa): void {
     this.dialog.open(TarefaFormDialog, { ...DIALOG, data: { eventoId: tarefa.eventoId, tarefa } }).afterClosed().subscribe((salvo) => {
+      // Mesmo cancelando, o formulário pode ter criado uma etapa ("+ Adicionar etapa").
       if (salvo) this.carregar();
+      else this.carregarEvento();
     });
   }
 

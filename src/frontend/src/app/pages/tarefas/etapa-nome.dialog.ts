@@ -10,6 +10,8 @@ import { normalizarTexto } from './grupo-tarefa';
 export interface EtapaNomeDados {
   /** Nome atual, ao renomear. Sem ele, o modal é o de "Adicionar etapa". */
   nome?: string;
+  /** Texto inicial de uma etapa nova (o que já foi digitado na busca do campo "Serviço ou etapa"). */
+  sugestao?: string;
   /** Nomes das outras etapas do modelo ou do evento: o nome é único, sem diferenciar maiúsculas. */
   existentes: string[];
 }
@@ -47,7 +49,7 @@ export class EtapaNomeDialog {
   protected readonly ref = inject(MatDialogRef<EtapaNomeDialog, string>);
   private readonly existentes = new Set(this.dados.existentes.map((nome) => normalizarTexto(nome)));
   protected readonly form = inject(FormBuilder).nonNullable.group({
-    nome: [this.dados.nome ?? '', [Validators.required, Validators.pattern(/\S/), (controle: AbstractControl): ValidationErrors | null =>
+    nome: [this.dados.nome ?? this.dados.sugestao ?? '', [Validators.required, Validators.pattern(/\S/), (controle: AbstractControl): ValidationErrors | null =>
       this.existentes.has(normalizarTexto(controle.value as string)) ? { repetido: true } : null]],
   });
 

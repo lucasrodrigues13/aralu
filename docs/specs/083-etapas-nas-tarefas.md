@@ -68,7 +68,7 @@ Pacotes (a etapa não tem relação com pacote), tarefa opcional e sugestões, "
 
 - Botão **Adicionar etapa**, ao lado de "Adicionar serviços". Pede só o nome.
 - A etapa é um bloco recolhível igual ao do serviço: a etiqueta **Etapa** no lugar do valor estimado, a contagem de tarefas, o botão **+ Tarefa** e o menu ⋮ com **Renomear** e **Remover**.
-- Formulário da tarefa: o campo "Serviço" vira **Serviço ou etapa** e lista os dois (as etapas num grupo próprio da lista).
+- Formulário da tarefa: o campo "Serviço" vira **Serviço ou etapa** e lista os dois (as etapas num grupo próprio da lista). A lista tem **Adicionar etapa**, logo abaixo de "Adicionar serviço": pede o nome, cria a etapa (no evento, grava na hora; no modelo, entra com o Salvar) e já a escolhe para a tarefa. Vale igual no formulário da tarefa do evento.
 - Em "Por tempo faltante", o nome da etapa aparece embaixo da tarefa, como o do serviço.
 - A busca ("Serviço, etapa ou tarefa") e o resumo do topo ("N serviços · N etapas · N tarefas · Estimado") consideram as etapas.
 

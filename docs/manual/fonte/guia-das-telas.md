@@ -385,7 +385,7 @@ Os nomes de tela e de botão são os da "Padronização de interface" do `penden
   - 'Adicionar etapa' cria um grupo de tarefas com nome livre (por exemplo, "Reta final"), ao lado dos serviços: um bloco com a etiqueta "Etapa", '+ Tarefa' e, no menu ⋮, 'Renomear' e 'Remover'. As tarefas da etapa removida ficam em "Sem serviço". Cada tarefa fica em um serviço ou em uma etapa, nunca nos dois.
   - O seletor 'Por serviço' | 'Por tempo faltante' troca a visão; por tempo faltante, o nome do serviço ou da etapa aparece embaixo da tarefa.
   - Abas 'Briefings', 'Roteiros', 'Inspirações e RSVP' e 'Mensagens': 'Adicionar…' vincula os modelos.
-  - 'Salvar' no cabeçalho. Enquanto não salvar, aparece "Alterações não salvas". 'Clonar' e 'Excluir' também ficam aqui.
+  - Não há botão de salvar: cada alteração é gravada na hora e o cabeçalho mostra "Alterações salvas". 'Clonar' e 'Excluir' ficam no cabeçalho.
 - **Exemplo prático:** em "Casamento completo", a Helena põe o Buffet com R$ 45.000,00 estimados e a tarefa "Fechar buffet" para 10 meses antes do evento. Ela cola "Confirmar horários com fornecedores" e "Montar mapa de mesas" de uma vez em 'Adicionar em massa'.
 - **Passo a passo completo:** [capítulo 5, O modelo de evento](#cap-05).
 

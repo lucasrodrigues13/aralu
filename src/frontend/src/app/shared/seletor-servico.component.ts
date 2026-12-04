@@ -11,15 +11,18 @@ import { NegocioClient, ServicoConta } from '../core/negocio.client';
 import { NOVO_SERVICO, incluirServico, servicoCombina } from '../pages/fornecedores/busca-servico';
 import { NovoServicoDialog } from '../pages/fornecedores/novo-servico.dialog';
 import { DIALOG_PEQUENO } from './dialog';
+import { EtapaNomeDados, EtapaNomeDialog } from '../pages/tarefas/etapa-nome.dialog';
 import { etapaDoValor, normalizarTexto, valorDaEtapa } from '../pages/tarefas/grupo-tarefa';
 
 const SEM_SERVICO = '__sem-servico__';
+const NOVA_ETAPA = '__nova-etapa__';
 
 /**
  * Seletor de serviço do cadastro da conta (SPEC-012 v3 §8.4): lista com busca e "+ Adicionar serviço", como na tela
  * de fornecedor (SPEC-018, card #27). O valor é o id do serviço do cadastro ('' = sem serviço). Os serviços de
  * `destaque` (os que já estão no modelo ou no evento) aparecem primeiro. Com `etapas` (SPEC-083), lista também as
- * etapas do modelo ou do evento; o valor de uma etapa é `valorDaEtapa(id)`.
+ * etapas do modelo ou do evento; o valor de uma etapa é `valorDaEtapa(id)`. Com `permiteEtapa`, oferece também
+ * "+ Adicionar etapa": pede o nome e avisa por `etapaPedida`; quem usa cria a etapa e a põe no valor.
  */
 @Component({
   selector: 'app-seletor-servico',
@@ -43,8 +46,11 @@ const SEM_SERVICO = '__sem-servico__';
       @if (valor() && !desligado()) {
         <button matIconSuffix mat-icon-button type="button" aria-label="Remover serviço" matTooltip="Remover serviço" (click)="escolher(semServico)"><mat-icon>close</mat-icon></button>
       }
-      <mat-autocomplete #lista="matAutocomplete" class="painel-com-criar" (optionSelected)="escolher($event.option.value); busca.blur()">
+      <mat-autocomplete #lista="matAutocomplete" class="painel-com-criar" [displayWith]="exibir" (optionSelected)="escolher($event.option.value); busca.blur()">
         <mat-option class="opcao-criar" [value]="novoServico"><mat-icon>add</mat-icon> Adicionar serviço</mat-option>
+        @if (permiteEtapa()) {
+          <mat-option class="opcao-criar-etapa" [value]="novaEtapa"><mat-icon>flag</mat-icon> Adicionar etapa</mat-option>
+        }
         <mat-option [value]="semServico"><em>Sem serviço</em></mat-option>
         @for (grupo of grupos(); track grupo.rotulo) {
           @if (grupo.servicos.length > 0) {
@@ -83,11 +89,16 @@ export class SeletorServicoComponent implements ControlValueAccessor, OnInit {
   readonly catalogo = input<ServicoConta[] | null>(null);
   /** Etapas do modelo ou do evento (SPEC-083), listadas junto com os serviços. */
   readonly etapas = input<{ id: string; nome: string }[]>([]);
+  /** Mostra "+ Adicionar etapa" na lista (formulário da tarefa, SPEC-083). */
+  readonly permiteEtapa = input(false);
+  /** Nome da etapa pedida pelo "+ Adicionar etapa": quem usa o seletor cria a etapa e a escolhe. */
+  readonly etapaPedida = output<string>();
   /** Avisa quando um serviço novo foi cadastrado pelo "+ Adicionar serviço". */
   readonly criado = output<ServicoConta>();
 
   protected readonly novoServico = NOVO_SERVICO;
   protected readonly semServico = SEM_SERVICO;
+  protected readonly novaEtapa = NOVA_ETAPA;
   private readonly carregados = signal<ServicoConta[]>([]);
   private readonly extras = signal<ServicoConta[]>([]);
   protected readonly valor = signal('');
@@ -118,6 +129,13 @@ export class SeletorServicoComponent implements ControlValueAccessor, OnInit {
 
   protected readonly valorEtapa = valorDaEtapa;
 
+  /**
+   * Texto que a lista escreve no campo ao escolher uma opção. Sem isto ela escreve o valor da opção (o id), e
+   * reescolher o serviço que já estava no campo deixava o id à mostra, porque o nome não mudava.
+   */
+  protected readonly exibir = (valor: string | null): string =>
+    this.nomeDe(valor === NOVO_SERVICO || valor === NOVA_ETAPA ? this.valor() : valor ?? '');
+
   protected readonly vazio = computed(() => this.grupos().every((grupo) => grupo.servicos.length === 0) && this.etapasVisiveis().length === 0);
 
   protected focado = false;
@@ -128,7 +146,8 @@ export class SeletorServicoComponent implements ControlValueAccessor, OnInit {
       this.todos();
       this.etapas();
       untracked(() => {
-        if (!this.focado) this.texto.set(this.nomeDe(this.valor()));
+        // Com o foco no campo mas sem nada digitado (voltando de um modal), o nome também é atualizado.
+        if (!this.focado || !this.termo()) this.texto.set(this.nomeDe(this.valor()));
       });
     });
   }
@@ -181,6 +200,15 @@ export class SeletorServicoComponent implements ControlValueAccessor, OnInit {
           this.criado.emit(servico);
         }
         if (primeiro) this.definir(primeiro.id);
+        else this.texto.set(this.nomeDe(this.valor()));
+      });
+      return;
+    }
+    if (valor === NOVA_ETAPA) {
+      const dados: EtapaNomeDados = { sugestao: this.termo(), existentes: this.etapas().map((etapa) => etapa.nome) };
+      this.termo.set('');
+      this.dialog.open(EtapaNomeDialog, { ...DIALOG_PEQUENO, data: dados }).afterClosed().subscribe((nome?: string) => {
+        if (nome) this.etapaPedida.emit(nome);
         else this.texto.set(this.nomeDe(this.valor()));
       });
       return;

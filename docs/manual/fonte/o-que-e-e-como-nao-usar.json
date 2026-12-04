@@ -105,7 +105,7 @@
   },
   "tela-modelo-evento-editor": {
     "oQueE": "A tela de montar um modelo de evento, com as abas de serviços e tarefas, briefings, roteiros, inspirações e mensagens.",
-    "naoUsar": "Não saia da tela com \"Alterações não salvas\" no cabeçalho, e não espere data exata nas tarefas: no modelo o prazo é sempre relativo, como \"10 meses antes do evento\"."
+    "naoUsar": "Não saia da tela se o cabeçalho avisar \"Não foi possível salvar\", e não espere data exata nas tarefas: no modelo o prazo é sempre relativo, como \"10 meses antes do evento\"."
   },
   "tela-modelos-contrato": {
     "oQueE": "A tela de escrever o modelo do contrato com o cliente, com tags, logo, imagem de fundo e a prévia de como chega.",

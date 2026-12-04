@@ -186,6 +186,13 @@ html {
   color: var(--mat-sys-primary);
 }
 
+// Segunda ação de criar da lista ("Adicionar etapa"): mesma cor, sem ficar presa no topo.
+.painel-com-criar .mat-mdc-option.opcao-criar-etapa,
+.painel-com-criar .opcao-criar-etapa .mat-icon {
+  color: var(--mat-sys-primary);
+  font-weight: 500;
+}
+
 .opcao-busca .mdc-list-item__primary-text {
   width: 100%;
   opacity: 1;
