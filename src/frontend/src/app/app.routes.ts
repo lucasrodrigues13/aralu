@@ -167,6 +167,7 @@ export const routes: Routes = [
       },
       { path: 'admin/planos', title: 'Planos', canActivate: [adminGuard], loadComponent: () => import('./pages/admin/planos-admin.page').then((m) => m.PlanosAdminPage) },
       { path: 'admin/convites', title: 'Convites', canActivate: [adminGuard], loadComponent: () => import('./pages/admin/convites-admin.page').then((m) => m.ConvitesAdminPage) },
+      { path: 'admin/modelos-globais', title: 'Modelos globais', canActivate: [adminGuard], loadComponent: () => import('./pages/admin/modelos-globais-admin.page').then((m) => m.ModelosGlobaisAdminPage) },
       { path: 'admin/contas/:contaId', title: 'Conta', canActivate: [adminGuard], loadComponent: () => import('./pages/admin/conta-admin.page').then((m) => m.ContaAdminPage) },
     ],
   },

@@ -114,6 +114,10 @@ builder.Services.AddRateLimiter(options =>
     var publicoPorMinuto = limites.GetValue("PublicoPorMinuto", 20);
     var leadsPorHora = limites.GetValue("LeadsPorContaPorHora", 30);
     options.AddPolicy("publico-ip", http => Janela(http, publicoPorMinuto, TimeSpan.FromMinutes(1)));
+    // SPEC-084: o clone de modelo global copia registros e arquivos. Por IP, como os outros limites:
+    // o limitador roda antes da autenticação, então ainda não sabe quem é a pessoa.
+    var clonesPorMinuto = limites.GetValue("ClonesDeModeloGlobalPorMinuto", 20);
+    options.AddPolicy(ModelosGlobaisEndpoints.LimiteClone, http => Janela(http, clonesPorMinuto, TimeSpan.FromMinutes(1)));
     options.AddPolicy("lead-conta", http => RateLimitPartition.GetFixedWindowLimiter(
         "lead:" + (http.Request.RouteValues["contaId"]?.ToString() ?? "desconhecida"),
         _ => new FixedWindowRateLimiterOptions
@@ -297,6 +301,7 @@ LinkClienteEndpoints.Mapear(app);
 BriefingPublicoEndpoints.Mapear(app);
 EquipeEventoEndpoints.Mapear(app);
 ContratoEndpoints.Mapear(app);
+ModelosGlobaisEndpoints.Mapear(app);
 if (relogioDeTeste is not null)
 {
     Project.Api.Comum.TesteEndpoints.Mapear(app, relogioDeTeste);
@@ -306,6 +311,7 @@ await using (var escopo = app.Services.CreateAsyncScope())
 {
     await escopo.ServiceProvider.GetRequiredService<GarantiaDePapeis>().GarantirAsync();
     await escopo.ServiceProvider.GetRequiredService<BootstrapAdministrador>().ExecutarAsync();
+    await escopo.ServiceProvider.GetRequiredService<BootstrapContaVitrine>().ExecutarAsync();
 }
 
 app.Run();

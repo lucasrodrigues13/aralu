@@ -6,6 +6,14 @@ Para cada item: o commit, o que mudou, onde está no manual, os prints a refazer
 
 ## Abertas
 
+### Modelos Aralu (SPEC-084, 04/12/2026)
+
+O manual ainda não fala do acervo. Falta:
+
+- No capítulo de modelos e no Guia das telas (seções das 9 telas de modelo): a seção **Modelos Aralu** no topo da lista, com **Ver** (somente leitura) e **Usar este modelo** (copia para a conta; a cópia é da assinante e o original não muda). A seção só aparece quando a plataforma publicou algum modelo daquele tipo.
+- Print novo de uma tela de modelo com a seção e do modal de leitura. Só dá para capturar depois que o Admin publicar o primeiro modelo.
+- A tela **Administração → Modelos globais** é do Admin e fica fora do manual da assinante.
+
 ### Etapas nas tarefas (SPEC-083, 03/12/2026)
 
 O texto do manual (capítulos 5 e 16 e as seções do Guia) já fala das etapas, do seletor "Por serviço | Por tempo faltante" na aba de tarefas do evento e do campo "Serviço ou etapa". Falta:

@@ -16,6 +16,7 @@ import { DIALOG, DIALOG_PEQUENO } from '../../shared/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { FecharModal } from '../../shared/fechar-modal';
 import { Estado } from '../../shared/estado';
+import { ModelosGlobais } from '../modelos/modelos-globais';
 
 /** Tags das mensagens, com o que cada uma vira no envio. */
 const TAGS_MENSAGEM: { marca: string; rotulo: string }[] = [
@@ -177,7 +178,7 @@ export class MensagemEditorDialog {
 
 @Component({
   selector: 'app-modelos-mensagens',
-  imports: [MatCardModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule, MatTableModule, MatTooltipModule, Estado],
+  imports: [ModelosGlobais, MatCardModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule, MatTableModule, MatTooltipModule, Estado],
   template: `
     <mat-card class="cardWithShadow">
       <div class="p-6">
@@ -187,6 +188,7 @@ export class MensagemEditorDialog {
         </div>
       </div>
       <mat-card-content class="border-t border-border">
+      <app-modelos-globais tipo="mensagem" (clonado)="carregar()" />
       <div class="barra-lista">
         <div class="barra-lista-filtros">
           <div class="campo w-full sm:w-64">
@@ -291,7 +293,7 @@ export class ModelosMensagensPage implements OnInit {
     });
   }
 
-  private carregar(): void {
+  protected carregar(): void {
     this.negocio.mensagens(this.busca()).subscribe({
       next: (lista) => { this.lista.set(lista); this.carregado.set(true); },
       error: (erro: unknown) => { this.carregado.set(true); this.toast.erro(mensagemDeErro(erro)); },

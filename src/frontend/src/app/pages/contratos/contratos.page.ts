@@ -37,6 +37,7 @@ import { filtrarCampos, previaDestacada, tagsDesconhecidas } from './mesclagem';
 import { EditorRico } from '../../shared/editor-rico';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { FecharModal } from '../../shared/fechar-modal';
+import { ModelosGlobais } from '../modelos/modelos-globais';
 
 /** O que o modal devolve: nome, texto e as mudanças de logo e fundo (arquivo novo, null = remover, ausente = sem mudança). */
 export interface ContratoPedido {
@@ -718,7 +719,7 @@ export class ContratoDialog {
 /** Tela Contratos (SPEC-030 §6.1): lista e botão "Novo contrato" acima da tabela. */
 @Component({
   selector: 'app-contratos',
-  imports: [MatCardModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, GdDataPipe, MatTooltipModule, Estado],
+  imports: [ModelosGlobais, MatCardModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, GdDataPipe, MatTooltipModule, Estado],
   template: `
     <mat-card class="cardWithShadow">
       <div class="p-6">
@@ -728,6 +729,7 @@ export class ContratoDialog {
         </div>
       </div>
       <mat-card-content class="border-t border-border">
+      <app-modelos-globais tipo="contrato" (clonado)="carregar()" />
       <div class="barra-lista">
         <div class="barra-lista-filtros">
           <div class="campo w-full sm:w-64">
@@ -843,7 +845,7 @@ export class ContratosPage implements OnInit {
     });
   }
 
-  private carregar(): void {
+  protected carregar(): void {
     this.contratoClient.listar().subscribe({
       next: (lista) => { this.contratos.set(lista); this.carregado.set(true); },
       error: (erro: unknown) => { this.carregado.set(true); this.toast.erro(mensagemDeErro(erro)); },

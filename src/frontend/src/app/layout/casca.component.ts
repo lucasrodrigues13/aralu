@@ -441,6 +441,7 @@ export class CascaComponent implements AfterViewInit, OnDestroy {
         { rotulo: 'Início Admin', icone: 'admin_panel_settings', rota: '/admin', ativoEm: ['/admin', '/admin/contas/'] },
         { rotulo: 'Planos', icone: 'sell', rota: '/admin/planos' },
         { rotulo: 'Convites', icone: 'card_giftcard', rota: '/admin/convites' },
+        { rotulo: 'Modelos globais', icone: 'auto_awesome', rota: '/admin/modelos-globais' },
       ],
     };
     // Admin sem conta escolhida só tem o Início Admin; com conta escolhida vê o menu inteiro dela.

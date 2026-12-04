@@ -63,15 +63,23 @@ public sealed class MensagemServico(IDados dados)
             return Resultado<MensagemLeitura>.Erro(Codigos.Indisponivel, "Indisponível.");
         }
 
+        var copia = Copiar(origem, contaId, origem.Nome + " (cópia)");
+        await dados.InserirMensagemAsync(copia, ct);
+        return Resultado<MensagemLeitura>.Sucesso(Ler(copia));
+    }
+
+    /// <summary>Cópia completa, com ids novos, para a conta dada. Usada pelo clone da própria conta e pelo clone de modelo global (SPEC-084).</summary>
+    public static ModeloMensagem Copiar(ModeloMensagem origem, Guid contaId, string nome)
+    {
         var copia = new ModeloMensagem
         {
             Id = Guid.NewGuid(),
             ContaId = contaId,
-            Nome = origem.Nome + " (cópia)",
+            Nome = nome,
             Texto = origem.Texto,
         };
-        await dados.InserirMensagemAsync(copia, ct);
-        return Resultado<MensagemLeitura>.Sucesso(Ler(copia));
+
+        return copia;
     }
 
     public async Task<Resultado<bool>> ExcluirAsync(Guid contaId, Guid id, CancellationToken ct)
@@ -109,6 +117,6 @@ public sealed class MensagemServico(IDados dados)
         });
     }
 
-    private static MensagemLeitura Ler(ModeloMensagem modelo) =>
+    public static MensagemLeitura Ler(ModeloMensagem modelo) =>
         new(modelo.Id, modelo.Nome, modelo.Texto, ParametrosMensagem.Todos);
 }

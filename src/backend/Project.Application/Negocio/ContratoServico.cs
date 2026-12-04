@@ -204,7 +204,31 @@ public sealed class ContratoServico(IDadosContrato dados, IArmazenamentoArquivo?
         return MesclagemWord.EhDocx(bytes) ? (bytes, aberto.NomeOriginal) : null;
     }
 
-    private static ContratoLeitura Ler(ContratoConta contrato) =>
+    /// <summary>
+    /// Cópia do modelo de contrato para a conta dada (SPEC-084). Os arquivos (logo, fundo e Word) são os que quem chama
+    /// já copiou para a conta de destino. O texto em HTML passa de novo pela limpeza.
+    /// </summary>
+    public static ContratoConta Copiar(ContratoConta origem, Guid contaId, string nome, Guid? logoArquivoId, Guid? fundoArquivoId, Guid? wordArquivoId)
+    {
+        var agora = Relogio.Agora;
+        var word = origem.Formato == FormatoModelo.Word && wordArquivoId is not null;
+        return new ContratoConta
+        {
+            Id = Guid.NewGuid(),
+            ContaId = contaId,
+            Nome = nome.Length > 120 ? nome[..120] : nome,
+            Texto = HtmlSeguro.EhHtml(origem.Texto) ? HtmlSeguro.Sanitizar(origem.Texto, HtmlSeguro.LimiteContrato) : origem.Texto,
+            LogoArquivoId = logoArquivoId,
+            FundoArquivoId = fundoArquivoId,
+            Formato = word ? FormatoModelo.Word : FormatoModelo.Texto,
+            WordArquivoId = word ? wordArquivoId : null,
+            WordNome = word ? origem.WordNome : null,
+            CriadoEm = agora,
+            AtualizadoEm = agora,
+        };
+    }
+
+    public static ContratoLeitura Ler(ContratoConta contrato) =>
         new(contrato.Id, contrato.Nome, contrato.Texto, contrato.AtualizadoEm, contrato.LogoArquivoId, contrato.FundoArquivoId,
             contrato.Formato, contrato.WordArquivoId, contrato.WordNome);
 }
