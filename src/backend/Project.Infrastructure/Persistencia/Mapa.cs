@@ -65,6 +65,7 @@ public static class Mapa
         Arquivo<ContratoFunil>(modelBuilder, item => item.DocumentoArquivoId, DeleteBehavior.Restrict);
         Arquivo<ContratoFunil>(modelBuilder, item => item.LogoArquivoId, DeleteBehavior.Restrict);
         Arquivo<ContratoFunil>(modelBuilder, item => item.FundoArquivoId, DeleteBehavior.Restrict);
+        Arquivo<ContratoFunil>(modelBuilder, item => item.AssinadoArquivoId, DeleteBehavior.Restrict);
         Arquivo<ContratoConta>(modelBuilder, item => item.LogoArquivoId, DeleteBehavior.Restrict);
         Arquivo<ContratoConta>(modelBuilder, item => item.FundoArquivoId, DeleteBehavior.Restrict);
         Arquivo<ContratoConta>(modelBuilder, item => item.WordArquivoId, DeleteBehavior.Restrict);
@@ -322,6 +323,8 @@ public static class Mapa
         var contrato = modelBuilder.Entity<ContratoFunil>();
         contrato.HasIndex(item => item.ContaId);
         contrato.Property(item => item.Situacao).HasConversion<string>();
+        contrato.Property(item => item.AssinadoArquivoNome).HasMaxLength(260);
+        contrato.Property(item => item.AssinadoArquivoTipoConteudo).HasMaxLength(100);
 
         var orcamento = modelBuilder.Entity<OrcamentoFunil>();
         orcamento.HasIndex(item => item.ContaId);

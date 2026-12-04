@@ -164,6 +164,61 @@ public class ArquivosPermissaoModuloTests
         await AssertNaoExiste(outra, logoId);
     }
 
+    /// <summary>
+    /// Cópia assinada por fora da Aralu, anexada ao contrato do funil: anexar no contrato em andamento o marca como
+    /// assinado, a troca apaga o arquivo anterior, remover não desfaz a assinatura e o cancelado não recebe arquivo.
+    /// </summary>
+    [Fact]
+    public async Task Arquivo_assinado_do_contrato_do_funil_segue_o_contrato_e_o_modulo_de_contratos()
+    {
+        var dono = await EntrarOrganizer();
+        var outra = await EntrarOrganizer();
+        var oportunidade = await Ler(await dono.PostAsJsonAsync("/api/v1/oportunidades", new
+        {
+            nome = "Casamento Nina",
+            estagio = "Contato inicial",
+            contatos = new[] { new { nome = "Nina", telefone = "11999990000" } },
+            contratante = ContratanteDeTeste.Completo,
+        }));
+        var oportunidadeId = oportunidade.GetProperty("id").GetGuid();
+        var proposta = await Ler(await dono.PostAsJsonAsync("/api/v1/orcamentos-funil", new { oportunidadeId, conteudo = "Proposta", valor = 5000 }));
+        Assert.Equal(HttpStatusCode.OK, (await dono.PostAsJsonAsync($"/api/v1/orcamentos-funil/{proposta.GetProperty("id").GetGuid()}/responder", new { tipo = "Aceitar" })).StatusCode);
+        var contrato = await Ler(await dono.PostAsJsonAsync("/api/v1/contratos-funil", new { oportunidadeId, conteudo = "Contrato" }));
+        var url = $"/api/v1/contratos-funil/{contrato.GetProperty("id").GetGuid()}/arquivo-assinado";
+        Assert.Equal(JsonValueKind.Null, contrato.GetProperty("arquivoAssinado").ValueKind);
+
+        Assert.Equal(HttpStatusCode.NotFound, (await outra.PostAsync(url, Pdf("alheio.pdf"))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await dono.PostAsync(url, new MultipartFormDataContent { { new ByteArrayContent(Encoding.ASCII.GetBytes("texto")), "arquivo", "nota.txt" } })).StatusCode);
+
+        var anexado = await Ler(await dono.PostAsync(url, Pdf("assinado.pdf")));
+        Assert.Equal("Assinado", anexado.GetProperty("situacao").GetString());
+        Assert.NotEqual(JsonValueKind.Null, anexado.GetProperty("assinadoEm").ValueKind);
+        Assert.Equal("assinado.pdf", anexado.GetProperty("arquivoAssinado").GetProperty("nome").GetString());
+        var arquivoId = anexado.GetProperty("arquivoAssinado").GetProperty("arquivoId").GetGuid();
+
+        var comModulo = await Convidar(dono, ["OrcamentosContratos"]);
+        var semModulo = await Convidar(dono, Modulos.Except(["OrcamentosContratos"]).ToArray());
+        await AssertAbre(dono, arquivoId, "pdf");
+        await AssertAbre(comModulo, arquivoId, "pdf");
+        await AssertNaoExiste(semModulo, arquivoId);
+        await AssertNaoExiste(outra, arquivoId);
+
+        var trocado = await Ler(await dono.PostAsync(url, Pdf("assinado-v2.pdf")));
+        var novoId = trocado.GetProperty("arquivoAssinado").GetProperty("arquivoId").GetGuid();
+        Assert.NotEqual(arquivoId, novoId);
+        await AssertNaoExiste(dono, arquivoId);
+        await AssertAbre(dono, novoId, "pdf");
+
+        var removido = await Ler(await dono.DeleteAsync(url));
+        Assert.Equal(JsonValueKind.Null, removido.GetProperty("arquivoAssinado").ValueKind);
+        Assert.Equal("Assinado", removido.GetProperty("situacao").GetString());
+        await AssertNaoExiste(dono, novoId);
+        Assert.Equal(HttpStatusCode.NotFound, (await dono.DeleteAsync(url)).StatusCode);
+
+        Assert.Equal(HttpStatusCode.OK, (await dono.PostAsync(url.Replace("/arquivo-assinado", "/cancelar"), null)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await dono.PostAsync(url, Pdf("tarde.pdf"))).StatusCode);
+    }
+
     private static async Task AssertAbre(HttpClient cliente, Guid arquivoId, string tipo)
     {
         var resposta = await cliente.GetAsync($"/api/v1/arquivos/{arquivoId}");

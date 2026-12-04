@@ -28,7 +28,8 @@ public sealed record ContratoFunilLeitura(
     Guid? FundoArquivoId = null,
     Guid? DocumentoArquivoId = null,
     bool Lancado = false,
-    Guid? EventoId = null);
+    Guid? EventoId = null,
+    ComprovantePagamentoLeitura? ArquivoAssinado = null);
 
 /// <summary>
 /// Nova cobrança da Gestão Financeira (SPEC-071): o cliente (existente ou novo), o evento opcional, o valor total e o parcelamento.
@@ -409,6 +410,71 @@ public sealed class ContratoFunilServico(IDados dados, IDadosContrato modelos, I
             return null;
         }, ct);
 
+    /// <summary>
+    /// Anexa (ou troca) a cópia assinada por fora da Aralu. No contrato em andamento, anexar também o marca como assinado:
+    /// quem guarda o documento assinado já tem a assinatura. A Aralu só guarda o arquivo, sem validar a assinatura.
+    /// </summary>
+    public async Task<Resultado<ContratoFunilLeitura>> AnexarAssinadoAsync(
+        Guid contaId,
+        Guid id,
+        Stream conteudo,
+        string? nomeArquivo,
+        CancellationToken ct)
+    {
+        var item = await dados.ObterContratoFunilAsync(contaId, id, ct);
+        if (item is null || arquivos is null)
+        {
+            return Resultado<ContratoFunilLeitura>.Erro(Codigos.Indisponivel, "Indisponível.");
+        }
+
+        if (item.Situacao == SituacaoContratoFunil.Cancelado)
+        {
+            return Resultado<ContratoFunilLeitura>.Erro(Codigos.Validacao, "Contrato cancelado não recebe o arquivo assinado.");
+        }
+
+        var guardado = await arquivos.GuardarDocumentoAsync(conteudo, nomeArquivo, contaId, ct);
+        if (!guardado.Ok || guardado.Valor is null)
+        {
+            return Resultado<ContratoFunilLeitura>.Erro(guardado.Falha!.Codigo, guardado.Falha.Mensagem);
+        }
+
+        var arquivo = guardado.Valor;
+        var anterior = item.AssinadoArquivoId;
+        item.AssinadoArquivoId = arquivo.Id;
+        item.AssinadoArquivoNome = arquivo.NomeOriginal.Length > 260 ? arquivo.NomeOriginal[..260] : arquivo.NomeOriginal;
+        item.AssinadoArquivoTipoConteudo = arquivo.TipoConteudo;
+        if (item.Situacao == SituacaoContratoFunil.EmAndamento)
+        {
+            item.Situacao = SituacaoContratoFunil.Assinado;
+            item.AssinadoEm = Relogio.Agora;
+        }
+
+        await dados.SalvarNegocioAsync(ct);
+        if (anterior is Guid antigo)
+        {
+            await arquivos.DescartarAsync(antigo, ct);
+        }
+
+        return await LerAposMudancaAsync(contaId, item, ct);
+    }
+
+    /// <summary>Tira o arquivo assinado e o apaga. A situação do contrato não muda.</summary>
+    public async Task<Resultado<ContratoFunilLeitura>> RemoverAssinadoAsync(Guid contaId, Guid id, CancellationToken ct)
+    {
+        var item = await dados.ObterContratoFunilAsync(contaId, id, ct);
+        if (item?.AssinadoArquivoId is not Guid arquivoId || arquivos is null)
+        {
+            return Resultado<ContratoFunilLeitura>.Erro(Codigos.Indisponivel, "Indisponível.");
+        }
+
+        item.AssinadoArquivoId = null;
+        item.AssinadoArquivoNome = null;
+        item.AssinadoArquivoTipoConteudo = null;
+        await dados.SalvarNegocioAsync(ct);
+        await arquivos.DescartarAsync(arquivoId, ct);
+        return await LerAposMudancaAsync(contaId, item, ct);
+    }
+
     public Task<Resultado<ContratoFunilLeitura>> CancelarAsync(Guid contaId, Guid id, CancellationToken ct) =>
         MudarAsync(contaId, id, item =>
         {
@@ -649,7 +715,13 @@ public sealed class ContratoFunilServico(IDados dados, IDadosContrato modelos, I
             FundoArquivoId: item.FundoArquivoId,
             DocumentoArquivoId: item.DocumentoArquivoId,
             Lancado: item.ValorLancado is not null,
-            EventoId: eventoId);
+            EventoId: eventoId,
+            ArquivoAssinado: item.AssinadoArquivoId is Guid assinadoId
+                ? new ComprovantePagamentoLeitura(
+                    assinadoId,
+                    item.AssinadoArquivoNome ?? "contrato-assinado",
+                    item.AssinadoArquivoTipoConteudo ?? "application/octet-stream")
+                : null);
     }
 
     /// <summary>Preenche o .docx do modelo com os dados reais e guarda o resultado; devolve o arquivo e o texto simples.</summary>

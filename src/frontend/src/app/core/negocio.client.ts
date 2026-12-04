@@ -1486,6 +1486,17 @@ export class NegocioClient {
     return this.http.post<ContratoFunil>(`${this.base}/api/v1/contratos-funil/${id}/assinar`, {});
   }
 
+  /** Anexa (ou troca) a cópia assinada por fora da Aralu; no contrato em andamento, também o marca como assinado. */
+  anexarAssinadoContratoFunil(id: string, arquivo: File) {
+    const dados = new FormData();
+    dados.append('arquivo', arquivo);
+    return this.http.post<ContratoFunil>(`${this.base}/api/v1/contratos-funil/${id}/arquivo-assinado`, dados);
+  }
+
+  removerAssinadoContratoFunil(id: string) {
+    return this.http.delete<ContratoFunil>(`${this.base}/api/v1/contratos-funil/${id}/arquivo-assinado`);
+  }
+
   cancelarContratoFunil(id: string) {
     return this.http.post<ContratoFunil>(`${this.base}/api/v1/contratos-funil/${id}/cancelar`, {});
   }
@@ -1861,6 +1872,8 @@ export interface ContratoFunil {
   eventoId?: string | null;
   /** Cobrança lançada na Gestão Financeira, sem passar pelo funil (SPEC-071). */
   lancado?: boolean;
+  /** Cópia assinada por fora da Aralu, anexada pelo organizador (JPG, PNG ou PDF). */
+  arquivoAssinado?: { arquivoId: string; nome: string; tipoConteudo: string } | null;
 }
 
 export interface OrcamentoFunil {

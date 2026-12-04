@@ -6,7 +6,7 @@ const LOGICAL = {
   'Arquivos.ContaId': null,
   'Clientes.FotoId': 'Arquivos', 'Eventos.ImagemId': 'Arquivos', 'Perfis.FotoId': 'Arquivos', 'Fornecedores.FotoId': 'Arquivos',
   'ItemInspiracao.ArquivoId': 'Arquivos', 'AnexosTarefa.ArquivoId': 'Arquivos', 'OrcamentoFornecedor.AnexoId': 'Arquivos',
-  'ContratosFunil.FundoArquivoId': 'Arquivos', 'ContratosFunil.LogoArquivoId': 'Arquivos', 'ContratosFunil.DocumentoArquivoId': 'Arquivos',
+  'ContratosFunil.FundoArquivoId': 'Arquivos', 'ContratosFunil.LogoArquivoId': 'Arquivos', 'ContratosFunil.DocumentoArquivoId': 'Arquivos', 'ContratosFunil.AssinadoArquivoId': 'Arquivos',
   'ContratosConta.FundoArquivoId': 'Arquivos', 'ContratosConta.LogoArquivoId': 'Arquivos', 'ContratosConta.WordArquivoId': 'Arquivos',
   'TarefasFunil.AnexoArquivoId': 'Arquivos', 'ContratosFornecedor.ComprovanteArquivoId': 'Arquivos',
   'ContratosFornecedor.ContratoAssinadoArquivoId': 'Arquivos', 'ParcelasContratoFornecedor.ComprovanteArquivoId': 'Arquivos',

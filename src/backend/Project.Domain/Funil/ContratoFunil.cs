@@ -45,6 +45,16 @@ public sealed class ContratoFunil : ITemConta
     /// <summary>Contrato gerado de modelo Word: o .docx já preenchido, no armazenamento de arquivos.</summary>
     public Guid? DocumentoArquivoId { get; set; }
 
+    /// <summary>
+    /// Cópia assinada por fora da Aralu (papel, gov.br ou outra ferramenta), anexada pelo organizador: JPG, PNG ou PDF.
+    /// A Aralu só guarda o arquivo; não coleta nem valida a assinatura.
+    /// </summary>
+    public Guid? AssinadoArquivoId { get; set; }
+
+    public string? AssinadoArquivoNome { get; set; }
+
+    public string? AssinadoArquivoTipoConteudo { get; set; }
+
     /// <summary>Parcelas a receber do cliente, copiadas do orçamento aprovado ao gerar o contrato (SPEC-040).</summary>
     public List<Project.Domain.Dinheiro.ParcelaContrato> Parcelas { get; set; } = [];
 }

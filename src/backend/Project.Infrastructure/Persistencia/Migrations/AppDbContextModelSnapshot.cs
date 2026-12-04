@@ -2530,6 +2530,17 @@ namespace Project.Infrastructure.Persistencia.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("AssinadoArquivoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AssinadoArquivoNome")
+                        .HasMaxLength(260)
+                        .HasColumnType("character varying(260)");
+
+                    b.Property<string>("AssinadoArquivoTipoConteudo")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<DateTimeOffset?>("AssinadoEm")
                         .HasColumnType("timestamp with time zone");
 
@@ -2573,6 +2584,8 @@ namespace Project.Infrastructure.Persistencia.Migrations
                         .HasColumnType("numeric(12,2)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AssinadoArquivoId");
 
                     b.HasIndex("ContaId");
 
@@ -4918,6 +4931,11 @@ namespace Project.Infrastructure.Persistencia.Migrations
 
             modelBuilder.Entity("Project.Domain.Funil.ContratoFunil", b =>
                 {
+                    b.HasOne("Project.Infrastructure.Persistencia.ArquivoRegistro", null)
+                        .WithMany()
+                        .HasForeignKey("AssinadoArquivoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Project.Domain.Equipe.ContaAssessoria", null)
                         .WithMany()
                         .HasForeignKey("ContaId")

@@ -3672,3 +3672,49 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204004748_ContratoFunilArquivoAssinado') THEN
+    ALTER TABLE "ContratosFunil" ADD "AssinadoArquivoId" uuid;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204004748_ContratoFunilArquivoAssinado') THEN
+    ALTER TABLE "ContratosFunil" ADD "AssinadoArquivoNome" character varying(260);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204004748_ContratoFunilArquivoAssinado') THEN
+    ALTER TABLE "ContratosFunil" ADD "AssinadoArquivoTipoConteudo" character varying(100);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204004748_ContratoFunilArquivoAssinado') THEN
+    CREATE INDEX "IX_ContratosFunil_AssinadoArquivoId" ON "ContratosFunil" ("AssinadoArquivoId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204004748_ContratoFunilArquivoAssinado') THEN
+    ALTER TABLE "ContratosFunil" ADD CONSTRAINT "FK_ContratosFunil_Arquivos_AssinadoArquivoId" FOREIGN KEY ("AssinadoArquivoId") REFERENCES "Arquivos" ("Id") ON DELETE RESTRICT;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204004748_ContratoFunilArquivoAssinado') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261204004748_ContratoFunilArquivoAssinado', '10.0.4');
+    END IF;
+END $EF$;
+COMMIT;
+

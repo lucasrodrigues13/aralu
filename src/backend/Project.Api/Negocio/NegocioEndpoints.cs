@@ -169,6 +169,8 @@ public static class NegocioEndpoints
         api.MapPut("/contratos-funil/{id:guid}", AtualizarContratoFunil).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
         api.MapPost("/contratos-funil/{id:guid}/enviar", EnviarContratoFunil).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
         api.MapPost("/contratos-funil/{id:guid}/assinar", AssinarContratoFunil).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
+        api.MapPost("/contratos-funil/{id:guid}/arquivo-assinado", AnexarAssinadoContratoFunil).DisableAntiforgery().RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
+        api.MapDelete("/contratos-funil/{id:guid}/arquivo-assinado", RemoverAssinadoContratoFunil).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
         api.MapPost("/contratos-funil/{id:guid}/cancelar", CancelarContratoFunil).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
         api.MapPost("/contratos-funil/{id:guid}/parcelas/{parcelaId:guid}/recebimentos", ReceberParcelaContratoFunil).RequireAuthorization(EquipeEndpoints.PoliticaFinanceiro);
         api.MapDelete("/contratos-funil/{id:guid}/parcelas/{parcelaId:guid}/recebimentos/ultimo", DesfazerRecebimentoContratoFunil).RequireAuthorization(EquipeEndpoints.PoliticaFinanceiro);
@@ -1464,6 +1466,30 @@ public static class NegocioEndpoints
 
     private static Task<IResult> AssinarContratoFunil(Guid id, ClaimsPrincipal usuario, ContratoFunilServico servico, CancellationToken ct) =>
         ComConta(usuario, conta => De(servico.AssinarAsync(conta, id, ct)));
+
+    /// <summary>Cópia assinada por fora da Aralu: JPG, JPEG, PNG ou PDF de até 5 MB, como os demais documentos.</summary>
+    private static Task<IResult> AnexarAssinadoContratoFunil(Guid id, HttpRequest request, ClaimsPrincipal usuario, ContratoFunilServico servico, CancellationToken ct) =>
+        ComConta(usuario, async conta =>
+        {
+            const string invalido = "O arquivo não foi aceito. Use JPG, JPEG, PNG ou PDF de até 5 MB.";
+            if (!request.HasFormContentType)
+            {
+                return Falha(new Falha(Codigos.Validacao, invalido));
+            }
+
+            var formulario = await request.ReadFormAsync(ct);
+            var arquivo = formulario.Files.GetFile("arquivo");
+            if (arquivo is null || arquivo.Length == 0 || arquivo.Length > 5 * 1024 * 1024)
+            {
+                return Falha(new Falha(Codigos.Validacao, invalido));
+            }
+
+            await using var fluxo = arquivo.OpenReadStream();
+            return await De(servico.AnexarAssinadoAsync(conta, id, fluxo, arquivo.FileName, ct));
+        });
+
+    private static Task<IResult> RemoverAssinadoContratoFunil(Guid id, ClaimsPrincipal usuario, ContratoFunilServico servico, CancellationToken ct) =>
+        ComConta(usuario, conta => De(servico.RemoverAssinadoAsync(conta, id, ct)));
 
     private static Task<IResult> CancelarContratoFunil(Guid id, ClaimsPrincipal usuario, ContratoFunilServico servico, CancellationToken ct) =>
         ComConta(usuario, conta => De(servico.CancelarAsync(conta, id, ct)));

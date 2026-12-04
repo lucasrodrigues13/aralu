@@ -25,6 +25,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute } from '@angular/router';
 import { FecharModal } from '../../shared/fechar-modal';
+import { ComprovanteDialog } from '../dinheiro/comprovante.dialog';
 import { Estado } from '../../shared/estado';
 import { Paginacao } from '../../shared/paginacao';
 
@@ -285,6 +286,9 @@ export class ContratoFunilVerDialog {
               } @else if (item.situacao === 'EmAndamento') {
                 <span class="text-xs text-muted">Não enviado</span>
               }
+              @if (item.arquivoAssinado) {
+                <span class="block text-xs text-muted">Arquivo assinado anexado</span>
+              }
               @if (item.lancado && !item.conteudo?.trim()) {
                 <span class="block text-xs text-muted">Lançado na Gestão Financeira</span>
               }
@@ -303,6 +307,13 @@ export class ContratoFunilVerDialog {
                   @if (item.situacao === 'EmAndamento') {
                     <button mat-menu-item type="button" (click)="enviar(item)"><mat-icon>send</mat-icon> Enviar contrato</button>
                     <button mat-menu-item type="button" (click)="assinar(item)"><mat-icon>draw</mat-icon> Marcar como assinado</button>
+                  }
+                  @if (item.arquivoAssinado; as assinado) {
+                    <button mat-menu-item type="button" (click)="abrirAssinado(assinado.arquivoId)"><mat-icon>open_in_new</mat-icon> Abrir contrato assinado</button>
+                    <button mat-menu-item type="button" (click)="anexarAssinado(item)"><mat-icon>upload_file</mat-icon> Trocar arquivo assinado</button>
+                    <button mat-menu-item type="button" (click)="removerAssinado(item)"><mat-icon>delete</mat-icon> Remover arquivo assinado</button>
+                  } @else {
+                    <button mat-menu-item type="button" (click)="anexarAssinado(item)"><mat-icon>upload_file</mat-icon> Anexar contrato assinado</button>
                   }
                   <button mat-menu-item type="button" (click)="cancelar(item)"><mat-icon>cancel</mat-icon> Cancelar contrato</button>
                   @if (item.situacao === 'EmAndamento' && auth.podeExcluirDoFunil(item.criadoPor)) {
@@ -370,8 +381,56 @@ export class ContratosFunilPage implements OnInit {
 
   protected assinar(item: ContratoFunil): void {
     this.negocio.assinarContratoFunil(item.id).subscribe({
-      next: () => { this.toast.sucesso('Contrato assinado.'); this.carregar(); },
+      next: () => { this.toast.sucesso('Contrato marcado como assinado.'); this.carregar(); },
       error: (erro: unknown) => this.toast.erro(mensagemDeErro(erro)),
+    });
+  }
+
+  /** Anexa (ou troca) a cópia assinada por fora da Aralu. No contrato em andamento, o servidor também o marca como assinado. */
+  protected anexarAssinado(item: ContratoFunil): void {
+    const troca = !!item.arquivoAssinado;
+    const titulo = `${troca ? 'Trocar arquivo assinado' : 'Contrato assinado'} · ${item.oportunidadeNome}`;
+    this.dialog.open(ComprovanteDialog, { ...DIALOG_PEQUENO, data: { titulo } }).afterClosed().subscribe((arquivo?: File) => {
+      if (!arquivo) return;
+      this.negocio.anexarAssinadoContratoFunil(item.id, arquivo).subscribe({
+        next: () => {
+          this.toast.sucesso(troca
+            ? 'Arquivo assinado trocado.'
+            : item.situacao === 'EmAndamento' ? 'Arquivo anexado. O contrato foi marcado como assinado.' : 'Arquivo assinado anexado.');
+          this.carregar();
+        },
+        error: (erro: unknown) => this.toast.erro(mensagemDeErro(erro)),
+      });
+    });
+  }
+
+  protected removerAssinado(item: ContratoFunil): void {
+    this.dialog.open(ConfirmaDialog, {
+      ...DIALOG_PEQUENO,
+      data: { titulo: 'Remover arquivo assinado', texto: 'O arquivo é apagado. O contrato continua marcado como assinado.', confirmar: 'Remover', destrutivo: true },
+    }).afterClosed().subscribe((ok) => {
+      if (!ok) return;
+      this.negocio.removerAssinadoContratoFunil(item.id).subscribe({
+        next: () => { this.toast.sucesso('Arquivo assinado removido.'); this.carregar(); },
+        error: (erro: unknown) => this.toast.erro(mensagemDeErro(erro)),
+      });
+    });
+  }
+
+  /** Abre o arquivo em outra aba; a janela é aberta antes da chamada de rede para o navegador não bloquear. */
+  protected abrirAssinado(arquivoId: string): void {
+    const janela = window.open('', '_blank');
+    this.negocio.baixarArquivo(arquivoId).subscribe({
+      next: (arquivo) => {
+        const url = URL.createObjectURL(arquivo);
+        if (janela) janela.location.href = url;
+        else window.open(url, '_blank');
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      },
+      error: (erro: unknown) => {
+        janela?.close();
+        this.toast.erro(mensagemDeErro(erro));
+      },
     });
   }
 

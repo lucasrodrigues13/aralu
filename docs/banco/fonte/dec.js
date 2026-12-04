@@ -10,6 +10,7 @@ module.exports = function aplicar(P, col) {
     'ContratosFunil.DocumentoArquivoId': FK('Arquivos', 'RESTRICT', 'Documento de contrato não pode sumir.'),
     'ContratosFunil.LogoArquivoId': FK('Arquivos', 'RESTRICT', 'Arquivo compartilhado com o modelo (SPEC-056).'),
     'ContratosFunil.FundoArquivoId': FK('Arquivos', 'RESTRICT', 'Arquivo compartilhado com o modelo (SPEC-056).'),
+    'ContratosFunil.AssinadoArquivoId': FK('Arquivos', 'RESTRICT', 'Cópia assinada do contrato não pode sumir.'),
     'ContratosConta.LogoArquivoId': FK('Arquivos', 'RESTRICT', 'Usado também pelos contratos gerados.'),
     'ContratosConta.FundoArquivoId': FK('Arquivos', 'RESTRICT', 'Usado também pelos contratos gerados.'),
     'ContratosConta.WordArquivoId': FK('Arquivos', 'RESTRICT', 'Modelo Word não pode sumir.'),

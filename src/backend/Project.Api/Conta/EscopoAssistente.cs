@@ -132,7 +132,7 @@ public static class EscopoAssistente
             donos.Add(new(null, SoDono: true));
         }
 
-        if (await Existe<ContratoFunil>(item => item.DocumentoArquivoId == arquivoId || item.LogoArquivoId == arquivoId || item.FundoArquivoId == arquivoId))
+        if (await Existe<ContratoFunil>(item => item.DocumentoArquivoId == arquivoId || item.LogoArquivoId == arquivoId || item.FundoArquivoId == arquivoId || item.AssinadoArquivoId == arquivoId))
         {
             donos.Add(new(Modulo.OrcamentosContratos));
         }
