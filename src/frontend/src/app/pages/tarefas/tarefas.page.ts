@@ -23,7 +23,7 @@ import { CampoDataComponent } from '../../shared/campo-data';
 import { deDataParaIso, formatarDiaCurto, hojeEmBrasilia, somarDiasIso } from '../../shared/data';
 import { GdDataPipe } from '../../shared/gd-data.pipe';
 import { GdDinheiroPipe } from '../../shared/gd-dinheiro.pipe';
-import { colunasPorDia, filtrarTarefas, FiltroTarefasLista } from './grupo-tarefa';
+import { colunasPorDia, filtrarTarefas, FiltroTarefasLista, valorDaEtapa } from './grupo-tarefa';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { TarefaFormDialog } from './tarefa-form.dialog';
 import { TarefaLeituraDialog } from './tarefa-leitura.dialog';
@@ -141,6 +141,11 @@ import { Paginacao } from '../../shared/paginacao';
           <mat-select [attr.aria-label]="'Serviço'" formControlName="servicoId">
             <mat-option value="">Todos</mat-option>
             @for (servico of servicos(); track servico.id) { <mat-option [value]="servico.id">{{ servico.nome }}</mat-option> }
+            @if (etapas().length > 0) {
+              <mat-optgroup label="Etapas">
+                @for (etapa of etapas(); track etapa.id) { <mat-option [value]="etapa.id">{{ etapa.nome }}</mat-option> }
+              </mat-optgroup>
+            }
           </mat-select>
         </mat-form-field>
         </div>
@@ -399,6 +404,14 @@ export class TarefasPage implements OnInit {
     const vistos = new Map<string, string>();
     for (const tarefa of this.tarefas()) {
       if (tarefa.servicoEventoId && tarefa.servico) vistos.set(tarefa.servicoEventoId, tarefa.servico);
+    }
+    return [...vistos.entries()].map(([id, nome]) => ({ id, nome }));
+  });
+  /** Etapas das tarefas listadas (SPEC-083): entram no filtro "Serviço", com o valor de etapa. */
+  protected readonly etapas = computed(() => {
+    const vistos = new Map<string, string>();
+    for (const tarefa of this.tarefas()) {
+      if (tarefa.etapaEventoId && tarefa.etapa) vistos.set(valorDaEtapa(tarefa.etapaEventoId), tarefa.etapa);
     }
     return [...vistos.entries()].map(([id, nome]) => ({ id, nome }));
   });

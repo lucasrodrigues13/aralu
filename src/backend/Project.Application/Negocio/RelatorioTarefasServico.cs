@@ -141,7 +141,8 @@ public sealed class RelatorioTarefasServico(IDados dados, IEnvioEmail email)
             hoje,
             perfil?.NomeEmpresa,
             cabecalho,
-            contatos);
+            contatos,
+            await EtapasAsync(contaId, tarefas, ct));
     }
 
     /// <summary>Uso interno com todos os eventos em andamento (só os liberados, para a assistente restrita).</summary>
@@ -171,13 +172,20 @@ public sealed class RelatorioTarefasServico(IDados dados, IEnvioEmail email)
             inicio,
             fim,
             hoje,
-            perfil?.NomeEmpresa);
+            perfil?.NomeEmpresa,
+            etapas: await EtapasAsync(contaId, tarefas, ct));
     }
 
     private Task<IReadOnlyDictionary<Guid, string>> ServicosAsync(Guid contaId, IReadOnlyList<Tarefa> tarefas, CancellationToken ct) =>
         dados.NomesDeServicosAsync(
             contaId,
             tarefas.Where(tarefa => tarefa.ServicoEventoId is not null).Select(tarefa => tarefa.ServicoEventoId!.Value).Distinct().ToArray(),
+            ct);
+
+    private Task<IReadOnlyDictionary<Guid, string>> EtapasAsync(Guid contaId, IReadOnlyList<Tarefa> tarefas, CancellationToken ct) =>
+        dados.NomesDeEtapasAsync(
+            contaId,
+            tarefas.Where(tarefa => tarefa.EtapaEventoId is not null).Select(tarefa => tarefa.EtapaEventoId!.Value).Distinct().ToArray(),
             ct);
 
     private static string? ValidarPeriodo(DateOnly? inicio, DateOnly? fim)

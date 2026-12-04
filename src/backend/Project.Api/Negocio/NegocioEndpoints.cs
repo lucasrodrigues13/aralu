@@ -97,6 +97,11 @@ public static class NegocioEndpoints
         api.MapDelete("/eventos/{id:guid}/imagem", RemoverImagemEvento).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
         api.MapGet("/eventos/{id:guid}/tarefas", TarefasDoEvento);
         api.MapPost("/eventos/{id:guid}/tarefas", CriarTarefa);
+        // Etapas do evento (SPEC-083): mesmas permissões das tarefas (módulo Tarefas em PermissaoPorRota).
+        api.MapGet("/eventos/{id:guid}/etapas", EtapasDoEvento);
+        api.MapPost("/eventos/{id:guid}/etapas", CriarEtapaDoEvento).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
+        api.MapPut("/eventos/{id:guid}/etapas/{etapaId:guid}", RenomearEtapaDoEvento).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
+        api.MapDelete("/eventos/{id:guid}/etapas/{etapaId:guid}", RemoverEtapaDoEvento).RequireAuthorization(policy => policy.RequireRole(Papeis.Equipe));
         api.MapGet("/tarefas", Tarefas);
         api.MapPut("/tarefas/{id:guid}", AtualizarTarefa);
         api.MapPost("/tarefas/{id:guid}/comentarios", ComentarTarefa);
@@ -807,6 +812,18 @@ public static class NegocioEndpoints
         {
             return await De(servico.DoEventoAsync(conta, id, Hoje(), ct));
         });
+
+    private static Task<IResult> EtapasDoEvento(Guid id, ClaimsPrincipal usuario, TarefaServico servico, CancellationToken ct) =>
+        ComConta(usuario, conta => De(servico.EtapasDoEventoAsync(conta, id, ct)));
+
+    private static Task<IResult> CriarEtapaDoEvento(Guid id, SalvarEtapaEvento pedido, ClaimsPrincipal usuario, TarefaServico servico, CancellationToken ct) =>
+        ComConta(usuario, conta => De(servico.CriarEtapaAsync(conta, id, pedido, ct)));
+
+    private static Task<IResult> RenomearEtapaDoEvento(Guid id, Guid etapaId, SalvarEtapaEvento pedido, ClaimsPrincipal usuario, TarefaServico servico, CancellationToken ct) =>
+        ComConta(usuario, conta => De(servico.RenomearEtapaAsync(conta, id, etapaId, pedido, ct)));
+
+    private static Task<IResult> RemoverEtapaDoEvento(Guid id, Guid etapaId, ClaimsPrincipal usuario, TarefaServico servico, CancellationToken ct) =>
+        ComConta(usuario, conta => De(servico.RemoverEtapaAsync(conta, id, etapaId, ct)));
 
     private static Task<IResult> CriarTarefa(Guid id, SalvarTarefa pedido, ClaimsPrincipal usuario, TarefaServico servico, IDados dados, CancellationToken ct) =>
         ComConta(usuario, async conta =>

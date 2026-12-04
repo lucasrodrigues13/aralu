@@ -12,7 +12,9 @@ public sealed record PreviaAplicarModelo(
     int TarefasExistentes,
     int ServicosExistentes,
     bool EventoSemData,
-    string Resumo);
+    string Resumo,
+    int EtapasNovas = 0,
+    int EtapasExistentes = 0);
 
 public sealed record PreviaSalvarComoModelo(
     string NomeSugerido,
@@ -20,7 +22,8 @@ public sealed record PreviaSalvarComoModelo(
     int Servicos,
     int TarefasSemPrazo,
     bool EventoSemData,
-    string Resumo);
+    string Resumo,
+    int Etapas = 0);
 
 /// <summary>
 /// Linha de "Adicionar tarefas em massa" no evento (SPEC-012 v3 §6.4). Serviço pelo cadastro (<c>ServicoContaId</c>)
@@ -74,8 +77,8 @@ public sealed class ModeloImportacaoServico(IDados dados, IPlanilhaTarefasModelo
             return Resultado<PreviaAplicarModelo>.Erro(montado.Falha!.Codigo, montado.Falha.Mensagem);
         }
 
-        var (tarefasNovas, servicosNovos, previa) = montado.Valor!;
-        await dados.AcrescentarTarefasEServicosAsync(tarefasNovas, servicosNovos, ct);
+        var (tarefasNovas, servicosNovos, etapasNovas, previa) = montado.Valor!;
+        await dados.AcrescentarTarefasEServicosAsync(tarefasNovas, servicosNovos, ct, etapasNovas);
         return Resultado<PreviaAplicarModelo>.Sucesso(previa);
     }
 
@@ -158,7 +161,7 @@ public sealed class ModeloImportacaoServico(IDados dados, IPlanilhaTarefasModelo
         var servicosDoEvento = new ServicosDoEvento(evento);
         var catalogo = new ModeloServico(dados);
         var existentes = (await dados.ListarTarefasAsync(contaId, eventoId, ct))
-            .Select(tarefa => ChaveTarefa(tarefa.ServicoEventoId, tarefa.Titulo))
+            .Select(tarefa => ChaveTarefa(tarefa.ServicoEventoId ?? tarefa.EtapaEventoId, tarefa.Titulo))
             .ToHashSet();
         var novas = new List<Tarefa>();
         var repetidas = 0;
@@ -220,19 +223,19 @@ public sealed class ModeloImportacaoServico(IDados dados, IPlanilhaTarefasModelo
         return Resultado<ResultadoEmMassa>.Sucesso(new ResultadoEmMassa(novas.Count, repetidas, servicosDoEvento.Novos.Count));
     }
 
-    private async Task<Resultado<(List<Tarefa> Tarefas, List<ServicoEvento> Servicos, PreviaAplicarModelo Previa)>> MontarAplicacaoAsync(
+    private async Task<Resultado<(List<Tarefa> Tarefas, List<ServicoEvento> Servicos, List<EtapaEvento> Etapas, PreviaAplicarModelo Previa)>> MontarAplicacaoAsync(
         Guid contaId, Guid eventoId, Guid modeloId, bool gravarCadastro, CancellationToken ct)
     {
         var evento = await dados.ObterEventoAsync(contaId, eventoId, ct);
         if (evento is null || evento.Situacao != SituacaoEvento.EmAndamento)
         {
-            return Resultado<(List<Tarefa>, List<ServicoEvento>, PreviaAplicarModelo)>.Erro(Codigos.Indisponivel, "Indisponível.");
+            return Resultado<(List<Tarefa>, List<ServicoEvento>, List<EtapaEvento>, PreviaAplicarModelo)>.Erro(Codigos.Indisponivel, "Indisponível.");
         }
 
         var modelo = await dados.ObterModeloAsync(contaId, modeloId, ct);
         if (modelo is null || modelo.Tipo != evento.Tipo)
         {
-            return Resultado<(List<Tarefa>, List<ServicoEvento>, PreviaAplicarModelo)>.Erro(Codigos.Indisponivel, "Indisponível.");
+            return Resultado<(List<Tarefa>, List<ServicoEvento>, List<EtapaEvento>, PreviaAplicarModelo)>.Erro(Codigos.Indisponivel, "Indisponível.");
         }
 
         // Serviços: mesmo serviço do cadastro, ou mesmo nome (SPEC-012 v3 §8.5).
@@ -263,9 +266,40 @@ public sealed class ModeloImportacaoServico(IDados dados, IPlanilhaTarefasModelo
             servicoDoModeloNoEvento[servico.Id] = doEvento.Id;
         }
 
-        // Tarefas: mesmo serviço e mesmo título já existem (SPEC-012 v3 §8.5).
+        // Etapas (SPEC-083): a etapa com o mesmo nome já existente no evento é reaproveitada, como o serviço.
+        var etapasDoEvento = (await dados.ListarEtapasEventoAsync(contaId, eventoId, ct)).ToList();
+        var proximaOrdemEtapa = etapasDoEvento.Count == 0 ? 0 : etapasDoEvento.Max(etapa => etapa.Ordem) + 1;
+        var etapasNovas = new List<EtapaEvento>();
+        var etapaDoModeloNoEvento = new Dictionary<Guid, Guid>();
+        var etapasExistentes = 0;
+        foreach (var etapa in modelo.Etapas.OrderBy(item => item.Ordem))
+        {
+            var chave = ChaveComparacao(etapa.Nome);
+            var doEvento = etapasDoEvento.FirstOrDefault(item => ChaveComparacao(item.Nome) == chave);
+            if (doEvento is null)
+            {
+                doEvento = new EtapaEvento
+                {
+                    Id = Guid.NewGuid(),
+                    ContaId = contaId,
+                    EventoId = evento.Id,
+                    Nome = etapa.Nome,
+                    Ordem = proximaOrdemEtapa++,
+                };
+                etapasDoEvento.Add(doEvento);
+                etapasNovas.Add(doEvento);
+            }
+            else if (!etapasNovas.Contains(doEvento))
+            {
+                etapasExistentes++;
+            }
+
+            etapaDoModeloNoEvento[etapa.Id] = doEvento.Id;
+        }
+
+        // Tarefas: mesmo grupo (serviço ou etapa) e mesmo título já existem (SPEC-012 v3 §8.5).
         var existentes = (await dados.ListarTarefasAsync(contaId, eventoId, ct))
-            .Select(tarefa => ChaveTarefa(tarefa.ServicoEventoId, tarefa.Titulo))
+            .Select(tarefa => ChaveTarefa(tarefa.ServicoEventoId ?? tarefa.EtapaEventoId, tarefa.Titulo))
             .ToHashSet();
         var tarefasNovas = new List<Tarefa>();
         var tarefasExistentes = 0;
@@ -274,13 +308,16 @@ public sealed class ModeloImportacaoServico(IDados dados, IPlanilhaTarefasModelo
             Guid? servicoEventoId = tarefa.ServicoModeloId is Guid servicoModeloId && servicoDoModeloNoEvento.TryGetValue(servicoModeloId, out var id)
                 ? id
                 : null;
-            if (!existentes.Add(ChaveTarefa(servicoEventoId, tarefa.Titulo)))
+            Guid? etapaEventoId = servicoEventoId is null && tarefa.EtapaModeloId is Guid etapaModeloId && etapaDoModeloNoEvento.TryGetValue(etapaModeloId, out var etapaId)
+                ? etapaId
+                : null;
+            if (!existentes.Add(ChaveTarefa(servicoEventoId ?? etapaEventoId, tarefa.Titulo)))
             {
                 tarefasExistentes++;
                 continue;
             }
 
-            tarefasNovas.Add(TarefaDoModelo(tarefa, evento, contaId, servicoEventoId));
+            tarefasNovas.Add(TarefaDoModelo(tarefa, evento, contaId, servicoEventoId, etapaEventoId));
         }
 
         servicosDoEvento.Ordenar();
@@ -291,14 +328,19 @@ public sealed class ModeloImportacaoServico(IDados dados, IPlanilhaTarefasModelo
             tarefasExistentes,
             servicosExistentes,
             semData,
-            $"{servicosDoEvento.Novos.Count} serviços e {tarefasNovas.Count} tarefas novos. {tarefasExistentes + servicosExistentes} já existem no evento e serão ignorados."
-            + (semData ? " O evento não tem data: os prazos aparecem quando a data for definida." : ""));
+            (modelo.Etapas.Count > 0
+                ? $"{servicosDoEvento.Novos.Count} serviços, {etapasNovas.Count} etapas e {tarefasNovas.Count} tarefas novos."
+                : $"{servicosDoEvento.Novos.Count} serviços e {tarefasNovas.Count} tarefas novos.")
+            + $" {tarefasExistentes + servicosExistentes + etapasExistentes} já existem no evento e serão ignorados."
+            + (semData ? " O evento não tem data: os prazos aparecem quando a data for definida." : ""),
+            etapasNovas.Count,
+            etapasExistentes);
 
-        return Resultado<(List<Tarefa>, List<ServicoEvento>, PreviaAplicarModelo)>.Sucesso((tarefasNovas, servicosDoEvento.Novos, previa));
+        return Resultado<(List<Tarefa>, List<ServicoEvento>, List<EtapaEvento>, PreviaAplicarModelo)>.Sucesso((tarefasNovas, servicosDoEvento.Novos, etapasNovas, previa));
     }
 
     /// <summary>Tarefa do evento a partir da tarefa do modelo (SPEC-012 v3 §8.8): pendente, papéis, prazo relativo.</summary>
-    private static Tarefa TarefaDoModelo(TarefaModelo origem, Evento evento, Guid contaId, Guid? servicoEventoId)
+    private static Tarefa TarefaDoModelo(TarefaModelo origem, Evento evento, Guid contaId, Guid? servicoEventoId, Guid? etapaEventoId)
     {
         var tarefaId = Guid.NewGuid();
         var tarefa = new Tarefa
@@ -318,6 +360,7 @@ public sealed class ModeloImportacaoServico(IDados dados, IPlanilhaTarefasModelo
                     ModeloServico.PapeisOuOrganizador(origem.Papeis()),
                     origem.Checklist.Select(item => item.ResponsavelPapel))),
             ServicoEventoId = servicoEventoId,
+            EtapaEventoId = etapaEventoId,
         };
         foreach (var papel in ModeloServico.PapeisOuOrganizador(origem.Papeis()))
         {
@@ -382,6 +425,16 @@ public sealed class ModeloImportacaoServico(IDados dados, IPlanilhaTarefasModelo
             });
         }
 
+        // Etapas do evento vão todas para o modelo, na mesma ordem (SPEC-083).
+        var etapaDoEventoNoModelo = new Dictionary<Guid, Guid>();
+        var ordemEtapa = 0;
+        foreach (var etapa in await dados.ListarEtapasEventoAsync(contaId, eventoId, ct))
+        {
+            var novoId = Guid.NewGuid();
+            etapaDoEventoNoModelo[etapa.Id] = novoId;
+            modelo.Etapas.Add(new EtapaModelo { Id = novoId, ModeloId = modelo.Id, Nome = etapa.Nome, Ordem = ordemEtapa++ });
+        }
+
         var semPrazo = 0;
         foreach (var tarefa in await dados.ListarTarefasAsync(contaId, eventoId, ct))
         {
@@ -398,6 +451,7 @@ public sealed class ModeloImportacaoServico(IDados dados, IPlanilhaTarefasModelo
                 Id = tarefaId,
                 ModeloId = modelo.Id,
                 ServicoModeloId = tarefa.ServicoEventoId is Guid servicoId && servicoDoEventoNoModelo.TryGetValue(servicoId, out var noModelo) ? noModelo : null,
+                EtapaModeloId = tarefa.ServicoEventoId is null && tarefa.EtapaEventoId is Guid etapaId && etapaDoEventoNoModelo.TryGetValue(etapaId, out var etapaNoModelo) ? etapaNoModelo : null,
                 Titulo = tarefa.Titulo,
                 Descricao = tarefa.Descricao,
                 PrazoRelativo = relativo,
@@ -426,9 +480,12 @@ public sealed class ModeloImportacaoServico(IDados dados, IPlanilhaTarefasModelo
             modelo.Servicos.Count,
             semPrazo,
             semData,
-            $"{modelo.Servicos.Count} serviços e {modelo.Tarefas.Count} tarefas."
+            (modelo.Etapas.Count > 0
+                ? $"{modelo.Servicos.Count} serviços, {modelo.Etapas.Count} etapas e {modelo.Tarefas.Count} tarefas."
+                : $"{modelo.Servicos.Count} serviços e {modelo.Tarefas.Count} tarefas.")
             + (semPrazo > 0 ? $" {semPrazo} tarefas ficarão sem prazo." : "")
-            + (semData ? " O evento não tem data: as tarefas com data exata vão sem prazo." : ""));
+            + (semData ? " O evento não tem data: as tarefas com data exata vão sem prazo." : ""),
+            modelo.Etapas.Count);
 
         return Resultado<(ModeloEvento, PreviaSalvarComoModelo)>.Sucesso((modelo, previa));
     }
@@ -446,7 +503,8 @@ public sealed class ModeloImportacaoServico(IDados dados, IPlanilhaTarefasModelo
         },
     };
 
-    private static string ChaveTarefa(Guid? servicoEventoId, string titulo) => $"{servicoEventoId}\u001f{ChaveComparacao(titulo)}";
+    /// <summary>Grupo é o serviço ou a etapa da tarefa (os ids não se repetem entre as duas tabelas); nulo = sem grupo.</summary>
+    private static string ChaveTarefa(Guid? grupoId, string titulo) => $"{grupoId}\u001f{ChaveComparacao(titulo)}";
 
     /// <summary>Serviços do evento por serviço do cadastro e por nome; cria os que faltam (sem gravar).</summary>
     private sealed class ServicosDoEvento(Evento evento)

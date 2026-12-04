@@ -139,6 +139,21 @@ public interface IDados
 
     Task<IReadOnlyDictionary<Guid, string>> NomesDeServicosAsync(Guid contaId, IReadOnlyCollection<Guid> servicoIds, CancellationToken ct);
 
+    Task<IReadOnlyDictionary<Guid, string>> NomesDeEtapasAsync(Guid contaId, IReadOnlyCollection<Guid> etapaIds, CancellationToken ct);
+
+    /// <summary>Etapas do evento (SPEC-083), na ordem de criação.</summary>
+    Task<IReadOnlyList<EtapaEvento>> ListarEtapasEventoAsync(Guid contaId, Guid eventoId, CancellationToken ct);
+
+    /// <summary>Etapa do evento, rastreada (para renomear).</summary>
+    Task<EtapaEvento?> ObterEtapaEventoAsync(Guid contaId, Guid eventoId, Guid etapaId, CancellationToken ct);
+
+    Task InserirEtapaEventoAsync(EtapaEvento etapa, CancellationToken ct);
+
+    Task SalvarEtapaEventoAsync(CancellationToken ct);
+
+    /// <summary>Tira a etapa do evento; as tarefas dela ficam sem grupo ("Sem serviço"). Nenhuma tarefa é apagada.</summary>
+    Task RemoverEtapaEventoAsync(Guid etapaId, CancellationToken ct);
+
     Task ConcluirTarefasLigadasAsync(Guid contaId, Guid servicoId, CancellationToken ct);
 
     /// <summary>Assistentes ativas da conta (SPEC-032): podem ser responsáveis de tarefas.</summary>
@@ -175,11 +190,12 @@ public interface IDados
 
     Task SalvarTarefaAsync(CancellationToken ct);
 
-    /// <summary>Acrescenta tarefas e serviços do evento num único SaveChanges (SPEC-012).</summary>
+    /// <summary>Acrescenta tarefas, serviços e etapas do evento num único SaveChanges (SPEC-012, SPEC-083).</summary>
     Task AcrescentarTarefasEServicosAsync(
         IReadOnlyList<Tarefa> tarefas,
         IReadOnlyList<ServicoEvento> servicos,
-        CancellationToken ct);
+        CancellationToken ct,
+        IReadOnlyList<EtapaEvento>? etapas = null);
 
     Task<string?> NomeDoEventoAsync(Guid contaId, Guid eventoId, CancellationToken ct);
 

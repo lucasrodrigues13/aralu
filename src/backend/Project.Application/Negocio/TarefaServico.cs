@@ -34,7 +34,8 @@ public sealed record SalvarTarefa(
     bool AtualizarServico,
     IReadOnlyList<ResponsavelPedido>? Responsaveis,
     IReadOnlyList<ItemChecklistPedido>? Checklist,
-    int? PrazoRelativo = null);
+    int? PrazoRelativo = null,
+    Guid? EtapaEventoId = null);
 
 public sealed record ComentarioPedido(string? Texto);
 
@@ -74,7 +75,14 @@ public sealed record TarefaLeitura(
     GrupoPrazo? GrupoPrazo,
     bool EventoEmAndamento,
     IReadOnlyList<string> Tags,
-    bool Atrasada = false);
+    bool Atrasada = false,
+    Guid? EtapaEventoId = null,
+    string? Etapa = null);
+
+/// <summary>Etapa do evento (SPEC-083): grupo de tarefas com nome livre, no mesmo nível do serviço.</summary>
+public sealed record EtapaEventoLeitura(Guid Id, string Nome, int Ordem);
+
+public sealed record SalvarEtapaEvento(string? Nome);
 
 public sealed record ContextoEvento(string Nome, SituacaoEvento Situacao, DateTimeOffset? CriadoEm, IReadOnlyList<string> Tags);
 
@@ -235,10 +243,9 @@ public sealed class TarefaServico(IDados dados, Arquivos.IArmazenamentoArquivo a
             return Resultado<TarefaLeitura>.Erro(Codigos.Validacao, erroVisibilidade);
         }
 
-        if (pedido.AtualizarServico && pedido.ServicoEventoId is Guid servicoId
-            && await dados.ObterServicoEventoAsync(contaId, eventoId, servicoId, ct) is null)
+        if (await FalhaDeGrupoAsync(contaId, eventoId, pedido, ct) is Falha grupo)
         {
-            return Resultado<TarefaLeitura>.Erro(Codigos.Validacao, "Escolha um serviço deste evento.");
+            return Resultado<TarefaLeitura>.Erro(grupo.Codigo, grupo.Mensagem);
         }
 
         var tarefa = new Tarefa
@@ -254,6 +261,7 @@ public sealed class TarefaServico(IDados dados, Arquivos.IArmazenamentoArquivo a
             Prioridade = pedido.Prioridade ?? PrioridadeTarefa.Media,
             Visibilidade = pedido.Visibilidade ?? VisibilidadeTarefa.SoEu,
             ServicoEventoId = pedido.AtualizarServico ? pedido.ServicoEventoId : null,
+            EtapaEventoId = pedido.AtualizarServico ? pedido.EtapaEventoId : null,
         };
         AplicarResponsaveis(tarefa, contaId, pedido.Responsaveis);
         AplicarChecklist(tarefa, contaId, pedido.Checklist);
@@ -331,10 +339,9 @@ public sealed class TarefaServico(IDados dados, Arquivos.IArmazenamentoArquivo a
             }
         }
 
-        if (pedido.AtualizarServico && pedido.ServicoEventoId is Guid servicoId
-            && await dados.ObterServicoEventoAsync(contaId, tarefa.EventoId, servicoId, ct) is null)
+        if (await FalhaDeGrupoAsync(contaId, tarefa.EventoId, pedido, ct) is Falha grupo)
         {
-            return Resultado<TarefaLeitura>.Erro(Codigos.Validacao, "Escolha um serviço deste evento.");
+            return Resultado<TarefaLeitura>.Erro(grupo.Codigo, grupo.Mensagem);
         }
 
         tarefa.Titulo = titulo;
@@ -353,9 +360,11 @@ public sealed class TarefaServico(IDados dados, Arquivos.IArmazenamentoArquivo a
             tarefa.Visibilidade = novaVisibilidade;
         }
 
+        // O grupo da tarefa (serviço ou etapa) muda junto: escolher um tira o outro (SPEC-083).
         if (pedido.AtualizarServico)
         {
             tarefa.ServicoEventoId = pedido.ServicoEventoId;
+            tarefa.EtapaEventoId = pedido.EtapaEventoId;
         }
 
         if (pedido.Responsaveis is not null)
@@ -408,6 +417,144 @@ public sealed class TarefaServico(IDados dados, Arquivos.IArmazenamentoArquivo a
             CriadoEm = Relogio.Agora,
         }, ct);
         return Resultado<TarefaLeitura>.Sucesso(await LerUmaAsync(contaId, tarefa, hoje, ct));
+    }
+
+    public async Task<Resultado<IReadOnlyList<EtapaEventoLeitura>>> EtapasDoEventoAsync(Guid contaId, Guid eventoId, CancellationToken ct)
+    {
+        if (!await dados.EventoDaContaAsync(contaId, eventoId, ct))
+        {
+            return Resultado<IReadOnlyList<EtapaEventoLeitura>>.Erro(Codigos.Indisponivel, "Indisponível.");
+        }
+
+        return Resultado<IReadOnlyList<EtapaEventoLeitura>>.Sucesso(
+            (await dados.ListarEtapasEventoAsync(contaId, eventoId, ct)).Select(LerEtapa).ToArray());
+    }
+
+    /// <summary>Cria uma etapa no evento (SPEC-083): nome obrigatório e único no evento, sem diferenciar maiúsculas.</summary>
+    public async Task<Resultado<EtapaEventoLeitura>> CriarEtapaAsync(Guid contaId, Guid eventoId, SalvarEtapaEvento pedido, CancellationToken ct)
+    {
+        var situacaoEvento = await dados.SituacaoDoEventoAsync(contaId, eventoId, ct);
+        if (situacaoEvento is null)
+        {
+            return Resultado<EtapaEventoLeitura>.Erro(Codigos.Indisponivel, "Indisponível.");
+        }
+
+        if (situacaoEvento != SituacaoEvento.EmAndamento)
+        {
+            return Resultado<EtapaEventoLeitura>.Erro(Codigos.Validacao, "O evento não está em andamento.");
+        }
+
+        var etapas = await dados.ListarEtapasEventoAsync(contaId, eventoId, ct);
+        if (FalhaDeNomeDaEtapa(pedido.Nome, etapas, null) is Falha falha)
+        {
+            return Resultado<EtapaEventoLeitura>.Erro(falha.Codigo, falha.Mensagem);
+        }
+
+        var etapa = new EtapaEvento
+        {
+            Id = Guid.NewGuid(),
+            ContaId = contaId,
+            EventoId = eventoId,
+            Nome = Domain.Comum.Texto.Limpo(pedido.Nome)!,
+            Ordem = etapas.Count == 0 ? 0 : etapas.Max(item => item.Ordem) + 1,
+        };
+        await dados.InserirEtapaEventoAsync(etapa, ct);
+        return Resultado<EtapaEventoLeitura>.Sucesso(LerEtapa(etapa));
+    }
+
+    public async Task<Resultado<EtapaEventoLeitura>> RenomearEtapaAsync(Guid contaId, Guid eventoId, Guid etapaId, SalvarEtapaEvento pedido, CancellationToken ct)
+    {
+        var etapa = await dados.ObterEtapaEventoAsync(contaId, eventoId, etapaId, ct);
+        if (etapa is null)
+        {
+            return Resultado<EtapaEventoLeitura>.Erro(Codigos.Indisponivel, "Indisponível.");
+        }
+
+        if (await dados.SituacaoDoEventoAsync(contaId, eventoId, ct) != SituacaoEvento.EmAndamento)
+        {
+            return Resultado<EtapaEventoLeitura>.Erro(Codigos.Validacao, "O evento não está em andamento.");
+        }
+
+        if (FalhaDeNomeDaEtapa(pedido.Nome, await dados.ListarEtapasEventoAsync(contaId, eventoId, ct), etapa.Id) is Falha falha)
+        {
+            return Resultado<EtapaEventoLeitura>.Erro(falha.Codigo, falha.Mensagem);
+        }
+
+        etapa.Nome = Domain.Comum.Texto.Limpo(pedido.Nome)!;
+        await dados.SalvarEtapaEventoAsync(ct);
+        return Resultado<EtapaEventoLeitura>.Sucesso(LerEtapa(etapa));
+    }
+
+    /// <summary>Remove a etapa do evento; as tarefas dela ficam sem grupo ("Sem serviço"). Nenhuma tarefa é apagada.</summary>
+    public async Task<Resultado<bool>> RemoverEtapaAsync(Guid contaId, Guid eventoId, Guid etapaId, CancellationToken ct)
+    {
+        var etapa = await dados.ObterEtapaEventoAsync(contaId, eventoId, etapaId, ct);
+        if (etapa is null)
+        {
+            return Resultado<bool>.Erro(Codigos.Indisponivel, "Indisponível.");
+        }
+
+        if (await dados.SituacaoDoEventoAsync(contaId, eventoId, ct) != SituacaoEvento.EmAndamento)
+        {
+            return Resultado<bool>.Erro(Codigos.Validacao, "O evento não está em andamento.");
+        }
+
+        await dados.RemoverEtapaEventoAsync(etapa.Id, ct);
+        return Resultado<bool>.Sucesso(true);
+    }
+
+    private static EtapaEventoLeitura LerEtapa(EtapaEvento etapa) => new(etapa.Id, etapa.Nome, etapa.Ordem);
+
+    private static Falha? FalhaDeNomeDaEtapa(string? nome, IReadOnlyList<EtapaEvento> etapas, Guid? ignorar)
+    {
+        var limpo = Domain.Comum.Texto.Limpo(nome);
+        if (limpo is null)
+        {
+            return new Falha(Codigos.Validacao, "Informe o nome da etapa.");
+        }
+
+        if (limpo.Length > EtapaModelo.NomeMaximo)
+        {
+            return new Falha(Codigos.Validacao, $"Use até {EtapaModelo.NomeMaximo} caracteres no nome da etapa.");
+        }
+
+        var chave = Domain.Comum.Texto.ChaveComparacao(limpo);
+        return etapas.Any(etapa => etapa.Id != ignorar && Domain.Comum.Texto.ChaveComparacao(etapa.Nome) == chave)
+            ? new Falha(Codigos.Validacao, $"Já existe uma etapa chamada \"{limpo}\" neste evento.")
+            : null;
+    }
+
+    /// <summary>
+    /// Grupo da tarefa (SPEC-083): serviço ou etapa do próprio evento, nunca os dois. Só vale quando o pedido muda o
+    /// grupo (<c>AtualizarServico</c>); mandar a etapa sem isso também é recusado, para o pedido não ser ignorado calado.
+    /// </summary>
+    private async Task<Falha?> FalhaDeGrupoAsync(Guid contaId, Guid eventoId, SalvarTarefa pedido, CancellationToken ct)
+    {
+        if (pedido.ServicoEventoId is not null && pedido.EtapaEventoId is not null)
+        {
+            return new Falha(Codigos.Validacao, ModeloServico.ServicoEEtapa);
+        }
+
+        if (!pedido.AtualizarServico)
+        {
+            return pedido.EtapaEventoId is null
+                ? null
+                : new Falha(Codigos.Validacao, "Para mudar a etapa da tarefa, envie atualizarServico.");
+        }
+
+        if (pedido.ServicoEventoId is Guid servicoId
+            && await dados.ObterServicoEventoAsync(contaId, eventoId, servicoId, ct) is null)
+        {
+            return new Falha(Codigos.Validacao, "Escolha um serviço deste evento.");
+        }
+
+        if (pedido.EtapaEventoId is Guid etapaId
+            && !(await dados.ListarEtapasEventoAsync(contaId, eventoId, ct)).Any(etapa => etapa.Id == etapaId))
+        {
+            return new Falha(Codigos.Validacao, "Escolha uma etapa deste evento.");
+        }
+
+        return null;
     }
 
     /// <summary>Marca um item da checklist como feito, cancelado (riscado) ou pendente, sem regravar a tarefa.</summary>
@@ -504,7 +651,11 @@ public sealed class TarefaServico(IDados dados, Arquivos.IArmazenamentoArquivo a
             contaId,
             tarefas.Where(tarefa => tarefa.ServicoEventoId is not null).Select(tarefa => tarefa.ServicoEventoId!.Value).Distinct().ToArray(),
             ct);
-        return tarefas.Select(tarefa => Ler(tarefa, contextos, servicos, hoje)).ToArray();
+        var etapas = await dados.NomesDeEtapasAsync(
+            contaId,
+            tarefas.Where(tarefa => tarefa.EtapaEventoId is not null).Select(tarefa => tarefa.EtapaEventoId!.Value).Distinct().ToArray(),
+            ct);
+        return tarefas.Select(tarefa => Ler(tarefa, contextos, servicos, etapas, hoje)).ToArray();
     }
 
     private async Task<TarefaLeitura> LerUmaAsync(Guid contaId, Tarefa tarefa, DateOnly hoje, CancellationToken ct)
@@ -517,6 +668,7 @@ public sealed class TarefaServico(IDados dados, Arquivos.IArmazenamentoArquivo a
         Tarefa tarefa,
         IReadOnlyDictionary<Guid, ContextoEvento> contextos,
         IReadOnlyDictionary<Guid, string> servicos,
+        IReadOnlyDictionary<Guid, string> etapas,
         DateOnly hoje)
     {
         contextos.TryGetValue(tarefa.EventoId, out var contexto);
@@ -525,6 +677,12 @@ public sealed class TarefaServico(IDados dados, Arquivos.IArmazenamentoArquivo a
         if (tarefa.ServicoEventoId is Guid servicoId)
         {
             servicos.TryGetValue(servicoId, out servico);
+        }
+
+        string? etapa = null;
+        if (tarefa.EtapaEventoId is Guid etapaId)
+        {
+            etapas.TryGetValue(etapaId, out etapa);
         }
 
         var responsaveis = tarefa.Responsaveis
@@ -572,7 +730,9 @@ public sealed class TarefaServico(IDados dados, Arquivos.IArmazenamentoArquivo a
             GruposDePrazo.Classificar(tarefa.Situacao, tarefa.Prazo, criadoEm, hoje),
             contexto?.Situacao == SituacaoEvento.EmAndamento,
             contexto?.Tags ?? [],
-            RegrasPeriodoTarefa.Atrasada(tarefa.Situacao, tarefa.Prazo, hoje));
+            RegrasPeriodoTarefa.Atrasada(tarefa.Situacao, tarefa.Prazo, hoje),
+            tarefa.EtapaEventoId,
+            etapa);
     }
 
     private static void AplicarResponsaveis(Tarefa tarefa, Guid contaId, IReadOnlyList<ResponsavelPedido>? pedidos)

@@ -41,7 +41,7 @@ export type AcaoLeitura = 'editar' | 'mudou' | false;
         <div><dt>Responsáveis</dt><dd>{{ responsaveis() }}</dd></div>
         <div><dt>Visibilidade</dt><dd>{{ rotulo(visibilidades, tarefa().visibilidade) }}</dd></div>
         <div><dt>Prioridade</dt><dd>{{ rotulo(prioridades, tarefa().prioridade) }}</dd></div>
-        <div><dt>Serviço</dt><dd>{{ tarefa().servico || '—' }}</dd></div>
+        <div><dt>{{ tarefa().etapa && !tarefa().servico ? 'Etapa' : 'Serviço' }}</dt><dd>{{ tarefa().servico || tarefa().etapa || '—' }}</dd></div>
       </dl>
       @if (tarefa().descricao) { <p>{{ tarefa().descricao }}</p> }
 

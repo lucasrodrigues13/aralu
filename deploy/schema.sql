@@ -3718,3 +3718,130 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204012838_EtapasNasTarefas') THEN
+    ALTER TABLE "Tarefas" ADD "EtapaEventoId" uuid;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204012838_EtapasNasTarefas') THEN
+    ALTER TABLE "TarefaModelo" ADD "EtapaModeloId" uuid;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204012838_EtapasNasTarefas') THEN
+    CREATE TABLE "EtapaEvento" (
+        "Id" uuid NOT NULL,
+        "ContaId" uuid NOT NULL,
+        "EventoId" uuid NOT NULL,
+        "Nome" character varying(200) NOT NULL,
+        "Ordem" integer NOT NULL,
+        CONSTRAINT "PK_EtapaEvento" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_EtapaEvento_Contas_ContaId" FOREIGN KEY ("ContaId") REFERENCES "Contas" ("Id") ON DELETE RESTRICT,
+        CONSTRAINT "FK_EtapaEvento_Eventos_EventoId" FOREIGN KEY ("EventoId") REFERENCES "Eventos" ("Id") ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204012838_EtapasNasTarefas') THEN
+    CREATE TABLE "EtapaModelo" (
+        "Id" uuid NOT NULL,
+        "ContaId" uuid NOT NULL,
+        "ModeloId" uuid NOT NULL,
+        "Nome" character varying(200) NOT NULL,
+        "Ordem" integer NOT NULL,
+        CONSTRAINT "PK_EtapaModelo" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_EtapaModelo_Contas_ContaId" FOREIGN KEY ("ContaId") REFERENCES "Contas" ("Id") ON DELETE RESTRICT,
+        CONSTRAINT "FK_EtapaModelo_Modelos_ModeloId" FOREIGN KEY ("ModeloId") REFERENCES "Modelos" ("Id") ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204012838_EtapasNasTarefas') THEN
+    CREATE INDEX "IX_Tarefas_EtapaEventoId" ON "Tarefas" ("EtapaEventoId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204012838_EtapasNasTarefas') THEN
+    ALTER TABLE "Tarefas" ADD CONSTRAINT "CK_Tarefas_ServicoOuEtapa" CHECK ("ServicoEventoId" IS NULL OR "EtapaEventoId" IS NULL);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204012838_EtapasNasTarefas') THEN
+    CREATE INDEX "IX_TarefaModelo_EtapaModeloId" ON "TarefaModelo" ("EtapaModeloId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204012838_EtapasNasTarefas') THEN
+    ALTER TABLE "TarefaModelo" ADD CONSTRAINT "CK_TarefaModelo_ServicoOuEtapa" CHECK ("ServicoModeloId" IS NULL OR "EtapaModeloId" IS NULL);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204012838_EtapasNasTarefas') THEN
+    CREATE INDEX "IX_EtapaEvento_ContaId" ON "EtapaEvento" ("ContaId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204012838_EtapasNasTarefas') THEN
+    CREATE INDEX "IX_EtapaEvento_EventoId" ON "EtapaEvento" ("EventoId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204012838_EtapasNasTarefas') THEN
+    CREATE INDEX "IX_EtapaModelo_ContaId" ON "EtapaModelo" ("ContaId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204012838_EtapasNasTarefas') THEN
+    CREATE INDEX "IX_EtapaModelo_ModeloId" ON "EtapaModelo" ("ModeloId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204012838_EtapasNasTarefas') THEN
+    ALTER TABLE "TarefaModelo" ADD CONSTRAINT "FK_TarefaModelo_EtapaModelo_EtapaModeloId" FOREIGN KEY ("EtapaModeloId") REFERENCES "EtapaModelo" ("Id") ON DELETE SET NULL;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204012838_EtapasNasTarefas') THEN
+    ALTER TABLE "Tarefas" ADD CONSTRAINT "FK_Tarefas_EtapaEvento_EtapaEventoId" FOREIGN KEY ("EtapaEventoId") REFERENCES "EtapaEvento" ("Id") ON DELETE SET NULL;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204012838_EtapasNasTarefas') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261204012838_EtapasNasTarefas', '10.0.4');
+    END IF;
+END $EF$;
+COMMIT;
+

@@ -4,9 +4,14 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { AssistentesClient } from '../../core/assistentes.client';
-import { NegocioClient, Tarefa } from '../../core/negocio.client';
+import { EtapaEvento, NegocioClient, Tarefa } from '../../core/negocio.client';
 import { ToastService } from '../../core/toast.service';
 import { EventoTarefasComponent } from './evento-tarefas.component';
+import { valorDaEtapa } from './grupo-tarefa';
+
+/** Serviços e etapas do evento que o cliente falso devolve (SPEC-083). */
+let servicosDoEvento: { id: string; nome: string }[] = [];
+let etapasDoEvento: EtapaEvento[] = [];
 
 function tarefa(parcial: Partial<Tarefa> & Pick<Tarefa, 'id' | 'titulo'>): Tarefa {
   return {
@@ -44,7 +49,8 @@ function montar(situacaoEvento: string, tarefas: Tarefa[], dialogo: Pick<MatDial
       {
         provide: NegocioClient,
         useValue: {
-          evento: () => of({ situacao: situacaoEvento, tipo: 'Casamento', servicos: [], data: '2026-12-21' }),
+          evento: () => of({ situacao: situacaoEvento, tipo: 'Casamento', servicos: servicosDoEvento, data: '2026-12-21' }),
+          etapasDoEvento: () => of(etapasDoEvento),
           tarefasDoEvento: () => of(tarefas),
         },
       },
@@ -60,7 +66,89 @@ function montar(situacaoEvento: string, tarefas: Tarefa[], dialogo: Pick<MatDial
 }
 
 describe('Tarefas do evento no Resumo', () => {
-  afterEach(() => TestBed.resetTestingModule());
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    servicosDoEvento = [];
+    etapasDoEvento = [];
+    localStorage.removeItem('aralu.tarefas-evento.modo');
+  });
+
+  function comEtapas(): Tarefa[] {
+    servicosDoEvento = [{ id: 's1', nome: 'Música' }, { id: 's2', nome: 'Buffet' }];
+    etapasDoEvento = [{ id: 'e1', nome: 'Reta final', ordem: 0 }, { id: 'e2', nome: 'Pós-evento', ordem: 1 }];
+    return [
+      tarefa({ id: '1', titulo: 'Contratar banda', servicoEventoId: 's1', servico: 'Música', prazo: '2026-11-18' }),
+      tarefa({ id: '2', titulo: 'Conferir lista', etapaEventoId: 'e1', etapa: 'Reta final', prazo: '2026-12-15' }),
+      tarefa({ id: '3', titulo: 'Solta' }),
+    ];
+  }
+
+  const textos = (raiz: HTMLElement, seletor: string) => [...raiz.querySelectorAll(seletor)].map((item) => item.textContent?.trim() ?? '');
+
+  it('começa por tempo faltante e a visão por serviço mostra serviços, etapas e Sem serviço, com os vazios', () => {
+    const fixture = montar('EmAndamento', comEtapas());
+    const raiz = fixture.nativeElement as HTMLElement;
+
+    expect(raiz.querySelector('.modo-agrupamento [aria-checked="true"]')?.textContent).toContain('Por tempo faltante');
+    expect(textos(raiz, '.nome-grupo')).toEqual(['1 mês antes', '6 dias antes', 'Sem prazo']);
+
+    const porServico = [...raiz.querySelectorAll<HTMLButtonElement>('.modo-agrupamento button')].find((botao) => botao.textContent?.includes('Por serviço'))!;
+    porServico.click();
+    fixture.detectChanges();
+
+    expect(textos(raiz, '.nome-grupo')).toEqual(['Música', 'Buffet', 'Reta final', 'Pós-evento', 'Sem serviço']);
+    expect(textos(raiz, '.contagem-grupo')).toEqual(['1 tarefa', '0 tarefas', '1 tarefa', '0 tarefas', '1 tarefa']);
+    // Os blocos começam recolhidos, cada um com o seu "+ Tarefa".
+    expect(raiz.querySelectorAll('tr.linha-tarefa').length).toBe(0);
+    expect(raiz.querySelectorAll('.grupo-acoes').length).toBe(5);
+    expect(localStorage.getItem('aralu.tarefas-evento.modo')).toBe('servico');
+  });
+
+  it('lembra a visão escolhida no navegador', () => {
+    localStorage.setItem('aralu.tarefas-evento.modo', 'servico');
+    const raiz = montar('EmAndamento', comEtapas()).nativeElement as HTMLElement;
+
+    expect(raiz.querySelector('.modo-agrupamento [aria-checked="true"]')?.textContent).toContain('Por serviço');
+    expect(textos(raiz, '.nome-grupo')[0]).toBe('Música');
+  });
+
+  it('o filtro Serviço lista as etapas e filtra por etapa nas duas visões', () => {
+    const fixture = montar('EmAndamento', comEtapas());
+    const raiz = fixture.nativeElement as HTMLElement;
+    const componente = fixture.componentInstance as unknown as {
+      servicoEvento: { set(valor: string): void };
+      trocarModo(modo: string): void;
+    };
+
+    componente.servicoEvento.set(valorDaEtapa('e1'));
+    fixture.detectChanges();
+
+    expect(raiz.textContent).toContain('1 tarefa encontrada');
+    expect(textos(raiz, 'tr.linha-tarefa .link-nome')).toEqual(['Conferir lista']);
+
+    componente.trocarModo('servico');
+    fixture.detectChanges();
+
+    // Filtrando, só fica o bloco com tarefa encontrada, e ele já vem aberto.
+    expect(textos(raiz, '.nome-grupo')).toEqual(['Reta final']);
+    expect(textos(raiz, 'tr.linha-tarefa .link-nome')).toEqual(['Conferir lista']);
+  });
+
+  it('"+ Tarefa" do bloco abre o formulário apontando para a etapa', () => {
+    localStorage.setItem('aralu.tarefas-evento.modo', 'servico');
+    let dados: unknown;
+    const fixture = montar('EmAndamento', comEtapas(), {
+      open: ((_componente: unknown, config: { data: unknown }) => {
+        dados = config.data;
+        return { afterClosed: () => of(false) };
+      }) as never,
+    });
+    const raiz = fixture.nativeElement as HTMLElement;
+
+    (raiz.querySelector('[aria-label="Nova tarefa em Reta final"]') as HTMLButtonElement).click();
+
+    expect(dados).toEqual({ eventoId: 'evento-1', etapaEventoId: 'e1' });
+  });
 
   it('agrupa as tarefas pela distância até o evento', () => {
     const fixture = montar('EmAndamento', [

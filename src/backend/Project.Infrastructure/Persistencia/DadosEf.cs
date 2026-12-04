@@ -282,6 +282,12 @@ public sealed class DadosEf(AppDbContext banco) : IDados
             banco.Entry(vinculo).State = EntityState.Detached;
         }
 
+        foreach (var etapa in modelo.Etapas.ToList())
+        {
+            banco.Entry(etapa).State = EntityState.Detached;
+        }
+
+        modelo.Etapas.Clear();
         modelo.Servicos.Clear();
         modelo.Tarefas.Clear();
         modelo.Vinculos.Clear();
@@ -291,6 +297,7 @@ public sealed class DadosEf(AppDbContext banco) : IDados
             .ExecuteDeleteAsync(ct);
         await banco.Set<TarefaModelo>().Where(tarefa => tarefa.ModeloId == modeloId).ExecuteDeleteAsync(ct);
         await banco.Set<ServicoModelo>().Where(servico => servico.ModeloId == modeloId).ExecuteDeleteAsync(ct);
+        await banco.Set<EtapaModelo>().Where(etapa => etapa.ModeloId == modeloId).ExecuteDeleteAsync(ct);
         await banco.Set<VinculoModeloEvento>().Where(vinculo => vinculo.ModeloId == modeloId).ExecuteDeleteAsync(ct);
     }
 
@@ -312,6 +319,11 @@ public sealed class DadosEf(AppDbContext banco) : IDados
         if (modelo.Servicos.Count > 0)
         {
             banco.Set<ServicoModelo>().AddRange(modelo.Servicos);
+        }
+
+        if (modelo.Etapas.Count > 0)
+        {
+            banco.Set<EtapaModelo>().AddRange(modelo.Etapas);
         }
 
         if (modelo.Tarefas.Count > 0)
@@ -619,6 +631,51 @@ public sealed class DadosEf(AppDbContext banco) : IDados
         return servicos.ToDictionary(servico => servico.Id, servico => servico.Nome);
     }
 
+    public async Task<IReadOnlyDictionary<Guid, string>> NomesDeEtapasAsync(
+        Guid contaId,
+        IReadOnlyCollection<Guid> etapaIds,
+        CancellationToken ct)
+    {
+        if (etapaIds.Count == 0)
+        {
+            return new Dictionary<Guid, string>();
+        }
+
+        var etapas = await banco.Set<EtapaEvento>().AsNoTracking()
+            .Where(etapa => etapa.ContaId == contaId && etapaIds.Contains(etapa.Id))
+            .Select(etapa => new { etapa.Id, etapa.Nome })
+            .ToListAsync(ct);
+        return etapas.ToDictionary(etapa => etapa.Id, etapa => etapa.Nome);
+    }
+
+    public async Task<IReadOnlyList<EtapaEvento>> ListarEtapasEventoAsync(Guid contaId, Guid eventoId, CancellationToken ct) =>
+        await banco.Set<EtapaEvento>().AsNoTracking()
+            .Where(etapa => etapa.ContaId == contaId && etapa.EventoId == eventoId)
+            .OrderBy(etapa => etapa.Ordem).ThenBy(etapa => etapa.Nome)
+            .ToListAsync(ct);
+
+    public Task<EtapaEvento?> ObterEtapaEventoAsync(Guid contaId, Guid eventoId, Guid etapaId, CancellationToken ct) =>
+        banco.Set<EtapaEvento>().FirstOrDefaultAsync(
+            etapa => etapa.Id == etapaId && etapa.EventoId == eventoId && etapa.ContaId == contaId,
+            ct);
+
+    public async Task InserirEtapaEventoAsync(EtapaEvento etapa, CancellationToken ct)
+    {
+        banco.Set<EtapaEvento>().Add(etapa);
+        await banco.SaveChangesAsync(ct);
+    }
+
+    public Task SalvarEtapaEventoAsync(CancellationToken ct) => banco.SaveChangesAsync(ct);
+
+    public async Task RemoverEtapaEventoAsync(Guid etapaId, CancellationToken ct)
+    {
+        // As tarefas ficam sem grupo antes de a etapa sair; a FK (SET NULL) cobre o que escapar daqui.
+        await banco.Tarefas
+            .Where(tarefa => tarefa.EtapaEventoId == etapaId)
+            .ExecuteUpdateAsync(atualizacao => atualizacao.SetProperty(tarefa => tarefa.EtapaEventoId, (Guid?)null), ct);
+        await banco.Set<EtapaEvento>().Where(etapa => etapa.Id == etapaId).ExecuteDeleteAsync(ct);
+    }
+
     public Task ConcluirTarefasLigadasAsync(Guid contaId, Guid servicoId, CancellationToken ct)
     {
         // ExecuteUpdate não passa pelo SaveChanges: a data de conclusão (SPEC-082 §12.2) vai junto aqui.
@@ -645,7 +702,8 @@ public sealed class DadosEf(AppDbContext banco) : IDados
     public async Task AcrescentarTarefasEServicosAsync(
         IReadOnlyList<Tarefa> tarefas,
         IReadOnlyList<ServicoEvento> servicos,
-        CancellationToken ct)
+        CancellationToken ct,
+        IReadOnlyList<EtapaEvento>? etapas = null)
     {
         if (tarefas.Count > 0)
         {
@@ -657,7 +715,12 @@ public sealed class DadosEf(AppDbContext banco) : IDados
             banco.Set<ServicoEvento>().AddRange(servicos);
         }
 
-        if (tarefas.Count > 0 || servicos.Count > 0)
+        if (etapas is { Count: > 0 })
+        {
+            banco.Set<EtapaEvento>().AddRange(etapas);
+        }
+
+        if (tarefas.Count > 0 || servicos.Count > 0 || etapas is { Count: > 0 })
         {
             await banco.SaveChangesAsync(ct);
         }
@@ -1864,6 +1927,7 @@ public sealed class DadosEf(AppDbContext banco) : IDados
     private IQueryable<ModeloEvento> ModelosCompletos() =>
         banco.Modelos
             .Include(modelo => modelo.Servicos)
+            .Include(modelo => modelo.Etapas)
             .Include(modelo => modelo.Tarefas).ThenInclude(tarefa => tarefa.Checklist)
             .Include(modelo => modelo.Vinculos)
             .AsSplitQuery();

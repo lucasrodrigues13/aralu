@@ -27,7 +27,8 @@ public sealed record TarefaDoRelatorio(
     IReadOnlyList<string> Responsaveis,
     int ChecklistFeitos,
     int ChecklistTotal,
-    DateTimeOffset? ConcluidaEm);
+    DateTimeOffset? ConcluidaEm,
+    string? Etapa = null);
 
 /// <summary>
 /// Números do topo. <c>Total</c> e <c>Concluidas</c> são do evento inteiro (barra de progresso); os outros, do período.
@@ -93,7 +94,8 @@ public static class MontagemRelatorioTarefas
         DateOnly hoje,
         string? assessoria = null,
         EventoDoRelatorio? evento = null,
-        IReadOnlyList<ContatoDoRelatorio>? contatos = null)
+        IReadOnlyList<ContatoDoRelatorio>? contatos = null,
+        IReadOnlyDictionary<Guid, string>? etapas = null)
     {
         var consideradas = tarefas
             .Where(tarefa => publico == PublicoRelatorio.Interno || VisivelParaCliente(tarefa.Visibilidade))
@@ -137,7 +139,8 @@ public static class MontagemRelatorioTarefas
             Responsaveis(tarefa, publico, nomes, contaId),
             tarefa.Checklist.Count(item => !item.Cancelado && item.Feito),
             tarefa.Checklist.Count(item => !item.Cancelado),
-            tarefa.ConcluidaEm);
+            tarefa.ConcluidaEm,
+            tarefa.EtapaEventoId is Guid etapa && etapas is not null && etapas.TryGetValue(etapa, out var nomeEtapa) ? nomeEtapa : null);
 
         IReadOnlyList<TarefaDoRelatorio> PorPrazo(IEnumerable<Tarefa> lista) => lista
             .OrderBy(tarefa => tarefa.Prazo is null)
