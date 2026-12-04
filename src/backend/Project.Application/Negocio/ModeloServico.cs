@@ -293,11 +293,19 @@ public sealed class ModeloServico(IDados dados)
             return Resultado<ModeloLeitura>.Erro(Codigos.Indisponivel, "Indisponível.");
         }
 
+        var copia = Copiar(origem, contaId, origem.Nome + " (cópia)");
+        await dados.InserirModeloAsync(copia, ct);
+        return Resultado<ModeloLeitura>.Sucesso(Ler(copia, await CadastroAsync(contaId, ct)));
+    }
+
+    /// <summary>Cópia completa, com ids novos, para a conta dada. Usada pelo clone da própria conta e pelo clone de modelo global (SPEC-084). <paramref name="servicoConta"/> e <paramref name="biblioteca"/> trocam o serviço do cadastro e o modelo vinculado pelos da conta de destino; sem eles, ficam os mesmos (clone na própria conta).</summary>
+    public static ModeloEvento Copiar(ModeloEvento origem, Guid contaId, string nome, Func<ServicoModelo, Guid?>? servicoConta = null, Func<VinculoModeloEvento, Guid?>? biblioteca = null)
+    {
         var copia = new ModeloEvento
         {
             Id = Guid.NewGuid(),
             ContaId = contaId,
-            Nome = origem.Nome + " (cópia)",
+            Nome = nome,
             Tipo = origem.Tipo,
             PermiteGerais = origem.PermiteGerais,
             PermitePlanejamento = origem.PermitePlanejamento,
@@ -315,7 +323,7 @@ public sealed class ModeloServico(IDados dados)
             {
                 Id = novoId,
                 ModeloId = copia.Id,
-                ServicoContaId = servico.ServicoContaId,
+                ServicoContaId = servicoConta is null ? servico.ServicoContaId : servicoConta(servico),
                 Nome = servico.Nome,
                 ValorEstimado = servico.ValorEstimado,
             });
@@ -339,17 +347,22 @@ public sealed class ModeloServico(IDados dados)
 
         foreach (var vinculo in origem.Vinculos)
         {
+            // Entre contas, o vínculo aponta para a cópia do modelo vinculado; sem cópia, o vínculo não vem.
+            if ((biblioteca is null ? vinculo.BibliotecaId : biblioteca(vinculo)) is not Guid bibliotecaId)
+            {
+                continue;
+            }
+
             copia.Vinculos.Add(new VinculoModeloEvento
             {
                 Id = Guid.NewGuid(),
                 ModeloId = copia.Id,
                 Tipo = vinculo.Tipo,
-                BibliotecaId = vinculo.BibliotecaId,
+                BibliotecaId = bibliotecaId,
             });
         }
 
-        await dados.InserirModeloAsync(copia, ct);
-        return Resultado<ModeloLeitura>.Sucesso(Ler(copia, await CadastroAsync(contaId, ct)));
+        return copia;
     }
 
     public async Task<Resultado<bool>> ExcluirAsync(Guid contaId, Guid id, CancellationToken ct)
@@ -535,7 +548,7 @@ public sealed class ModeloServico(IDados dados)
         return null;
     }
 
-    internal static ModeloLeitura Ler(ModeloEvento modelo, IReadOnlyDictionary<Guid, string> cadastro) => new(
+    public static ModeloLeitura Ler(ModeloEvento modelo, IReadOnlyDictionary<Guid, string> cadastro) => new(
         modelo.Id,
         modelo.Nome,
         modelo.Tipo,

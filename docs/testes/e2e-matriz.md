@@ -58,13 +58,13 @@ Guarda: `D` = donaGuard, `F` = financeiroGuard, `M:x` = moduloGuard(x), `A` = ad
 | `/oportunidades`, `/leads-rsvp`, `/tarefas-funil`, `/relatorios-funil`, `/modelos-servicos-funil` | M:Funil | ✓ | ✓ | ✗ | — |
 | `/orcamentos-funil`, `/contratos-funil`, `/modelos-orcamento-funil` | M:OrcamentosContratos | ✓ | ✓ | ✗ | — |
 | `/conta`, `/ajuda`, `/sem-acesso`, `/conta-bloqueada` | auth | ✓ | ✓ | ✓ | — |
-| `/admin`, `/admin/planos`, `/admin/contas/:id` | A | ✗ | ✗ | ✗ | — |
+| `/admin`, `/admin/planos`, `/admin/modelos-globais`, `/admin/contas/:id` | A | ✗ | ✗ | ✗ | — |
 
 Para cada módulo, testar também Ver × Editar × Excluir (`AcaoModulo`): assistente só com Ver não vê botões e a API devolve 403.
 
 ## 3. Jornadas (ordem do spec serial)
 
-1. **Admin** — cadastra 3 planos (com recursos LigacoesIa, MensagensIa e Integracoes combinados), edita, consulta usuários/assistentes, força situação de assinatura de uma conta.
+1. **Admin** — cadastra 3 planos (com recursos LigacoesIa, MensagensIa e Integracoes combinados), edita, consulta usuários/assistentes, força situação de assinatura de uma conta. Modelos globais (SPEC-084, `01-admin/modelos-globais.spec.ts`): cria o modelo na conta vitrine, publica e despublica pela tela; a assinante vê o acervo, lê e copia; rascunho, outra conta e assistente sem permissão ficam de fora.
 2. **Assinaturas** — 3 donos, um por plano: Trial → assinar (Cartão e Pix) → cancelar → reativar → cancelar → reativar; trocar plano (upgrade pró-rata, downgrade, desistir da troca); webhook pago/atrasado/duplicado/fora de ordem; relógio: trial expira, EmAtraso → Bloqueada, faturas do ciclo.
 3. **Dono configura** — perfil, propostas, estágios do funil, modelos (todos), fornecedores, serviços; 2 grupos de acesso × 2 assistentes; desativar/reativar/excluir assistente; reenviar convite.
 4. **Assistentes** — cada uma loga e faz o que o grupo permite; tenta o que não permite (UI e API).

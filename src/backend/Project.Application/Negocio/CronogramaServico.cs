@@ -76,6 +76,9 @@ public sealed class CronogramaServico(IDados dados)
         modelo.Itens.Clear();
         foreach (var item in montado.Valor.Itens)
         {
+            // Id vazio: o EF gera um novo e grava como inclusão. Com Id preenchido ele trata o registro como já existente
+            // e tenta um UPDATE que não acha linha nenhuma, e o salvamento falha (o mesmo cuidado de InspiracaoServico).
+            item.Id = Guid.Empty;
             modelo.Itens.Add(item);
         }
 
@@ -91,11 +94,19 @@ public sealed class CronogramaServico(IDados dados)
             return Resultado<CronogramaLeitura>.Erro(Codigos.Indisponivel, "Indisponível.");
         }
 
+        var copia = Copiar(origem, contaId, origem.Titulo + " (cópia)");
+        await dados.InserirCronogramaAsync(copia, ct);
+        return Resultado<CronogramaLeitura>.Sucesso(Ler(copia));
+    }
+
+    /// <summary>Cópia completa, com ids novos, para a conta dada. Usada pelo clone da própria conta e pelo clone de modelo global (SPEC-084).</summary>
+    public static ModeloCronograma Copiar(ModeloCronograma origem, Guid contaId, string nome)
+    {
         var copia = new ModeloCronograma
         {
             Id = Guid.NewGuid(),
             ContaId = contaId,
-            Titulo = origem.Titulo + " (cópia)",
+            Titulo = nome,
             Descricao = origem.Descricao,
         };
         foreach (var item in origem.Itens.OrderBy(valor => valor.Ordem))
@@ -114,8 +125,7 @@ public sealed class CronogramaServico(IDados dados)
             });
         }
 
-        await dados.InserirCronogramaAsync(copia, ct);
-        return Resultado<CronogramaLeitura>.Sucesso(Ler(copia));
+        return copia;
     }
 
     public async Task<Resultado<bool>> ExcluirAsync(Guid contaId, Guid id, CancellationToken ct)

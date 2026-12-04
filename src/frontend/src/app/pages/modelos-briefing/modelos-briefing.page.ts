@@ -16,10 +16,11 @@ import { GdDataPipe } from '../../shared/gd-data.pipe';
 import { Estado } from '../../shared/estado';
 import { ImportarBriefingDialog } from './importar-briefing.dialog';
 import { BriefingEditorDialog } from './briefing-editor.dialog';
+import { ModelosGlobais } from '../modelos/modelos-globais';
 
 @Component({
   selector: 'app-modelos-briefing',
-  imports: [MatCardModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule, MatTableModule, GdDataPipe, MatTooltipModule, Estado],
+  imports: [ModelosGlobais, MatCardModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule, MatTableModule, GdDataPipe, MatTooltipModule, Estado],
   template: `
     <mat-card class="cardWithShadow">
       <div class="p-6">
@@ -29,6 +30,7 @@ import { BriefingEditorDialog } from './briefing-editor.dialog';
         </div>
       </div>
       <mat-card-content class="border-t border-border">
+      <app-modelos-globais tipo="briefing" (clonado)="carregar()" />
       <div class="barra-lista">
         <div class="barra-lista-filtros">
           <div class="campo w-full sm:w-64">
@@ -142,7 +144,7 @@ export class ModelosBriefingPage implements OnInit {
     });
   }
 
-  private carregar(): void {
+  protected carregar(): void {
     this.negocio.briefings(this.busca()).subscribe({
       next: (lista) => { this.lista.set(lista); this.carregado.set(true); },
       error: (erro: unknown) => { this.carregado.set(true); this.toast.erro(mensagemDeErro(erro)); },

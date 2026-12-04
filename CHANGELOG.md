@@ -2,6 +2,39 @@
 
 Todas as mudanças relevantes da Aralu, por versão. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento semântico (MAJOR.MINOR.PATCH). O passo a passo está na skill `.claude/skills/versao-release`.
 
+## [2.0.0] - 2026-12-04
+
+### Adicionado
+- Modelos Aralu: modelos prontos da plataforma em cada tela de modelo (evento, contrato, briefing, roteiro, cronograma, inspirações, mensagens, serviços e orçamento). A assinante vê em somente leitura e copia para a conta dela com "Usar este modelo"; a cópia é dela e o original não muda (SPEC-084).
+- Admin: tela Modelos globais, para criar, publicar e despublicar os modelos da plataforma (SPEC-084).
+- Etapas nas tarefas do modelo de evento e do evento, com a visão por serviço na aba de tarefas (SPEC-083).
+- Relatórios: grupo Relatórios no menu, relatório de tarefas para a cliente e planilhas .xlsx com a identidade visual (SPEC-082).
+- Manual de Uso no menu e botão de ajuda em cada tela, que abre o manual na seção da tela (SPEC-080, 081).
+- Busca geral (Ctrl+K), ícones novos, tabelas em cartões no celular e menu lateral mais estreito e recolhível.
+- Assinatura: estorno no prazo de arrependimento de 7 dias e convite de cadastro com plano e desconto em % ou R$ (SPEC-070).
+- Evento: aviso ao casal quando muda data, horário ou local; tipo de evento "Outro" com nome livre; nome do evento na edição.
+- Contratos: contrato de modelo Word em PDF e arquivo assinado anexado ao contrato do funil.
+- Financeiro: nova cobrança na Gestão Financeira. Hoje: os cartões abrem a lista já filtrada.
+- Conta: força da senha e regras à vista. Tarefas: o cliente responsável vê a tarefa, e a criação ficou mais rápida.
+
+### Alterado
+- Visual da marca: cores, tipografia e tamanhos com contraste WCAG AA, título por tela e navegação por teclado.
+- Editor de modelo de evento salva sozinho, sem botão "Salvar".
+
+### Corrigido
+- Salvar um modelo de briefing, roteiro ou cronograma que já tinha perguntas ou itens dava erro.
+- PDF do contrato Word com o fundo até as bordas e número de página; imagem do Word não some mais na prévia.
+- Aviso de mudança do evento não para no primeiro destinatário com falha.
+
+### Segurança
+- O arquivo só abre para quem tem a permissão do recurso a que ele pertence.
+- Rota de validação de saque do Asaas, que recusa todo saque.
+
+## [1.0.2] - 2026-11-30
+
+### Alterado
+- Pré-lançamento: app.aralu.com.br mostra a tela "Lançamento em breve" e o /api de aralu.com.br responde 503, então ninguém se cadastra em produção nem dispara chamada ao Asaas até o banco ser zerado. A landing continua no ar.
+
 ## [1.0.1] - 2026-11-28
 
 ### Corrigido

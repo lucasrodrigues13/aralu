@@ -17,6 +17,13 @@ export function contaDoVisitante(): string | null {
   }
 }
 
+/** Conta que o Admin está operando. `vitrine`: a conta dos modelos globais (SPEC-084). */
+export interface ContaDoAdmin {
+  id: string;
+  email: string;
+  vitrine?: boolean;
+}
+
 export interface Sessao {
   token: string;
   email: string;
@@ -69,7 +76,7 @@ export function permissoesDaArea(area: {
 export class AuthService {
   private readonly sessao = signal<Sessao | null>(this.ler());
   /** Conta organizer que o admin está operando (Início Admin); vai no cabeçalho de cada pedido. */
-  readonly contaSelecionada = signal<{ id: string; email: string } | null>(this.lerConta());
+  readonly contaSelecionada = signal<ContaDoAdmin | null>(this.lerConta());
   readonly permissoes = signal<Permissoes | null>(null);
 
   constructor() {
@@ -148,7 +155,7 @@ export class AuthService {
     this.marcarVisitante();
   }
 
-  selecionarConta(conta: { id: string; email: string } | null): void {
+  selecionarConta(conta: ContaDoAdmin | null): void {
     if (conta) {
       sessionStorage.setItem(CHAVE_CONTA, JSON.stringify(conta));
     } else {
@@ -158,7 +165,7 @@ export class AuthService {
     this.contaSelecionada.set(conta);
   }
 
-  private lerConta(): { id: string; email: string } | null {
+  private lerConta(): ContaDoAdmin | null {
     try {
       const conta = JSON.parse(sessionStorage.getItem(CHAVE_CONTA) ?? 'null');
       return conta?.id ? conta : null;

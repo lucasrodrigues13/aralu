@@ -19,4 +19,10 @@ public sealed class ContaAssessoria
 
     /// <summary>Versão dos termos aceita. O conteúdo dos termos é a pendência 4 da SPEC-062.</summary>
     public string? VersaoTermos { get; set; }
+
+    /// <summary>
+    /// Conta vitrine da plataforma (SPEC-084): guarda os modelos globais. Existe no máximo uma, criada na inicialização.
+    /// Não tem assinatura, ninguém entra nela por login e ela não aparece como conta para o Admin.
+    /// </summary>
+    public bool Vitrine { get; set; }
 }

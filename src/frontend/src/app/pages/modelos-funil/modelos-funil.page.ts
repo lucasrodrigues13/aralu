@@ -24,6 +24,7 @@ import {
 } from './pagina-aceite';
 import { FecharModal } from '../../shared/fechar-modal';
 import { Estado } from '../../shared/estado';
+import { ModelosGlobais } from '../modelos/modelos-globais';
 
 type TipoModelo = 'servico' | 'orcamento';
 
@@ -201,7 +202,7 @@ export class ModeloFunilDialog {
 
 @Component({
   selector: 'app-modelos-funil',
-  imports: [MatCardModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule, MatTableModule, MatTooltipModule, Estado],
+  imports: [ModelosGlobais, MatCardModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule, MatTableModule, MatTooltipModule, Estado],
   template: `
     <mat-card class="cardWithShadow">
       <div class="p-6">
@@ -211,6 +212,7 @@ export class ModeloFunilDialog {
         </div>
       </div>
       <mat-card-content class="border-t border-border">
+      <app-modelos-globais [tipo]="tipo === 'servico' ? 'servico-funil' : 'orcamento-funil'" (clonado)="carregar()" />
       <div class="barra-lista">
         <div class="barra-lista-filtros">
           <div class="campo w-full sm:w-64">
@@ -324,7 +326,7 @@ export class ModelosFunilPage implements OnInit {
     });
   }
 
-  private carregar(): void {
+  protected carregar(): void {
     const req: Observable<Array<ModeloServicoFunil | ModeloOrcamentoFunil>> =
       this.tipo === 'servico' ? this.negocio.modelosServicoFunil(this.busca()) : this.negocio.modelosOrcamentoFunil(this.busca());
     req.subscribe({

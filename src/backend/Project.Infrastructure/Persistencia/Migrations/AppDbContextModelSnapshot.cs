@@ -1261,9 +1261,16 @@ namespace Project.Infrastructure.Persistencia.Migrations
                     b.Property<string>("VersaoTermos")
                         .HasColumnType("text");
 
+                    b.Property<bool>("Vitrine")
+                        .HasColumnType("boolean");
+
                     b.HasKey("Id");
 
                     b.HasIndex("DonoUsuarioId");
+
+                    b.HasIndex("Vitrine")
+                        .IsUnique()
+                        .HasFilter("\"Vitrine\"");
 
                     b.ToTable("Contas", (string)null);
                 });
@@ -3477,6 +3484,43 @@ namespace Project.Infrastructure.Persistencia.Migrations
                     b.ToTable("ModelosCronograma");
                 });
 
+            modelBuilder.Entity("Project.Domain.Modelos.ModeloGlobal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Descricao")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<Guid>("ModeloId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("PublicadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PublicadoPorUsuarioId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ModeloId");
+
+                    b.HasIndex("PublicadoPorUsuarioId");
+
+                    b.HasIndex("Tipo", "ModeloId")
+                        .IsUnique();
+
+                    b.ToTable("ModelosGlobais", (string)null);
+                });
+
             modelBuilder.Entity("Project.Domain.Modelos.ModeloInspiracao", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5339,6 +5383,15 @@ namespace Project.Infrastructure.Persistencia.Migrations
                     b.HasOne("Project.Domain.Equipe.ContaAssessoria", null)
                         .WithMany()
                         .HasForeignKey("ContaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Project.Domain.Modelos.ModeloGlobal", b =>
+                {
+                    b.HasOne("Project.Infrastructure.Conta.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("PublicadoPorUsuarioId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

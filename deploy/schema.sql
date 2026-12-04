@@ -3845,3 +3845,65 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204034155_ModelosGlobais') THEN
+    ALTER TABLE "Contas" ADD "Vitrine" boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204034155_ModelosGlobais') THEN
+    CREATE TABLE "ModelosGlobais" (
+        "Id" uuid NOT NULL,
+        "Tipo" character varying(20) NOT NULL,
+        "ModeloId" uuid NOT NULL,
+        "Descricao" character varying(300),
+        "PublicadoEm" timestamp with time zone NOT NULL,
+        "PublicadoPorUsuarioId" text NOT NULL,
+        CONSTRAINT "PK_ModelosGlobais" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_ModelosGlobais_AspNetUsers_PublicadoPorUsuarioId" FOREIGN KEY ("PublicadoPorUsuarioId") REFERENCES "AspNetUsers" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204034155_ModelosGlobais') THEN
+    CREATE UNIQUE INDEX "IX_Contas_Vitrine" ON "Contas" ("Vitrine") WHERE "Vitrine";
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204034155_ModelosGlobais') THEN
+    CREATE INDEX "IX_ModelosGlobais_ModeloId" ON "ModelosGlobais" ("ModeloId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204034155_ModelosGlobais') THEN
+    CREATE INDEX "IX_ModelosGlobais_PublicadoPorUsuarioId" ON "ModelosGlobais" ("PublicadoPorUsuarioId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204034155_ModelosGlobais') THEN
+    CREATE UNIQUE INDEX "IX_ModelosGlobais_Tipo_ModeloId" ON "ModelosGlobais" ("Tipo", "ModeloId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261204034155_ModelosGlobais') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261204034155_ModelosGlobais', '10.0.4');
+    END IF;
+END $EF$;
+COMMIT;
+

@@ -15,10 +15,11 @@ import { DIALOG, DIALOG_LARGO, DIALOG_PEQUENO } from '../../shared/dialog';
 import { Estado } from '../../shared/estado';
 import { ImportarRoteiroDialog } from './importar-roteiro.dialog';
 import { RoteiroEditorDialog } from './roteiro-editor.dialog';
+import { ModelosGlobais } from '../modelos/modelos-globais';
 
 @Component({
   selector: 'app-modelos-roteiro',
-  imports: [MatCardModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule, MatTableModule, MatTooltipModule, Estado],
+  imports: [ModelosGlobais, MatCardModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule, MatTableModule, MatTooltipModule, Estado],
   template: `
     <mat-card class="cardWithShadow">
       <div class="p-6">
@@ -28,6 +29,7 @@ import { RoteiroEditorDialog } from './roteiro-editor.dialog';
         </div>
       </div>
       <mat-card-content class="border-t border-border">
+      <app-modelos-globais tipo="roteiro" (clonado)="carregar()" />
       <div class="barra-lista">
         <div class="barra-lista-filtros">
           <div class="campo w-full sm:w-64">
@@ -133,7 +135,7 @@ export class ModelosRoteiroPage implements OnInit {
     });
   }
 
-  private carregar(): void {
+  protected carregar(): void {
     this.negocio.roteiros(this.busca()).subscribe({
       next: (lista) => { this.lista.set(lista); this.carregado.set(true); },
       error: (erro: unknown) => { this.carregado.set(true); this.toast.erro(mensagemDeErro(erro)); },

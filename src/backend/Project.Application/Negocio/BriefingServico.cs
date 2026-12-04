@@ -78,6 +78,15 @@ public sealed class BriefingServico(IDados dados)
         modelo.Secoes.Clear();
         foreach (var secao in montado.Valor.Secoes)
         {
+            // Id vazio: o EF gera um novo e grava como inclusão. Com Id preenchido ele trata o registro como já existente
+            // e tenta um UPDATE que não acha linha nenhuma, e o salvamento falha (o mesmo cuidado de InspiracaoServico).
+            secao.Id = Guid.Empty;
+            foreach (var pergunta in secao.Perguntas)
+            {
+                pergunta.Id = Guid.Empty;
+                pergunta.SecaoId = Guid.Empty;
+            }
+
             modelo.Secoes.Add(secao);
         }
 
@@ -93,11 +102,19 @@ public sealed class BriefingServico(IDados dados)
             return Resultado<BriefingLeitura>.Erro(Codigos.Indisponivel, "Indisponível.");
         }
 
+        var copia = Copiar(origem, contaId, origem.Nome + " (cópia)");
+        await dados.InserirBriefingAsync(copia, ct);
+        return Resultado<BriefingLeitura>.Sucesso(Ler(copia));
+    }
+
+    /// <summary>Cópia completa, com ids novos, para a conta dada. Usada pelo clone da própria conta e pelo clone de modelo global (SPEC-084). A cópia nunca nasce como padrão.</summary>
+    public static ModeloBriefing Copiar(ModeloBriefing origem, Guid contaId, string nome)
+    {
         var copia = new ModeloBriefing
         {
             Id = Guid.NewGuid(),
             ContaId = contaId,
-            Nome = origem.Nome + " (cópia)",
+            Nome = nome,
             Origem = origem.Origem,
             Padrao = false,
             CriadoEm = Relogio.Agora,
@@ -128,8 +145,7 @@ public sealed class BriefingServico(IDados dados)
             copia.Secoes.Add(nova);
         }
 
-        await dados.InserirBriefingAsync(copia, ct);
-        return Resultado<BriefingLeitura>.Sucesso(Ler(copia));
+        return copia;
     }
 
     public async Task<Resultado<bool>> ExcluirAsync(Guid contaId, Guid id, CancellationToken ct)
@@ -211,7 +227,7 @@ public sealed class BriefingServico(IDados dados)
         return Resultado<ModeloBriefing>.Sucesso(modelo);
     }
 
-    private static BriefingLeitura Ler(ModeloBriefing modelo) => new(
+    public static BriefingLeitura Ler(ModeloBriefing modelo) => new(
         modelo.Id,
         modelo.Nome,
         modelo.Origem,

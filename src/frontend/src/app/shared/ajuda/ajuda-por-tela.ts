@@ -76,6 +76,7 @@ export const ROTAS_SEM_AJUDA: readonly string[] = [
   'admin',
   'admin/planos',
   'admin/convites',
+  'admin/modelos-globais',
   'admin/contas/:contaId',
 ];
 
